@@ -7,7 +7,7 @@ import { EmptyState } from '../../components/States'
 import { AllergenCard, IngredientFlow, NutritionTable, VerdictBar } from '../../components/domain'
 import { Card, Disclaimer, Notice, PageHead, Section, SourceBadge } from '../../components/ui'
 import { evaluateProduct } from '../../lib/engine'
-import { demoProductById } from '../../lib/seed'
+import { allProductById } from '../../lib/seed'
 import { listContributions } from '../../lib/models'
 import { buildQueue, CHECK_ITEMS, decisionOf, saveDecision, STATUS_LABEL, type ReviewStatus } from '../../lib/review'
 import { CLAIM_ID_BY_ALIAS } from '../../lib/payload'
@@ -20,7 +20,7 @@ export default function ReviewPage() {
   const queue = useMemo(() => buildQueue(), [])
   const item = queue.find((q) => q.id === id)
   const local = listContributions().find((c) => c.id === id)
-  const demo = demoProductById.get(id ?? '')
+  const demo = allProductById.get(id ?? '')
 
   const product = local?.product ?? demo
   const [checks, setChecks] = useState<string[]>(() => decisionOf(id ?? '')?.checks ?? [])

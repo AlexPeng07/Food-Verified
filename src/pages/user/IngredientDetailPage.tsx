@@ -8,7 +8,7 @@ import { ArchiveCard, ClauseCite } from '../../components/domain'
 import { Card, Disclaimer, KV, Notice, Section, SourceBadge } from '../../components/ui'
 import { buildCitation, detectAllergens, parseIngredients } from '../../lib/engine'
 import { listHistory } from '../../lib/models'
-import { OFFICIAL_CHANNELS, additivesNote, allergenById, demoProducts, displayableAdditives, ingredients, manifest } from '../../lib/seed'
+import { OFFICIAL_CHANNELS, additivesNote, allergenById, allProducts, displayableAdditives, ingredients, manifest } from '../../lib/seed'
 import type { Additive, Ingredient, ProductData } from '../../lib/types'
 
 type AdditiveRef = { cns: string; functions: string[] }
@@ -131,7 +131,7 @@ export default function IngredientDetailPage() {
   const ref = additiveRefOf(ing)
   const matched = matchAdditives(ing, ref)
   const hits = detectAllergens(ing.name)
-  const inDemo = demoProducts.filter((p) => productHas(p, ing))
+  const inDemo = allProducts.filter((p) => productHas(p, ing))
   const inHistory = history.filter((h) => productHas(h.product, ing))
   const related = ingredients.filter((i) => i.id !== ing.id && (i.category === ing.category || i.allergens.some((a) => ing.allergens.includes(a)))).slice(0, 6)
   const seedFile = manifest.files.find((f) => f.file === 'ingredients.json')
@@ -272,14 +272,14 @@ export default function IngredientDetailPage() {
         </div>
       </Section>
 
-      <Section title="出现在哪些档案中" sub={`示例档案 ${inDemo.length} 件 · 本机核验记录 ${inHistory.length} 条`}>
+      <Section title="出现在哪些档案中" sub={`档案 ${inDemo.length} 件 · 本机核验记录 ${inHistory.length} 条`}>
         {inDemo.length || inHistory.length ? (
           <div className="stack stack--sm">
             {inDemo.map((p) => (
               <ArchiveCard
                 key={p.id}
                 product={p}
-                no={`A-${1023 + demoProducts.indexOf(p)}`}
+                no={p.no ?? `A-${1023 + allProducts.indexOf(p)}`}
                 to={`/products/${p.id}`}
                 claimCount={p.claims.length}
                 summary="配料表含该词条"
@@ -288,7 +288,7 @@ export default function IngredientDetailPage() {
             {inHistory.map((h) => (
               <ArchiveCard key={h.id} product={h.product} to={`/result/${h.id}`} claimCount={h.claimCount} summary="本机核验记录" />
             ))}
-            <p className="tiny">示例档案是合成数据，非真实商品；本机记录只保存在这台设备上。</p>
+            <p className="tiny">用户提供档案按图转录、未做检测；示例档案是合成数据，非真实商品；本机记录只保存在这台设备上。</p>
           </div>
         ) : (
           <Card className="card--flat stack stack--sm">

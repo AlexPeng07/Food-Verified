@@ -8,7 +8,7 @@ import { EmptyState } from '../../components/States'
 import { Card, Disclaimer, Field, Notice, PageHead, Section, SourceBadge } from '../../components/ui'
 import { listFavorites, listLists, saveLists, type ShoppingList } from '../../lib/models'
 import { uid } from '../../lib/store'
-import { demoProducts, demoProductById, foodReference } from '../../lib/seed'
+import { demoProducts, allProductById, foodReference } from '../../lib/seed'
 import { detectAllergens } from '../../lib/engine'
 
 /**
@@ -70,7 +70,7 @@ export default function ListsPage() {
   const fromQuery = params.get('add')
 
   const suggestions = useMemo(() => {
-    const favs = listFavorites().map((id) => demoProductById.get(id)).filter(Boolean)
+    const favs = listFavorites().map((id) => allProductById.get(id)).filter(Boolean)
     const demo = demoProducts.slice(0, 6)
     const foods = foodReference.slice(0, 8).map((f) => f.name)
     return { favs: favs.slice(0, 4), demo, foods }
@@ -158,7 +158,7 @@ export default function ListsPage() {
                 </div>
                 <div>
                   {active.items.map((i) => {
-                    const p = i.productId ? demoProductById.get(i.productId) : undefined
+                    const p = i.productId ? allProductById.get(i.productId) : undefined
                     const hits = p ? detectAllergens(p.ingredientsText) : []
                     return (
                       <div key={i.id} className={`u2-item${i.done ? ' is-done' : ''}`}>

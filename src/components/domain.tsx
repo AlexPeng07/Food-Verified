@@ -344,7 +344,7 @@ export function ArchiveCard({
   claimCount?: number
   summary?: string
 }) {
-  const source: SourceKind = product.source === 'demo' ? 'demo' : product.source === 'merchant' ? 'merchant' : product.source === 'off' ? 'off' : product.source === 'crowd' ? 'crowd' : 'photo'
+  const source: SourceKind = product.source === 'demo' ? 'demo' : product.source === 'provided' ? 'provided' : product.source === 'merchant' ? 'merchant' : product.source === 'off' ? 'off' : product.source === 'crowd' ? 'crowd' : 'photo'
   return (
     <Link to={to} className="archive">
       {no ? <span className="archive__no">{no}</span> : null}

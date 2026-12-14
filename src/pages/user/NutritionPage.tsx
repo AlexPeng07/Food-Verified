@@ -8,7 +8,7 @@ import { EmptyState } from '../../components/States'
 import { NutrientMeter, NutritionTable } from '../../components/domain'
 import { Card, Disclaimer, Notice, PageHead, Section, SourceBadge } from '../../components/ui'
 import { evaluateProduct, netContentOf, per100Nutrient, per100Text } from '../../lib/engine'
-import { demoProductById, medians, mediansLicense, mediansNoteText } from '../../lib/seed'
+import { allProductById, medians, mediansLicense, mediansNoteText } from '../../lib/seed'
 
 const CHECKED: { key: string; label: string }[] = [
   { key: 'energy', label: '能量' },
@@ -24,7 +24,7 @@ const CHECKED: { key: string; label: string }[] = [
  */
 export default function NutritionPage() {
   const { id } = useParams()
-  const product = id ? demoProductById.get(id) : undefined
+  const product = id ? allProductById.get(id) : undefined
 
   const [view, setView] = useState<'table' | 'median'>('median')
 

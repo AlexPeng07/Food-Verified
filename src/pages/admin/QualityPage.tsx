@@ -5,7 +5,7 @@ import { StateBadge } from '../../components/Icons'
 import { Mascot } from '../../components/Mascot'
 import { Bar, Card, Disclaimer, Notice, PageHead, Section } from '../../components/ui'
 import { evaluateProduct, OUTCOME_WORD } from '../../lib/engine'
-import { claims, demoProducts, ingredients, standards, labelFixtures, additives } from '../../lib/seed'
+import { archiveProducts, claims, demoProducts, ingredients, standards, labelFixtures, additives } from '../../lib/seed'
 import { buildQueue, listDecisions } from '../../lib/review'
 import type { Outcome } from '../../lib/types'
 
@@ -66,7 +66,7 @@ export default function QualityPage() {
       <PageHead
         eyebrow="质量看板"
         title="数据口径与一致性"
-        lead="这一页不放行业数字，只放由种子数据现算出来的指标，每项都写清口径与算法。"
+        lead={`这一页不放行业数字，只放由种子数据现算出来的指标，每项都写清口径与算法。档案共 ${archiveProducts.length + demoProducts.length} 件（用户提供 ${archiveProducts.length} + 示例 ${demoProducts.length}）。`}
         right={<span className="ad-badge ad-badge--draft">规则 active 0 / {draftRules}</span>}
       />
 

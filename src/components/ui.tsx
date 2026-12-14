@@ -90,10 +90,11 @@ export function PageHead({
 
 /* ============ 来源角标 ============ */
 
-export type SourceKind = 'photo' | 'off' | 'demo' | 'synthetic' | 'crowd' | 'ref' | 'merchant'
+export type SourceKind = 'photo' | 'provided' | 'off' | 'demo' | 'synthetic' | 'crowd' | 'ref' | 'merchant'
 
 const SOURCE_META: Record<SourceKind, { label: string; tip: string }> = {
   photo: { label: '实拍', tip: '由用户或我们拍摄并复核的真实包装' },
+  provided: { label: '用户提供', tip: '商品图与标签图由用户提供，平台按图转录，未做检测' },
   off: { label: 'OFF', tip: '来自 Open Food Facts，页面附署名' },
   demo: { label: '示例', tip: COPY.demoNote },
   synthetic: { label: '合成', tip: '合成标签图，仅用于演示，不是实拍' },

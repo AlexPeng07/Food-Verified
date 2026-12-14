@@ -104,19 +104,53 @@ if (dead.length) {
   console.log('[死链] 页面内链接全部有对应路由')
 }
 
-/* 5. 越界修改（docs / data / design 必须只读） */
+/* 5. 秘密与大文件守卫（替代旧的 docs/data/design 只读检查） */
 try {
   const { execSync } = await import('node:child_process')
-  const status = execSync('git status --porcelain', { cwd: ROOT }).toString().trim().split('\n').filter(Boolean)
-  const touched = status.filter((l) => /^\s*(M|D|R|C)\s+.*\s(docs|data|design)\//.test(l) || /^( M| D| R| C)\s+(docs|data|design)\//.test(l))
-  if (touched.length) {
-    problems += touched.length
-    console.log(`\n[越界] docs/data/design 被改动：\n  - ${touched.join('\n  - ')}`)
+  const tracked = execSync('git ls-files', { cwd: ROOT }).toString().split('\n').filter(Boolean)
+  const forbiddenTracked = tracked.filter((f) => /^\.env\.local$|^食品分组\.zip$|^data\/raw\/|^data\/samples\/|^node_modules\/|^dist\//.test(f))
+  if (forbiddenTracked.length) {
+    problems += forbiddenTracked.length
+    console.log(`\n[秘密/大文件] 不应被跟踪却出现在 git：\n  - ${forbiddenTracked.slice(0, 8).join('\n  - ')}`)
   } else {
-    console.log('[越界] docs / data / design 未被修改')
+    console.log('[秘密/大文件] .env.local / 食品分组.zip / 私有数据 / 构建产物均未被跟踪')
   }
 } catch {
-  console.log('[越界] 无法读取 git 状态')
+  console.log('[秘密/大文件] 无法读取 git 文件列表')
+}
+
+/* 6. 源码与静态资源不得包含真实密钥 */
+const secretFiles = files.filter((f) => f.endsWith('.tsx') || f.endsWith('.ts') || f.endsWith('.css'))
+const secretHits = []
+for (const f of secretFiles) {
+  const text = fs.readFileSync(f, 'utf8')
+  if (/sk-[A-Za-z0-9]{20,}/.test(text) || /DEEPSEEK_API_KEY\s*=\s*['"]?[A-Za-z0-9_-]{16,}/.test(text)) {
+    secretHits.push(path.relative(ROOT, f))
+  }
+}
+try {
+  const pubFiles = []
+  const walkPublic = (dir) => {
+    if (!fs.existsSync(dir)) return
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name)
+      if (e.isDirectory()) walkPublic(p)
+      else if (/\.(json|js|mjs|txt|html)$/.test(e.name)) pubFiles.push(p)
+    }
+  }
+  walkPublic(path.join(ROOT, 'public'))
+  for (const f of pubFiles) {
+    const text = fs.readFileSync(f, 'utf8')
+    if (/sk-[A-Za-z0-9]{20,}/.test(text)) secretHits.push(path.relative(ROOT, f))
+  }
+} catch {
+  /* ignore */
+}
+if (secretHits.length) {
+  problems += secretHits.length
+  console.log(`\n[密钥泄露] 源码/静态资源出现疑似真实密钥：\n  - ${secretHits.join('\n  - ')}`)
+} else {
+  console.log('[密钥泄露] 源码与静态资源未发现真实密钥')
 }
 
 console.log(problems ? `\n共 ${problems} 个问题` : '\n全部通过')

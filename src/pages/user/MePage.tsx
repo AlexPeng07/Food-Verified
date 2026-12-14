@@ -6,7 +6,7 @@ import { MascotNote } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Disclaimer, Field, Notice, PageHead, Section, Segmented, SourceBadge, type SourceKind } from '../../components/ui'
 import { COPY } from '../../lib/copy'
-import { allergenClasses, badges, demoProductById } from '../../lib/seed'
+import { allergenClasses, badges, allProductById } from '../../lib/seed'
 import {
   getBusiness,
   getHistory,
@@ -48,6 +48,7 @@ import type { ProductData } from '../../lib/types'
 
 const SOURCE_KIND: Record<ProductData['source'], SourceKind> = {
   demo: 'demo',
+  provided: 'provided',
   photo: 'photo',
   merchant: 'merchant',
   off: 'off',
@@ -58,7 +59,7 @@ const SOURCE_KIND: Record<ProductData['source'], SourceKind> = {
 function resolveProduct(id: string): { product?: ProductData; to?: string } {
   const h = getHistory(id)
   if (h) return { product: h.product, to: `/result/${id}` }
-  const d = demoProductById.get(id)
+  const d = allProductById.get(id)
   if (d) return { product: d, to: `/result/${id}` }
   const mp = getProduct(id)
   if (mp) return { product: productToData(mp, getBusiness()), to: `/result/${id}` }

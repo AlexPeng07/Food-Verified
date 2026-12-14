@@ -7,7 +7,7 @@ import { Mascot } from '../../components/Mascot'
 import { EmptyState } from '../../components/States'
 import { Card, Disclaimer, Notice, PageHead, Section, Segmented, SourceBadge } from '../../components/ui'
 import { evaluateProduct, fmtNum, per100Nutrient, per100Text } from '../../lib/engine'
-import { comparisonGroups, demoProducts, medians } from '../../lib/seed'
+import { allProducts, comparisonGroups, medians } from '../../lib/seed'
 import type { ProductData } from '../../lib/types'
 
 const ROWS: { key: string; label: string; unit: string; digits: number }[] = [
@@ -34,7 +34,7 @@ export default function ComparePage() {
   const [picked, setPicked] = useState<string[]>(initial.length ? initial.slice(0, 3) : [])
   const [rows, setRows] = useState<'nutrient' | 'claim'>('nutrient')
 
-  const products = useMemo(() => picked.map((id) => demoProducts.find((p) => p.id === id)).filter(Boolean) as ProductData[], [picked])
+  const products = useMemo(() => picked.map((id) => allProducts.find((p) => p.id === id)).filter(Boolean) as ProductData[], [picked])
   const evals = useMemo(() => products.map((p) => evaluateProduct(p)), [products])
 
   const toggle = (id: string) => {
@@ -79,7 +79,7 @@ export default function ComparePage() {
       <Section title="选商品" sub={`已选 ${picked.length}/3`}>
         <div className="stack stack--sm">
           {comparisonGroups.map((g) => {
-            const items = g.productIds.map((id) => demoProducts.find((p) => p.id === id)).filter(Boolean) as ProductData[]
+            const items = g.productIds.map((id) => allProducts.find((p) => p.id === id)).filter(Boolean) as ProductData[]
             if (!items.length) return null
             return (
               <Card key={g.category} className="card--flat stack stack--sm">
@@ -98,7 +98,7 @@ export default function ComparePage() {
             )
           })}
           <p className="tiny">
-            全部为合成示例 <SourceBadge kind="demo" />，不是真实商品。
+            档案包含用户提供 <SourceBadge kind="provided" />（按图转录、未做检测、待复核）与合成示例 <SourceBadge kind="demo" />；只比每 100 g(mL) 的标示值，不做综合评分、不排优劣。
           </p>
         </div>
       </Section>

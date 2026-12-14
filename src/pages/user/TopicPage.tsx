@@ -9,7 +9,7 @@ import { Card, Disclaimer, Notice, Section, SourceBadge } from '../../components
 import { COPY } from '../../lib/copy'
 import { buildCitation } from '../../lib/engine'
 import { listHistory } from '../../lib/models'
-import { claimById, clauseById, demoProductById, demoProducts, labelFixtures, loadLabelImage, topics } from '../../lib/seed'
+import { claimById, clauseById, demoProductById, demoProducts, allProducts, labelFixtures, loadLabelImage, topics } from '../../lib/seed'
 
 const FALLBACK_EXAMPLE: Record<string, { id: string; angle: string }> = {
   't-transfat': { id: 'demo-noodle-fried', angle: '它的配料里没有氢化油脂，可以对照条款看什么情况下才需要标反式脂肪。' },
@@ -95,7 +95,7 @@ export default function TopicPage() {
   })
   const missing = topic.standards.filter((id) => !clauseById.has(id))
   const relatedClaims = topic.relatedClaims.map((id) => claimById.get(id)).filter((c): c is NonNullable<typeof c> => Boolean(c))
-  const relatedDemo = demoProducts.filter((p) => p.claims.some((c) => c.id && topic.relatedClaims.includes(c.id))).slice(0, 4)
+  const relatedDemo = allProducts.filter((p) => p.claims.some((c) => c.id && topic.relatedClaims.includes(c.id))).slice(0, 4)
   const relatedHistory = history.filter((h) => h.product.claims.some((c) => c.id && topic.relatedClaims.includes(c.id))).slice(0, 4)
   const prev = index > 0 ? topics[index - 1] : undefined
   const next = index < topics.length - 1 ? topics[index + 1] : undefined
@@ -200,16 +200,16 @@ export default function TopicPage() {
         </Section>
       ) : null}
 
-      <Section title="相关档案" sub={`示例档案 ${relatedDemo.length} 件 · 本机记录 ${relatedHistory.length} 条`}>
+      <Section title="相关档案" sub={`关联档案 ${relatedDemo.length} 件 · 本机记录 ${relatedHistory.length} 条`}>
         {relatedDemo.length || relatedHistory.length ? (
           <div className="stack stack--sm">
             {relatedDemo.map((p) => (
-              <ArchiveCard key={p.id} product={p} no={`A-${1023 + demoProducts.indexOf(p)}`} to={`/products/${p.id}`} claimCount={p.claims.length} />
+              <ArchiveCard key={p.id} product={p} no={p.no ?? `A-${1023 + demoProducts.indexOf(p)}`} to={`/products/${p.id}`} claimCount={p.claims.length} />
             ))}
             {relatedHistory.map((h) => (
               <ArchiveCard key={h.id} product={h.product} to={`/result/${h.id}`} claimCount={h.claimCount} summary="本机核验记录" />
             ))}
-            <p className="tiny">示例档案是合成数据，非真实商品；本机记录只保存在这台设备上。</p>
+            <p className="tiny">用户提供档案按图转录、未做检测、待复核；示例档案是合成数据，非真实商品；本机记录只保存在这台设备上。</p>
           </div>
         ) : (
           <Card className="card--flat stack stack--sm">

@@ -7,21 +7,23 @@ import { AllergenCard, IngredientFlow, JudgeMeta, NutritionTable, SummaryCard, V
 import { Card, Disclaimer, Notice, Section, Segmented, SourceBadge } from '../components/ui'
 import { COPY } from '../lib/copy'
 import { basisText, evaluateProduct, netContentOf, per100Text } from '../lib/engine'
-import { demoProductById, demoProducts, labelFixtures, loadLabelImage, standards, topics } from '../lib/seed'
+import { allProductById, demoProducts, labelFixtures, loadLabelImage, standards, topics } from '../lib/seed'
 import { listFavorites, toggleFavorite } from '../lib/models'
 
 /**
  * 档案详情 `/products/:id` —— 折角照片卡、逐条结论、配料流、营养表、来源与许可（15 §3.7）
+ * 支持两类档案：用户提供（arch-*，商品图 + 标签图）与合成示例（demo-*，合成标签图）。
  */
 export default function ProductDetailPage() {
   const { id } = useParams()
-  const product = id ? demoProductById.get(id) : undefined
+  const product = id ? allProductById.get(id) : undefined
   const [mode, setMode] = useState<NutritionMode>('per100')
   const [photos, setPhotos] = useState<{ front?: string; back?: string }>({})
   const [showBack, setShowBack] = useState(false)
   const [, setTick] = useState(0)
 
-  const fixture = useMemo(() => (product ? labelFixtures.find((f) => f.productId === product.id) : undefined), [product])
+  const isDemo = product?.source === 'demo'
+  const fixture = useMemo(() => (product && isDemo ? labelFixtures.find((f) => f.productId === product.id) : undefined), [product, isDemo])
 
   useEffect(() => {
     let alive = true
@@ -58,25 +60,44 @@ export default function ProductDetailPage() {
   }
 
   const ev = evaluateProduct(product)
-  const no = `A-${1023 + demoProducts.indexOf(product)}`
+  const no = product.no ?? `A-${1023 + demoProducts.indexOf(product)}`
   const isFav = listFavorites().includes(product.id)
-  const photo = showBack ? photos.back : photos.front
+  const demoPhoto = showBack ? photos.back : photos.front
+  const archivePhoto = product.images ? `/archive/${showBack ? product.images.back ?? product.images.front : product.images.front}` : undefined
+  const photo = isDemo ? demoPhoto : archivePhoto
+  const hasBack = isDemo ? Boolean(photos.back) : Boolean(product.images?.back)
+  const toggleLabel = isDemo ? (showBack ? '看正面' : '看背面') : showBack ? '看食品图' : '看标签图'
+  const photoCaption = isDemo
+    ? '合成标签图，仅用于演示，不是实拍。'
+    : showBack
+      ? '用户提供的标签图（按图转录）；非平台实拍，以包装实物为准。'
+      : '用户提供的商品图；非平台实拍，以包装实物为准。'
+  const photoAlt = isDemo ? `${product.name}${showBack ? '背面' : '正面'}合成标签图` : `${product.name}${showBack ? '标签图' : '商品图'}`
   const related = topics.filter((t) => t.relatedClaims.some((c) => product.claims.some((pc) => pc.id === c))).slice(0, 3)
+  const rawTables = product.nutritionTables ?? []
 
   return (
     <div className="stack stack--lg">
-      <Notice tone="sand">
-        {COPY.demoNote} <SourceBadge kind="demo" /> 这件商品是合成示例，不是真实商品。
-      </Notice>
+      {isDemo ? (
+        <Notice tone="sand">
+          {COPY.demoNote} <SourceBadge kind="demo" /> 这件商品是合成示例，不是真实商品。
+        </Notice>
+      ) : (
+        <Notice tone="sand">
+          按用户提供的商品图与标签图转录，未做检测、未经双人复核；结论只比对标签标示值与标准文本。 <SourceBadge kind="provided" />
+        </Notice>
+      )}
 
       <header className="stack stack--sm">
-        <div className="row" style={{ gap: 8 }}>
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           <span className="tag tag--ink num">{no}</span>
-          <SourceBadge kind="demo" label="示例档案" />
+          <SourceBadge kind={isDemo ? 'demo' : 'provided'} label={isDemo ? '示例档案' : '用户提供'} />
           {product.category ? <span className="tag tag--plain">{product.category}</span> : null}
+          {product.reviewed ? <span className="tag tag--moss">已复核</span> : <span className="tag tag--stone">待复核</span>}
         </div>
         <h1>{product.name}</h1>
         <p className="lead">
+          {product.brand ? `${product.brand} · ` : ''}
           {product.spec ? `${product.spec} · ` : ''}标示基准 {basisText(product)} · {product.claims.length} 条声称
         </p>
       </header>
@@ -84,20 +105,20 @@ export default function ProductDetailPage() {
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', alignItems: 'start' }}>
         <Card fold className="stack stack--sm">
           <div className="row row--between">
-            <h2 className="card__title">包装图</h2>
+            <h2 className="card__title">{isDemo ? '包装图' : '商品图与标签图'}</h2>
             <span className="row" style={{ gap: 6 }}>
-              <SourceBadge kind="synthetic" label="合成图" />
-              {photos.back ? (
+              {isDemo ? <SourceBadge kind="synthetic" label="合成图" /> : <SourceBadge kind="provided" label="用户提供图" />}
+              {hasBack ? (
                 <button type="button" className="link-btn" onClick={() => setShowBack((v) => !v)}>
-                  {showBack ? '看正面' : '看背面'}
+                  {toggleLabel}
                 </button>
               ) : null}
             </span>
           </div>
           {photo ? (
             <div className="photo">
-              <img src={photo} alt={`${product.name}${showBack ? '背面' : '正面'}合成标签图`} />
-              <div className="photo__cap">合成标签图，仅用于演示，不是实拍。</div>
+              <img src={photo} alt={photoAlt} />
+              <div className="photo__cap">{photoCaption}</div>
             </div>
           ) : (
             <div className="skeleton" style={{ height: 260 }} />
@@ -111,6 +132,12 @@ export default function ProductDetailPage() {
             <dl className="kv">
               <dt>档案编号</dt>
               <dd className="num">{no}</dd>
+              {product.brand ? (
+                <>
+                  <dt>品牌</dt>
+                  <dd>{product.brand}</dd>
+                </>
+              ) : null}
               <dt>品类</dt>
               <dd>{product.category ?? '未填'}</dd>
               <dt>规格</dt>
@@ -119,22 +146,43 @@ export default function ProductDetailPage() {
               <dd>{basisText(product)}</dd>
               <dt>净含量</dt>
               <dd>{netContentOf(product) ? `${netContentOf(product)!.value} ${netContentOf(product)!.unit === 'ml' ? 'mL' : 'g'}` : '未填'}</dd>
+              {product.barcode ? (
+                <>
+                  <dt>商品条码</dt>
+                  <dd className="num">{product.barcode}</dd>
+                </>
+              ) : null}
               <dt>来源与版本</dt>
               <dd>
-                {ev.dataSource} <SourceBadge kind="demo" /> · 示例档案 v1
+                {ev.dataSource} <SourceBadge kind={isDemo ? 'demo' : 'provided'} /> · {isDemo ? '示例档案 v1' : '用户提供档案 v1'}
               </dd>
               <dt>复核状态</dt>
-              <dd>{product.reviewed ? `已复核（${product.reviewedAt ?? '—'}）` : '示例档案，未走复核流程'}</dd>
+              <dd>{product.reviewed ? `已复核（${product.reviewedAt ?? '—'}）` : isDemo ? '示例档案，未走复核流程' : '待复核（按图转录）'}</dd>
             </dl>
             {product.note ? <p className="tiny">{product.note}</p> : null}
           </Card>
+
+          {product.labelNotes ? (
+            <Card className="stack stack--sm">
+              <details>
+                <summary className="link-btn">标签上的其他信息（原文，{product.labelNotes.length} 字）</summary>
+                <p className="tiny" style={{ whiteSpace: 'pre-wrap', marginTop: 8 }}>
+                  {product.labelNotes}
+                </p>
+              </details>
+            </Card>
+          ) : null}
         </div>
       </div>
 
       <Card className="card--sunken">
         <MascotNote
           pose={ev.summary.status === 'not_meets' ? 'alert' : ev.summary.status === 'insufficient_evidence' ? 'question' : 'magnifier'}
-          text={`这份档案共 ${ev.claims.length} 条声称，逐条都能展开条款；配料点一下就有解释。`}
+          text={
+            ev.claims.length
+              ? `这份档案共 ${ev.claims.length} 条声称，逐条都能展开条款；配料点一下就有解释。`
+              : '这件档案没有可核对的含量声称；配料表、营养表与原始标签图仍然可以看。'
+          }
           size={88}
         />
       </Card>
@@ -193,6 +241,42 @@ export default function ProductDetailPage() {
           {ev.energyCheck?.tip ? <p className="change">{ev.energyCheck.tip}</p> : null}
         </Card>
       </Section>
+
+      {rawTables.length ? (
+        <Section title="标签原始营养表（全部）" sub="按标签图原文保留；多表商品与主表并列展示">
+          <div className="stack stack--sm">
+            {rawTables.map((t, ti) => (
+              <Card key={`${t.表名 ?? 'table'}-${ti}`} className="card--flat stack stack--sm">
+                <details>
+                  <summary className="link-btn">
+                    {t.表名 || `表 ${ti + 1}`} · {t.基准 || '基准未写'}（{t.项目?.length ?? 0} 项）
+                  </summary>
+                  <div className="ntable-wrap" style={{ marginTop: 10 }}>
+                    <table className="ntable">
+                      <thead>
+                        <tr>
+                          <th>项目</th>
+                          <th>含量</th>
+                          <th>NRV%</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(t.项目 ?? []).map((row, ri) => (
+                          <tr key={`${row.项目 ?? 'row'}-${ri}`}>
+                            <td>{row.项目 ?? '—'}</td>
+                            <td className="num">{row.含量 ?? '—'}</td>
+                            <td className="num">{row['NRV%'] || '—'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              </Card>
+            ))}
+          </div>
+        </Section>
+      ) : null}
 
       {ev.tips.length ? (
         <Section title="提示" sub="只提示，不作判定">

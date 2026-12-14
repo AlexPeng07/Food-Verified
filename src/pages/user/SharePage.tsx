@@ -9,7 +9,7 @@ import { ASSETS } from '../../lib/assets'
 import { COPY } from '../../lib/copy'
 import { evaluateProduct } from '../../lib/engine'
 import { decodePayload } from '../../lib/payload'
-import { demoProductById } from '../../lib/seed'
+import { allProductById } from '../../lib/seed'
 import { getBusiness, getHistory, getProduct, productToData } from '../../lib/models'
 import type { ProductData } from '../../lib/types'
 
@@ -23,6 +23,7 @@ const FOUR: Outcome[] = ['meets', 'not_meets', 'insufficient_evidence', 'needs_c
 
 const SOURCE: Record<ProductData['source'], { kind: SourceKind; label: string }> = {
   demo: { kind: 'demo', label: '示例数据' },
+  provided: { kind: 'provided', label: '用户提供档案' },
   photo: { kind: 'photo', label: '本次核验' },
   merchant: { kind: 'merchant', label: '扫码载荷' },
   off: { kind: 'off', label: 'Open Food Facts' },
@@ -39,8 +40,8 @@ function resolveProduct(id?: string, d?: string): { product?: ProductData; hashO
   if (!id) return { error: 'missing' }
   const hist = getHistory(id)
   if (hist) return { product: hist.product }
-  const demo = demoProductById.get(id)
-  if (demo) return { product: demo }
+  const known = allProductById.get(id)
+  if (known) return { product: known }
   const mp = getProduct(id)
   if (mp) return { product: productToData(mp, getBusiness()) }
   return { error: 'missing' }

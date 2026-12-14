@@ -8,7 +8,7 @@ import { Card, Disclaimer, Notice, Section, Segmented, SourceBadge } from '../co
 import { COPY } from '../lib/copy'
 import { evaluateProduct, basisText, per100Text, netContentOf } from '../lib/engine'
 import { decodePayload } from '../lib/payload'
-import { demoProductById } from '../lib/seed'
+import { allProductById } from '../lib/seed'
 import { getHistory, listFavorites, toggleFavorite, getProduct, productToData, getBusiness } from '../lib/models'
 import type { ProductData } from '../lib/types'
 
@@ -21,8 +21,8 @@ function resolveProduct(id?: string, d?: string): { product?: ProductData; faq?:
   if (!id) return { error: 'missing' }
   const hist = getHistory(id)
   if (hist) return { product: hist.product }
-  const demo = demoProductById.get(id)
-  if (demo) return { product: demo }
+  const known = allProductById.get(id)
+  if (known) return { product: known }
   const mp = getProduct(id)
   if (mp) return { product: productToData(mp, getBusiness()) }
   return { error: 'missing' }
@@ -36,8 +36,9 @@ const MASCOT_BY_STATUS: Record<string, { pose: MascotPose; line: string }> = {
   not_applicable: { pose: 'stand', line: '这件商品没有可以核验的声称。' },
 }
 
-const SOURCE_LABEL: Record<ProductData['source'], { kind: 'demo' | 'photo' | 'merchant' | 'off' | 'crowd'; label: string }> = {
+const SOURCE_LABEL: Record<ProductData['source'], { kind: 'demo' | 'provided' | 'photo' | 'merchant' | 'off' | 'crowd'; label: string }> = {
   demo: { kind: 'demo', label: '示例数据' },
+  provided: { kind: 'provided', label: '用户提供档案' },
   photo: { kind: 'photo', label: '本次核验' },
   merchant: { kind: 'merchant', label: '扫码载荷' },
   off: { kind: 'off', label: 'Open Food Facts' },
@@ -88,7 +89,7 @@ export default function ResultPage() {
   const favorites = listFavorites()
   const isFav = favorites.includes(product.id)
   const netOk = Boolean(netContentOf(product))
-  const inCompare = demoProductById.has(product.id)
+  const inCompare = allProductById.has(product.id)
   const askQuery = product.claims[0]?.text?.trim() ?? ''
 
   return (
@@ -96,6 +97,11 @@ export default function ResultPage() {
       {product.source === 'demo' ? (
         <Notice tone="sand">
           {COPY.demoNote} <SourceBadge kind="demo" />
+        </Notice>
+      ) : null}
+      {product.source === 'provided' ? (
+        <Notice tone="sand">
+          用户提供的商品图与标签图按图转录，未做检测、待复核；结论只比对标签标示值与标准文本。 <SourceBadge kind="provided" />
         </Notice>
       ) : null}
       {product.source === 'merchant' ? (

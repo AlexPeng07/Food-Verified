@@ -7,7 +7,7 @@ import { EmptyState, ErrorState } from '../../components/States'
 import { ArchiveCard } from '../../components/domain'
 import { Card, Disclaimer, Field, Notice, PageHead, Section, Segmented, SourceBadge, Steps } from '../../components/ui'
 import { COPY } from '../../lib/copy'
-import { claims, demoProductById, demoProducts, foodCategories } from '../../lib/seed'
+import { allProductById, allProducts, claims, demoProducts, foodCategories } from '../../lib/seed'
 import { addContribution, getBusiness, getHistory, getProduct, listContributions, productToData } from '../../lib/models'
 import { downloadJson, storageAvailable, uid } from '../../lib/store'
 import type { Basis, Nutrition, ProductClaim, ProductData } from '../../lib/types'
@@ -102,7 +102,7 @@ export default function ContributePage() {
     if (!productId) return undefined
     const h = getHistory(productId)
     if (h) return h.product
-    const d = demoProductById.get(productId)
+    const d = allProductById.get(productId)
     if (d) return d
     const mp = getProduct(productId)
     if (mp) return productToData(mp, getBusiness())
@@ -119,7 +119,7 @@ export default function ContributePage() {
   const drafts = useMemo(() => (storageOk ? listContributions() : []), [storageOk, tick, last])
 
   const categoryOptions = useMemo(() => {
-    const demoCats = demoProducts.map((p) => p.category).filter(Boolean) as string[]
+    const demoCats = allProducts.map((p) => p.category).filter(Boolean) as string[]
     const top = foodCategories.filter((c) => !c.parent).map((c) => c.name)
     return Array.from(new Set([...demoCats, ...top])).slice(0, 40)
   }, [])

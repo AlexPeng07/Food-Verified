@@ -953,6 +953,7 @@ export function evaluateProduct(product: ProductData): ProductEvaluation {
 
   const sourceMap: Record<string, string> = {
     demo: '示例数据（合成，非真实商品）',
+    provided: '用户提供的商品图与标签图（按图转录）',
     photo: '本次拍照或手动录入',
     off: 'Open Food Facts',
     crowd: '众包上传，尚未复核',

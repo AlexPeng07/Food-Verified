@@ -6,7 +6,7 @@ import { Mascot } from '../../components/Mascot'
 import { EmptyState } from '../../components/States'
 import { Card, Disclaimer, Filters, PageHead, Section } from '../../components/ui'
 import { buildQueue, decisionOf, listDecisions, STATUS_LABEL, type ReviewStatus } from '../../lib/review'
-import { claims, claimsUpdatedAt, demoProducts, labelFixtures } from '../../lib/seed'
+import { archiveProducts, claims, claimsUpdatedAt, demoProducts, labelFixtures } from '../../lib/seed'
 import { evaluateProduct } from '../../lib/engine'
 
 /**
@@ -62,7 +62,7 @@ export default function QueuePage() {
         <div className="ad-stat">
           <span className="ad-stat__k">队列总数</span>
           <span className="ad-stat__v">{counts.all}</span>
-          <span className="ad-stat__n">示例档案 {demoProducts.length} · 本机贡献 {counts.all - demoProducts.length}</span>
+          <span className="ad-stat__n">档案 {archiveProducts.length + demoProducts.length} 件（用户提供 {archiveProducts.length} + 示例 {demoProducts.length}）· 队列基于示例 {demoProducts.length}</span>
         </div>
         <div className="ad-stat ad-stat--ochre">
           <span className="ad-stat__k">待复核</span>

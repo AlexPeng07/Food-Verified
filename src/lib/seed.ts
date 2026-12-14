@@ -10,6 +10,7 @@ import ingredientsJson from '../../data/seed/ingredients.json'
 import allergensJson from '../../data/seed/allergens.json'
 import mediansJson from '../../data/seed/category-medians.json'
 import demoProductsJson from '../../data/seed/demo-products.json'
+import archiveProductsJson from '../../data/seed/archive-products.json'
 import topicsJson from '../../data/seed/topics.json'
 import faqJson from '../../data/seed/faq.json'
 import engagementJson from '../../data/seed/engagement.json'
@@ -60,12 +61,41 @@ export const mediansNoteText: string = mediansNote.replace(/sodiumZeroRate/g, '�
 export const mediansLicense: string = mediansJson.license
 
 /** 合成示例商品：种子文件里没有 source / reviewed 字段，这里统一补上，页面必须带“示例”角标 */
-export const demoProducts = (demoProductsJson.products as unknown as ProductData[]).map((p) => ({
+export const demoProducts: ProductData[] = (demoProductsJson.products as unknown as ProductData[]).map((p) => ({
   ...p,
   source: 'demo' as const,
   reviewed: false,
 }))
-export const comparisonGroups = demoProductsJson.comparisonGroups as { category: string; productIds: string[] }[]
+
+/** 用户提供的真实商品档案（食品分组.zip → scripts/import-food-groups.mjs，按图转录、未检测、待复核） */
+export const archiveProducts = (archiveProductsJson.products as unknown as ProductData[]).map((p) => ({
+  ...p,
+  source: 'provided' as const,
+  synthetic: false,
+  reviewed: false,
+}))
+export const archiveProductsNote: string = archiveProductsJson.sourceNote
+export const archiveSourceLabel: string = archiveProductsJson.source
+export const allProducts: ProductData[] = [...archiveProducts, ...demoProducts]
+export const archiveProductById = new Map(archiveProducts.map((p) => [p.id, p]))
+export const allProductById = new Map(allProducts.map((p) => [p.id, p]))
+
+/** 用户提供档案的同品类对比组（同品类 ≥2 件才生成） */
+const archiveGroupsMap = new Map<string, string[]>()
+for (const p of archiveProducts) {
+  if (!p.category) continue
+  const list = archiveGroupsMap.get(p.category) ?? []
+  list.push(p.id)
+  archiveGroupsMap.set(p.category, list)
+}
+export const archiveComparisonGroups = [...archiveGroupsMap.entries()]
+  .filter(([, ids]) => ids.length >= 2)
+  .map(([category, productIds]) => ({ category, productIds }))
+
+export const comparisonGroups = [
+  ...(demoProductsJson.comparisonGroups as { category: string; productIds: string[] }[]),
+  ...archiveComparisonGroups,
+]
 export const demoProductsNote: string = demoProductsJson.note
 
 export const topics = topicsJson.items as {

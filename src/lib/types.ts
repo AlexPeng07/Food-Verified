@@ -45,6 +45,9 @@ export interface ClaimRule {
   examples?: { positive: string; negative: string }
   missingDataOutcome: Outcome
   note: string
+  /** 规则复核状态：active 已逐条对照标准原文；draft 仍待核验 */
+  status?: 'active' | 'draft'
+  reviewedAt?: string
 }
 
 export interface Additive {
@@ -126,7 +129,14 @@ export interface ProductClaim {
   text: string
 }
 
-export type ProductSource = 'demo' | 'photo' | 'off' | 'crowd' | 'merchant' | 'scan'
+export type ProductSource = 'demo' | 'provided' | 'photo' | 'off' | 'crowd' | 'merchant' | 'scan'
+
+/** 标签原始营养表（多表 / 0 表商品完整保留，供详情页只读展示） */
+export interface RawNutritionTable {
+  表名?: string
+  基准?: string
+  项目?: { 项目?: string; 含量?: string; 'NRV%'?: string }[]
+}
 
 export interface ProductData {
   id: string
@@ -147,6 +157,14 @@ export interface ProductData {
   note?: string
   expected?: Record<string, { current: string; new: string; reason: string }>
   images?: { front?: string; back?: string }
+  /** 标签上其他原文信息（用户提供档案保留） */
+  labelNotes?: string
+  /** 标签原始营养表（全部表） */
+  nutritionTables?: RawNutritionTable[]
+  /** 商品条码（如有） */
+  barcode?: string
+  /** 档案编号（用户提供档案使用 A-01…） */
+  no?: string
   /** 商家自述字段 */
   shopName?: string
   shopAddress?: string

@@ -355,6 +355,7 @@
 }
 
 .src--photo { background: var(--moss-soft); border-color: var(--moss); color: var(--moss); }
+.src--provided { background: var(--sand); border-color: var(--ink); color: var(--ink); }
 .src--off { background: var(--ink-6); border-color: var(--ink-16); color: var(--ink-2); }
 .src--demo { background: var(--sand); border-color: var(--brown); color: var(--brown); }
 .src--synthetic { background: var(--paper-sunken); border-color: var(--brown); color: var(--brown); border-style: dotted; }

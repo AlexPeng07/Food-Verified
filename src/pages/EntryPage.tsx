@@ -6,7 +6,7 @@ import { ArchiveCard } from '../components/domain'
 import { Card, Disclaimer, FunctionCard, SourceBadge } from '../components/ui'
 import { ASSETS } from '../lib/assets'
 import { COPY } from '../lib/copy'
-import { demoProducts, glossary, topics } from '../lib/seed'
+import { archiveProducts, glossary, topics } from '../lib/seed'
 
 /**
  * 入口页 `/` —— 两张主卡 + 10 个功能台 + 内容条（15 §3.1）
@@ -26,7 +26,7 @@ export default function EntryPage() {
     return topics[day % topics.length]
   }, [])
 
-  const recent = useMemo(() => demoProducts.slice(0, 3), [])
+  const recent = useMemo(() => archiveProducts.slice(0, 3), [])
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -138,11 +138,11 @@ export default function EntryPage() {
               全部
             </Link>
           </div>
-          {recent.map((p, i) => (
-            <ArchiveCard key={p.id} product={p} no={`A-${1023 + i}`} to={`/products/${p.id}`} claimCount={p.claims.length} />
+          {recent.map((p) => (
+            <ArchiveCard key={p.id} product={p} no={p.no} to={`/products/${p.id}`} claimCount={p.claims.length} />
           ))}
           <p className="tiny">
-            现有档案全部为合成示例 <SourceBadge kind="demo" />，真实包装实拍尚未入库。
+            最新入库为用户提供的商品档案 <SourceBadge kind="provided" />（按图转录、未做检测、待复核）；合成示例 <SourceBadge kind="demo" /> 仍用于演示。
           </p>
         </Card>
       </section>

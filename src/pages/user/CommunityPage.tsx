@@ -6,7 +6,7 @@ import { MascotNote } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Disclaimer, Field, Filters, Notice, PageHead, Section, SourceBadge, type SourceKind } from '../../components/ui'
 import { COPY } from '../../lib/copy'
-import { demoProductById, demoProducts } from '../../lib/seed'
+import { allProductById, allProducts, demoProducts } from '../../lib/seed'
 import { NOTE_TAGS, addNote, getHistory, getProduct, listHistory, listNotes, listProducts, type Note } from '../../lib/models'
 import { storageAvailable } from '../../lib/store'
 
@@ -36,13 +36,15 @@ const EXAMPLE_NOTES: (Note & { example: true })[] = demoProducts.slice(0, 4).map
 
 function sourceOf(productId: string): { kind: SourceKind; label: string } {
   if (getHistory(productId)) return { kind: 'photo', label: '本机核验' }
-  if (demoProductById.get(productId)) return { kind: 'demo', label: '示例商品' }
+  const known = allProductById.get(productId)
+  if (known?.source === 'demo') return { kind: 'demo', label: '示例商品' }
+  if (known?.source === 'provided') return { kind: 'provided', label: '用户提供档案' }
   if (getProduct(productId)) return { kind: 'merchant', label: '商家产品' }
   return { kind: 'crowd', label: '来源不明' }
 }
 
 function resultLink(productId: string): string | undefined {
-  if (getHistory(productId) || demoProductById.get(productId) || getProduct(productId)) return `/result/${productId}`
+  if (getHistory(productId) || allProductById.get(productId) || getProduct(productId)) return `/result/${productId}`
   return undefined
 }
 
@@ -65,7 +67,7 @@ export default function CommunityPage() {
   const productOptions = useMemo(() => {
     const map = new Map<string, string>()
     for (const r of listHistory()) map.set(r.id, r.name)
-    for (const p of demoProducts) if (!map.has(p.id)) map.set(p.id, p.name)
+    for (const p of allProducts) if (!map.has(p.id)) map.set(p.id, p.name)
     for (const p of listProducts()) if (!map.has(p.id)) map.set(p.id, p.name)
     return [...map.entries()]
   }, [tick])
