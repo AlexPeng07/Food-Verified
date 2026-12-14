@@ -43,9 +43,9 @@
   {
    "file": "claims.json",
    "kind": "claims",
-   "summary": "19 条声称规则（含同义语、阈值、双版本判定）",
+   "summary": "19 条声称规则（含同义语、阈值、双版本判定；已按标准原文逐条核对）",
    "source": "GB 28050 / GB 7718",
-   "status": "draft"
+   "status": "verified"
   },
   {
    "file": "additives.json",

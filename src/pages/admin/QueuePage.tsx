@@ -6,7 +6,7 @@ import { Mascot } from '../../components/Mascot'
 import { EmptyState } from '../../components/States'
 import { Card, Disclaimer, Filters, PageHead, Section } from '../../components/ui'
 import { buildQueue, decisionOf, listDecisions, STATUS_LABEL, type ReviewStatus } from '../../lib/review'
-import { archiveProducts, claims, claimsUpdatedAt, demoProducts, labelFixtures } from '../../lib/seed'
+import { activeClaimCount, archiveProducts, claims, claimsUpdatedAt, demoProducts, draftClaimCount, labelFixtures } from '../../lib/seed'
 import { evaluateProduct } from '../../lib/engine'
 
 /**
@@ -31,7 +31,8 @@ export default function QueuePage() {
     flagged: queue.filter((q) => decisionOf(q.id)?.status === 'flagged').length,
   }
 
-  const draftRules = claims.length
+  const activeRules = activeClaimCount
+  const draftRules = draftClaimCount
   const fixtures = labelFixtures.length
 
   const consistency = useMemo(() => {
@@ -54,8 +55,12 @@ export default function QueuePage() {
       <PageHead
         eyebrow="复核台"
         title="待复核队列"
-        lead="离线工具，只在这台设备上工作。当前规则库全部为 draft，只有 active 规则才允许用于对外结论。"
-        right={<span className="ad-badge ad-badge--draft">规则库 draft</span>}
+        lead={`离线工具，只在这台设备上工作。当前规则库 ${claims.length} 条：已核对 ${activeRules} 条、待核验 ${draftRules} 条；对外结论只使用 active 规则。`}
+        right={
+          <span className={`ad-badge ${draftRules === 0 ? 'ad-badge--active' : 'ad-badge--draft'}`}>
+            规则库 active {activeRules}/{claims.length}
+          </span>
+        }
       />
 
       <div className="ad-stats">
@@ -91,7 +96,7 @@ export default function QueuePage() {
             </p>
             <div className="ad-actions">
               <Link className="btn btn--soft btn--sm" to="/admin/rules">
-                看规则库（{draftRules} 条 draft）
+                看规则库（{activeRules} 条 active{draftRules ? ` / ${draftRules} 条 draft` : ''}）
               </Link>
               <Link className="btn btn--ghost btn--sm" to="/admin/standards">
                 看标准库

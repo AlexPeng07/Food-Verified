@@ -5,7 +5,7 @@ import { StateBadge } from '../../components/Icons'
 import { Mascot } from '../../components/Mascot'
 import { Bar, Card, Disclaimer, Notice, PageHead, Section } from '../../components/ui'
 import { evaluateProduct, OUTCOME_WORD } from '../../lib/engine'
-import { archiveProducts, claims, demoProducts, ingredients, standards, labelFixtures, additives } from '../../lib/seed'
+import { activeClaimCount, additives, archiveProducts, claims, demoProducts, draftClaimCount, ingredients, labelFixtures, standards } from '../../lib/seed'
 import { buildQueue, listDecisions } from '../../lib/review'
 import type { Outcome } from '../../lib/types'
 
@@ -58,8 +58,8 @@ export default function QualityPage() {
   }, [])
 
   const queue = buildQueue()
-  const draftRules = claims.length
-  const reviewedRules = 0
+  const draftRules = draftClaimCount
+  const reviewedRules = activeClaimCount
 
   return (
     <div className="stack stack--lg">
@@ -67,7 +67,11 @@ export default function QualityPage() {
         eyebrow="质量看板"
         title="数据口径与一致性"
         lead={`这一页不放行业数字，只放由种子数据现算出来的指标，每项都写清口径与算法。档案共 ${archiveProducts.length + demoProducts.length} 件（用户提供 ${archiveProducts.length} + 示例 ${demoProducts.length}）。`}
-        right={<span className="ad-badge ad-badge--draft">规则 active 0 / {draftRules}</span>}
+        right={
+          <span className={`ad-badge ${draftRules === 0 ? 'ad-badge--active' : 'ad-badge--draft'}`}>
+            规则 active {reviewedRules} / {claims.length}
+          </span>
+        }
       />
 
       <div className="ad-stats">
@@ -180,7 +184,11 @@ export default function QualityPage() {
               <span className="ad-row__k">标准份数</span>
               <span className="ad-row__v">{standards.length}</span>
             </div>
-            <p className="tiny">规则全部 draft，因此对外结论一律附「规则待核验，仅供参考」。</p>
+            <p className="tiny">
+              {draftRules === 0
+                ? `规则库 ${claims.length} 条均已按标准原文核对（active），对外结论附规则版本与核对日期，仅供参考。`
+                : `仍有 ${draftRules} 条 draft 规则，相关结论附「规则待核验，仅供参考」。`}
+            </p>
           </Card>
           <Card className="stack stack--sm">
             <div className="ad-row">

@@ -8,7 +8,7 @@ import { Card, Disclaimer, Notice, Section, Segmented, SourceBadge } from '../co
 import { COPY } from '../lib/copy'
 import { evaluateProduct, basisText, per100Text, netContentOf } from '../lib/engine'
 import { decodePayload } from '../lib/payload'
-import { allProductById } from '../lib/seed'
+import { allProductById, hasDraftRules, RULE_VERSION } from '../lib/seed'
 import { getHistory, listFavorites, toggleFavorite, getProduct, productToData, getBusiness } from '../lib/models'
 import type { ProductData } from '../lib/types'
 
@@ -120,7 +120,13 @@ export default function ResultPage() {
 
       <div className="row" style={{ gap: 8 }}>
         <SourceBadge kind={source.kind} label={source.label} />
-        <span className="tag tag--stone">规则待核验，仅供参考</span>
+        {hasDraftRules ? (
+          <span className="tag tag--stone">规则待核验，仅供参考</span>
+        ) : (
+          <span className="tag tag--stone" title={`规则版本 ${RULE_VERSION} · 已按标准原文逐条核对`}>
+            规则已核对
+          </span>
+        )}
       </div>
       {product.category || product.spec ? (
         <p className="tiny" style={{ marginTop: -4 }}>

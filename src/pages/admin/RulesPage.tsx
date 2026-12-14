@@ -6,7 +6,7 @@ import { EmptyState } from '../../components/States'
 import { ClauseCite } from '../../components/domain'
 import { buildCitation, NUTRIENT_LABEL } from '../../lib/engine'
 import { Card, Disclaimer, Filters, PageHead, SearchBar, Section } from '../../components/ui'
-import { claims, claimsUpdatedAt, standards } from '../../lib/seed'
+import { activeClaimCount, claims, claimsUpdatedAt, draftClaimCount, standards } from '../../lib/seed'
 import type { ClaimRule } from '../../lib/types'
 
 function conditionText(rule: ClaimRule): string {
@@ -17,7 +17,7 @@ function conditionText(rule: ClaimRule): string {
 }
 
 /**
- * 规则库 /admin/rules —— 19 条声称规则，全部 draft
+ * 规则库 /admin/rules —— 19 条声称规则，按标准原文核对状态（active / draft）展示
  */
 export default function RulesPage() {
   const [q, setQ] = useState('')
@@ -36,6 +36,8 @@ export default function RulesPage() {
     [q, nutrient],
   )
 
+  const activeRules = activeClaimCount
+  const draftRules = draftClaimCount
   const withoutCurrent = claims.filter((c) => !c.standards.some((s) => s.code.endsWith('2011')))
   const withoutNext = claims.filter((c) => !c.standards.some((s) => s.code.endsWith('2025')))
 
@@ -43,16 +45,26 @@ export default function RulesPage() {
     <div className="stack stack--lg">
       <PageHead
         eyebrow="规则库"
-        title="19 条声称规则"
-        lead="每条规则写清阈值、基准、附加条件与条款出处。状态全部为 draft：只有 active 规则才允许用于对外结论。"
-        right={<span className="ad-badge ad-badge--draft">draft × {claims.length}</span>}
+        title={`${claims.length} 条声称规则`}
+        lead={
+          draftRules
+            ? `每条规则写清阈值、基准、附加条件与条款出处。当前 ${activeRules} 条已按标准原文核对（active），${draftRules} 条仍待核验（draft）；只有 active 规则才允许用于对外结论。`
+            : `每条规则写清阈值、基准、附加条件与条款出处。${activeRules} 条规则均已逐条对照标准原文核对（active），对外结论附规则版本与核对日期，仅供参考。`
+        }
+        right={
+          <span className={`ad-badge ${draftRules === 0 ? 'ad-badge--active' : 'ad-badge--draft'}`}>
+            active {activeRules} / {claims.length}
+          </span>
+        }
       />
 
       <div className="ad-stats">
         <div className="ad-stat">
           <span className="ad-stat__k">规则总数</span>
           <span className="ad-stat__v">{claims.length}</span>
-          <span className="ad-stat__n">全部 draft</span>
+          <span className="ad-stat__n">
+            {draftRules === 0 ? `全部 active` : `${activeRules} active / ${draftRules} draft`}
+          </span>
         </div>
         <div className="ad-stat ad-stat--ochre">
           <span className="ad-stat__k">缺现行版条款</span>
@@ -77,7 +89,7 @@ export default function RulesPage() {
         <div className="row" style={{ gap: 14 }}>
           <Mascot pose="magnifier" size={84} />
           <p className="muted" style={{ flex: 1 }}>
-            阈值来自 GB 28050 附录 C 与 GB 7718 4.1.4。改规则必须先改标准引用，再改阈值；改完要重跑边界测试，确认 0.49 / 0.50 / 0.51 这类临界值行为没变。
+            阈值来自 GB 28050 附录 C 与 GB 7718 4.1.4 / 4.4.2。改规则必须先改标准引用，再改阈值；改完要重跑边界测试，确认 0.49 / 0.50 / 0.51 这类临界值行为没变。
           </p>
         </div>
       </Card>
@@ -92,6 +104,7 @@ export default function RulesPage() {
           <div className="stack stack--sm">
             {list.map((c) => {
               const isOpen = open === c.id
+              const active = c.status === 'active'
               return (
                 <div key={c.id} className="card" style={{ padding: 0 }}>
                   <button
@@ -103,7 +116,7 @@ export default function RulesPage() {
                     <span className="row row--between">
                       <span className="row" style={{ gap: 8 }}>
                         <span className="ad-code">{c.id}</span>
-                        <span className="ad-badge ad-badge--draft">draft</span>
+                        <span className={`ad-badge ${active ? 'ad-badge--active' : 'ad-badge--draft'}`}>{active ? 'active' : 'draft'}</span>
                       </span>
                       <Icon name={isOpen ? 'chevron-down' : 'chevron-right'} size={18} />
                     </span>
@@ -117,6 +130,12 @@ export default function RulesPage() {
                   </button>
                   {isOpen ? (
                     <div className="stack stack--sm" style={{ padding: '0 16px 16px', borderTop: '1px dashed var(--rule-strong)', paddingTop: 14 }}>
+                      <div className="ad-row">
+                        <span className="ad-row__k">核对状态</span>
+                        <span className="ad-row__v">
+                          {active ? `active · 已按标准原文核对（${c.reviewedAt ?? claimsUpdatedAt}）` : 'draft · 待核验'}
+                        </span>
+                      </div>
                       <div className="ad-row">
                         <span className="ad-row__k">营养素</span>
                         <span className="ad-row__v">{c.nutrient ? NUTRIENT_LABEL[c.nutrient] ?? c.nutrient : '配料 / 工艺'}</span>
@@ -152,9 +171,11 @@ export default function RulesPage() {
                       ) : null}
                       {c.note ? <p className="ad-note">{c.note}</p> : null}
                       <div className="stack stack--sm">
-                        {c.standards.map((s) => (
-                          <ClauseCite key={`${s.code}-${s.clause}`} cite={buildCitation(s.code, s.clause, s.sub)} />
-                        ))}
+                        {c.standards.length ? (
+                          c.standards.map((s) => <ClauseCite key={`${s.code}-${s.clause}`} cite={buildCitation(s.code, s.clause, s.sub)} />)
+                        ) : (
+                          <p className="ad-note">无对应标准条款：确认不属于 GB 28050 含量声称体系，固定输出“证据不足”。</p>
+                        )}
                       </div>
                     </div>
                   ) : null}
@@ -169,14 +190,22 @@ export default function RulesPage() {
         )}
       </Section>
 
-      <Section title="版本与状态说明" sub="为什么全部是 draft">
+      <Section title="版本与状态说明" sub="规则核对状态">
         <Card className="stack stack--sm">
           <p className="muted">
-            阈值与条款已经逐条对照标准原文，但仍需逐条走完复核流程才能改为 active。这一版界面里的所有结论都带「规则待核验，仅供参考」标记。
+            {draftRules === 0
+              ? `${claims.length} 条规则已逐条对照 data/standards/ 原文核对并标为 active（核对日期 ${claimsUpdatedAt}）。其中“非油炸”确认不属于 GB 28050 含量声称体系，固定输出“证据不足”；涉及商品时只比对标签标示值与标准条件，不称为检测结果。`
+              : `当前仍有 ${draftRules} 条 draft 规则待核验，相关结论附「规则待核验，仅供参考」；其余 ${activeRules} 条已按标准原文核对为 active。`}
           </p>
           <div className="ad-row">
             <span className="ad-row__k">标准库版本</span>
             <span className="ad-row__v">{standards.map((s) => s.code).join(' · ')}</span>
+          </div>
+          <div className="ad-row">
+            <span className="ad-row__k">已核对规则</span>
+            <span className="ad-row__v">
+              active {activeRules} / draft {draftRules}
+            </span>
           </div>
           <div className="ad-row">
             <span className="ad-row__k">缺现行版引用的规则</span>

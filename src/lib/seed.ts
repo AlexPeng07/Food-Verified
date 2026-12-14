@@ -308,5 +308,9 @@ export const OFFICIAL_CHANNELS: Record<string, string> = {
   食品安全国家标准数据检索平台: 'https://sppt.cfsa.net.cn:8086/db',
 }
 
-export const RULE_VERSION = 'rules-2026.12.13-draft'
-export const JUDGE_DATE = '2026-12-13'
+export const RULE_VERSION = 'rules-2026.12.14'
+export const JUDGE_DATE = '2026-12-14'
+/** 是否仍有未核对的 draft 规则（当前 19 条均已按标准原文核对为 active） */
+export const hasDraftRules = claims.some((c) => c.status !== 'active')
+export const activeClaimCount = claims.filter((c) => c.status === 'active').length
+export const draftClaimCount = claims.length - activeClaimCount

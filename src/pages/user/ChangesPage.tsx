@@ -9,6 +9,7 @@ import { COPY } from '../../lib/copy'
 import { evaluateProduct, parseIngredients } from '../../lib/engine'
 import { diffProducts, getBusiness, listHistory, listVersions, productToData } from '../../lib/models'
 import { storageAvailable } from '../../lib/store'
+import { hasDraftRules } from '../../lib/seed'
 import type { ProductData } from '../../lib/types'
 
 /**
@@ -379,7 +380,7 @@ export default function ChangesPage() {
                       <span className="tag tag--plain">{OUTCOME_LABEL[impact.toSummary]}</span>
                     </span>
                   </div>
-                  <p className="tiny">规则待核验，仅供参考。结论以各自结果页为准。</p>
+                  <p className="tiny">{hasDraftRules ? '规则待核验，仅供参考。' : '规则已按标准原文核对，仅供参考。'}结论以各自结果页为准。</p>
                 </Card>
 
                 {impact.rows.length ? (

@@ -10,7 +10,7 @@ import { Card, Disclaimer, Notice, Section, SourceBadge, useCopy } from '../../c
 import { dataSourceLine } from '../../lib/copy'
 import { NUTRIENT_LABEL, NUTRIENT_UNIT, extractAddedObject, fmtNum, per100Nutrient, per100Text } from '../../lib/engine'
 import { listVersions, upsertProduct } from '../../lib/models'
-import { claimById } from '../../lib/seed'
+import { claimById, claimsUpdatedAt } from '../../lib/seed'
 import { LEVEL_LABEL, type FixLevel } from '../../lib/selfcheck'
 import { readKV, storageAvailable, uid, writeKV } from '../../lib/store'
 import type { ClaimEvaluation, ClaimRule, ProductData } from '../../lib/types'
@@ -326,9 +326,15 @@ export default function LabelStudioPage() {
                     {ev.next.status !== ev.current.status ? (
                       <span className="tag tag--ochre">新标：{OUTCOME_LABEL[ev.next.status]}</span>
                     ) : null}
-                    <span className="tag tag--stone" title="规则库状态为 draft">
-                      规则待核验，仅供参考
-                    </span>
+                    {rule && rule.status === 'active' ? (
+                      <span className="tag tag--stone" title={`规则已按标准原文核对（${rule.reviewedAt ?? claimsUpdatedAt}）`}>
+                        规则已核对
+                      </span>
+                    ) : (
+                      <span className="tag tag--stone" title="规则库状态为 draft">
+                        规则待核验，仅供参考
+                      </span>
+                    )}
                   </div>
 
                   <div className="tri">

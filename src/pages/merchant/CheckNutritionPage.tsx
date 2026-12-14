@@ -9,7 +9,7 @@ import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Disclaimer, Notice, Section, Segmented, SourceBadge } from '../../components/ui'
 import { dataSourceLine } from '../../lib/copy'
 import { KCAL_TO_KJ, NRV, NUTRIENT_UNIT, basisText, basisType, buildCitation, fmtNum, hasHydrogenatedOil, per100Nutrient, per100Text } from '../../lib/engine'
-import { medians, mediansLicense, mediansNoteText } from '../../lib/seed'
+import { hasDraftRules, medians, mediansLicense, mediansNoteText } from '../../lib/seed'
 import { readKV, storageAvailable, writeKV } from '../../lib/store'
 import { useMerchantProduct } from '../../lib/useMerchantProduct'
 import type { CategoryMedian } from '../../lib/types'
@@ -646,7 +646,7 @@ export default function CheckNutritionPage() {
                 <strong>新标依据（未实施）</strong>
                 <ClauseCite cite={citeNext} />
                 <p className="tiny">
-                  本工具的规则库为 draft，2025 版强制标示项的逐条条款尚未录入；表里的“1+6 版式”只作改版预览，请以官方发布文本为准。
+                  2025 版强制标示项的逐条条款尚未录入；表里的“1+6 版式”只作改版预览，请以官方发布文本为准。
                 </p>
               </div>
             ) : null}
@@ -745,7 +745,7 @@ export default function CheckNutritionPage() {
         <p className="tiny">{dataSourceLine(built.ev.judgeDate, built.ev.ruleVersion, built.ev.dataSource)}</p>
         <p className="tiny">
           <Icon name="info" size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 4 }} />
-          规则待核验，仅供参考。未标示的项一律显示“未标示”，不补 0。
+          {hasDraftRules ? '规则待核验，仅供参考。' : '规则已按标准原文核对，仅供参考。'}未标示的项一律显示“未标示”，不补 0。
         </p>
         <Disclaimer kind="merchant" />
       </Card>

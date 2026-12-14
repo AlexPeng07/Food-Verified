@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-13",
+ "updatedAt": "2026-12-14",
  "claims": [
   {
    "id": "sugar.free",
@@ -37,7 +37,9 @@
     "negative": "糖 4.2 g/100 mL 标“无糖”"
    },
    "missingDataOutcome": "insufficient_evidence",
-   "note": ""
+   "note": "",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   },
   {
    "id": "sugar.low",
@@ -71,7 +73,9 @@
     "negative": "糖 6 g/100 g 标“低糖”"
    },
    "missingDataOutcome": "insufficient_evidence",
-   "note": ""
+   "note": "",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   },
   {
    "id": "sodium.free",
@@ -109,7 +113,9 @@
     "negative": "钠 80 mg/100 g 标“无钠”"
    },
    "missingDataOutcome": "insufficient_evidence",
-   "note": ""
+   "note": "",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   },
   {
    "id": "sodium.verylow",
@@ -143,7 +149,9 @@
     "negative": "钠 60 mg/100 g 标“极低钠”"
    },
    "missingDataOutcome": "insufficient_evidence",
-   "note": ""
+   "note": "",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   },
   {
    "id": "sodium.low",
@@ -178,7 +186,9 @@
     "negative": "钠 150 mg/100 g 标“低钠”"
    },
    "missingDataOutcome": "insufficient_evidence",
-   "note": ""
+   "note": "",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   },
   {
    "id": "fat.free",
@@ -214,7 +224,9 @@
     "negative": "脂肪 2 g/100 g 标“0脂肪”"
    },
    "missingDataOutcome": "insufficient_evidence",
-   "note": ""
+   "note": "",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   },
   {
    "id": "fat.low",
@@ -251,7 +263,9 @@
     "negative": "固体脂肪 5 g/100 g 标“低脂”"
    },
    "missingDataOutcome": "insufficient_evidence",
-   "note": ""
+   "note": "",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   },
   {
    "id": "fat.nonfat",
@@ -286,7 +300,9 @@
     "negative": "非乳品标“脱脂”"
    },
    "missingDataOutcome": "insufficient_evidence",
-   "note": ""
+   "note": "",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   },
   {
    "id": "satfat.free",
@@ -323,7 +339,9 @@
     "negative": "饱和脂肪 0.5 g/100 g 标“无饱和脂肪”"
    },
    "missingDataOutcome": "insufficient_evidence",
-   "note": ""
+   "note": "",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   },
   {
    "id": "satfat.low",
@@ -358,7 +376,9 @@
     "negative": "固体饱和脂肪 2 g/100 g 标“低饱和脂肪”"
    },
    "missingDataOutcome": "insufficient_evidence",
-   "note": ""
+   "note": "",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   },
   {
    "id": "transfat.free",
@@ -393,7 +413,9 @@
     "negative": "反式脂肪 0.5 g/100 g 标“0反式”"
    },
    "missingDataOutcome": "insufficient_evidence",
-   "note": ""
+   "note": "",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   },
   {
    "id": "cholesterol.free",
@@ -429,7 +451,9 @@
     "negative": "胆固醇 10 mg/100 g 标“无胆固醇”"
    },
    "missingDataOutcome": "insufficient_evidence",
-   "note": ""
+   "note": "",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   },
   {
    "id": "cholesterol.low",
@@ -464,7 +488,9 @@
     "negative": "固体胆固醇 30 mg/100 g 标“低胆固醇”"
    },
    "missingDataOutcome": "insufficient_evidence",
-   "note": ""
+   "note": "",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   },
   {
    "id": "protein.high",
@@ -501,7 +527,9 @@
     "negative": "乳饮料蛋白 4.5 g/100 mL 标“高蛋白”"
    },
    "missingDataOutcome": "insufficient_evidence",
-   "note": ""
+   "note": "",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   },
   {
    "id": "fiber.high",
@@ -538,7 +566,9 @@
     "negative": "固体纤维 4 g/100 g 标“高纤维”"
    },
    "missingDataOutcome": "insufficient_evidence",
-   "note": ""
+   "note": "",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   },
   {
    "id": "energy.free",
@@ -576,7 +606,9 @@
     "negative": "能量 80 kJ/100 mL 标“0卡”"
    },
    "missingDataOutcome": "insufficient_evidence",
-   "note": ""
+   "note": "",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   },
   {
    "id": "sucrose.free",
@@ -627,7 +659,9 @@
     "negative": "标“0蔗糖”但配料含白砂糖且未标含量"
    },
    "missingDataOutcome": "insufficient_evidence",
-   "note": "不能仅凭果葡糖浆判定违反“0蔗糖”"
+   "note": "不能仅凭果葡糖浆判定违反“0蔗糖”",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   },
   {
    "id": "no_added",
@@ -670,7 +704,9 @@
     "negative": "包装标“0添加蔗糖”，配料含白砂糖"
    },
    "missingDataOutcome": "not_applicable",
-   "note": "这是措辞问题，不是数值问题"
+   "note": "这是措辞问题，不是数值问题",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   },
   {
    "id": "nonfried",
@@ -697,7 +733,9 @@
     "negative": "无法从标签判断工艺"
    },
    "missingDataOutcome": "insufficient_evidence",
-   "note": "固定输出证据不足"
+   "note": "固定输出证据不足",
+   "status": "active",
+   "reviewedAt": "2026-12-14"
   }
  ],
  "outcomes": {

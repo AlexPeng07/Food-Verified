@@ -7,7 +7,7 @@ import { EmptyState, SkeletonCard } from '../../components/States'
 import { ClauseCite } from '../../components/domain'
 import { Card, Disclaimer, Filters, Notice, PageHead, SearchBar, Section, SourceBadge, useCopy } from '../../components/ui'
 import { RULE_STATUS_NOTE, buildCitation, dedupeCitations, normalizeClaimText } from '../../lib/engine'
-import { claims, claimsUpdatedAt, myths } from '../../lib/seed'
+import { claims, claimsUpdatedAt, hasDraftRules, myths } from '../../lib/seed'
 import type { ClaimRule } from '../../lib/types'
 
 const QUICK = ['无糖', '低糖', '低钠', '0 蔗糖', '高蛋白', '非油炸']
@@ -156,7 +156,10 @@ export default function ClaimsPage() {
           </div>
         </div>
 
-        <Notice tone="sand">规则待核验，仅供参考。{RULE_STATUS_NOTE}</Notice>
+        <Notice tone="sand">
+          {hasDraftRules ? '规则待核验，仅供参考。' : '规则已按标准原文核对，仅供参考。'}
+          {RULE_STATUS_NOTE}
+        </Notice>
       </Card>
 
       <Section title="按类别看" sub={`共 ${list.length} 条${cat === '全部' && !applied.trim() ? '' : '（已筛选）'}`}>
@@ -177,7 +180,10 @@ export default function ClaimsPage() {
                 <article key={rule.id} className="card u1-rule">
                   <div className="row row--between">
                     <h3 className="card__title">{rule.label}</h3>
-                    <span className="tag tag--stone num">{rule.id}</span>
+                    <span className="row" style={{ gap: 6 }}>
+                      <span className="tag tag--plain">{rule.status === 'active' ? '已核对' : '待核验'}</span>
+                      <span className="tag tag--stone num">{rule.id}</span>
+                    </span>
                   </div>
 
                   <div className="u1-chiprow">

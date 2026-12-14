@@ -4,10 +4,15 @@ import { Mascot, type MascotPose } from '../components/Mascot'
 import { Card, Disclaimer, Section } from '../components/ui'
 import { COPY } from '../lib/copy'
 import {
+  archiveProducts,
+  claims,
+  claimsUpdatedAt,
+  demoProducts,
   foodReferenceLicense,
   foodReferenceSource,
   giSource,
   growthBmiSource,
+  hasDraftRules,
   mediansLicense,
   mediansNoteText,
   purineSource,
@@ -176,10 +181,16 @@ export default function AboutPage() {
       <Section title="演示版限制与反馈" sub="哪里能用，哪里还只是演示">
         <Card className="stack stack--sm">
           <ul className="stack stack--sm" style={{ margin: 0, paddingLeft: 18 }}>
-            <li>拍照识别是可选加速器：配置识别服务后，在“确认标签信息”页点“识别并填入”可把照片转录成字段草稿（照片只用于本次转录，不保存）；未配置或识别失败时照样手动录入。答疑只做本机知识库检索，不做大模型自由回答。</li>
-            <li>规则库当前为 draft，所有结论仅供参考，不构成合规认证或法律意见。</li>
+            <li>拍照识别是可选加速器：配置识别服务后，在“确认标签信息”页点“识别并填入”可把照片转录成字段草稿（照片只用于本次转录，不保存）；未配置或识别失败时照样手动录入。答疑在配置后由 DeepSeek 只依据本机知识库来源作答并校验引用；未配置或服务不可用时自动降级为本机检索。</li>
+            <li>
+              {hasDraftRules
+                ? '规则库仍有待核验的 draft 规则，相关结论仅供参考，不构成合规认证或法律意见。'
+                : `规则库共 ${claims.length} 条，已按标准原文逐条核对（核对日期 ${claimsUpdatedAt}）；所有结论仅供参考，不构成合规认证或法律意见。`}
+            </li>
             <li>没有服务端账号：草稿、历史、产品与版本只保存在这台设备的浏览器里。</li>
-            <li>真实包装实拍尚未入库，档案库中的商品与标签图均为合成示例。</li>
+            <li>
+              档案库包含 {archiveProducts.length} 组用户提供的商品图与标签图（按图转录、未检测、待复核）和 {demoProducts.length} 组合成示例；用户提供材料不是平台实拍。
+            </li>
           </ul>
           <div className="btn-row">
             <Link className="btn btn--soft btn--sm" to="/contribute">
@@ -196,7 +207,9 @@ export default function AboutPage() {
         <Disclaimer kind="user" />
         <Disclaimer kind="merchant" />
         <Disclaimer kind="public" />
-        <p className="tiny">食安有据 · Food-Verified · 演示版。规则库状态为 draft，结论仅供参考。</p>
+        <p className="tiny">
+          食安有据 · Food-Verified · 演示版。{hasDraftRules ? '规则库仍有待核验规则，结论仅供参考。' : `规则库已按标准原文逐条核对（${claimsUpdatedAt}），结论仅供参考。`}
+        </p>
       </Card>
     </div>
   )

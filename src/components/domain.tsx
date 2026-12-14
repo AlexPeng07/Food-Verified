@@ -5,6 +5,7 @@ import { SourceBadge, type SourceKind } from './ui'
 import { NUTRIENT_UNIT, per100Nutrient, per100Text, basisText, fmtNum, rawNutrient, netContentOf } from '../lib/engine'
 import type { AllergenHit, Citation, ClaimEvaluation, IngredientNode, LayerResult, ProductData, ProductEvaluation } from '../lib/types'
 import { RULE_STATUS_NOTE } from '../lib/engine'
+import { claimById, claimsUpdatedAt, RULE_VERSION } from '../lib/seed'
 
 /* ============ 条款引注 ============ */
 
@@ -79,6 +80,7 @@ export function VerdictBar({
   const [open, setOpen] = useState(defaultOpen)
   const status = ev.current.status
   const cls = OUTCOME_CLASS[status]
+  const ruleStatus = ev.ruleId ? claimById.get(ev.ruleId)?.status : undefined
 
   return (
     <article className={`verdict verdict--${cls}`}>
@@ -105,9 +107,15 @@ export function VerdictBar({
             <button type="button" className="link-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
               {open ? '收起依据' : '这条判断的依据'}
             </button>
-            <span className="tag tag--stone" title={RULE_STATUS_NOTE}>
-              规则待核验，仅供参考
-            </span>
+            {ruleStatus === 'active' ? (
+              <span className="tag tag--stone" title={`规则版本 ${RULE_VERSION} · 已按标准原文核对（${claimsUpdatedAt}）`}>
+                规则已核对
+              </span>
+            ) : (
+              <span className="tag tag--stone" title={RULE_STATUS_NOTE}>
+                规则待核验，仅供参考
+              </span>
+            )}
             {showNext && ev.next.status !== ev.current.status ? (
               <span className="tag tag--ochre">新标结论不同</span>
             ) : null}

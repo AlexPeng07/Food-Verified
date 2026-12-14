@@ -2,7 +2,7 @@
  * 规则引擎 —— 纯函数、无 IO、只在浏览器里跑一份。
  * 判定全部由确定性规则完成：归一化 → 声称绑定 → 逐条判定 → 交叉检查 → 四态输出。
  * 依据：docs/product/07-data-model-and-rules.md、docs/research/13-data-sources-verified.md §8。
- * 规则库状态为 draft（claims.json），界面必须标注“规则待核验，仅供参考”。
+ * 规则库状态见 claims.json 的 status：active 表示已逐条对照标准原文核对；仍有 draft 时界面标注“规则待核验，仅供参考”。
  */
 import {
   additives,
@@ -1015,4 +1015,6 @@ export function hasHydrogenatedOil(product: ProductData): string | null {
   return hasAny(product.ingredientsText || '', HYDROGENATED_TERMS)
 }
 
-export const RULE_STATUS_NOTE = `规则库状态：draft（阈值已与标准原文逐条核对，核对日期 ${claimsUpdatedAt}）。结论仅供参考。`
+export const RULE_STATUS_NOTE = claims.some((c) => c.status !== 'active')
+  ? `规则库状态：draft（部分规则待核验，核对日期 ${claimsUpdatedAt}）。结论仅供参考。`
+  : `规则库共 ${claims.length} 条，均已逐条对照标准原文核对（核对日期 ${claimsUpdatedAt}）。结论仅供参考，不构成检测或认证。`
