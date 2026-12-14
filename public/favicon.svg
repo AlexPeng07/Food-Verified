@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="食安有据">
+  <rect width="48" height="48" rx="10" fill="#F7F3EA"/>
+  <path d="M11 15C11 13.3 12.3 12 14 12H28L37 21V37C37 38.7 35.7 40 34 40H14C12.3 40 11 38.7 11 37Z" fill="#FFFDF8" stroke="#1F2420" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M28 12V18C28 19.7 29.3 21 31 21H37Z" fill="#EFE5D3" stroke="#1F2420" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M24 12C23 8 20 5 16 4C16.5 8 19.5 11 24 12Z" fill="#7A9A63" stroke="#1F2420" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M24 12C25 8 28 5 32 4C31.5 8 28.5 11 24 12Z" fill="#7A9A63" stroke="#1F2420" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M17 27L22 32L31 22" fill="none" stroke="#4F6B4A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

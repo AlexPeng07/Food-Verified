@@ -1,0 +1,362 @@
+{
+ "updatedAt": "2026-12-13",
+ "standard": "GB 7718—2025 4.12.1",
+ "classes": [
+  {
+   "id": "gluten",
+   "bit": 0,
+   "name": "含有麸质的谷物及其制品",
+   "clause": "a",
+   "examples": [
+    "小麦",
+    "黑麦",
+    "大麦",
+    "燕麦",
+    "斯佩耳特小麦"
+   ],
+   "hidden": [
+    {
+     "term": "小麦粉",
+     "confidence": "high"
+    },
+    {
+     "term": "面粉",
+     "confidence": "high"
+    },
+    {
+     "term": "全麦粉",
+     "confidence": "high"
+    },
+    {
+     "term": "麸皮",
+     "confidence": "high"
+    },
+    {
+     "term": "谷朊粉",
+     "confidence": "high"
+    },
+    {
+     "term": "面筋",
+     "confidence": "high"
+    },
+    {
+     "term": "麦芽",
+     "confidence": "high"
+    },
+    {
+     "term": "麦芽糊精",
+     "confidence": "check",
+     "note": "小麦来源时可能残留麸质，需核对"
+    },
+    {
+     "term": "小麦淀粉",
+     "confidence": "check",
+     "note": "精制程度决定蛋白残留"
+    },
+    {
+     "term": "酱油",
+     "confidence": "check",
+     "note": "常含小麦，需核对配料"
+    },
+    {
+     "term": "啤酒",
+     "confidence": "high"
+    },
+    {
+     "term": "燕麦",
+     "confidence": "check",
+     "note": "纯燕麦不含麸质，但常交叉污染"
+    }
+   ]
+  },
+  {
+   "id": "crustacean",
+   "bit": 1,
+   "name": "甲壳纲类动物及其制品",
+   "clause": "b",
+   "examples": [
+    "虾",
+    "蟹",
+    "龙虾",
+    "小龙虾"
+   ],
+   "hidden": [
+    {
+     "term": "虾皮",
+     "confidence": "high"
+    },
+    {
+     "term": "虾酱",
+     "confidence": "high"
+    },
+    {
+     "term": "虾仁",
+     "confidence": "high"
+    },
+    {
+     "term": "蟹肉",
+     "confidence": "high"
+    },
+    {
+     "term": "蟹黄",
+     "confidence": "high"
+    },
+    {
+     "term": "虾味调味料",
+     "confidence": "check"
+    }
+   ]
+  },
+  {
+   "id": "fish",
+   "bit": 2,
+   "name": "鱼类及其制品",
+   "clause": "c",
+   "examples": [
+    "鱼",
+    "鱼糜",
+    "鱼露"
+   ],
+   "hidden": [
+    {
+     "term": "鱼粉",
+     "confidence": "high"
+    },
+    {
+     "term": "鳀鱼",
+     "confidence": "high"
+    },
+    {
+     "term": "鲣鱼",
+     "confidence": "high"
+    },
+    {
+     "term": "沙丁鱼",
+     "confidence": "high"
+    },
+    {
+     "term": "鱼明胶",
+     "confidence": "check",
+     "note": "明胶可能为鱼源或畜源"
+    }
+   ]
+  },
+  {
+   "id": "egg",
+   "bit": 3,
+   "name": "蛋类及其制品",
+   "clause": "d",
+   "examples": [
+    "鸡蛋",
+    "蛋清",
+    "蛋黄"
+   ],
+   "hidden": [
+    {
+     "term": "蛋粉",
+     "confidence": "high"
+    },
+    {
+     "term": "蛋白粉",
+     "confidence": "check",
+     "note": "可能指乳清蛋白或蛋清蛋白"
+    },
+    {
+     "term": "卵清蛋白",
+     "confidence": "high"
+    },
+    {
+     "term": "溶菌酶",
+     "confidence": "high",
+     "note": "常为蛋清来源"
+    },
+    {
+     "term": "蛋黄酱",
+     "confidence": "high"
+    },
+    {
+     "term": "蛋液",
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "id": "peanut",
+   "bit": 4,
+   "name": "花生及其制品",
+   "clause": "e",
+   "examples": [
+    "花生",
+    "花生酱"
+   ],
+   "hidden": [
+    {
+     "term": "花生碎",
+     "confidence": "high"
+    },
+    {
+     "term": "花生蛋白",
+     "confidence": "high"
+    },
+    {
+     "term": "花生油",
+     "confidence": "check",
+     "note": "精炼油蛋白残留极低，但标准未豁免"
+    }
+   ]
+  },
+  {
+   "id": "soy",
+   "bit": 5,
+   "name": "大豆及其制品",
+   "clause": "f",
+   "examples": [
+    "大豆",
+    "黄豆",
+    "豆浆",
+    "豆腐",
+    "酱油"
+   ],
+   "hidden": [
+    {
+     "term": "豆豉",
+     "confidence": "high"
+    },
+    {
+     "term": "味噌",
+     "confidence": "high"
+    },
+    {
+     "term": "大豆蛋白",
+     "confidence": "high"
+    },
+    {
+     "term": "大豆磷脂",
+     "confidence": "high"
+    },
+    {
+     "term": "卵磷脂",
+     "confidence": "check",
+     "note": "常见大豆来源，需核对"
+    },
+    {
+     "term": "大豆油",
+     "confidence": "check",
+     "note": "精炼油蛋白残留极低，但标准未豁免"
+    },
+    {
+     "term": "水解植物蛋白",
+     "confidence": "check",
+     "note": "可能为大豆或小麦来源"
+    },
+    {
+     "term": "豆粉",
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "id": "milk",
+   "bit": 6,
+   "name": "乳及乳制品（包括乳糖）",
+   "clause": "g",
+   "examples": [
+    "牛奶",
+    "乳粉",
+    "乳清粉",
+    "乳糖"
+   ],
+   "hidden": [
+    {
+     "term": "奶粉",
+     "confidence": "high"
+    },
+    {
+     "term": "乳清蛋白",
+     "confidence": "high"
+    },
+    {
+     "term": "酪蛋白",
+     "confidence": "high"
+    },
+    {
+     "term": "酪蛋白酸钠",
+     "confidence": "high"
+    },
+    {
+     "term": "奶油",
+     "confidence": "high"
+    },
+    {
+     "term": "黄油",
+     "confidence": "high"
+    },
+    {
+     "term": "稀奶油",
+     "confidence": "high"
+    },
+    {
+     "term": "炼乳",
+     "confidence": "high"
+    },
+    {
+     "term": "干酪",
+     "confidence": "high"
+    },
+    {
+     "term": "乳酪",
+     "confidence": "high"
+    },
+    {
+     "term": "酸奶",
+     "confidence": "high"
+    },
+    {
+     "term": "乳矿物盐",
+     "confidence": "high"
+    }
+   ]
+  },
+  {
+   "id": "nut",
+   "bit": 7,
+   "name": "坚果及其果仁类制品",
+   "clause": "h",
+   "examples": [
+    "杏仁",
+    "核桃",
+    "腰果",
+    "榛子",
+    "开心果"
+   ],
+   "hidden": [
+    {
+     "term": "巴旦木",
+     "confidence": "high"
+    },
+    {
+     "term": "夏威夷果",
+     "confidence": "high"
+    },
+    {
+     "term": "碧根果",
+     "confidence": "high"
+    },
+    {
+     "term": "松子",
+     "confidence": "high"
+    },
+    {
+     "term": "坚果碎",
+     "confidence": "high"
+    },
+    {
+     "term": "栗子",
+     "confidence": "check",
+     "note": "植物学归类与致敏名单口径不同，需核对"
+    }
+   ]
+  }
+ ],
+ "note": "confidence=check 表示需核对来源，不直接判定；bit 位从 0 开始，与二维码载荷 a 字段一致。"
+}

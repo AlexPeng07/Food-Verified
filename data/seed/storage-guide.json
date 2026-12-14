@@ -1,0 +1,167 @@
+{
+ "updatedAt": "2026-12-13",
+ "count": 20,
+ "items": [
+  {
+   "category": "谷物与米面",
+   "room": "阴凉干燥、密封",
+   "fridge": "冷藏可延长",
+   "freezer": "不建议冷冻",
+   "afterOpen": "开封后 1–3 个月",
+   "tips": "防潮防虫，远离热源"
+  },
+  {
+   "category": "面包糕点",
+   "room": "常温 1–2 天",
+   "fridge": "冷藏口感变差",
+   "freezer": "冷冻 1–3 个月",
+   "afterOpen": "按包装标示",
+   "tips": "含奶油/肉的糕点更快变质"
+  },
+  {
+   "category": "常温牛奶",
+   "room": "未开封按标示",
+   "fridge": "开封后冷藏",
+   "freezer": "不建议冷冻",
+   "afterOpen": "开封后 24 小时内",
+   "tips": "超高温灭菌不等于永久保存"
+  },
+  {
+   "category": "巴氏鲜奶",
+   "room": "必须冷藏",
+   "fridge": "2–6 ℃",
+   "freezer": "不建议冷冻",
+   "afterOpen": "开封后 24 小时内",
+   "tips": "离开冷链时间越短越好"
+  },
+  {
+   "category": "酸奶",
+   "room": "冷藏",
+   "fridge": "2–6 ℃",
+   "freezer": "不建议冷冻",
+   "afterOpen": "开封后 24 小时内",
+   "tips": "胀包、异味不要喝"
+  },
+  {
+   "category": "生鲜肉",
+   "room": "冷藏 1–2 天",
+   "fridge": "0–4 ℃",
+   "freezer": "冷冻 1–3 个月",
+   "afterOpen": "当天吃完",
+   "tips": "生熟分开，避免交叉污染"
+  },
+  {
+   "category": "熟食卤味",
+   "room": "冷藏",
+   "fridge": "0–4 ℃",
+   "freezer": "不建议冷冻",
+   "afterOpen": "24 小时内",
+   "tips": "购买后尽快食用"
+  },
+  {
+   "category": "鸡蛋",
+   "room": "冷藏",
+   "fridge": "4 ℃ 左右",
+   "freezer": "不建议冷冻",
+   "afterOpen": "3–5 周",
+   "tips": "大头朝上，不要清洗后久放"
+  },
+  {
+   "category": "叶菜",
+   "room": "冷藏",
+   "fridge": "0–4 ℃",
+   "freezer": "不建议冷冻",
+   "afterOpen": "2–3 天",
+   "tips": "擦干水分，装袋留孔"
+  },
+  {
+   "category": "根茎蔬菜",
+   "room": "阴凉通风",
+   "fridge": "冷藏可延长",
+   "freezer": "不建议冷冻",
+   "afterOpen": "1–2 周",
+   "tips": "土豆避光，发芽不要吃"
+  },
+  {
+   "category": "水果",
+   "room": "按品类",
+   "fridge": "多数冷藏",
+   "freezer": "部分可冷冻",
+   "afterOpen": "3–7 天",
+   "tips": "切开后冷藏并尽快吃完"
+  },
+  {
+   "category": "速冻食品",
+   "room": "冷冻",
+   "fridge": "-18 ℃ 以下",
+   "freezer": "-18 ℃ 以下",
+   "afterOpen": "按包装标示",
+   "tips": "解冻后不要二次冷冻"
+  },
+  {
+   "category": "食用油",
+   "room": "阴凉避光",
+   "fridge": "不需要",
+   "freezer": "不建议冷冻",
+   "afterOpen": "开封后 2–3 个月",
+   "tips": "远离灶台，避光密封"
+  },
+  {
+   "category": "坚果",
+   "room": "阴凉干燥",
+   "fridge": "冷藏防哈喇",
+   "freezer": "冷冻可延长",
+   "afterOpen": "开封后 1 个月",
+   "tips": "有哈喇味不要吃"
+  },
+  {
+   "category": "酱料调味品",
+   "room": "按标示",
+   "fridge": "开封后冷藏",
+   "freezer": "不建议冷冻",
+   "afterOpen": "1–3 个月",
+   "tips": "用干净勺子，避免进水"
+  },
+  {
+   "category": "蜂蜜",
+   "room": "常温阴凉",
+   "fridge": "不需要",
+   "freezer": "不建议冷冻",
+   "afterOpen": "按标示",
+   "tips": "结晶是正常现象"
+  },
+  {
+   "category": "茶叶咖啡",
+   "room": "密封避光",
+   "fridge": "冷藏防潮",
+   "freezer": "不建议冷冻",
+   "afterOpen": "1–3 个月",
+   "tips": "远离异味"
+  },
+  {
+   "category": "婴幼儿配方粉",
+   "room": "阴凉干燥",
+   "fridge": "不需要",
+   "freezer": "不建议冷冻",
+   "afterOpen": "开封后 1 个月内",
+   "tips": "严格按冲调说明"
+  },
+  {
+   "category": "罐头",
+   "room": "常温",
+   "fridge": "开封后冷藏",
+   "freezer": "不建议冷冻",
+   "afterOpen": "开封后 24–48 小时",
+   "tips": "胀罐、漏气不要吃"
+  },
+  {
+   "category": "冷冻饮品",
+   "room": "冷冻",
+   "fridge": "-18 ℃ 以下",
+   "freezer": "-18 ℃ 以下",
+   "afterOpen": "按标示",
+   "tips": "融化后不要复冻"
+  }
+ ],
+ "note": "通用储存参考，具体以包装标示为准"
+}

@@ -1,0 +1,110 @@
+/* 设计令牌 —— 严格取自 docs/product/15-frontend-brief.md §8.1 与 06-ui-direction.md §3
+   全站只用这六个颜色；墨色可按 6% / 10% / 16% 做描边与分隔，不引入第七种主色。 */
+
+:root {
+  /* 六色 */
+  --paper: #F7F3EA;        /* 奶油纸：页面底、卡片、小据身体 */
+  --moss: #4F6B4A;         /* 苔绿：主行动、“符合”、蝴蝶结 */
+  --sprout: #7A9A63;       /* 嫩芽绿：辅助标签、嫩芽、进度 */
+  --ochre: #A65A3A;        /* 赭石：“不满足”、提醒、腮红 */
+  --brown: #7A5230;        /* 深棕：小挎包、木质感、票根 */
+  --ink: #1F2420;          /* 墨：正文、描边、图标 */
+
+  /* 纸的明度层级（同一色相，不新增色相） */
+  --paper-raised: #FFFDF8;
+  --paper-sunken: #F2EBDD;
+  --paper-deep: #EBE2D0;
+
+  /* 墨的层级 */
+  --ink-2: #57534A;
+  --ink-3: #8A8377;
+  --rule: #E3DACB;
+  --rule-strong: #CFC3AF;
+  --ink-6: rgba(31, 36, 32, 0.06);
+  --ink-10: rgba(31, 36, 32, 0.10);
+  --ink-16: rgba(31, 36, 32, 0.16);
+
+  /* 语义浅混（06 §3.2，结论条底色用） */
+  --moss-soft: #E7EDE4;
+  --ochre-soft: #F6E8DF;
+  --stone: #7C7468;
+  --stone-soft: #EFEAE0;
+  --sand: #EFE3CB;
+  --ochre-light: #F3DFD0;  /* “需核对其他条件”的浅赭 */
+
+  /* 字体（不依赖网络字体） */
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  --font-sans: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, Menlo, monospace;
+
+  /* 字号 */
+  --fs-display: 32px;
+  --fs-h1: 26px;
+  --fs-h2: 20px;
+  --fs-h3: 17px;
+  --fs-body: 16px;
+  --fs-sm: 14px;
+  --fs-xs: 12px;
+
+  /* 间距 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  /* 圆角（15 §8.2：卡片 16、大卡 24、按钮胶囊、输入框 12） */
+  --r-card: 16px;
+  --r-big: 24px;
+  --r-input: 12px;
+  --r-pill: 999px;
+  --r-tag: 6px;
+
+  /* 描边与阴影 */
+  --stroke-1: 1px;
+  --stroke-2: 2px;
+  --shadow-card: 0 2px 8px rgba(31, 36, 32, 0.06);
+  --shadow-float: 0 6px 18px rgba(31, 36, 32, 0.10);
+  --ring-sticker: 0 0 0 3px var(--paper-raised);
+
+  /* 动效 */
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 240ms;
+
+  /* 布局 */
+  --max-user: 1200px;
+  --max-read: 680px;
+  --nav-w: 280px;
+  --tabbar-h: 64px;
+}
+
+/* 大字模式：公示页与全局可切换 */
+:root[data-large-text='true'] {
+  --fs-body: 19px;
+  --fs-sm: 16px;
+  --fs-xs: 14px;
+  --fs-h3: 19px;
+  --fs-h2: 22px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --fs-display: 44px;
+    --fs-h1: 32px;
+    --fs-h2: 24px;
+    --fs-h3: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+}

@@ -1,0 +1,345 @@
+{
+ "updatedAt": "2026-12-13",
+ "standards": [
+  {
+   "code": "GB 28050—2011",
+   "name": "食品安全国家标准 预包装食品营养标签通则",
+   "status": "current",
+   "published": "2011-10-12",
+   "effective": "2013-01-01",
+   "localFile": "data/standards/GB28050-2011.pdf",
+   "source": "国家卫生健康委"
+  },
+  {
+   "code": "GB 28050—2025",
+   "name": "食品安全国家标准 预包装食品营养标签通则（新版）",
+   "status": "published_not_effective",
+   "published": "2025-03-16",
+   "effective": "2027-03-16",
+   "localFile": "data/standards/GB28050-2025.pdf",
+   "source": "国家卫生健康委"
+  },
+  {
+   "code": "GB 7718—2011",
+   "name": "食品安全国家标准 预包装食品标签通则",
+   "status": "current",
+   "published": "2011-04-20",
+   "effective": "2012-04-20",
+   "localFile": "data/standards/GB7718-2011.pdf",
+   "source": "国家卫生健康委"
+  },
+  {
+   "code": "GB 7718—2025",
+   "name": "食品安全国家标准 预包装食品标签通则（新版）",
+   "status": "published_not_effective",
+   "published": "2025-03-16",
+   "effective": "2027-03-16",
+   "localFile": "data/standards/GB7718-2025.pdf",
+   "source": "国家卫生健康委"
+  },
+  {
+   "code": "GB 2760—2024",
+   "name": "食品安全国家标准 食品添加剂使用标准",
+   "status": "current",
+   "published": "2024-02-08",
+   "effective": "2025-02-08",
+   "localFile": "data/standards/GB2760-2024.pdf",
+   "source": "国家卫生健康委"
+  },
+  {
+   "code": "GB 2762—2025",
+   "name": "食品安全国家标准 食品中污染物限量",
+   "status": "current",
+   "published": "2025-09-02",
+   "effective": "2026-09-02",
+   "localFile": "data/standards/GB2762-2025.pdf",
+   "source": "国家卫生健康委"
+  },
+  {
+   "code": "GB 14880—2012",
+   "name": "食品安全国家标准 食品营养强化剂使用标准",
+   "status": "current",
+   "published": "2012-03-15",
+   "effective": "2013-01-01",
+   "localFile": null,
+   "source": "国家卫生健康委"
+  },
+  {
+   "code": "食品标识监督管理办法",
+   "name": "国家市场监督管理总局令第 100 号",
+   "status": "published_not_effective",
+   "published": "2025-03-14",
+   "effective": "2027-03-16",
+   "localFile": "data/standards/food-labeling-measures-2025.pdf",
+   "source": "国家市场监督管理总局"
+  },
+  {
+   "code": "数字标签公告 2025 年第 5 号",
+   "name": "关于实施预包装食品数字标签有关事项的公告",
+   "status": "current",
+   "published": "2025",
+   "effective": "2025",
+   "localFile": null,
+   "source": "国家卫生健康委、国家市场监督管理总局"
+  }
+ ],
+ "clauses": [
+  {
+   "id": "GB7718-2011-4.1.3.1.2",
+   "standard": "GB 7718—2011",
+   "clause": "4.1.3.1.2",
+   "effectiveFrom": "2012-04-20",
+   "text": "各种配料应按制造或加工食品时加入量的递减顺序一一排列；加入量不超过2%的配料可以不按递减顺序排列。",
+   "topics": [
+    "ingredient_order"
+   ]
+  },
+  {
+   "id": "GB7718-2011-4.1.4.1",
+   "standard": "GB 7718—2011",
+   "clause": "4.1.4.1",
+   "effectiveFrom": "2012-04-20",
+   "text": "如果在食品标签或食品说明书上特别强调添加了或含有一种或多种有价值、有特性的配料或成分，应标示所强调配料或成分的添加量或在成品中的含量。",
+   "topics": [
+    "quantitative"
+   ]
+  },
+  {
+   "id": "GB7718-2011-4.1.4.2",
+   "standard": "GB 7718—2011",
+   "clause": "4.1.4.2",
+   "effectiveFrom": "2012-04-20",
+   "text": "如果在食品的标签上特别强调一种或多种配料或成分的含量较低或无时，应标示所强调配料或成分在成品中的含量。",
+   "topics": [
+    "quantitative",
+    "sucrose"
+   ]
+  },
+  {
+   "id": "GB7718-2025-4.1",
+   "standard": "GB 7718—2025",
+   "clause": "4.1",
+   "effectiveFrom": "2027-03-16",
+   "text": "在国内生产、加工、销售的预包装食品标签标示内容应包括食品名称、配料表、营养标签、净含量和规格、生产者或经营者名称地址联系方式、生产日期和保质期到期日、贮存条件、食品生产许可证编号、产品标准代号、致敏物质提示等。",
+   "topics": [
+    "mandatory_items"
+   ]
+  },
+  {
+   "id": "GB7718-2025-4.3.2",
+   "standard": "GB 7718—2025",
+   "clause": "4.3.2",
+   "effectiveFrom": "2027-03-16",
+   "text": "各种配料应按制造或加工食品时加入量（以质量计）的递减顺序一一排列。加入量不超过2%的配料可以不按递减顺序排列。在加工过程中已挥发或去除的配料可不在配料表中标示。",
+   "topics": [
+    "ingredient_order"
+   ]
+  },
+  {
+   "id": "GB7718-2025-4.4.2",
+   "standard": "GB 7718—2025",
+   "clause": "4.4.2",
+   "effectiveFrom": "2027-03-16",
+   "text": "在食品的标签上特别强调一种或多种配料或成分的含量较低或无时，应标示所强调配料或成分在成品中的含量。",
+   "topics": [
+    "quantitative",
+    "sucrose"
+   ]
+  },
+  {
+   "id": "GB7718-2025-4.4.2.1",
+   "standard": "GB 7718—2025",
+   "clause": "4.4.2.1",
+   "effectiveFrom": "2027-03-16",
+   "text": "使用“无”“不含”等词汇时，其相应配料或成分含量应为“0”……食品添加剂、污染物，以及法律、法规和标准中规定的不允许添加到食品中或不应存在于食品中的物质，不得使用“无”“不含”等词汇及其同义语进行声称。",
+   "topics": [
+    "sucrose",
+    "prohibited_wording"
+   ]
+  },
+  {
+   "id": "GB7718-2025-4.4.2.2",
+   "standard": "GB 7718—2025",
+   "clause": "4.4.2.2",
+   "effectiveFrom": "2027-03-16",
+   "text": "不得使用“不添加”“不使用”及其同义语等词汇；其他法律、法规或食品安全国家标准中另有规定的应从其规定。",
+   "topics": [
+    "prohibited_wording"
+   ]
+  },
+  {
+   "id": "GB7718-2025-4.12.1",
+   "standard": "GB 7718—2025",
+   "clause": "4.12.1",
+   "effectiveFrom": "2027-03-16",
+   "text": "以下食品配料可能导致敏感人群产生过敏反应，如用作配料，应在配料表中加以提示，或在配料表临近位置标示提示信息：a) 含有麸质的谷物及其制品；b) 甲壳纲类动物及其制品；c) 鱼类及其制品；d) 蛋类及其制品；e) 花生及其制品；f) 大豆及其制品；g) 乳及乳制品（包括乳糖）；h) 坚果及其果仁类制品。",
+   "topics": [
+    "allergen"
+   ]
+  },
+  {
+   "id": "GB7718-2025-4.12.2",
+   "standard": "GB 7718—2025",
+   "clause": "4.12.2",
+   "effectiveFrom": "2027-03-16",
+   "text": "生产加工过程中可能带入致敏物质时，如共用生产车间、生产线时，鼓励标示致敏物质的提示信息。",
+   "topics": [
+    "allergen"
+   ]
+  },
+  {
+   "id": "GB7718-2025-9.2",
+   "standard": "GB 7718—2025",
+   "clause": "9.2",
+   "effectiveFrom": "2027-03-16",
+   "text": "数字标签展示的内容应符合法律、法规和食品安全国家标准的规定，应与食品包装上同时展示的食品标签信息保持一致。",
+   "topics": [
+    "digital_label"
+   ]
+  },
+  {
+   "id": "GB7718-2025-9.3",
+   "standard": "GB 7718—2025",
+   "clause": "9.3",
+   "effectiveFrom": "2027-03-16",
+   "text": "使用数字标签时，应使用符合国家标准规定的数字化手段提供数字标签，并在数字标签临近位置通过“数字标签”或类似字样明示其身份。",
+   "topics": [
+    "digital_label"
+   ]
+  },
+  {
+   "id": "GB7718-2025-9.4",
+   "standard": "GB 7718—2025",
+   "clause": "9.4",
+   "effectiveFrom": "2027-03-16",
+   "text": "数字标签应通过易于获取的形式提供，鼓励兼容多种识别手段。数字标签标示内容应在识读后的一级页面直接展示且不应有影响正常阅读的干扰元素内容。",
+   "topics": [
+    "digital_label"
+   ]
+  },
+  {
+   "id": "GB7718-2025-9.5",
+   "standard": "GB 7718—2025",
+   "clause": "9.5",
+   "effectiveFrom": "2027-03-16",
+   "text": "数字标签标示内容应清晰、醒目、易于识读，不得篡改。",
+   "topics": [
+    "digital_label"
+   ]
+  },
+  {
+   "id": "GB28050-2011-4.1",
+   "standard": "GB 28050—2011",
+   "clause": "4.1",
+   "effectiveFrom": "2013-01-01",
+   "text": "所有预包装食品营养标签强制标示的内容包括能量、核心营养素的含量值及其占营养素参考值（NRV）的百分比。",
+   "topics": [
+    "mandatory_items"
+   ]
+  },
+  {
+   "id": "GB28050-2011-4.4",
+   "standard": "GB 28050—2011",
+   "clause": "4.4",
+   "effectiveFrom": "2013-01-01",
+   "text": "食品配料含有或生产过程中使用了氢化和（或）部分氢化油脂时，在营养成分表中还应标示出反式脂肪（酸）的含量。",
+   "topics": [
+    "transfat"
+   ]
+  },
+  {
+   "id": "GB28050-2011-6.1",
+   "standard": "GB 28050—2011",
+   "clause": "6.1",
+   "effectiveFrom": "2013-01-01",
+   "text": "预包装食品中能量和营养成分的含量应以每100克（g）和（或）每100毫升（mL）和（或）每份食品可食部中的具体数值来标示。当用份标示时，应标明每份食品的量。",
+   "topics": [
+    "basis"
+   ]
+  },
+  {
+   "id": "GB28050-2011-C.1",
+   "standard": "GB 28050—2011",
+   "clause": "附录C 表C.1",
+   "effectiveFrom": "2013-01-01",
+   "text": "含量声称须同时满足表C.1的含量要求与限制性条件；用“份”作为计量单位时，也应符合100 g（mL）的含量要求才可以进行声称。",
+   "topics": [
+    "claims",
+    "basis"
+   ]
+  },
+  {
+   "id": "GB28050-2011-C.2",
+   "standard": "GB 28050—2011",
+   "clause": "附录C 表C.2",
+   "effectiveFrom": "2013-01-01",
+   "text": "“无/不含”的同义语包括零（0）、没有、100%不含、0%；“低”的同义语包括少、少油。",
+   "topics": [
+    "claims",
+    "synonym"
+   ]
+  },
+  {
+   "id": "GB28050-2025-C.1",
+   "standard": "GB 28050—2025",
+   "clause": "附录C 表C.1",
+   "effectiveFrom": "2027-03-16",
+   "text": "含量声称阈值与2011版基本一致；用“份”标示时，还应符合100 g（mL）或420 kJ的含量要求；半固体或固液混合食品采用100 g（mL）声称时应与净含量计量单位一致。",
+   "topics": [
+    "claims",
+    "basis"
+   ]
+  },
+  {
+   "id": "GB28050-2025-E.1",
+   "standard": "GB 28050—2025",
+   "clause": "附录E",
+   "effectiveFrom": "2027-03-16",
+   "text": "新增“预包装食品份量参考值的推荐”，用于统一“每份”的换算口径。",
+   "topics": [
+    "basis"
+   ]
+  },
+  {
+   "id": "DIGITAL-2025-1",
+   "standard": "数字标签公告 2025 年第 5 号",
+   "clause": "一",
+   "effectiveFrom": "2025",
+   "text": "数字标签内容应符合食品安全法第六十七条与预包装食品标签强制标示规定；广告、营销等其他信息不属于数字标签。",
+   "topics": [
+    "digital_label"
+   ]
+  },
+  {
+   "id": "DIGITAL-2025-3",
+   "standard": "数字标签公告 2025 年第 5 号",
+   "clause": "三",
+   "effectiveFrom": "2025",
+   "text": "数字标签展示内容不得篡改；修改和更新时应记录修改内容、修改时间、修改者信息，确保过程可追溯。",
+   "topics": [
+    "digital_label"
+   ]
+  },
+  {
+   "id": "DIGITAL-2025-6",
+   "standard": "数字标签公告 2025 年第 5 号",
+   "clause": "六",
+   "effectiveFrom": "2025",
+   "text": "通过数字标签展示生产者详细地址的，可在实体标签上将生产地址简化标注为县级行政区名称。",
+   "topics": [
+    "digital_label"
+   ]
+  },
+  {
+   "id": "GB28050-2011-C.3",
+   "standard": "GB 28050—2011",
+   "clause": "附录C 表C.3",
+   "effectiveFrom": "2013-01-01",
+   "text": "比较声称须与参考食品比较，能量或营养素含量增加或减少25%以上；参考食品应为消费者熟知、容易理解的同类或同一属类食品。",
+   "topics": [
+    "claims",
+    "comparison"
+   ]
+  }
+ ]
+}

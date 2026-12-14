@@ -1,0 +1,412 @@
+/* 页面级样式（u2 组）：/foods、/rankings、/exchange、/tools、/products/:id/nutrition、
+   /compare、/intake、/lists。
+   只用 tokens.css 的六个颜色及其浅混；不用渐变、发光、正红、霓虹色。 */
+
+/* ============ 顶部说明带（小据落点之一） ============ */
+
+.u2-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sp-3);
+  align-items: center;
+}
+
+.u2-band__text { min-width: 0; }
+
+.u2-band__mascot { width: 84px; flex: none; }
+
+@media (max-width: 420px) {
+  .u2-band__mascot { width: 68px; }
+}
+
+/* ============ 数值小卡 ============ */
+
+.u2-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: var(--sp-2);
+}
+
+.u2-stat {
+  border: var(--stroke-1) solid var(--rule-strong);
+  border-radius: 12px;
+  background: var(--paper);
+  padding: 8px 10px;
+  min-width: 0;
+}
+
+.u2-stat__k { font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.4; }
+
+.u2-stat__v {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.u2-stat__u { font-size: var(--fs-xs); color: var(--ink-2); margin-left: 3px; font-weight: 400; }
+
+/* ============ 可展开行列表 ============ */
+
+.u2-rows {
+  display: flex;
+  flex-direction: column;
+  border: var(--stroke-1) solid var(--ink);
+  border-radius: var(--r-card);
+  background: var(--paper-raised);
+  overflow: hidden;
+}
+
+.u2-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--ink-10);
+}
+
+.u2-row:last-child { border-bottom: 0; }
+.u2-row:hover { background: var(--paper); }
+.u2-row[aria-expanded='true'] { background: var(--moss-soft); }
+
+.u2-row__name {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+/* 名称链接用透明伪元素扩大点击区，不改变行高 */
+a.u2-row__name {
+  position: relative;
+}
+
+a.u2-row__name::after {
+  content: '';
+  position: absolute;
+  inset: -11px 0;
+}
+
+.u2-row__meta { font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.5; }
+
+.u2-row__val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+}
+
+.u2-row__bar { grid-column: 1 / -1; }
+
+.u2-detail {
+  border-bottom: 1px solid var(--ink-10);
+  background: var(--paper);
+  padding: 12px 14px 16px;
+}
+
+.u2-detail:last-child { border-bottom: 0; }
+
+/* ============ 名次 ============ */
+
+.u2-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--r-tag);
+  border: var(--stroke-1) solid var(--ink-16);
+  background: var(--sand);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  flex: none;
+}
+
+.u2-rank--top {
+  background: var(--moss-soft);
+  border-color: var(--moss);
+  color: var(--moss);
+  font-weight: 700;
+}
+
+/* ============ 数据表（375px 下在 .table-scroll / .u2-tablewrap 内横滚） ============ */
+
+.u2-tablewrap {
+  overflow-x: auto;
+  border: var(--stroke-1) solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper-raised);
+}
+
+.u2-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  background: var(--paper-raised);
+}
+
+.u2-table th,
+.u2-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--ink-10);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.u2-table thead th {
+  background: var(--paper-sunken);
+  font-weight: 600;
+  border-bottom: 1px solid var(--ink-16);
+}
+
+.u2-table td.num,
+.u2-table th.num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.u2-table td.wrap { white-space: normal; word-break: break-word; min-width: 120px; }
+.u2-table tr:last-child td { border-bottom: 0; }
+.u2-table tr.is-on td { background: var(--moss-soft); }
+
+/* ============ 分组 ============ */
+
+.u2-group {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.u2-group__name {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+}
+
+.u2-group__count { font-size: var(--fs-xs); color: var(--ink-3); }
+
+/* ============ 工具台 ============ */
+
+.u2-tools {
+  display: grid;
+  gap: var(--sp-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 720px) {
+  .u2-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.u2-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 96px;
+  padding: 14px;
+  text-align: left;
+  border: var(--stroke-1) solid var(--ink);
+  border-radius: var(--r-card);
+  background: var(--paper-raised);
+  box-shadow: var(--ring-sticker), var(--shadow-card);
+  transition: transform var(--dur-fast) ease-out, background-color var(--dur-fast) ease-out;
+}
+
+.u2-tool:hover { transform: translateY(-1px); }
+
+.u2-tool[aria-pressed='true'] {
+  background: var(--moss-soft);
+  border-color: var(--moss);
+}
+
+.u2-tool__title { font-size: var(--fs-sm); font-weight: 700; line-height: 1.4; }
+.u2-tool__hint { font-size: 11px; color: var(--ink-3); line-height: 1.45; }
+
+.u2-form {
+  display: grid;
+  gap: var(--sp-3);
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.u2-out {
+  border: 1px dashed var(--ink-3);
+  border-radius: var(--r-card);
+  background: var(--paper);
+  padding: 14px;
+}
+
+.u2-formula {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--ink-2);
+  background: var(--paper-sunken);
+  border-radius: 8px;
+  padding: 8px 10px;
+  word-break: break-word;
+}
+
+/* ============ 步进器（摄入记录） ============ */
+
+.u2-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.u2-step__btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-pill);
+  border: var(--stroke-1) solid var(--ink);
+  background: var(--paper-raised);
+}
+
+.u2-step__btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+.u2-step__val {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-h3);
+  font-weight: 600;
+}
+
+.u2-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.u2-week__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.u2-week__dot {
+  width: 100%;
+  max-width: 34px;
+  aspect-ratio: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: var(--stroke-1) solid var(--rule-strong);
+  background: var(--paper-raised);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink);
+}
+
+.u2-week__day.is-on .u2-week__dot {
+  background: var(--moss);
+  border-color: var(--ink);
+  color: var(--paper-raised);
+}
+
+.u2-week__day[aria-pressed='true'] .u2-week__dot {
+  box-shadow: var(--ring-sticker), 0 0 0 2px var(--ink);
+}
+
+/* ============ 清单条目 ============ */
+
+.u2-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--rule-strong);
+}
+
+.u2-item:last-child { border-bottom: 0; }
+.u2-item.is-done .u2-item__name { color: var(--ink-3); text-decoration: line-through; }
+
+.u2-item__main { flex: 1; min-width: 0; }
+
+.u2-item__name { font-size: var(--fs-body); line-height: 1.5; word-break: break-word; }
+
+.u2-item__meta { font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.5; }
+
+/* ============ 键值行 / 图例 / 票根 ============ */
+
+.u2-kv {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--rule);
+  font-size: var(--fs-sm);
+}
+
+.u2-kv:last-child { border-bottom: 0; }
+.u2-kv__k { color: var(--ink-2); min-width: 0; }
+
+.u2-kv__v {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  word-break: break-word;
+}
+
+.u2-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+
+.u2-legend__line {
+  display: inline-block;
+  width: 18px;
+  height: 0;
+  border-bottom: 2px solid var(--moss);
+}
+
+.u2-ticket {
+  border: var(--stroke-1) solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper-raised);
+  padding: 10px 14px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.u2-inline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+.u2-more { display: flex; justify-content: center; margin-top: var(--sp-3); }
+
+/* 375px：把两列网格收成一列，避免挤压 */
+@media (max-width: 420px) {
+  .u2-form { grid-template-columns: 1fr; }
+  .u2-row { padding: 12px; }
+  .u2-detail { padding: 12px; }
+}

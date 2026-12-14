@@ -1,0 +1,229 @@
+{
+ "source": "中国食物成分表（杨月欣主编）",
+ "license": "仅用于学习研究，聚合结果不得整表再分发",
+ "basis": "每 100 g 可食部",
+ "note": "中位数仅作同类对照参考，不是标签标示值；sodiumZeroRate 反映缺失与零值混杂程度",
+ "generatedAt": "2026-12-13",
+ "categories": [
+  {
+   "code": 4,
+   "name": "蔬菜类及制品",
+   "n": 315,
+   "energyKcal": 28.0,
+   "protein": 2.0,
+   "fat": 0.2,
+   "carb": 5.1,
+   "sodium": 0.0,
+   "sodiumZeroRate": 0.997
+  },
+  {
+   "code": 12,
+   "name": "鱼虾蟹贝类",
+   "n": 186,
+   "energyKcal": 109.0,
+   "protein": 16.2,
+   "fat": 1.65,
+   "carb": 2.8,
+   "sodium": 103.05,
+   "sodiumZeroRate": 0.22
+  },
+  {
+   "code": 6,
+   "name": "水果类及制品",
+   "n": 180,
+   "energyKcal": 52.0,
+   "protein": 0.6,
+   "fat": 0.2,
+   "carb": 13.1,
+   "sodium": 0.0,
+   "sodiumZeroRate": 0.994
+  },
+  {
+   "code": 8,
+   "name": "蓄肉类及制品",
+   "n": 178,
+   "energyKcal": 197.0,
+   "protein": 18.45,
+   "fat": 9.4,
+   "carb": 1.9,
+   "sodium": 154.2,
+   "sodiumZeroRate": 0.034
+  },
+  {
+   "code": 20,
+   "name": "调味品类",
+   "n": 95,
+   "energyKcal": 78.0,
+   "protein": 3.7,
+   "fat": 0.3,
+   "carb": 11.2,
+   "sodium": 2523.2,
+   "sodiumZeroRate": 0.032
+  },
+  {
+   "code": 14,
+   "name": "小吃、甜饼",
+   "n": 87,
+   "energyKcal": 385.0,
+   "protein": 6.9,
+   "fat": 11.0,
+   "carb": 63.8,
+   "sodium": 46.5,
+   "sodiumZeroRate": 0.092
+  },
+  {
+   "code": 3,
+   "name": "干豆类及制品",
+   "n": 83,
+   "energyKcal": 325.0,
+   "protein": 19.1,
+   "fat": 3.8,
+   "carb": 28.5,
+   "sodium": 0.0,
+   "sodiumZeroRate": 1.0
+  },
+  {
+   "code": 9,
+   "name": "禽肉类及制品",
+   "n": 68,
+   "energyKcal": 148.5,
+   "protein": 17.15,
+   "fat": 8.35,
+   "carb": 2.6,
+   "sodium": 82.45,
+   "sodiumZeroRate": 0.0
+  },
+  {
+   "code": 5,
+   "name": "菌藻类",
+   "n": 65,
+   "energyKcal": 203.0,
+   "protein": 5.4,
+   "fat": 0.4,
+   "carb": 26.3,
+   "sodium": 0.0,
+   "sodiumZeroRate": 1.0
+  },
+  {
+   "code": 11,
+   "name": "蛋类及制品",
+   "n": 65,
+   "energyKcal": 282.0,
+   "protein": 12.1,
+   "fat": 2.6,
+   "carb": 42.4,
+   "sodium": 0.0,
+   "sodiumZeroRate": 0.585
+  },
+  {
+   "code": 21,
+   "name": "其他",
+   "n": 62,
+   "energyKcal": 173.5,
+   "protein": 6.9,
+   "fat": 1.25,
+   "carb": 21.0,
+   "sodium": 5.05,
+   "sodiumZeroRate": 0.355
+  },
+  {
+   "code": 7,
+   "name": "坚果、种子类",
+   "n": 59,
+   "energyKcal": 583.0,
+   "protein": 19.9,
+   "fat": 46.5,
+   "carb": 21.4,
+   "sodium": 0.0,
+   "sodiumZeroRate": 0.983
+  },
+  {
+   "code": 17,
+   "name": "含酒精饮料",
+   "n": 56,
+   "energyKcal": 93.0,
+   "protein": 0.0,
+   "fat": 0.0,
+   "carb": 0.0,
+   "sodium": 0.65,
+   "sodiumZeroRate": 0.321
+  },
+  {
+   "code": 16,
+   "name": "饮料类",
+   "n": 54,
+   "energyKcal": 135.0,
+   "protein": 0.85,
+   "fat": 0.2,
+   "carb": 23.75,
+   "sodium": 16.85,
+   "sodiumZeroRate": 0.019
+  },
+  {
+   "code": 10,
+   "name": "乳类及制品",
+   "n": 50,
+   "energyKcal": 320.5,
+   "protein": 3.55,
+   "fat": 14.75,
+   "carb": 6.9,
+   "sodium": 76.15,
+   "sodiumZeroRate": 0.06
+  },
+  {
+   "code": 15,
+   "name": "速食食品",
+   "n": 42,
+   "energyKcal": 384.5,
+   "protein": 8.8,
+   "fat": 7.45,
+   "carb": 67.1,
+   "sodium": 132.25,
+   "sodiumZeroRate": 0.143
+  },
+  {
+   "code": 19,
+   "name": "油脂",
+   "n": 39,
+   "energyKcal": 897.0,
+   "protein": 0.0,
+   "fat": 99.6,
+   "carb": 0.2,
+   "sodium": 0.0,
+   "sodiumZeroRate": 0.564
+  },
+  {
+   "code": 18,
+   "name": "糖、果脯和蜜饯、蜂蜜类",
+   "n": 33,
+   "energyKcal": 368.0,
+   "protein": 0.6,
+   "fat": 0.2,
+   "carb": 82.0,
+   "sodium": 107.8,
+   "sodiumZeroRate": 0.091
+  },
+  {
+   "code": 13,
+   "name": "婴幼儿食品",
+   "n": 20,
+   "energyKcal": 352.0,
+   "protein": 8.25,
+   "fat": 1.7,
+   "carb": 74.2,
+   "sodium": 1.95,
+   "sodiumZeroRate": 0.5
+  },
+  {
+   "code": 22,
+   "name": "食材",
+   "n": 15,
+   "energyKcal": 342.0,
+   "protein": 0.5,
+   "fat": 0.1,
+   "carb": 85.0,
+   "sodium": 0.0,
+   "sodiumZeroRate": 1.0
+  }
+ ]
+}

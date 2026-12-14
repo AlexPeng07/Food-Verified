@@ -1,0 +1,1350 @@
+{
+ "updatedAt": "2026-12-13",
+ "count": 100,
+ "items": [
+  {
+   "id": "ing-001",
+   "name": "小麦粉",
+   "aliases": [
+    "面粉"
+   ],
+   "category": "谷物",
+   "summary": "小麦研磨制成的粉，含麸质。",
+   "allergens": [
+    "gluten"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-002",
+   "name": "全麦粉",
+   "aliases": [],
+   "category": "谷物",
+   "summary": "保留麸皮与胚芽的小麦粉，含麸质。",
+   "allergens": [
+    "gluten"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-003",
+   "name": "燕麦",
+   "aliases": [
+    "燕麦片"
+   ],
+   "category": "谷物",
+   "summary": "谷物，本身不含麸质，但加工中易交叉污染。",
+   "allergens": [
+    "gluten"
+   ],
+   "additive": null,
+   "status": "verified",
+   "allergenNote": "本身不含麸质，但常与小麦共线加工，需核对交叉污染"
+  },
+  {
+   "id": "ing-004",
+   "name": "大米",
+   "aliases": [
+    "稻米"
+   ],
+   "category": "谷物",
+   "summary": "稻谷脱壳后的谷物。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-005",
+   "name": "玉米",
+   "aliases": [
+    "玉米粉"
+   ],
+   "category": "谷物",
+   "summary": "谷物，可磨粉或提取淀粉。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-006",
+   "name": "小麦淀粉",
+   "aliases": [],
+   "category": "淀粉",
+   "summary": "从小麦提取的淀粉，可能残留微量蛋白。",
+   "allergens": [
+    "gluten"
+   ],
+   "additive": null,
+   "status": "verified",
+   "allergenNote": "精制程度决定蛋白残留，需核对"
+  },
+  {
+   "id": "ing-007",
+   "name": "麦芽糊精",
+   "aliases": [],
+   "category": "淀粉",
+   "summary": "淀粉水解产物，常作载体或填充剂。",
+   "allergens": [
+    "gluten"
+   ],
+   "additive": null,
+   "status": "verified",
+   "allergenNote": "淀粉来源可能为小麦，需核对"
+  },
+  {
+   "id": "ing-008",
+   "name": "麸皮",
+   "aliases": [
+    "麦麸"
+   ],
+   "category": "谷物",
+   "summary": "小麦外层，含麸质。",
+   "allergens": [
+    "gluten"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-009",
+   "name": "淀粉",
+   "aliases": [
+    "食用淀粉"
+   ],
+   "category": "淀粉",
+   "summary": "植物提取的碳水化合物。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-010",
+   "name": "谷朊粉",
+   "aliases": [
+    "活性面筋粉"
+   ],
+   "category": "谷物",
+   "summary": "小麦蛋白制品，含麸质。",
+   "allergens": [
+    "gluten"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-011",
+   "name": "白砂糖",
+   "aliases": [
+    "砂糖",
+    "绵白糖"
+   ],
+   "category": "糖与甜味",
+   "summary": "以甘蔗或甜菜为原料制成的蔗糖。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-012",
+   "name": "蔗糖",
+   "aliases": [],
+   "category": "糖与甜味",
+   "summary": "双糖，白砂糖的主要成分。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-013",
+   "name": "冰糖",
+   "aliases": [],
+   "category": "糖与甜味",
+   "summary": "蔗糖结晶制品。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-014",
+   "name": "果糖",
+   "aliases": [],
+   "category": "糖与甜味",
+   "summary": "单糖，甜度较高。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-015",
+   "name": "葡萄糖",
+   "aliases": [],
+   "category": "糖与甜味",
+   "summary": "单糖。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-016",
+   "name": "果葡糖浆",
+   "aliases": [
+    "高果糖浆",
+    "玉米糖浆"
+   ],
+   "category": "糖与甜味",
+   "summary": "淀粉糖浆，主要含果糖与葡萄糖，不是蔗糖。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-017",
+   "name": "麦芽糖",
+   "aliases": [],
+   "category": "糖与甜味",
+   "summary": "双糖，常来自淀粉水解。",
+   "allergens": [
+    "gluten"
+   ],
+   "additive": null,
+   "status": "verified",
+   "allergenNote": "常由淀粉水解制得，可能为小麦来源"
+  },
+  {
+   "id": "ing-018",
+   "name": "蜂蜜",
+   "aliases": [],
+   "category": "糖与甜味",
+   "summary": "蜜蜂酿制的糖类混合物。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-019",
+   "name": "赤藓糖醇",
+   "aliases": [],
+   "category": "糖与甜味",
+   "summary": "糖醇类甜味剂，能量低。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-020",
+   "name": "木糖醇",
+   "aliases": [],
+   "category": "糖与甜味",
+   "summary": "糖醇类甜味剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "19.007",
+    "functions": [
+     "甜味剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-021",
+   "name": "麦芽糖醇",
+   "aliases": [],
+   "category": "糖与甜味",
+   "summary": "糖醇类甜味剂，常以淀粉为原料。",
+   "allergens": [
+    "gluten"
+   ],
+   "additive": null,
+   "status": "verified",
+   "allergenNote": "常以淀粉为原料，可能为小麦来源"
+  },
+  {
+   "id": "ing-022",
+   "name": "甜菊糖苷",
+   "aliases": [
+    "甜菊糖"
+   ],
+   "category": "食品添加剂",
+   "summary": "天然来源的甜味剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "19.008",
+    "functions": [
+     "甜味剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-023",
+   "name": "三氯蔗糖",
+   "aliases": [
+    "蔗糖素"
+   ],
+   "category": "食品添加剂",
+   "summary": "高倍甜味剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "19.016",
+    "functions": [
+     "甜味剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-024",
+   "name": "阿斯巴甜",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "高倍甜味剂，含苯丙氨酸。",
+   "allergens": [],
+   "additive": {
+    "cns": "19.004",
+    "functions": [
+     "甜味剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-025",
+   "name": "安赛蜜",
+   "aliases": [
+    "乙酰磺胺酸钾"
+   ],
+   "category": "食品添加剂",
+   "summary": "高倍甜味剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "19.011",
+    "functions": [
+     "甜味剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-026",
+   "name": "牛奶",
+   "aliases": [
+    "生牛乳",
+    "牛乳"
+   ],
+   "category": "乳制品",
+   "summary": "乳类原料，含乳蛋白与乳糖。",
+   "allergens": [
+    "milk"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-027",
+   "name": "乳粉",
+   "aliases": [
+    "奶粉"
+   ],
+   "category": "乳制品",
+   "summary": "牛奶脱水制成的粉。",
+   "allergens": [
+    "milk"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-028",
+   "name": "乳清粉",
+   "aliases": [],
+   "category": "乳制品",
+   "summary": "乳清干燥所得，含乳糖与乳清蛋白。",
+   "allergens": [
+    "milk"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-029",
+   "name": "乳清蛋白",
+   "aliases": [],
+   "category": "乳制品",
+   "summary": "乳清中提取的蛋白质。",
+   "allergens": [
+    "milk"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-030",
+   "name": "奶油",
+   "aliases": [
+    "黄油",
+    "稀奶油"
+   ],
+   "category": "乳制品",
+   "summary": "乳脂肪制品，含乳成分。",
+   "allergens": [
+    "milk"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-031",
+   "name": "干酪",
+   "aliases": [
+    "奶酪",
+    "乳酪"
+   ],
+   "category": "乳制品",
+   "summary": "乳经发酵凝乳制成。",
+   "allergens": [
+    "milk"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-032",
+   "name": "炼乳",
+   "aliases": [],
+   "category": "乳制品",
+   "summary": "浓缩加糖乳制品。",
+   "allergens": [
+    "milk"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-033",
+   "name": "乳糖",
+   "aliases": [],
+   "category": "乳制品",
+   "summary": "乳中双糖。",
+   "allergens": [
+    "milk"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-034",
+   "name": "酪蛋白酸钠",
+   "aliases": [],
+   "category": "乳制品",
+   "summary": "乳蛋白的钠盐，常作乳化或增稠剂。",
+   "allergens": [
+    "milk"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-035",
+   "name": "鸡蛋",
+   "aliases": [
+    "鲜蛋"
+   ],
+   "category": "蛋制品",
+   "summary": "蛋类原料。",
+   "allergens": [
+    "egg"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-036",
+   "name": "蛋清",
+   "aliases": [
+    "蛋白液"
+   ],
+   "category": "蛋制品",
+   "summary": "蛋的蛋白部分。",
+   "allergens": [
+    "egg"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-037",
+   "name": "蛋黄",
+   "aliases": [
+    "蛋黄液"
+   ],
+   "category": "蛋制品",
+   "summary": "蛋的蛋黄部分。",
+   "allergens": [
+    "egg"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-038",
+   "name": "蛋粉",
+   "aliases": [
+    "全蛋粉"
+   ],
+   "category": "蛋制品",
+   "summary": "蛋液干燥制成的粉。",
+   "allergens": [
+    "egg"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-039",
+   "name": "溶菌酶",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "常从蛋清提取的酶制剂。",
+   "allergens": [
+    "egg"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-040",
+   "name": "大豆",
+   "aliases": [
+    "黄豆"
+   ],
+   "category": "大豆制品",
+   "summary": "豆类原料。",
+   "allergens": [
+    "soy"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-041",
+   "name": "豆浆",
+   "aliases": [],
+   "category": "大豆制品",
+   "summary": "大豆加水磨制。",
+   "allergens": [
+    "soy"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-042",
+   "name": "豆腐",
+   "aliases": [],
+   "category": "大豆制品",
+   "summary": "大豆蛋白凝固制品。",
+   "allergens": [
+    "soy"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-043",
+   "name": "酱油",
+   "aliases": [],
+   "category": "调味料",
+   "summary": "发酵调味液，常含大豆与小麦。",
+   "allergens": [
+    "soy",
+    "gluten"
+   ],
+   "additive": null,
+   "status": "verified",
+   "allergenNote": "通常同时含大豆与小麦"
+  },
+  {
+   "id": "ing-044",
+   "name": "豆豉",
+   "aliases": [],
+   "category": "大豆制品",
+   "summary": "发酵大豆制品。",
+   "allergens": [
+    "soy"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-045",
+   "name": "大豆蛋白",
+   "aliases": [
+    "大豆分离蛋白"
+   ],
+   "category": "大豆制品",
+   "summary": "大豆提取的蛋白质。",
+   "allergens": [
+    "soy"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-046",
+   "name": "大豆磷脂",
+   "aliases": [],
+   "category": "大豆制品",
+   "summary": "大豆提取的磷脂。",
+   "allergens": [
+    "soy"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-047",
+   "name": "卵磷脂",
+   "aliases": [
+    "磷脂"
+   ],
+   "category": "食品添加剂",
+   "summary": "常为大豆或蛋黄来源的乳化剂。",
+   "allergens": [
+    "soy",
+    "egg"
+   ],
+   "additive": null,
+   "status": "verified",
+   "allergenNote": "常见大豆来源，也可能为蛋黄来源"
+  },
+  {
+   "id": "ing-048",
+   "name": "大豆油",
+   "aliases": [],
+   "category": "油脂",
+   "summary": "大豆压榨或浸出油。",
+   "allergens": [
+    "soy"
+   ],
+   "additive": null,
+   "status": "verified",
+   "allergenNote": "精炼油蛋白残留极低，但标准未豁免"
+  },
+  {
+   "id": "ing-049",
+   "name": "水解植物蛋白",
+   "aliases": [],
+   "category": "调味料",
+   "summary": "植物蛋白水解物，可能为大豆或小麦来源。",
+   "allergens": [
+    "soy",
+    "gluten"
+   ],
+   "additive": null,
+   "status": "verified",
+   "allergenNote": "可能为大豆或小麦来源"
+  },
+  {
+   "id": "ing-050",
+   "name": "植物油",
+   "aliases": [
+    "食用植物油"
+   ],
+   "category": "油脂",
+   "summary": "植物来源油脂的统称。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-051",
+   "name": "棕榈油",
+   "aliases": [],
+   "category": "油脂",
+   "summary": "棕榈果提取的油脂。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-052",
+   "name": "氢化植物油",
+   "aliases": [
+    "部分氢化植物油"
+   ],
+   "category": "油脂",
+   "summary": "经氢化处理的植物油，可能含反式脂肪。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-053",
+   "name": "起酥油",
+   "aliases": [],
+   "category": "油脂",
+   "summary": "用于烘焙的油脂制品。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-054",
+   "name": "花生油",
+   "aliases": [],
+   "category": "油脂",
+   "summary": "花生压榨油。",
+   "allergens": [
+    "peanut"
+   ],
+   "additive": null,
+   "status": "verified",
+   "allergenNote": "精炼油蛋白残留极低，但标准未豁免"
+  },
+  {
+   "id": "ing-055",
+   "name": "花生",
+   "aliases": [
+    "花生米"
+   ],
+   "category": "坚果",
+   "summary": "豆科坚果，属致敏物质。",
+   "allergens": [
+    "peanut"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-056",
+   "name": "花生酱",
+   "aliases": [],
+   "category": "坚果",
+   "summary": "花生研磨制品。",
+   "allergens": [
+    "peanut"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-057",
+   "name": "杏仁",
+   "aliases": [
+    "巴旦木"
+   ],
+   "category": "坚果",
+   "summary": "坚果类。",
+   "allergens": [
+    "nut"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-058",
+   "name": "核桃",
+   "aliases": [],
+   "category": "坚果",
+   "summary": "坚果类。",
+   "allergens": [
+    "nut"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-059",
+   "name": "腰果",
+   "aliases": [],
+   "category": "坚果",
+   "summary": "坚果类。",
+   "allergens": [
+    "nut"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-060",
+   "name": "榛子",
+   "aliases": [],
+   "category": "坚果",
+   "summary": "坚果类。",
+   "allergens": [
+    "nut"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-061",
+   "name": "开心果",
+   "aliases": [],
+   "category": "坚果",
+   "summary": "坚果类。",
+   "allergens": [
+    "nut"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-062",
+   "name": "鱼露",
+   "aliases": [],
+   "category": "水产",
+   "summary": "鱼类发酵调味液。",
+   "allergens": [
+    "fish"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-063",
+   "name": "虾皮",
+   "aliases": [],
+   "category": "水产",
+   "summary": "小型虾干制品。",
+   "allergens": [
+    "crustacean"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-064",
+   "name": "蟹肉",
+   "aliases": [],
+   "category": "水产",
+   "summary": "蟹类制品。",
+   "allergens": [
+    "crustacean"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-065",
+   "name": "鱼糜",
+   "aliases": [],
+   "category": "水产",
+   "summary": "鱼肉加工制品。",
+   "allergens": [
+    "fish"
+   ],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-066",
+   "name": "水",
+   "aliases": [
+    "饮用水"
+   ],
+   "category": "其他",
+   "summary": "配料表常见基础原料。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-067",
+   "name": "食盐",
+   "aliases": [
+    "盐"
+   ],
+   "category": "调味料",
+   "summary": "氯化钠。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-068",
+   "name": "味精",
+   "aliases": [
+    "谷氨酸钠"
+   ],
+   "category": "食品添加剂",
+   "summary": "增味剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "12.001",
+    "functions": [
+     "增味剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-069",
+   "name": "食用香精",
+   "aliases": [
+    "香精"
+   ],
+   "category": "食品添加剂",
+   "summary": "赋予或补充香气的配料。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-070",
+   "name": "柠檬酸",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "酸度调节剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "01.101",
+    "functions": [
+     "酸度调节剂",
+     "抗氧化剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-071",
+   "name": "碳酸氢钠",
+   "aliases": [
+    "小苏打"
+   ],
+   "category": "食品添加剂",
+   "summary": "膨松剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "06.001",
+    "functions": [
+     "膨松剂",
+     "酸度调节剂",
+     "稳定剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-072",
+   "name": "碳酸钙",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "膨松剂、稳定剂等。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-073",
+   "name": "山梨酸钾",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "防腐剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "17.003,17.004",
+    "functions": [
+     "防腐剂",
+     "抗氧化剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-074",
+   "name": "苯甲酸钠",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "防腐剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "17.001,17.002",
+    "functions": [
+     "防腐剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-075",
+   "name": "亚硝酸钠",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "护色剂、防腐剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "09.002,09.004",
+    "functions": [
+     "护色剂",
+     "防腐剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-076",
+   "name": "焦糖色",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "着色剂。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-077",
+   "name": "胭脂红",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "着色剂。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-078",
+   "name": "柠檬黄",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "着色剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "08.005",
+    "functions": [
+     "着色剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-079",
+   "name": "日落黄",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "着色剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "08.006",
+    "functions": [
+     "着色剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-080",
+   "name": "亮蓝",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "着色剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "08.007",
+    "functions": [
+     "着色剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-081",
+   "name": "二氧化钛",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "着色剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "08.011",
+    "functions": [
+     "着色剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-082",
+   "name": "黄原胶",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "增稠剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "20.009",
+    "functions": [
+     "稳定剂",
+     "增稠剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-083",
+   "name": "卡拉胶",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "增稠剂、稳定剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "20.007",
+    "functions": [
+     "乳化剂",
+     "稳定剂",
+     "增稠剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-084",
+   "name": "瓜尔胶",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "增稠剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "20.025",
+    "functions": [
+     "增稠剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-085",
+   "name": "海藻酸钠",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "增稠剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "20.004",
+    "functions": [
+     "增稠剂",
+     "稳定剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-086",
+   "name": "羧甲基纤维素钠",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "增稠剂、稳定剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "20.003",
+    "functions": [
+     "增稠剂",
+     "稳定剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-087",
+   "name": "单，双甘油脂肪酸酯",
+   "aliases": [
+    "单双甘油脂肪酸酯"
+   ],
+   "category": "食品添加剂",
+   "summary": "乳化剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "10.006",
+    "functions": [
+     "乳化剂",
+     "被膜剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-088",
+   "name": "抗坏血酸",
+   "aliases": [
+    "维生素C"
+   ],
+   "category": "食品添加剂",
+   "summary": "抗氧化剂、营养强化剂。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-089",
+   "name": "磷酸氢二钠",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "水分保持剂、酸度调节剂。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-090",
+   "name": "六偏磷酸钠",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "水分保持剂。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-091",
+   "name": "三聚磷酸钠",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "水分保持剂。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-092",
+   "name": "乳酸",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "酸度调节剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "01.102",
+    "functions": [
+     "酸度调节剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-093",
+   "name": "乳酸钠",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "酸度调节剂、水分保持剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "15.012",
+    "functions": [
+     "水分保持剂",
+     "酸度调节剂",
+     "抗氧化剂",
+     "膨松剂",
+     "增稠剂",
+     "稳定剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-094",
+   "name": "脱氢乙酸钠",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "防腐剂。",
+   "allergens": [],
+   "additive": null,
+   "status": "verified"
+  },
+  {
+   "id": "ing-095",
+   "name": "丙酸钙",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "防腐剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "17.029,17.006,17.005",
+    "functions": [
+     "防腐剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-096",
+   "name": "甜蜜素",
+   "aliases": [
+    "环己基氨基磺酸钠"
+   ],
+   "category": "食品添加剂",
+   "summary": "甜味剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "19.002,19.024",
+    "functions": [
+     "甜味剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-097",
+   "name": "糖精钠",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "甜味剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "19.001",
+    "functions": [
+     "甜味剂",
+     "增味剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-098",
+   "name": "纽甜",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "甜味剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "19.019",
+    "functions": [
+     "甜味剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-099",
+   "name": "二氧化硫",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "漂白剂、防腐剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "05.001,05.002,05.003,05.004,05.005,05.006",
+    "functions": [
+     "漂白剂",
+     "防腐剂",
+     "抗氧化剂"
+    ]
+   },
+   "status": "verified"
+  },
+  {
+   "id": "ing-100",
+   "name": "亚硫酸钠",
+   "aliases": [],
+   "category": "食品添加剂",
+   "summary": "漂白剂、防腐剂。",
+   "allergens": [],
+   "additive": {
+    "cns": "05.001,05.002,05.003,05.004,05.005,05.006",
+    "functions": [
+     "漂白剂",
+     "防腐剂",
+     "抗氧化剂"
+    ]
+   },
+   "status": "verified"
+  }
+ ]
+}

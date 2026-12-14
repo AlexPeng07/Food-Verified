@@ -1,0 +1,588 @@
+{
+ "updatedAt": "2026-12-13",
+ "status": "synthetic_demo",
+ "note": "全部为示例数据，非真实商品；仅用于演示四态结论与页面结构，不得作为检测或档案依据",
+ "count": 12,
+ "products": [
+  {
+   "id": "demo-soda-0sugar",
+   "name": "示例·白桃气泡水",
+   "brand": "示例品牌",
+   "spec": "500 mL",
+   "category": "碳酸饮料",
+   "basis": {
+    "type": "100mL"
+   },
+   "nutrition": {
+    "energyKcal": 18,
+    "protein": 0,
+    "fat": 0,
+    "saturatedFat": 0,
+    "carb": 4.5,
+    "sugar": 4.2,
+    "sodium": 8,
+    "fiber": 0
+   },
+   "ingredientsText": "水、赤藓糖醇、白砂糖、柠檬酸、食用香精",
+   "claims": [
+    {
+     "id": "no_added",
+     "text": "0 添加蔗糖"
+    },
+    {
+     "id": "sucrose.free",
+     "text": "0 蔗糖"
+    }
+   ],
+   "allergens": [],
+   "synthetic": true,
+   "expected": {
+    "no_added": {
+     "current": "needs_check",
+     "new": "not_meets",
+     "reason": "现行版只能按未定量标示处理；新标 4.4.2.2 直接禁用该表述"
+    },
+    "sucrose.free": {
+     "current": "needs_check",
+     "new": "not_meets",
+     "reason": "配料含白砂糖且未标蔗糖含量"
+    }
+   },
+   "note": "用于演示“同一句话、两个标准版本”的双层结论",
+   "energyCheck": {
+    "calculatedKcal": 18.0,
+    "deviation": 0.0,
+    "exempt": null
+   }
+  },
+  {
+   "id": "demo-cracker-low-sodium",
+   "name": "示例·全麦苏打饼干",
+   "brand": "示例品牌",
+   "spec": "200 g",
+   "category": "饼干",
+   "basis": {
+    "type": "100g"
+   },
+   "nutrition": {
+    "energyKcal": 450,
+    "protein": 8,
+    "fat": 15,
+    "saturatedFat": 7,
+    "carb": 68,
+    "sugar": 3,
+    "sodium": 110,
+    "fiber": 6.2
+   },
+   "ingredientsText": "小麦粉、全麦粉、植物油、食用盐、碳酸氢钠、小麦纤维",
+   "claims": [
+    {
+     "id": "sodium.low",
+     "text": "低钠"
+    },
+    {
+     "id": "fiber.high",
+     "text": "高膳食纤维"
+    }
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "synthetic": true,
+   "expected": {
+    "sodium.low": {
+     "current": "meets",
+     "new": "meets",
+     "reason": "110 mg/100 g ≤ 120 mg/100 g"
+    },
+    "fiber.high": {
+     "current": "meets",
+     "new": "meets",
+     "reason": "6.2 g/100 g ≥ 6 g/100 g"
+    }
+   },
+   "note": "用于演示两条“符合”结论与致敏提示",
+   "energyCheck": {
+    "calculatedKcal": 439,
+    "deviation": 0.024,
+    "exempt": null
+   }
+  },
+  {
+   "id": "demo-noodle-nonfried",
+   "name": "示例·非油炸方便面",
+   "brand": "示例品牌",
+   "spec": "102 g",
+   "category": "方便食品",
+   "basis": {
+    "type": "100g"
+   },
+   "nutrition": {
+    "energyKcal": 460,
+    "protein": 9.5,
+    "fat": 18,
+    "saturatedFat": 9,
+    "carb": 62,
+    "sugar": 2.5,
+    "sodium": 1800,
+    "fiber": 3
+   },
+   "ingredientsText": "小麦粉、棕榈油、食用盐、谷氨酸钠、碳酸钾、复配增稠剂",
+   "claims": [
+    {
+     "id": "nonfried",
+     "text": "非油炸"
+    }
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "synthetic": true,
+   "expected": {
+    "nonfried": {
+     "current": "insufficient_evidence",
+     "new": "insufficient_evidence",
+     "reason": "不在 GB 28050 含量声称体系内，标签无法证明工艺"
+    }
+   },
+   "note": "用于演示“标准体系外表述 → 证据不足”，并展示高钠提示",
+   "energyCheck": {
+    "calculatedKcal": 448.0,
+    "deviation": 0.026,
+    "exempt": null
+   }
+  },
+  {
+   "id": "demo-candy-sugarfree",
+   "name": "示例·无糖薄荷糖",
+   "brand": "示例品牌",
+   "spec": "38 g",
+   "category": "糖果",
+   "basis": {
+    "type": "100g"
+   },
+   "nutrition": {
+    "energyKcal": 240,
+    "protein": 0,
+    "fat": 0,
+    "saturatedFat": 0,
+    "carb": 99,
+    "sugar": 0.4,
+    "sodium": 10,
+    "fiber": 0
+   },
+   "ingredientsText": "麦芽糖醇、赤藓糖醇、柠檬酸、食用香精、硬脂酸镁",
+   "claims": [
+    {
+     "id": "sugar.free",
+     "text": "无糖"
+    }
+   ],
+   "allergens": [],
+   "synthetic": true,
+   "expected": {
+    "sugar.free": {
+     "current": "meets",
+     "new": "meets",
+     "reason": "糖 0.4 g/100 g ≤ 0.5 g/100 g"
+    }
+   },
+   "note": "糖醇供能低于碳水理论值，能量校验需豁免",
+   "energyCheckExempt": "sugar_alcohol",
+   "energyCheck": {
+    "calculatedKcal": 396,
+    "deviation": 0.65,
+    "exempt": "sugar_alcohol"
+   }
+  },
+  {
+   "id": "demo-sauce-lowsalt",
+   "name": "示例·香菇拌饭酱",
+   "brand": "示例品牌",
+   "spec": "200 g",
+   "category": "复合调味酱",
+   "basis": {
+    "type": "100g"
+   },
+   "nutrition": {
+    "energyKcal": 120,
+    "protein": 3,
+    "fat": 2,
+    "saturatedFat": 0.5,
+    "carb": 25,
+    "sugar": 12,
+    "sodium": 150,
+    "fiber": 1
+   },
+   "ingredientsText": "水、白砂糖、酱油、食用盐、谷氨酸钠、山梨酸钾",
+   "claims": [
+    {
+     "id": "sodium.low",
+     "text": "低盐"
+    },
+    {
+     "id": "no_added",
+     "text": "0 添加防腐剂"
+    }
+   ],
+   "allergens": [
+    "soy",
+    "gluten"
+   ],
+   "synthetic": true,
+   "expected": {
+    "sodium.low": {
+     "current": "not_meets",
+     "new": "not_meets",
+     "reason": "150 mg/100 g > 120 mg/100 g"
+    },
+    "no_added": {
+     "current": "not_meets",
+     "new": "not_meets",
+     "reason": "配料含山梨酸钾，与“0 添加防腐剂”事实冲突；新标另违反 4.4.2.2"
+    }
+   },
+   "note": "用于演示“两条不满足 + 致敏提示”",
+   "energyCheck": {
+    "calculatedKcal": 130,
+    "deviation": 0.083,
+    "exempt": null
+   }
+  },
+  {
+   "id": "demo-milk-highprotein",
+   "name": "示例·高蛋白乳饮料",
+   "brand": "示例品牌",
+   "spec": "250 mL",
+   "category": "含乳饮料",
+   "basis": {
+    "type": "100mL"
+   },
+   "nutrition": {
+    "energyKcal": 60,
+    "protein": 4.5,
+    "fat": 2.5,
+    "saturatedFat": 1.6,
+    "carb": 5.5,
+    "sugar": 4.8,
+    "sodium": 45,
+    "fiber": 0
+   },
+   "ingredientsText": "水、生牛乳、白砂糖、乳清蛋白粉、食用香精",
+   "claims": [
+    {
+     "id": "protein.high",
+     "text": "高蛋白"
+    }
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "synthetic": true,
+   "expected": {
+    "protein.high": {
+     "current": "not_meets",
+     "new": "not_meets",
+     "reason": "4.5 g/100 mL < 6 g/100 mL（10% NRV）"
+    }
+   },
+   "note": "用于演示“看起来高蛋白，实际未达液体阈值”",
+   "energyCheck": {
+    "calculatedKcal": 62.5,
+    "deviation": 0.042,
+    "exempt": null
+   }
+  },
+  {
+   "id": "demo-soda-sugarfree",
+   "name": "示例·柠檬气泡水（无糖）",
+   "brand": "示例品牌",
+   "spec": "480 mL",
+   "category": "碳酸饮料",
+   "basis": {
+    "type": "100mL"
+   },
+   "nutrition": {
+    "energyKcal": 2,
+    "protein": 0,
+    "fat": 0,
+    "saturatedFat": 0,
+    "carb": 0.5,
+    "sugar": 0.2,
+    "sodium": 6,
+    "fiber": 0
+   },
+   "ingredientsText": "水、赤藓糖醇、柠檬酸、食用香精",
+   "claims": [
+    {
+     "id": "sugar.free",
+     "text": "无糖"
+    }
+   ],
+   "allergens": [],
+   "synthetic": true,
+   "expected": {
+    "sugar.free": {
+     "current": "meets",
+     "new": "meets",
+     "reason": "糖 0.2 g/100 mL ≤ 0.5"
+    }
+   },
+   "note": "与高糖气泡水组成同类对比",
+   "energyCheck": {
+    "calculatedKcal": 2.0,
+    "deviation": 0.0,
+    "exempt": null
+   }
+  },
+  {
+   "id": "demo-soda-classic",
+   "name": "示例·经典气泡水",
+   "brand": "示例品牌",
+   "spec": "480 mL",
+   "category": "碳酸饮料",
+   "basis": {
+    "type": "100mL"
+   },
+   "nutrition": {
+    "energyKcal": 45,
+    "protein": 0,
+    "fat": 0,
+    "saturatedFat": 0,
+    "carb": 11,
+    "sugar": 10.5,
+    "sodium": 10,
+    "fiber": 0
+   },
+   "ingredientsText": "水、白砂糖、二氧化碳、柠檬酸、食用香精",
+   "claims": [
+    {
+     "id": "sugar.low",
+     "text": "低糖"
+    }
+   ],
+   "allergens": [],
+   "synthetic": true,
+   "expected": {
+    "sugar.low": {
+     "current": "not_meets",
+     "new": "not_meets",
+     "reason": "糖 10.5 g/100 mL > 5"
+    }
+   },
+   "note": "用于对比“无糖/普通”的糖含量",
+   "energyCheck": {
+    "calculatedKcal": 44,
+    "deviation": 0.022,
+    "exempt": null
+   }
+  },
+  {
+   "id": "demo-cracker-classic",
+   "name": "示例·原味苏打饼干",
+   "brand": "示例品牌",
+   "spec": "200 g",
+   "category": "饼干",
+   "basis": {
+    "type": "100g"
+   },
+   "nutrition": {
+    "energyKcal": 480,
+    "protein": 7,
+    "fat": 20,
+    "saturatedFat": 9,
+    "carb": 66,
+    "sugar": 8,
+    "sodium": 420,
+    "fiber": 1.2
+   },
+   "ingredientsText": "小麦粉、植物油、白砂糖、食用盐、碳酸氢钠",
+   "claims": [
+    {
+     "id": "fiber.high",
+     "text": "高膳食纤维"
+    }
+   ],
+   "allergens": [
+    "gluten"
+   ],
+   "synthetic": true,
+   "expected": {
+    "fiber.high": {
+     "current": "not_meets",
+     "new": "not_meets",
+     "reason": "1.2 g/100 g < 6 g/100 g"
+    }
+   },
+   "note": "与全麦苏打饼干对比钠与纤维",
+   "energyCheck": {
+    "calculatedKcal": 472,
+    "deviation": 0.017,
+    "exempt": null
+   }
+  },
+  {
+   "id": "demo-noodle-fried",
+   "name": "示例·红烧牛肉面（油炸）",
+   "brand": "示例品牌",
+   "spec": "105 g",
+   "category": "方便食品",
+   "basis": {
+    "type": "100g"
+   },
+   "nutrition": {
+    "energyKcal": 470,
+    "protein": 9,
+    "fat": 22,
+    "saturatedFat": 11,
+    "carb": 60,
+    "sugar": 2,
+    "sodium": 1900,
+    "fiber": 2.5
+   },
+   "ingredientsText": "小麦粉、棕榈油、食用盐、谷氨酸钠、焦糖色、复配增稠剂",
+   "claims": [],
+   "allergens": [
+    "gluten"
+   ],
+   "synthetic": true,
+   "expected": {},
+   "note": "无声称的商品，用于演示“这件商品没有可核验的声称”",
+   "energyCheck": {
+    "calculatedKcal": 474,
+    "deviation": 0.009,
+    "exempt": null
+   }
+  },
+  {
+   "id": "demo-candy-classic",
+   "name": "示例·水果硬糖",
+   "brand": "示例品牌",
+   "spec": "100 g",
+   "category": "糖果",
+   "basis": {
+    "type": "100g"
+   },
+   "nutrition": {
+    "energyKcal": 400,
+    "protein": 0,
+    "fat": 0,
+    "saturatedFat": 0,
+    "carb": 98,
+    "sugar": 55,
+    "sodium": 5,
+    "fiber": 0
+   },
+   "ingredientsText": "白砂糖、葡萄糖浆、柠檬酸、食用香精、胭脂红",
+   "claims": [
+    {
+     "id": "sugar.free",
+     "text": "无糖"
+    }
+   ],
+   "allergens": [],
+   "synthetic": true,
+   "expected": {
+    "sugar.free": {
+     "current": "not_meets",
+     "new": "not_meets",
+     "reason": "糖 55 g/100 g > 0.5"
+    }
+   },
+   "note": "故意设置错误声称，用于演示不满足",
+   "energyCheck": {
+    "calculatedKcal": 392,
+    "deviation": 0.02,
+    "exempt": null
+   }
+  },
+  {
+   "id": "demo-milk-highprotein-ok",
+   "name": "示例·高蛋白调制乳",
+   "brand": "示例品牌",
+   "spec": "250 mL",
+   "category": "含乳饮料",
+   "basis": {
+    "type": "100mL"
+   },
+   "nutrition": {
+    "energyKcal": 65,
+    "protein": 6.2,
+    "fat": 2,
+    "saturatedFat": 1.2,
+    "carb": 6,
+    "sugar": 5.5,
+    "sodium": 40,
+    "fiber": 0
+   },
+   "ingredientsText": "生牛乳、水、乳清蛋白粉、白砂糖、食用香精",
+   "claims": [
+    {
+     "id": "protein.high",
+     "text": "高蛋白"
+    }
+   ],
+   "allergens": [
+    "milk"
+   ],
+   "synthetic": true,
+   "expected": {
+    "protein.high": {
+     "current": "meets",
+     "new": "meets",
+     "reason": "6.2 g/100 mL ≥ 6 g/100 mL"
+    }
+   },
+   "note": "与未达标的乳饮料对比",
+   "energyCheck": {
+    "calculatedKcal": 66.8,
+    "deviation": 0.028,
+    "exempt": null
+   }
+  }
+ ],
+ "comparisonGroups": [
+  {
+   "category": "碳酸饮料",
+   "productIds": [
+    "demo-soda-0sugar",
+    "demo-soda-sugarfree",
+    "demo-soda-classic"
+   ]
+  },
+  {
+   "category": "饼干",
+   "productIds": [
+    "demo-cracker-low-sodium",
+    "demo-cracker-classic"
+   ]
+  },
+  {
+   "category": "方便食品",
+   "productIds": [
+    "demo-noodle-nonfried",
+    "demo-noodle-fried"
+   ]
+  },
+  {
+   "category": "糖果",
+   "productIds": [
+    "demo-candy-sugarfree",
+    "demo-candy-classic"
+   ]
+  },
+  {
+   "category": "含乳饮料",
+   "productIds": [
+    "demo-milk-highprotein",
+    "demo-milk-highprotein-ok"
+   ]
+  },
+  {
+   "category": "复合调味酱",
+   "productIds": [
+    "demo-sauce-lowsalt"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "updatedAt": "2026-12-13",
+ "sources": [
+  "WS/T 428—2013 成人体重判定（BMI 分类）",
+  "WS/T 586—2018 学龄儿童青少年超重与肥胖筛查",
+  "中国居民膳食指南（2022）",
+  "中国居民膳食营养素参考摄入量（2023 版）"
+ ],
+ "bmiAdult": [
+  {
+   "max": 18.5,
+   "label": "低体重",
+   "note": "BMI < 18.5"
+  },
+  {
+   "max": 24.0,
+   "label": "正常",
+   "note": "18.5 ≤ BMI < 24.0"
+  },
+  {
+   "max": 28.0,
+   "label": "超重",
+   "note": "24.0 ≤ BMI < 28.0"
+  },
+  {
+   "max": null,
+   "label": "肥胖",
+   "note": "BMI ≥ 28.0"
+  }
+ ],
+ "activityFactors": [
+  {
+   "id": "sedentary",
+   "label": "久坐（办公室/几乎不运动）",
+   "factor": 1.2
+  },
+  {
+   "id": "light",
+   "label": "轻度活动（每周 1–3 次）",
+   "factor": 1.375
+  },
+  {
+   "id": "moderate",
+   "label": "中度活动（每周 3–5 次）",
+   "factor": 1.55
+  },
+  {
+   "id": "active",
+   "label": "高度活动（每周 6–7 次）",
+   "factor": 1.725
+  },
+  {
+   "id": "very_active",
+   "label": "极高活动（体力工作/一天两练）",
+   "factor": 1.9
+  }
+ ],
+ "macros": {
+  "proteinPct": [
+   10,
+   20
+  ],
+  "fatPct": [
+   20,
+   30
+  ],
+  "carbPct": [
+   50,
+   65
+  ],
+  "fiberG": 25,
+  "sodiumMg": 2000,
+  "addedSugarPctMax": 10,
+  "note": "蛋白质/脂肪/碳水为供能比范围；钠与添加糖为上限；纤维为参考值"
+ },
+ "goals": [
+  {
+   "id": "maintain",
+   "label": "维持体重",
+   "energyFactor": 1.0
+  },
+  {
+   "id": "lose",
+   "label": "缓慢减重",
+   "energyFactor": 0.85
+  },
+  {
+   "id": "gain",
+   "label": "缓慢增重",
+   "energyFactor": 1.1
+  }
+ ],
+ "formulas": {
+  "bmi": "体重(kg) / 身高(m)^2",
+  "bmrMifflin": {
+   "male": "10×体重 + 6.25×身高(cm) − 5×年龄 + 5",
+   "female": "10×体重 + 6.25×身高(cm) − 5×年龄 − 161"
+  },
+  "bodyFatNavy": {
+   "male": "495 / (1.0324 − 0.19077×log10(腰围−颈围) + 0.15456×log10(身高)) − 450",
+   "female": "495 / (1.29579 − 0.35004×log10(腰围+臀围−颈围) + 0.22100×log10(身高)) − 450"
+  }
+ },
+ "disclaimer": "以上为按公开公式与标准计算的参考值，不是医学诊断，也不替代医生或注册营养师的个体化建议；未成年人、孕期、慢病人群请以专业意见为准。"
+}

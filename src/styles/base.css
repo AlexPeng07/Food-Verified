@@ -1,0 +1,305 @@
+/* 基础排版与纸感 —— 15 §0.2、§8.2、§8.3；06 §四、§五 */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* 纸纹：整页平铺的线稿食材，按 15 §0.2 控制在 4–6% 透明度，不压文字 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--paper-pattern);
+  background-size: 420px 420px;
+  opacity: 0.055;
+  mix-blend-mode: multiply;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+h1 { font-size: var(--fs-h1); }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); }
+
+p { margin: 0; text-wrap: pretty; }
+li { text-wrap: pretty; }
+
+a {
+  color: var(--moss);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button { cursor: pointer; }
+
+img,
+svg {
+  max-width: 100%;
+  display: block;
+}
+
+/* 数值统一等宽、右对齐 */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--moss);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--moss-soft);
+  color: var(--ink);
+}
+
+/* 容器 */
+.wrap {
+  width: 100%;
+  max-width: var(--max-user);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.wrap--narrow {
+  max-width: 760px;
+}
+
+/* 报告类页面：宽屏下收成阅读栏，避免单列结论卡被拉成整屏宽 */
+.page-report {
+  width: 100%;
+}
+
+@media (min-width: 900px) {
+  .page-report {
+    max-width: 880px;
+    margin-inline: auto;
+  }
+}
+
+@media (min-width: 768px) {
+  .wrap { padding: 0 32px; }
+}
+
+@media (min-width: 1200px) {
+  .wrap { padding: 0 48px; }
+}
+
+/* 页面骨架 */
+.page {
+  flex: 1;
+  padding: var(--sp-5) 0 var(--sp-7);
+}
+
+.page--tabbed {
+  padding-bottom: calc(var(--tabbar-h) + var(--sp-7));
+}
+
+.section {
+  margin-top: var(--sp-6);
+}
+
+.section + .section {
+  margin-top: var(--sp-7);
+}
+
+.section__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.section__title {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h2);
+  font-weight: 600;
+}
+
+.section__sub {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  margin-top: 2px;
+}
+
+.section__more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  margin-block: -10px;
+  font-size: var(--fs-sm);
+  color: var(--moss);
+  white-space: nowrap;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.section__more:hover {
+  border-bottom-color: currentColor;
+}
+
+/* 通用文字 */
+.lead {
+  font-size: var(--fs-body);
+  color: var(--ink-2);
+  max-width: 68ch;
+}
+
+.muted { color: var(--ink-2); }
+.tiny { font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.5; }
+.serif { font-family: var(--font-serif); }
+
+.stack { display: flex; flex-direction: column; gap: var(--sp-4); }
+.stack--sm { gap: var(--sp-2); }
+.stack--lg { gap: var(--sp-5); }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.row--between {
+  justify-content: space-between;
+}
+
+.spread {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.grid {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+/* grid--N 表示最多 N 栏，避免宽屏下自动排成 4、5 栏把文字挤窄 */
+.grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+@media (max-width: 900px) {
+  .grid--3,
+  .grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .grid--2 { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 420px) {
+  .grid--2,
+  .grid--3,
+  .grid--4 { grid-template-columns: 1fr; }
+}
+
+.hr {
+  height: 1px;
+  background: var(--rule);
+  border: 0;
+  margin: var(--sp-5) 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 页面进入：淡入 + 上移 8px（06 §八） */
+.fade-in {
+  animation: fade-up var(--dur-base) var(--ease) both;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+
+@keyframes magnifier-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+@keyframes nod {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in { animation: none; }
+  * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+
+/* 打印：修正清单一页 A4 可读 */
+@media print {
+  body::before,
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  .card { box-shadow: none; break-inside: avoid; }
+}

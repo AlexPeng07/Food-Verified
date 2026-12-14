@@ -1,0 +1,374 @@
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { FeatureIcon, Icon, type FeatureIconName } from '../components/Icons'
+import { Disclaimer, LargeTextToggle } from '../components/ui'
+import { COPY } from '../lib/copy'
+import { storageAvailable } from '../lib/store'
+
+/* ============ 品牌 ============ */
+
+export function BrandMark({ size = 34 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label="食安有据">
+      <path d="M11 15C11 13.300 12.300 12 14 12H28L37 21V37C37 38.700 35.700 40 34 40H14C12.300 40 11 38.700 11 37Z" fill="#FFFDF8" stroke="#1F2420" strokeWidth={2} strokeLinejoin="round" />
+      <path d="M28 12V18C28 19.700 29.300 21 31 21H37Z" fill="#EBE2D0" stroke="#1F2420" strokeWidth={2} strokeLinejoin="round" />
+      <path d="M24 12C23 8 20 5 16 4C16.500 8 19.500 11 24 12Z" fill="#7A9A63" stroke="#1F2420" strokeWidth={1.8} strokeLinejoin="round" />
+      <path d="M24 12C25 8 28 5 32 4C31.500 8 28.500 11 24 12Z" fill="#7A9A63" stroke="#1F2420" strokeWidth={1.8} strokeLinejoin="round" />
+      <path d="M17 27L22 32L31 22" fill="none" stroke="#4F6B4A" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function Brand({ to = '/', sub }: { to?: string; sub?: string }) {
+  return (
+    <Link to={to} className="brand">
+      <span className="brand__mark">
+        <BrandMark />
+      </span>
+      <span className="brand__name">食安有据</span>
+      {sub ? <span className="brand__tag">{sub}</span> : null}
+    </Link>
+  )
+}
+
+/* ============ 用户端 ============ */
+
+const USER_TABS: { to: string; label: string; icon: FeatureIconName }[] = [
+  { to: '/home', label: '首页', icon: 'home' },
+  { to: '/products', label: '档案', icon: 'box' },
+  { to: '/tools', label: '工具', icon: 'wrench' },
+  { to: '/me', label: '我的', icon: 'user' },
+]
+
+export function UserLayout() {
+  const { pathname } = useLocation()
+  const [offline, setOffline] = useState(!navigator.onLine)
+  const [storageOk, setStorageOk] = useState(true)
+
+  useEffect(() => {
+    setStorageOk(storageAvailable())
+    const on = () => setOffline(false)
+    const off = () => setOffline(true)
+    window.addEventListener('online', on)
+    window.addEventListener('offline', off)
+    return () => {
+      window.removeEventListener('online', on)
+      window.removeEventListener('offline', off)
+    }
+  }, [])
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  return (
+    <>
+      {offline ? (
+        <div className="notice notice--ochre" role="status">
+          <Icon name="alert" size={18} />
+          <span>{COPY.offline}</span>
+        </div>
+      ) : null}
+      <header className="topbar">
+        <div className="wrap topbar__inner">
+          <Brand sub="把包装上的一句话，拆成可以核对的条件" />
+          <nav className="topbar__nav" aria-label="主导航">
+            {USER_TABS.map((t) => (
+              <NavLink key={t.to} to={t.to}>
+                {t.label}
+              </NavLink>
+            ))}
+            <NavLink to="/about">关于</NavLink>
+          </nav>
+          <Link to="/scan" className="btn btn--primary btn--sm topbar__cta">
+            <Icon name="scan" size={18} />
+            拍照核验
+          </Link>
+        </div>
+      </header>
+
+      <main className="page page--tabbed">
+        <div className="wrap">
+          <Outlet />
+        </div>
+      </main>
+
+      <footer className="footer">
+        <div className="wrap">
+          <div className="footer__grid">
+            <div>
+              <div className="footer__title">方法论</div>
+              <div className="footer__links">
+                <Link to="/about">我们怎么判</Link>
+                <Link to="/standards">标准版本与生效日期</Link>
+                <Link to="/claims">声称词典</Link>
+                <Link to="/ingredients">成分词典</Link>
+              </div>
+            </div>
+            <div>
+              <div className="footer__title">数据</div>
+              <div className="footer__links">
+                <Link to="/products">商品档案库</Link>
+                <Link to="/foods">食物参考库</Link>
+                <Link to="/history">核验历史</Link>
+                <Link to="/me">导出 / 导入备份</Link>
+              </div>
+            </div>
+            <div>
+              <div className="footer__title">两端</div>
+              <div className="footer__links">
+                <Link to="/merchant">商家自查台</Link>
+                <Link to="/merchant/onboard">选择业态</Link>
+                <Link to="/m?d=demo-1">公示页示例</Link>
+              </div>
+            </div>
+            <div>
+              <div className="footer__title">本机数据</div>
+              <p>{COPY.localOnly}</p>
+              {!storageOk ? <p className="tiny">当前浏览器禁用了本地存储，内容仅本次会话有效。</p> : null}
+              <div style={{ marginTop: 8 }}>
+                <LargeTextToggle compact />
+              </div>
+            </div>
+          </div>
+          <div className="footer__legal">
+            <p>{COPY.userDisclaimer}</p>
+            <p style={{ marginTop: 6 }}>食安有据 · Food-Verified · 演示版</p>
+          </div>
+        </div>
+      </footer>
+
+      <nav className="tabbar" aria-label="底部导航">
+        {USER_TABS.map((t) => (
+          <NavLink key={t.to} to={t.to} className="tabbar__item">
+            <FeatureIcon name={t.icon} size={26} />
+            <span>{t.label}</span>
+          </NavLink>
+        ))}
+      </nav>
+    </>
+  )
+}
+
+/* ============ 商家端 ============ */
+
+const MERCHANT_NAV: { group: string; items: { to: string; label: string; icon: FeatureIconName }[] }[] = [
+  {
+    group: '工作台',
+    items: [
+      { to: '/merchant', label: '工作台', icon: 'shop' },
+      { to: '/merchant/products', label: '产品列表', icon: 'box' },
+      { to: '/merchant/products/new', label: '建档', icon: 'tag' },
+    ],
+  },
+  {
+    group: '三项自查',
+    items: [
+      { to: '/merchant/check/claim', label: '声称自查', icon: 'checklist' },
+      { to: '/merchant/check/label', label: '标签完整性', icon: 'tag' },
+      { to: '/merchant/check/ingredients', label: '配料与致敏', icon: 'molecule' },
+      { to: '/merchant/check/nutrition', label: '营养结构', icon: 'chart' },
+      { to: '/merchant/fixes', label: '修正清单', icon: 'list' },
+    ],
+  },
+  {
+    group: '公示',
+    items: [
+      { to: '/merchant/public', label: '公示页与二维码', icon: 'qr' },
+      { to: '/merchant/qr-kit', label: '二维码物料', icon: 'calendar' },
+    ],
+  },
+  {
+    group: '工具',
+    items: [
+      { to: '/merchant/label-studio', label: '标签文案工坊', icon: 'pen' },
+      { to: '/merchant/nutrition-label', label: '营养标签生成器', icon: 'calculator' },
+      { to: '/merchant/history', label: '版本历史', icon: 'clock' },
+      { to: '/merchant/library', label: '档案库', icon: 'folder' },
+      { to: '/merchant/feedback', label: '消费者反馈', icon: 'chat' },
+      { to: '/merchant/trends', label: '自查趋势', icon: 'chart' },
+      { to: '/merchant/standard-watch', label: '标准更新', icon: 'calendar' },
+      { to: '/merchant/import', label: '批量导入', icon: 'upload' },
+      { to: '/merchant/export', label: '数据导出', icon: 'download' },
+    ],
+  },
+]
+
+const MERCHANT_SUBTABS = [
+  { to: '/merchant', label: '工作台', end: true },
+  { to: '/merchant/products', label: '产品' },
+  { to: '/merchant/check/claim', label: '声称' },
+  { to: '/merchant/check/label', label: '标签' },
+  { to: '/merchant/check/ingredients', label: '配料' },
+  { to: '/merchant/fixes', label: '修正' },
+  { to: '/merchant/public', label: '公示' },
+]
+
+function MerchantNavList({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <>
+      {MERCHANT_NAV.map((g) => (
+        <div className="m-side__group" key={g.group}>
+          <div className="m-side__label">{g.group}</div>
+          {g.items.map((it) => (
+            <NavLink key={it.to} to={it.to} end={it.to === '/merchant'} className="m-side__item" onClick={onNavigate}>
+              <FeatureIcon name={it.icon} size={22} />
+              <span>{it.label}</span>
+            </NavLink>
+          ))}
+        </div>
+      ))}
+    </>
+  )
+}
+
+export function MerchantLayout() {
+  const { pathname } = useLocation()
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    setOpen(false)
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  return (
+    <div className="m-layout">
+      <aside className="m-side" aria-label="商家端导航">
+        <Brand to="/merchant" sub="商家自查台" />
+        <div style={{ height: 16 }} />
+        <MerchantNavList />
+        <div style={{ marginTop: 24 }}>
+          <Disclaimer kind="merchant" />
+        </div>
+      </aside>
+
+      <div className="m-main">
+        <header className="m-top">
+          <button type="button" className="m-top__menu" aria-label="打开菜单" aria-expanded={open} onClick={() => setOpen(true)}>
+            <Icon name="menu" size={22} />
+          </button>
+          <Brand to="/merchant" sub="商家自查台" />
+          <Link to="/" className="link-btn" style={{ marginLeft: 'auto' }}>
+            消费者端
+          </Link>
+        </header>
+
+        <nav className="m-subtabs" aria-label="二级导航">
+          {MERCHANT_SUBTABS.map((t) => (
+            <NavLink key={t.to} to={t.to} end={t.end} className="filter" style={{ textDecoration: 'none' }}>
+              {({ isActive }) => <span style={{ fontWeight: isActive ? 700 : 400, color: isActive ? 'var(--moss)' : undefined }}>{t.label}</span>}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="notice" role="note">
+          <Icon name="info" size={18} />
+          <span>草稿只保存在这台设备，建议定期导出备份。{COPY.merchantDisclaimer}</span>
+        </div>
+
+        <main className="m-content">
+          <Outlet />
+        </main>
+      </div>
+
+      {open ? (
+        <div className="m-drawer" role="dialog" aria-modal="true" aria-label="导航菜单">
+          <div className="m-drawer__scrim" onClick={() => setOpen(false)} />
+          <div className="m-drawer__panel">
+            <div className="row row--between" style={{ marginBottom: 12 }}>
+              <Brand to="/merchant" sub="商家自查台" />
+              <button type="button" className="link-btn" onClick={() => setOpen(false)}>
+                关闭
+              </button>
+            </div>
+            <MerchantNavList onNavigate={() => setOpen(false)} />
+            <div style={{ marginTop: 24 }}>
+              <Disclaimer kind="merchant" />
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+/* ============ 公示页（独立外壳，不带底部导航） ============ */
+
+export function PublicLayout() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  return (
+    <>
+      <header className="topbar">
+        <div className="wrap topbar__inner">
+          <Brand sub="商家自查公示" />
+          <Link to="/scan" className="btn btn--soft btn--sm topbar__cta">
+            核验我这件包装
+          </Link>
+        </div>
+      </header>
+      <main className="page">
+        <Outlet />
+      </main>
+      <footer className="footer">
+        <div className="wrap stack stack--sm">
+          <LargeTextToggle />
+          <p className="tiny">{COPY.publicDisclaimer}</p>
+          <p className="tiny">{COPY.userDisclaimer}</p>
+          <div className="footer__legal">
+            食安有据 · Food-Verified · 公示页由商家自行生成，平台未做核验。
+          </div>
+        </div>
+      </footer>
+    </>
+  )
+}
+
+/* ============ 复核台 ============ */
+
+const ADMIN_TABS = [
+  { to: '/admin', label: '队列', end: true },
+  { to: '/admin/rules', label: '规则库' },
+  { to: '/admin/standards', label: '标准库' },
+  { to: '/admin/quality', label: '质量看板' },
+  { to: '/admin/import', label: '数据导入' },
+]
+
+export function AdminLayout() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  return (
+    <>
+      <header className="topbar">
+        <div className="wrap topbar__inner">
+          <Brand to="/admin" sub="复核台 · 离线工具，仅本机" />
+          <nav className="topbar__nav" aria-label="复核台导航">
+            {ADMIN_TABS.map((t) => (
+              <NavLink key={t.to} to={t.to} end={t.end}>
+                {t.label}
+              </NavLink>
+            ))}
+          </nav>
+          <Link to="/" className="link-btn topbar__cta">
+            返回前台
+          </Link>
+        </div>
+      </header>
+      <div className="notice">
+        <Icon name="info" size={18} />
+        <span>复核台是离线工具，不连接服务端；数据同样只在这台设备上。口令只防误入，不构成防护边界。</span>
+      </div>
+      <main className="page">
+        <div className="wrap">
+          <Outlet />
+        </div>
+      </main>
+    </>
+  )
+}

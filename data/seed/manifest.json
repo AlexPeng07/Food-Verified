@@ -1,0 +1,216 @@
+{
+ "schemaVersion": 1,
+ "updatedAt": "2026-12-13",
+ "counts": {
+  "clauses": 25,
+  "claims": 19,
+  "additives": 283,
+  "ingredients": 100,
+  "allergenClasses": 8,
+  "allergenHiddenNames": 58,
+  "medians": 20,
+  "products": 12,
+  "topics": 12,
+  "faq": 32,
+  "packshots": 7,
+  "syntheticLabels": 24,
+  "foodReference": 53,
+  "food-composition": 1752,
+  "food-composition-misc": 1725,
+  "food-categories": 115,
+  "gi-foods": 116,
+  "purine-foods": 398,
+  "growth-bmi": 25,
+  "recipes": 16,
+  "engagement": {
+   "quiz": 12,
+   "goals": 4,
+   "badges": 8
+  },
+  "glossary": 40,
+  "myths": 24,
+  "storage": 20
+ },
+ "files": [
+  {
+   "file": "standards.json",
+   "kind": "standards",
+   "summary": "现行/未实施标准与 25 条可引用条款",
+   "source": "官方公开文本",
+   "status": "verified"
+  },
+  {
+   "file": "claims.json",
+   "kind": "claims",
+   "summary": "19 条声称规则（含同义语、阈值、双版本判定）",
+   "source": "GB 28050 / GB 7718",
+   "status": "draft"
+  },
+  {
+   "file": "additives.json",
+   "kind": "additives",
+   "summary": "283 条添加剂（CNS、INS、功能类别）",
+   "source": "GB 2760—2024 表 A.1",
+   "status": "draft"
+  },
+  {
+   "file": "ingredients.json",
+   "kind": "ingredients",
+   "summary": "100 条常见配料与致敏映射",
+   "source": "标准条文 + 常识性描述",
+   "status": "verified"
+  },
+  {
+   "file": "food-reference.json",
+   "kind": "reference",
+   "summary": "53 条常见食物的成分参考与 90 kcal 交换克数",
+   "source": "中国食物成分表（精选聚合）",
+   "status": "verified"
+  },
+  {
+   "file": "allergens.json",
+   "kind": "allergens",
+   "summary": "8 类致敏物质与 58 个隐性名称",
+   "source": "GB 7718—2025 4.12.1",
+   "status": "verified"
+  },
+  {
+   "file": "category-medians.json",
+   "kind": "medians",
+   "summary": "20 个品类的中位数参照",
+   "source": "中国食物成分表（聚合）",
+   "status": "verified"
+  },
+  {
+   "file": "demo-products.json",
+   "kind": "products",
+   "summary": "12 件示例商品（含对比分组）",
+   "source": "合成示例",
+   "status": "synthetic"
+  },
+  {
+   "file": "topics.json",
+   "kind": "topics",
+   "summary": "12 篇科普专题",
+   "source": "标准条文",
+   "status": "verified"
+  },
+  {
+   "file": "faq.json",
+   "kind": "faq",
+   "summary": "32 条商家/用户问答",
+   "source": "标准条文",
+   "status": "verified"
+  },
+  {
+   "file": "packshots.json",
+   "kind": "samples",
+   "summary": "7 张正面图样本清单",
+   "source": "本机图库（版权不明）",
+   "status": "test-only"
+  },
+  {
+   "file": "food-composition.json",
+   "kind": "composition",
+   "summary": "全量食物成分表（38 字段）",
+   "source": "中国食物成分表",
+   "status": "verified"
+  },
+  {
+   "file": "food-composition-misc.json",
+   "kind": "composition",
+   "summary": "第二份食物成分表（26 字段）",
+   "source": "本地整理",
+   "status": "verified"
+  },
+  {
+   "file": "food-categories.json",
+   "kind": "categories",
+   "summary": "食物分类编码表",
+   "source": "中国食物分类表",
+   "status": "verified"
+  },
+  {
+   "file": "gi-foods.json",
+   "kind": "reference",
+   "summary": "食物 GI 分级（低/中/高）",
+   "source": "成人糖尿病食养指南 2023",
+   "status": "verified"
+  },
+  {
+   "file": "purine-foods.json",
+   "kind": "reference",
+   "summary": "食物嘌呤含量（mg/100g）",
+   "source": "痛风食养指南 2024",
+   "status": "verified"
+  },
+  {
+   "file": "growth-bmi.json",
+   "kind": "reference",
+   "summary": "6–18 岁 BMI 超重/肥胖界值",
+   "source": "WS/T 586—2018",
+   "status": "verified"
+  },
+  {
+   "file": "profile-targets.json",
+   "kind": "rules",
+   "summary": "BMI 分类、活动系数、供能比与公式",
+   "source": "WS/T 428、膳食指南 2022",
+   "status": "verified"
+  },
+  {
+   "file": "recipes.json",
+   "kind": "content",
+   "summary": "家常食谱与食材克数",
+   "source": "自建示例",
+   "status": "synthetic"
+  },
+  {
+   "file": "engagement.json",
+   "kind": "content",
+   "summary": "知识闯关题库、7 天挑战与徽章规则",
+   "source": "自建内容",
+   "status": "synthetic"
+  },
+  {
+   "file": "glossary.json",
+   "kind": "content",
+   "summary": "标签术语词典（NRV、反式脂肪、复原乳等 40 条）",
+   "source": "自建内容（引用标准）",
+   "status": "synthetic"
+  },
+  {
+   "file": "myths.json",
+   "kind": "content",
+   "summary": "常见营销话术拆解 24 条",
+   "source": "自建内容（引用标准）",
+   "status": "synthetic"
+  },
+  {
+   "file": "storage-guide.json",
+   "kind": "content",
+   "summary": "20 类食品储存参考",
+   "source": "自建内容（通用常识）",
+   "status": "synthetic"
+  }
+ ],
+ "notForProduction": [
+  "additives.json：16 条 needsReview 且 displayable=false，使用范围/限量未结构化，禁止直接作为合规依据",
+  "demo-products.json：全部为合成示例，不是真实商品",
+  "packshots.json：图片版权不明，仅本地测试"
+ ],
+ "sources": [
+  "GB 28050—2011 / 2025、GB 7718—2011 / 2025、GB 2760—2024、GB 2762—2025、GB 14880—2012",
+  "食品标识监督管理办法（总局令第 100 号）",
+  "数字标签公告 2025 年第 5 号",
+  "中国食物成分表（杨月欣主编，仅聚合使用）",
+  "Open Food Facts additives taxonomy（ODbL，仅别名辅助）"
+ ],
+ "fixtures": {
+  "syntheticLabels": {
+   "dir": "data/fixtures/synthetic-labels",
+   "count": 24,
+   "note": "12 件示例商品的正面/背面合成标签图，带“示例”标记，仅用于 OCR 与界面测试"
+  }
+ }
+}

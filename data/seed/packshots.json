@@ -1,0 +1,92 @@
+{
+ "updatedAt": "2026-12-13",
+ "license": "版权不明，仅本地测试，不进入发布产物",
+ "note": "全部为电商正面图，无配料表/营养成分表；只能用于正面声称识别与“证据不足”演示",
+ "items": [
+  {
+   "file": "drink-7up.jpg",
+   "category": "碳酸饮料",
+   "visible": [
+    "品牌",
+    "主视觉"
+   ],
+   "claims": [],
+   "ocrValue": "低"
+  },
+  {
+   "file": "drink-meco.jpg",
+   "category": "饮料",
+   "visible": [
+    "品牌",
+    "包装正面"
+   ],
+   "claims": [],
+   "ocrValue": "低"
+  },
+  {
+   "file": "noodle-wugudaochang.jpg",
+   "category": "方便食品",
+   "visible": [
+    "品名",
+    "净含量 102 克",
+    "非油炸"
+   ],
+   "claims": [
+    "非油炸"
+   ],
+   "ocrValue": "中"
+  },
+  {
+   "file": "noodle-wugudaochang-2.jpg",
+   "category": "方便食品",
+   "visible": [
+    "品名",
+    "包装正面"
+   ],
+   "claims": [
+    "非油炸"
+   ],
+   "ocrValue": "中"
+  },
+  {
+   "file": "candy-kiskis.jpg",
+   "category": "糖果",
+   "visible": [
+    "品名",
+    "无糖",
+    "净含量 38 克"
+   ],
+   "claims": [
+    "无糖"
+   ],
+   "ocrValue": "高"
+  },
+  {
+   "file": "candy-kf.jpg",
+   "category": "糖果",
+   "visible": [
+    "品牌",
+    "包装正面"
+   ],
+   "claims": [],
+   "ocrValue": "低"
+  },
+  {
+   "file": "puffed-104.jpg",
+   "category": "膨化食品",
+   "visible": [
+    "品名（韩文）",
+    "包装正面"
+   ],
+   "claims": [
+    "蜂蜜黄油"
+   ],
+   "ocrValue": "中"
+  }
+ ],
+ "synthetic": {
+  "dir": "data/fixtures/synthetic-labels",
+  "count": 24,
+  "note": "由 demo-products 生成的正面/背面合成图，带“示例”标记与 groundTruth"
+ }
+}

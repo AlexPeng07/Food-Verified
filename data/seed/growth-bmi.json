@@ -1,0 +1,282 @@
+{
+ "source": "WS/T 586—2018 学龄儿童青少年超重与肥胖筛查",
+ "count": 25,
+ "note": "年龄按半岁分组；BMI 保留一位小数后与界值比较，≥超重且<肥胖为超重，≥肥胖为肥胖",
+ "items": [
+  {
+   "age": 6.0,
+   "male": {
+    "overweight": 16.4,
+    "obese": 17.7
+   },
+   "female": {
+    "overweight": 16.2,
+    "obese": 17.5
+   }
+  },
+  {
+   "age": 6.5,
+   "male": {
+    "overweight": 16.7,
+    "obese": 18.1
+   },
+   "female": {
+    "overweight": 16.5,
+    "obese": 18.0
+   }
+  },
+  {
+   "age": 7.0,
+   "male": {
+    "overweight": 17.0,
+    "obese": 18.7
+   },
+   "female": {
+    "overweight": 16.8,
+    "obese": 18.5
+   }
+  },
+  {
+   "age": 7.5,
+   "male": {
+    "overweight": 17.4,
+    "obese": 19.2
+   },
+   "female": {
+    "overweight": 17.2,
+    "obese": 19.0
+   }
+  },
+  {
+   "age": 8.0,
+   "male": {
+    "overweight": 17.8,
+    "obese": 19.7
+   },
+   "female": {
+    "overweight": 17.6,
+    "obese": 19.4
+   }
+  },
+  {
+   "age": 8.5,
+   "male": {
+    "overweight": 18.1,
+    "obese": 20.3
+   },
+   "female": {
+    "overweight": 18.1,
+    "obese": 19.9
+   }
+  },
+  {
+   "age": 9.0,
+   "male": {
+    "overweight": 18.5,
+    "obese": 20.8
+   },
+   "female": {
+    "overweight": 18.5,
+    "obese": 20.4
+   }
+  },
+  {
+   "age": 9.5,
+   "male": {
+    "overweight": 18.9,
+    "obese": 21.4
+   },
+   "female": {
+    "overweight": 19.0,
+    "obese": 21.0
+   }
+  },
+  {
+   "age": 10.0,
+   "male": {
+    "overweight": 19.2,
+    "obese": 21.9
+   },
+   "female": {
+    "overweight": 19.5,
+    "obese": 21.5
+   }
+  },
+  {
+   "age": 10.5,
+   "male": {
+    "overweight": 19.6,
+    "obese": 22.5
+   },
+   "female": {
+    "overweight": 20.0,
+    "obese": 22.1
+   }
+  },
+  {
+   "age": 11.0,
+   "male": {
+    "overweight": 19.9,
+    "obese": 23.0
+   },
+   "female": {
+    "overweight": 20.5,
+    "obese": 22.7
+   }
+  },
+  {
+   "age": 11.5,
+   "male": {
+    "overweight": 20.3,
+    "obese": 23.6
+   },
+   "female": {
+    "overweight": 21.1,
+    "obese": 23.3
+   }
+  },
+  {
+   "age": 12.0,
+   "male": {
+    "overweight": 20.7,
+    "obese": 24.1
+   },
+   "female": {
+    "overweight": 21.5,
+    "obese": 23.9
+   }
+  },
+  {
+   "age": 12.5,
+   "male": {
+    "overweight": 21.0,
+    "obese": 24.7
+   },
+   "female": {
+    "overweight": 21.9,
+    "obese": 24.5
+   }
+  },
+  {
+   "age": 13.0,
+   "male": {
+    "overweight": 21.4,
+    "obese": 25.2
+   },
+   "female": {
+    "overweight": 22.2,
+    "obese": 25.0
+   }
+  },
+  {
+   "age": 13.5,
+   "male": {
+    "overweight": 21.9,
+    "obese": 25.7
+   },
+   "female": {
+    "overweight": 22.6,
+    "obese": 25.6
+   }
+  },
+  {
+   "age": 14.0,
+   "male": {
+    "overweight": 22.3,
+    "obese": 26.1
+   },
+   "female": {
+    "overweight": 22.8,
+    "obese": 25.9
+   }
+  },
+  {
+   "age": 14.5,
+   "male": {
+    "overweight": 22.6,
+    "obese": 26.4
+   },
+   "female": {
+    "overweight": 23.0,
+    "obese": 26.3
+   }
+  },
+  {
+   "age": 15.0,
+   "male": {
+    "overweight": 22.9,
+    "obese": 26.6
+   },
+   "female": {
+    "overweight": 23.2,
+    "obese": 26.6
+   }
+  },
+  {
+   "age": 15.5,
+   "male": {
+    "overweight": 23.1,
+    "obese": 26.9
+   },
+   "female": {
+    "overweight": 23.4,
+    "obese": 26.9
+   }
+  },
+  {
+   "age": 16.0,
+   "male": {
+    "overweight": 23.3,
+    "obese": 27.1
+   },
+   "female": {
+    "overweight": 23.6,
+    "obese": 27.1
+   }
+  },
+  {
+   "age": 16.5,
+   "male": {
+    "overweight": 23.5,
+    "obese": 27.4
+   },
+   "female": {
+    "overweight": 23.7,
+    "obese": 27.4
+   }
+  },
+  {
+   "age": 17.0,
+   "male": {
+    "overweight": 23.7,
+    "obese": 27.6
+   },
+   "female": {
+    "overweight": 23.8,
+    "obese": 27.6
+   }
+  },
+  {
+   "age": 17.5,
+   "male": {
+    "overweight": 23.8,
+    "obese": 27.8
+   },
+   "female": {
+    "overweight": 23.9,
+    "obese": 27.8
+   }
+  },
+  {
+   "age": 18.0,
+   "male": {
+    "overweight": 24.0,
+    "obese": 28.0
+   },
+   "female": {
+    "overweight": 24.0,
+    "obese": 28.0
+   }
+  }
+ ]
+}

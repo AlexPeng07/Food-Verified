@@ -1,0 +1,710 @@
+{
+ "updatedAt": "2026-12-13",
+ "claims": [
+  {
+   "id": "sugar.free",
+   "label": "无糖 / 不含糖",
+   "aliases": [
+    "无糖",
+    "0糖",
+    "零糖",
+    "不含糖",
+    "100%不含糖",
+    "0%糖"
+   ],
+   "nutrient": "sugar",
+   "condition": {
+    "op": "<=",
+    "value": 0.5,
+    "unit": "g/100g(mL)",
+    "basis": "100g_or_100mL"
+   },
+   "extraConditions": [],
+   "standards": [
+    {
+     "code": "GB 28050—2011",
+     "clause": "附录C 表C.1",
+     "sub": "糖"
+    },
+    {
+     "code": "GB 28050—2025",
+     "clause": "附录C 表C.1",
+     "sub": "糖"
+    }
+   ],
+   "examples": {
+    "positive": "糖 0.3 g/100 mL 标“无糖”",
+    "negative": "糖 4.2 g/100 mL 标“无糖”"
+   },
+   "missingDataOutcome": "insufficient_evidence",
+   "note": ""
+  },
+  {
+   "id": "sugar.low",
+   "label": "低糖",
+   "aliases": [
+    "低糖",
+    "少糖"
+   ],
+   "nutrient": "sugar",
+   "condition": {
+    "op": "<=",
+    "value": 5,
+    "unit": "g/100g(mL)",
+    "basis": "100g_or_100mL"
+   },
+   "extraConditions": [],
+   "standards": [
+    {
+     "code": "GB 28050—2011",
+     "clause": "附录C 表C.1",
+     "sub": "糖"
+    },
+    {
+     "code": "GB 28050—2025",
+     "clause": "附录C 表C.1",
+     "sub": "糖"
+    }
+   ],
+   "examples": {
+    "positive": "糖 4.8 g/100 g 标“低糖”",
+    "negative": "糖 6 g/100 g 标“低糖”"
+   },
+   "missingDataOutcome": "insufficient_evidence",
+   "note": ""
+  },
+  {
+   "id": "sodium.free",
+   "label": "无钠 / 无盐",
+   "aliases": [
+    "无钠",
+    "无盐",
+    "不含钠",
+    "0钠"
+   ],
+   "nutrient": "sodium",
+   "condition": {
+    "op": "<=",
+    "value": 5,
+    "unit": "mg/100g(mL)",
+    "basis": "100g_or_100mL"
+   },
+   "extraConditions": [
+    "可用“盐”代替“钠”"
+   ],
+   "standards": [
+    {
+     "code": "GB 28050—2011",
+     "clause": "附录C 表C.1",
+     "sub": "钠"
+    },
+    {
+     "code": "GB 28050—2025",
+     "clause": "附录C 表C.1",
+     "sub": "钠"
+    }
+   ],
+   "examples": {
+    "positive": "钠 4 mg/100 g",
+    "negative": "钠 80 mg/100 g 标“无钠”"
+   },
+   "missingDataOutcome": "insufficient_evidence",
+   "note": ""
+  },
+  {
+   "id": "sodium.verylow",
+   "label": "极低钠 / 极少钠",
+   "aliases": [
+    "极低钠",
+    "极少钠"
+   ],
+   "nutrient": "sodium",
+   "condition": {
+    "op": "<=",
+    "value": 40,
+    "unit": "mg/100g(mL)",
+    "basis": "100g_or_100mL"
+   },
+   "extraConditions": [],
+   "standards": [
+    {
+     "code": "GB 28050—2011",
+     "clause": "附录C 表C.1",
+     "sub": "钠"
+    },
+    {
+     "code": "GB 28050—2025",
+     "clause": "附录C 表C.1",
+     "sub": "钠"
+    }
+   ],
+   "examples": {
+    "positive": "钠 35 mg/100 g",
+    "negative": "钠 60 mg/100 g 标“极低钠”"
+   },
+   "missingDataOutcome": "insufficient_evidence",
+   "note": ""
+  },
+  {
+   "id": "sodium.low",
+   "label": "低钠 / 低盐",
+   "aliases": [
+    "低钠",
+    "低盐",
+    "少盐"
+   ],
+   "nutrient": "sodium",
+   "condition": {
+    "op": "<=",
+    "value": 120,
+    "unit": "mg/100g(mL)",
+    "basis": "100g_or_100mL"
+   },
+   "extraConditions": [],
+   "standards": [
+    {
+     "code": "GB 28050—2011",
+     "clause": "附录C 表C.1",
+     "sub": "钠"
+    },
+    {
+     "code": "GB 28050—2025",
+     "clause": "附录C 表C.1",
+     "sub": "钠"
+    }
+   ],
+   "examples": {
+    "positive": "钠 110 mg/100 g",
+    "negative": "钠 150 mg/100 g 标“低钠”"
+   },
+   "missingDataOutcome": "insufficient_evidence",
+   "note": ""
+  },
+  {
+   "id": "fat.free",
+   "label": "无或不含脂肪",
+   "aliases": [
+    "无脂肪",
+    "不含脂肪",
+    "0脂肪",
+    "零脂肪"
+   ],
+   "nutrient": "fat",
+   "condition": {
+    "op": "<=",
+    "value": 0.5,
+    "unit": "g/100g(mL)",
+    "basis": "100g_or_100mL"
+   },
+   "extraConditions": [],
+   "standards": [
+    {
+     "code": "GB 28050—2011",
+     "clause": "附录C 表C.1",
+     "sub": "脂肪"
+    },
+    {
+     "code": "GB 28050—2025",
+     "clause": "附录C 表C.1",
+     "sub": "脂肪"
+    }
+   ],
+   "examples": {
+    "positive": "脂肪 0.3 g/100 g",
+    "negative": "脂肪 2 g/100 g 标“0脂肪”"
+   },
+   "missingDataOutcome": "insufficient_evidence",
+   "note": ""
+  },
+  {
+   "id": "fat.low",
+   "label": "低脂肪",
+   "aliases": [
+    "低脂",
+    "低脂肪",
+    "少油"
+   ],
+   "nutrient": "fat",
+   "condition": {
+    "op": "<=",
+    "value": 3,
+    "unit": "g/100g",
+    "basis": "solid_3_liquid_1.5"
+   },
+   "extraConditions": [
+    "液体为 ≤1.5 g/100 mL"
+   ],
+   "standards": [
+    {
+     "code": "GB 28050—2011",
+     "clause": "附录C 表C.1",
+     "sub": "脂肪"
+    },
+    {
+     "code": "GB 28050—2025",
+     "clause": "附录C 表C.1",
+     "sub": "脂肪"
+    }
+   ],
+   "examples": {
+    "positive": "固体脂肪 2.8 g/100 g",
+    "negative": "固体脂肪 5 g/100 g 标“低脂”"
+   },
+   "missingDataOutcome": "insufficient_evidence",
+   "note": ""
+  },
+  {
+   "id": "fat.nonfat",
+   "label": "脱脂",
+   "aliases": [
+    "脱脂"
+   ],
+   "nutrient": "fat",
+   "condition": {
+    "op": "<=",
+    "value": 0.5,
+    "unit": "g/100g",
+    "basis": "dairy_only"
+   },
+   "extraConditions": [
+    "仅指乳品类；2025 版：液体乳 ≤0.5 g/100 g、乳粉 ≤1.5 g/100 g；其他乳制品按相应标准"
+   ],
+   "standards": [
+    {
+     "code": "GB 28050—2011",
+     "clause": "附录C 表C.1",
+     "sub": "脱脂"
+    },
+    {
+     "code": "GB 28050—2025",
+     "clause": "附录C 表C.1",
+     "sub": "脱脂"
+    }
+   ],
+   "examples": {
+    "positive": "液体乳脂肪 0.4 g/100 g 标“脱脂”",
+    "negative": "非乳品标“脱脂”"
+   },
+   "missingDataOutcome": "insufficient_evidence",
+   "note": ""
+  },
+  {
+   "id": "satfat.free",
+   "label": "无或不含饱和脂肪",
+   "aliases": [
+    "无饱和脂肪",
+    "不含饱和脂肪",
+    "0饱和脂肪"
+   ],
+   "nutrient": "saturatedFat",
+   "condition": {
+    "op": "<=",
+    "value": 0.1,
+    "unit": "g/100g(mL)",
+    "basis": "100g_or_100mL"
+   },
+   "extraConditions": [
+    "指饱和脂肪与反式脂肪的总和"
+   ],
+   "standards": [
+    {
+     "code": "GB 28050—2011",
+     "clause": "附录C 表C.1",
+     "sub": "饱和脂肪"
+    },
+    {
+     "code": "GB 28050—2025",
+     "clause": "附录C 表C.1",
+     "sub": "饱和脂肪"
+    }
+   ],
+   "examples": {
+    "positive": "饱和脂肪 0.08 g/100 g",
+    "negative": "饱和脂肪 0.5 g/100 g 标“无饱和脂肪”"
+   },
+   "missingDataOutcome": "insufficient_evidence",
+   "note": ""
+  },
+  {
+   "id": "satfat.low",
+   "label": "低饱和脂肪",
+   "aliases": [
+    "低饱和脂肪"
+   ],
+   "nutrient": "saturatedFat",
+   "condition": {
+    "op": "<=",
+    "value": 1.5,
+    "unit": "g/100g",
+    "basis": "solid_0.75_liquid"
+   },
+   "extraConditions": [
+    "液体为 ≤0.75 g/100 mL；且饱和脂肪供能 ≤10%"
+   ],
+   "standards": [
+    {
+     "code": "GB 28050—2011",
+     "clause": "附录C 表C.1",
+     "sub": "饱和脂肪"
+    },
+    {
+     "code": "GB 28050—2025",
+     "clause": "附录C 表C.1",
+     "sub": "饱和脂肪"
+    }
+   ],
+   "examples": {
+    "positive": "固体饱和脂肪 1.2 g/100 g",
+    "negative": "固体饱和脂肪 2 g/100 g 标“低饱和脂肪”"
+   },
+   "missingDataOutcome": "insufficient_evidence",
+   "note": ""
+  },
+  {
+   "id": "transfat.free",
+   "label": "无或不含反式脂肪酸",
+   "aliases": [
+    "无反式脂肪",
+    "0反式脂肪",
+    "不含反式脂肪酸"
+   ],
+   "nutrient": "transFat",
+   "condition": {
+    "op": "<=",
+    "value": 0.3,
+    "unit": "g/100g(mL)",
+    "basis": "100g_or_100mL"
+   },
+   "extraConditions": [],
+   "standards": [
+    {
+     "code": "GB 28050—2011",
+     "clause": "附录C 表C.1",
+     "sub": "反式脂肪"
+    },
+    {
+     "code": "GB 28050—2025",
+     "clause": "附录C 表C.1",
+     "sub": "反式脂肪"
+    }
+   ],
+   "examples": {
+    "positive": "反式脂肪 0.1 g/100 g",
+    "negative": "反式脂肪 0.5 g/100 g 标“0反式”"
+   },
+   "missingDataOutcome": "insufficient_evidence",
+   "note": ""
+  },
+  {
+   "id": "cholesterol.free",
+   "label": "无或不含胆固醇",
+   "aliases": [
+    "无胆固醇",
+    "0胆固醇"
+   ],
+   "nutrient": "cholesterol",
+   "condition": {
+    "op": "<=",
+    "value": 5,
+    "unit": "mg/100g(mL)",
+    "basis": "100g_or_100mL"
+   },
+   "extraConditions": [
+    "应同时符合低饱和脂肪的要求"
+   ],
+   "standards": [
+    {
+     "code": "GB 28050—2011",
+     "clause": "附录C 表C.1",
+     "sub": "胆固醇"
+    },
+    {
+     "code": "GB 28050—2025",
+     "clause": "附录C 表C.1",
+     "sub": "胆固醇"
+    }
+   ],
+   "examples": {
+    "positive": "胆固醇 3 mg/100 g 且饱和脂肪低",
+    "negative": "胆固醇 10 mg/100 g 标“无胆固醇”"
+   },
+   "missingDataOutcome": "insufficient_evidence",
+   "note": ""
+  },
+  {
+   "id": "cholesterol.low",
+   "label": "低胆固醇",
+   "aliases": [
+    "低胆固醇"
+   ],
+   "nutrient": "cholesterol",
+   "condition": {
+    "op": "<=",
+    "value": 20,
+    "unit": "mg/100g",
+    "basis": "solid_10_liquid"
+   },
+   "extraConditions": [
+    "液体为 ≤10 mg/100 mL；应同时符合低饱和脂肪的要求"
+   ],
+   "standards": [
+    {
+     "code": "GB 28050—2011",
+     "clause": "附录C 表C.1",
+     "sub": "胆固醇"
+    },
+    {
+     "code": "GB 28050—2025",
+     "clause": "附录C 表C.1",
+     "sub": "胆固醇"
+    }
+   ],
+   "examples": {
+    "positive": "固体胆固醇 18 mg/100 g",
+    "negative": "固体胆固醇 30 mg/100 g 标“低胆固醇”"
+   },
+   "missingDataOutcome": "insufficient_evidence",
+   "note": ""
+  },
+  {
+   "id": "protein.high",
+   "label": "高蛋白 / 富含蛋白质",
+   "aliases": [
+    "高蛋白",
+    "富含蛋白",
+    "蛋白质来源"
+   ],
+   "nutrient": "protein",
+   "condition": {
+    "op": ">=",
+    "value": 12,
+    "unit": "g/100g",
+    "basis": "solid_6_liquid"
+   },
+   "extraConditions": [
+    "液体为 ≥6 g/100 mL 或 ≥10% NRV/420 kJ；20% NRV 折合 12 g/100 g"
+   ],
+   "standards": [
+    {
+     "code": "GB 28050—2011",
+     "clause": "附录C 表C.1",
+     "sub": "蛋白质"
+    },
+    {
+     "code": "GB 28050—2025",
+     "clause": "附录C 表C.1",
+     "sub": "蛋白质"
+    }
+   ],
+   "examples": {
+    "positive": "固体蛋白 13 g/100 g",
+    "negative": "乳饮料蛋白 4.5 g/100 mL 标“高蛋白”"
+   },
+   "missingDataOutcome": "insufficient_evidence",
+   "note": ""
+  },
+  {
+   "id": "fiber.high",
+   "label": "高或富含膳食纤维",
+   "aliases": [
+    "高纤维",
+    "富含膳食纤维",
+    "高膳食纤维"
+   ],
+   "nutrient": "fiber",
+   "condition": {
+    "op": ">=",
+    "value": 6,
+    "unit": "g/100g",
+    "basis": "solid_3_liquid"
+   },
+   "extraConditions": [
+    "液体为 ≥3 g/100 mL 或 ≥3 g/420 kJ"
+   ],
+   "standards": [
+    {
+     "code": "GB 28050—2011",
+     "clause": "附录C 表C.1",
+     "sub": "膳食纤维"
+    },
+    {
+     "code": "GB 28050—2025",
+     "clause": "附录C 表C.1",
+     "sub": "膳食纤维"
+    }
+   ],
+   "examples": {
+    "positive": "固体纤维 6.2 g/100 g",
+    "negative": "固体纤维 4 g/100 g 标“高纤维”"
+   },
+   "missingDataOutcome": "insufficient_evidence",
+   "note": ""
+  },
+  {
+   "id": "energy.free",
+   "label": "无能量",
+   "aliases": [
+    "无能量",
+    "0卡",
+    "零卡",
+    "无卡路里"
+   ],
+   "nutrient": "energy",
+   "condition": {
+    "op": "<=",
+    "value": 17,
+    "unit": "kJ/100g(mL)",
+    "basis": "100g_or_100mL"
+   },
+   "extraConditions": [
+    "脂肪供能 ≤ 总能量的 50%"
+   ],
+   "standards": [
+    {
+     "code": "GB 28050—2011",
+     "clause": "附录C 表C.1",
+     "sub": "能量"
+    },
+    {
+     "code": "GB 28050—2025",
+     "clause": "附录C 表C.1",
+     "sub": "能量"
+    }
+   ],
+   "examples": {
+    "positive": "能量 15 kJ/100 mL 且脂肪供能低",
+    "negative": "能量 80 kJ/100 mL 标“0卡”"
+   },
+   "missingDataOutcome": "insufficient_evidence",
+   "note": ""
+  },
+  {
+   "id": "sucrose.free",
+   "label": "0 蔗糖 / 无蔗糖",
+   "aliases": [
+    "0蔗糖",
+    "无蔗糖",
+    "零蔗糖",
+    "不添加蔗糖"
+   ],
+   "nutrient": "sucrose",
+   "condition": {
+    "op": "<=",
+    "value": 0,
+    "unit": "g/100g(mL)",
+    "basis": "100g_or_100mL"
+   },
+   "extraConditions": [
+    "需按 GB 7718 定量标示所强调配料在成品中的含量",
+    "果葡糖浆、果糖、葡萄糖不等于蔗糖"
+   ],
+   "standards": [
+    {
+     "code": "GB 7718—2011",
+     "clause": "4.1.4.2",
+     "sub": "定量标示"
+    },
+    {
+     "code": "GB 7718—2025",
+     "clause": "4.4.2.1",
+     "sub": "“无/不含”含量应为 0"
+    }
+   ],
+   "evaluations": [
+    {
+     "standardVersion": "GB 7718—2011",
+     "outcome": "needs_check",
+     "reason": "暗示“无蔗糖”但未标示蔗糖含量，依 4.1.4.2 需定量标示"
+    },
+    {
+     "standardVersion": "GB 7718—2025",
+     "outcome": "not_meets",
+     "reason": "使用“无/不含”时相应配料含量应为 0；未标示或配料含蔗糖均不满足"
+    }
+   ],
+   "examples": {
+    "positive": "标示“蔗糖 0 g/100 mL”且配料无蔗糖",
+    "negative": "标“0蔗糖”但配料含白砂糖且未标含量"
+   },
+   "missingDataOutcome": "insufficient_evidence",
+   "note": "不能仅凭果葡糖浆判定违反“0蔗糖”"
+  },
+  {
+   "id": "no_added",
+   "label": "不添加 / 0 添加",
+   "aliases": [
+    "不添加",
+    "0添加",
+    "零添加",
+    "未添加"
+   ],
+   "nutrient": null,
+   "condition": null,
+   "extraConditions": [
+    "2025 版起为禁用表述；现行版按定量标示与真实性判断"
+   ],
+   "standards": [
+    {
+     "code": "GB 7718—2025",
+     "clause": "4.4.2.2"
+    },
+    {
+     "code": "GB 7718—2011",
+     "clause": "4.1.4.2"
+    }
+   ],
+   "evaluations": [
+    {
+     "standardVersion": "GB 7718—2011",
+     "outcome": "needs_check",
+     "reason": "现行版未直接禁用，但属特别强调，需按 4.1.4.2 定量标示并可验证"
+    },
+    {
+     "standardVersion": "GB 7718—2025",
+     "outcome": "not_meets",
+     "reason": "4.4.2.2 明确不得使用“不添加”“不使用”及其同义语"
+    }
+   ],
+   "examples": {
+    "positive": "改为“蔗糖含量 0 g/100 mL”并标示",
+    "negative": "包装标“0添加蔗糖”，配料含白砂糖"
+   },
+   "missingDataOutcome": "not_applicable",
+   "note": "这是措辞问题，不是数值问题"
+  },
+  {
+   "id": "nonfried",
+   "label": "非油炸",
+   "aliases": [
+    "非油炸",
+    "非油炸方便面"
+   ],
+   "nutrient": null,
+   "condition": null,
+   "extraConditions": [
+    "不属于 GB 28050 含量声称体系"
+   ],
+   "standards": [],
+   "evaluations": [
+    {
+     "standardVersion": "any",
+     "outcome": "insufficient_evidence",
+     "reason": "标准体系外表述，只能核对工艺事实，不能做含量判定"
+    }
+   ],
+   "examples": {
+    "positive": "工艺确为非油炸并提供说明",
+    "negative": "无法从标签判断工艺"
+   },
+   "missingDataOutcome": "insufficient_evidence",
+   "note": "固定输出证据不足"
+  }
+ ],
+ "outcomes": {
+  "meets": "符合",
+  "not_meets": "不满足",
+  "insufficient_evidence": "证据不足",
+  "needs_check": "需核对其他条件",
+  "not_applicable": "不适用"
+ }
+}

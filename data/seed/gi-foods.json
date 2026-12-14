@@ -1,0 +1,476 @@
+{
+ "source": "成人糖尿病食养指南（2023 年版）附录 1 表 1.1",
+ "count": 116,
+ "levels": {
+  "低": "GI ≤55",
+  "中": "55 < GI ≤70",
+  "高": "GI >70"
+ },
+ "note": "指南只给分类，不给具体数值；页面只展示分类，不编造数值",
+ "items": [
+  {
+   "name": "小麦",
+   "giLevel": "低"
+  },
+  {
+   "name": "大麦",
+   "giLevel": "低"
+  },
+  {
+   "name": "黑麦",
+   "giLevel": "低"
+  },
+  {
+   "name": "荞麦",
+   "giLevel": "低"
+  },
+  {
+   "name": "黑米",
+   "giLevel": "低"
+  },
+  {
+   "name": "莜麦",
+   "giLevel": "低"
+  },
+  {
+   "name": "燕麦",
+   "giLevel": "低"
+  },
+  {
+   "name": "青稞",
+   "giLevel": "低"
+  },
+  {
+   "name": "玉米",
+   "giLevel": "低"
+  },
+  {
+   "name": "稻麸",
+   "giLevel": "低"
+  },
+  {
+   "name": "燕麦麸",
+   "giLevel": "低"
+  },
+  {
+   "name": "青稞麸",
+   "giLevel": "低"
+  },
+  {
+   "name": "玉米粒粥",
+   "giLevel": "低"
+  },
+  {
+   "name": "燕麦片粥",
+   "giLevel": "低"
+  },
+  {
+   "name": "强化蛋白面条",
+   "giLevel": "低"
+  },
+  {
+   "name": "加鸡蛋面条",
+   "giLevel": "低"
+  },
+  {
+   "name": "硬质小麦面条",
+   "giLevel": "低"
+  },
+  {
+   "name": "通心面",
+   "giLevel": "低"
+  },
+  {
+   "name": "意大利面",
+   "giLevel": "低"
+  },
+  {
+   "name": "乌冬面",
+   "giLevel": "低"
+  },
+  {
+   "name": "玉米饼",
+   "giLevel": "低"
+  },
+  {
+   "name": "薄煎饼",
+   "giLevel": "低"
+  },
+  {
+   "name": "黑麦粒面包",
+   "giLevel": "低"
+  },
+  {
+   "name": "大麦粒面包",
+   "giLevel": "低"
+  },
+  {
+   "name": "小麦粒面包",
+   "giLevel": "低"
+  },
+  {
+   "name": "燕麦粗粉饼干",
+   "giLevel": "低"
+  },
+  {
+   "name": "牛奶香脆饼干",
+   "giLevel": "低"
+  },
+  {
+   "name": "山药",
+   "giLevel": "低"
+  },
+  {
+   "name": "雪魔芋",
+   "giLevel": "低"
+  },
+  {
+   "name": "芋头（蒸）",
+   "giLevel": "低"
+  },
+  {
+   "name": "山芋",
+   "giLevel": "低"
+  },
+  {
+   "name": "土豆粉条",
+   "giLevel": "低"
+  },
+  {
+   "name": "藕粉",
+   "giLevel": "低"
+  },
+  {
+   "name": "苕粉",
+   "giLevel": "低"
+  },
+  {
+   "name": "豌豆粉丝",
+   "giLevel": "低"
+  },
+  {
+   "name": "黄豆",
+   "giLevel": "低"
+  },
+  {
+   "name": "黑豆",
+   "giLevel": "低"
+  },
+  {
+   "name": "青豆",
+   "giLevel": "低"
+  },
+  {
+   "name": "绿豆",
+   "giLevel": "低"
+  },
+  {
+   "name": "蚕豆",
+   "giLevel": "低"
+  },
+  {
+   "name": "鹰嘴豆",
+   "giLevel": "低"
+  },
+  {
+   "name": "芸豆",
+   "giLevel": "低"
+  },
+  {
+   "name": "豆腐",
+   "giLevel": "低"
+  },
+  {
+   "name": "豆腐干",
+   "giLevel": "低"
+  },
+  {
+   "name": "芦笋",
+   "giLevel": "低"
+  },
+  {
+   "name": "菜花",
+   "giLevel": "低"
+  },
+  {
+   "name": "西兰花",
+   "giLevel": "低"
+  },
+  {
+   "name": "芹菜",
+   "giLevel": "低"
+  },
+  {
+   "name": "黄瓜",
+   "giLevel": "低"
+  },
+  {
+   "name": "茄子",
+   "giLevel": "低"
+  },
+  {
+   "name": "莴笋",
+   "giLevel": "低"
+  },
+  {
+   "name": "生菜",
+   "giLevel": "低"
+  },
+  {
+   "name": "青椒",
+   "giLevel": "低"
+  },
+  {
+   "name": "西红柿",
+   "giLevel": "低"
+  },
+  {
+   "name": "菠菜",
+   "giLevel": "低"
+  },
+  {
+   "name": "苹果",
+   "giLevel": "低"
+  },
+  {
+   "name": "梨",
+   "giLevel": "低"
+  },
+  {
+   "name": "桃",
+   "giLevel": "低"
+  },
+  {
+   "name": "李子",
+   "giLevel": "低"
+  },
+  {
+   "name": "樱桃",
+   "giLevel": "低"
+  },
+  {
+   "name": "葡萄",
+   "giLevel": "低"
+  },
+  {
+   "name": "猕猴桃",
+   "giLevel": "低"
+  },
+  {
+   "name": "柑橘",
+   "giLevel": "低"
+  },
+  {
+   "name": "芒果",
+   "giLevel": "低"
+  },
+  {
+   "name": "芭蕉",
+   "giLevel": "低"
+  },
+  {
+   "name": "香蕉",
+   "giLevel": "低"
+  },
+  {
+   "name": "草莓",
+   "giLevel": "低"
+  },
+  {
+   "name": "牛奶",
+   "giLevel": "低"
+  },
+  {
+   "name": "奶粉",
+   "giLevel": "低"
+  },
+  {
+   "name": "酸奶",
+   "giLevel": "低"
+  },
+  {
+   "name": "酸乳酪",
+   "giLevel": "低"
+  },
+  {
+   "name": "花生",
+   "giLevel": "低"
+  },
+  {
+   "name": "腰果",
+   "giLevel": "低"
+  },
+  {
+   "name": "巧克力",
+   "giLevel": "低"
+  },
+  {
+   "name": "乳糖",
+   "giLevel": "低"
+  },
+  {
+   "name": "糙米饭",
+   "giLevel": "中"
+  },
+  {
+   "name": "小米粥",
+   "giLevel": "中"
+  },
+  {
+   "name": "全麦面",
+   "giLevel": "中"
+  },
+  {
+   "name": "黄豆挂面",
+   "giLevel": "中"
+  },
+  {
+   "name": "荞麦面条",
+   "giLevel": "中"
+  },
+  {
+   "name": "玉米面粗粉",
+   "giLevel": "中"
+  },
+  {
+   "name": "印度卷饼",
+   "giLevel": "中"
+  },
+  {
+   "name": "比萨饼",
+   "giLevel": "中"
+  },
+  {
+   "name": "全麦面包",
+   "giLevel": "中"
+  },
+  {
+   "name": "大麦面包",
+   "giLevel": "中"
+  },
+  {
+   "name": "燕麦面包",
+   "giLevel": "中"
+  },
+  {
+   "name": "高纤面包",
+   "giLevel": "中"
+  },
+  {
+   "name": "小麦饼干",
+   "giLevel": "中"
+  },
+  {
+   "name": "油酥脆饼干",
+   "giLevel": "中"
+  },
+  {
+   "name": "土豆（煮、蒸、烤）",
+   "giLevel": "中"
+  },
+  {
+   "name": "土豆片（油炸）",
+   "giLevel": "中"
+  },
+  {
+   "name": "甜菜",
+   "giLevel": "中"
+  },
+  {
+   "name": "菠萝",
+   "giLevel": "中"
+  },
+  {
+   "name": "哈密瓜",
+   "giLevel": "中"
+  },
+  {
+   "name": "水果罐头",
+   "giLevel": "中"
+  },
+  {
+   "name": "葡萄干",
+   "giLevel": "中"
+  },
+  {
+   "name": "大米饭",
+   "giLevel": "高"
+  },
+  {
+   "name": "糯米饭",
+   "giLevel": "高"
+  },
+  {
+   "name": "速食米饭",
+   "giLevel": "高"
+  },
+  {
+   "name": "即食大米粥",
+   "giLevel": "高"
+  },
+  {
+   "name": "白面馒头",
+   "giLevel": "高"
+  },
+  {
+   "name": "烙饼",
+   "giLevel": "高"
+  },
+  {
+   "name": "米饼",
+   "giLevel": "高"
+  },
+  {
+   "name": "白面包",
+   "giLevel": "高"
+  },
+  {
+   "name": "梳打饼干",
+   "giLevel": "高"
+  },
+  {
+   "name": "华夫饼干",
+   "giLevel": "高"
+  },
+  {
+   "name": "膨化薄脆饼干",
+   "giLevel": "高"
+  },
+  {
+   "name": "土豆泥",
+   "giLevel": "高"
+  },
+  {
+   "name": "红薯（煮）",
+   "giLevel": "高"
+  },
+  {
+   "name": "南瓜",
+   "giLevel": "高"
+  },
+  {
+   "name": "西瓜",
+   "giLevel": "高"
+  },
+  {
+   "name": "葡萄糖",
+   "giLevel": "高"
+  },
+  {
+   "name": "麦芽糖",
+   "giLevel": "高"
+  },
+  {
+   "name": "白糖",
+   "giLevel": "高"
+  },
+  {
+   "name": "蜂蜜",
+   "giLevel": "高"
+  },
+  {
+   "name": "胶质软糖",
+   "giLevel": "高"
+  }
+ ]
+}
