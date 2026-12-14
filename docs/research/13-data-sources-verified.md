@@ -124,6 +124,13 @@
 - 成本估算：一次三图转录约 1500–2500 输入 token + 600 输出 token，约 0.005 元；比赛演示与日常测试完全够用。
 - 旧的"智谱 / 百炼"方案保留为备选适配器，但默认改为 DeepSeek 一个 Key。
 
+### 3.4 本项目落地实现（2026-12-14）
+
+- `server/deepseek.mjs` 统一封装上游调用：`thinking: {"type":"disabled"}`、超时控制、JSON 提取、系统根证书合并（Node 24 环境）；密钥只从服务端环境变量读取。
+- `/api/vision`（`server/vision.mjs`）：`deepseek-flash`、`temperature 0`、`max_tokens 1200`、`response_format json_object`，只把 1–3 张包装照片转录成字段草稿，不做判定。
+- `/api/ask`（`server/ask.mjs` + `server/knowledge.mjs`）：`deepseek-flash`、`temperature 0.2`、`max_tokens 600`、`response_format json_object`；先确定性检索本地知识库（声称、标准条款、FAQ、术语、配料、话术、用户提供档案）取前 8 条为 `[S1]..[Sn]`，只让模型依据这些资料作答；服务端校验 `used`、回答 ≤1200 字、必须带合法 `[S#]`、无结论词，0 来源或校验失败统一返回固定无结果话术。
+- 带图提问：先把图片转录为标签字段（只用于识别问题对象，不独立判定），再与问题拼接检索；未配置或失败时前端自动降级本机检索（`src/lib/ask.ts` 同一套评分规则）。
+
 ---
 
 ## 四、Open Food Facts
@@ -368,18 +375,19 @@
 
 ## 十四、种子数据清单（平台内容）
 
-全部落在 `data/seed/`，由 `manifest.json` 统一登记，构建时直接复制进产物；校验脚本检查重复 id、引用完整性、营养一致性与中位数样本量，**当前 0 错误**。
+全部落在 `data/seed/`，由 `manifest.json` 统一登记，构建时直接复制进产物；校验脚本检查重复 id、引用完整性、营养一致性与中位数样本量，**当前 0 错误**。截至 2026-12-14：`data/seed/` 共 25 个 JSON（24 个数据文件 + `manifest.json`）。
 
 | 文件 | 内容 | 数量 | 状态 |
 |---|---|---|---|
 | `standards.json` | 9 部标准/规章 + 25 条可引用条款（含生效日） | 25 条 | verified |
-| `claims.json` | 声称规则：阈值、同义语、双版本判定、正反例 | 19 条 | draft |
+| `claims.json` | 声称规则：阈值、同义语、双版本判定、正反例；已逐条对照标准原文核对（2026-12-14） | 19 条 | verified（全部 active） |
 | `additives.json` | 添加剂：名称、CNS、INS、功能类别 | 283 条（267 可展示 / 16 待复核） | draft |
 | `ingredients.json` | 常见配料：别名、类别、致敏映射、CNS | 100 条 | verified |
 | `allergens.json` | 八类致敏物质 + 隐性名称与置信度 | 8 类 / 58 个 | verified |
 | `category-medians.json` | 品类中位数（能量/蛋白/脂肪/碳水/钠） | 20 类 | verified |
 | `food-reference.json` | 常见食物成分参考 + 90 kcal 交换克数 | 53 条 | verified |
 | `demo-products.json` | 示例商品（含同类对比分组） | 12 件 | synthetic |
+| `archive-products.json` | 用户提供商品档案：30 组商品图 + 标签图，按图转录配料/营养表，标注「用户提供」；未检测、待复核 | 30 组（60 张图在 `public/archive/`） | provided |
 | `topics.json` | 科普专题 | 12 篇 | verified |
 | `faq.json` | 商家/用户问答 | 32 条 | verified |
 | `packshots.json` | 正面图样本清单与可用性标注 | 7 张 | test-only |

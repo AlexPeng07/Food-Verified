@@ -15,7 +15,7 @@
 |---|---|---|
 | 主线闭合 | 拍照 → 转录确认 → 四态结论 → 条款依据；商家建档 → 三项自查 → 公示码 → 手机扫码同源结论 | 现场演示 + 录屏 |
 | 规则可信 | 6 条 P0 规则 `active`，边界值全部通过，每条带标准号与条款 | 单测输出 + 规则页截图 |
-| 数据诚实 | 实拍 5 件、示例 12 件、合成图 24 张，全部带来源角标；缺失不补 0 | 档案页与数据清单 |
+| 数据诚实 | 用户提供 30 组（按图转录、未检测）、示例 12 件、合成图 24 张，全部带来源角标；缺失不补 0 | 档案页与数据清单 |
 | 界面完整 | 12 个 P0 界面在 375 px 下无横滚、无裁切、无空白 | 截图 + Playwright |
 | 部署可用 | FunctionWeb 公网可访问，端口/SPA fallback 正常，域名固定 | 公网链接 |
 | 合规措辞 | 全站无"认证/已核验/达标"；免责声明首屏可见 | 文案扫描 |
@@ -31,15 +31,16 @@
 |---|---|---|
 | 文档 | 16 份（含本文件与前端指导；README 另计） | `docs/` |
 | 标准/规章 PDF | 9 份（28050 两版、7718 两版、2760、2762、标识办法、WS/T 586、糖尿病/痛风食养指南） | `data/standards/` |
-| 种子数据 | 24 个 JSON | `data/seed/` |
+| 种子数据 | 25 个 JSON（24 个数据文件 + manifest） | `data/seed/` |
+| 用户提供商品档案 | 30 组（商品图 30 + 标签图 30，按图转录配料/营养表） | `data/seed/archive-products.json`、`public/archive/` |
 | 解析草稿 | 283 条添加剂 | `data/derived/` |
 | 合成标签图 | 24 张（12 商品 × 正反面 + groundTruth） | `data/fixtures/synthetic-labels/` |
 | 路由 | 66 条（用户 40 / 商家 20 / 复核台 6） | `product/09` |
 | P0 承诺 | 12 个界面条目 / 17 条路由 | 本文件第五节 |
 
-**已就绪**：标准条款、声称规则、添加剂/配料词典、致敏映射、品类中位数、全量食物成分、GI/嘌呤、示例商品、科普/FAQ、合成图、DeepSeek 与薄荷接口实测。
+**已就绪**：标准条款、声称规则（19 条已按标准原文逐条核对为 active）、添加剂/配料词典、致敏映射、品类中位数、全量食物成分、GI/嘌呤、示例商品、30 组用户提供档案与 60 张图、科普/FAQ、合成图、DeepSeek 与薄荷接口实测；补充：DeepSeek 检索增强答疑与带图提问、Open Food Facts 单条条码查询、FunctionWeb 已上线。
 
-**仍缺**：5 件真实包装的 15 张实拍；部署空壳；实拍后的 OCR 准确率数据。
+**仍缺**：5 件真实包装的 15 张平台实拍（当前 30 组为用户提供材料，按图转录、未检测）；OCR 准确率数据（不做准确率宣称）。
 
 ---
 
@@ -82,15 +83,19 @@
 └─ 二维码编解码（fflate + base64url）
         │ HTTPS 同源
         ▼
-FunctionWeb（Node 20 单进程，无状态）
-├─ 静态资源 + SPA fallback
-├─ /api/seed/*   只读种子
-└─ /api/vision   DeepSeek 代理（隐藏密钥、限流）
+FunctionWeb（Node 20 单进程，无状态，已上线 Site Food-Verified）
+├─ 静态资源 + SPA fallback（零第三方依赖 server.mjs，监听 0.0.0.0:8000）
+├─ /api/vision   标签转录代理（DeepSeek，隐藏密钥、限流，失败降级手动录入）
+├─ /api/ask      检索增强答疑（DeepSeek 只依据本地来源，校验 [S#] 引用，失败降级本机检索）
+├─ /api/barcode  条码查询（本地档案 + Open Food Facts 单条，ODbL）
+└─ /api/health   健康检查
 ```
+
+公开地址：<https://37ppa85zi4ng15c96r6.traesite.cn>（部署 ID `dep_6b1fdc5bfff6179d5731cc9d`，2026-12-14 上线）。
 
 | 决策 | 选择 | 理由 |
 |---|---|---|
-| 部署 | 只用 deployment 插件 FunctionWeb | 无外挂、无数据库、运维为零 |
+| 部署 | 只用 deployment 插件 FunctionWeb | 无外挂、无数据库、运维为零；已上线 Site Food-Verified |
 | 持久化 | IndexedDB + localStorage + 导出/导入 | 服务端无状态，重启不丢 |
 | 分享 | 二维码内嵌压缩载荷 `/m?d=` | 不依赖服务端码表，扫码端重新判定 |
 | 识别/答疑 | DeepSeek `deepseek-flash`，`thinking=disabled` | 一个 Key 兼顾图片与文本，成本约 0.0008 元/图 |
@@ -138,23 +143,24 @@ FunctionWeb（Node 20 单进程，无状态）
 
 ## 六、数据与规则
 
-### 6.1 种子数据（24 个文件）
+### 6.1 种子数据（25 个 JSON，含 manifest；24 个数据文件由 manifest 登记）
 
 | 组 | 文件 | 规模 |
 |---|---|---|
-| 标准与声称 | `standards.json`、`claims.json` | 25 条条款、19 条声称 |
+| 标准与声称 | `standards.json`、`claims.json` | 25 条条款、19 条声称（已核对为 active） |
 | 词条 | `additives.json`、`ingredients.json`、`allergens.json` | 283 / 100 / 8 类 58 隐性名 |
 | 食物数据 | `food-composition.json`、`food-composition-misc.json`、`food-categories.json`、`food-reference.json` | 1752 / 1725 / 115 / 53 |
 | 健康参考 | `gi-foods.json`、`purine-foods.json`、`growth-bmi.json`、`profile-targets.json` | 116 / 398 / 25 组 / 公式常量 |
 | 示例与内容 | `demo-products.json`、`recipes.json`、`topics.json`、`faq.json`、`engagement.json` | 12 / 16 / 12 / 32 / 12 题 |
+| 用户提供档案 | `archive-products.json`（图片在 `public/archive/`） | 30 组商品图 + 30 张标签图（5.50 MB），按图转录、未检测、待复核 |
 | 解释与参考 | `glossary.json`、`myths.json`、`storage-guide.json` | 40 条术语 / 24 条话术 / 20 类储存 |
 | 存储与索引 | `category-medians.json`、`packshots.json`、`manifest.json` | 20 类 / 7 张 / 总清单 |
 
 ### 6.2 规则与版本
 
-- 6 条 P0 规则：无糖、低糖、无钠、低钠、无反式脂肪、0 蔗糖/0 添加蔗糖。
-- 每条规则带 `standardVersion` 与 `effectiveFrom`；2011 与 2025 结论可以不同，不得混用。
-- 未逐字比对的标准条款不得 `active`；`additives.json` 中 16 条 `needsReview` 不得展示。
+- 19 条声称规则：无糖、低糖、无钠、极低钠、低钠、无脂肪、低脂肪、脱脂、无饱和脂肪、低饱和脂肪、无反式脂肪、无胆固醇、低胆固醇、高蛋白、高纤维、无能量、0 蔗糖、不添加、非油炸；已逐条对照 `data/standards/` 原文核对并标为 `active`（`reviewedAt: 2026-12-14`，规则版本 `rules-2026.12.14`，判定基准日 `2026-12-14`）；「非油炸」确认不属于 GB 28050 含量声称体系，无条款可引，固定输出「证据不足」。
+- 每条规则带标准号与条款；2011 与 2025 结论可以不同，不得混用。
+- `additives.json` 中 16 条 `needsReview` 不得展示；未核对通过的规则保持 `draft`，界面才显示「规则待核验，仅供参考」。
 - 配料降序只出"提示"，因为无法排除"≤2% 可不按顺序"。
 - 果葡糖浆不等同蔗糖，不得据此判"0 蔗糖"不满足。
 

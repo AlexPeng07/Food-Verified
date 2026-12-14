@@ -2,10 +2,10 @@
 
 > 把包装上的一句话，拆成可以核对的条件。商家印之前先自查，消费者买之后能查证，两端用同一把尺子。
 
-- **项目状态**：前端 P0 全链路（消费者核验 + 商家自查 + 公示码扫码同源重判）与 P1 增强已完成，73 项测试通过；识别服务 `/api/vision` 已接入；尚未部署上线；云端收尾执行中。
+- **项目状态**：前端 P0/P1 全链路（消费者核验 + 商家自查 + 公示码扫码同源重判）、30 组用户提供商品档案、DeepSeek 检索增强 AI 答疑与带图提问、Open Food Facts 单条条码查询、19 条声称规则核对转正均已完成；104 项测试通过；已通过 TRAE deployment 插件 FunctionWeb 上线（Site `Food-Verified`，公网 <https://37ppa85zi4ng15c96r6.traesite.cn>）。
 - **参赛场景**：TRAE 大学生创造力大赛 · 社会公益方向（个人参赛，作品需在赛事期间由 TRAE 从 0 到 1 完成）。
-- **交付物**：本目录下 16 份调研与设计文档（1 份总规划 + 1 份前端指导 + 1 份主报告 + 7 份调研 + 6 份产品设计），另有 `data/` 下的标准原文、原始数据与样本图，作为下一轮构建的唯一依据。
-- **先读**：`docs/product/14-master-plan.md`（总规划）；要派前端构建，直接给 `docs/product/15-frontend-brief.md`（前端指导书）。
+- **交付物**：`docs/` 下 16 份调研与设计文档；`data/` 下标准原文、25 个种子 JSON（含 manifest）、24 张合成标签图与 30 组用户提供档案（60 张图在 `public/archive/`）；`server/` 与 `server.mjs` 单进程 Node 20 服务（`/api/vision`、`/api/ask`、`/api/barcode`）；`submission/` 比赛提交材料包（13 张公网手机视口截图、数据说明、免责、演示脚本、二维码海报）。
+- **先读**：`docs/product/14-master-plan.md`（总规划）；要派前端构建，直接给 `docs/product/15-frontend-brief.md`（前端指导书）；提交材料清单见 `submission/README.md`。
 - **云端 Agent 交接**：`handoff/CLOUD-AGENT-HANDOFF.md`（现状/输入/红线）、`handoff/EXECUTION-PLAN.md`（Phase 0–6 执行规划）、`handoff/CLOUD-AGENT-PROMPT.md`（可复制启动指令）。
 
 ---
@@ -64,17 +64,18 @@
 
 ## 4. 技术栈（受部署插件约束推导，详见 `docs/research/04-tech-stack-and-deployment.md`）
 
-| 层 | 选型 | 理由 |
+| 层 | 选型（实际落地） | 理由 |
 |---|---|---|
-| 前端 | React 18 + TypeScript + Vite，自写 CSS 变量与组件 | 不引 UI 框架，保证视觉可控、体积可控 |
-| 后端 | 单进程 Node.js 20 + Hono + Zod | 插件只支持单 Node 服务；Hono 无动态 require，适合打成单文件；纯 JS，无原生模块 |
-| 打包 | esbuild 将服务端打成单文件 `dist/server.mjs` | 规避 `node_modules` 拷贝与 `MODULE_NOT_FOUND` 风险 |
-| 数据 | `data/seed/*.json` + `*.md` 随产物打包，只读 | 部署运行时无可写持久盘 |
-| 运行态 | 浏览器 IndexedDB（图片与结构化数据）+ localStorage（昵称、忌口） | 部署无需数据库，重启不丢；数据在本机 |
-| 测试 | Vitest（规则边界、NRV、配料解析）+ Playwright（3 条主流程、375px） | 规则正确性必须用边界值证明 |
-| 部署 | `FunctionWeb`（Node 20，单端口，绑定 `0.0.0.0`），服务端无状态 | 插件唯一入口，无外挂 |
+| 前端 | React 19 + TypeScript 5.9 strict + Vite 8，自写 CSS 变量与组件 | 不引 UI 框架，保证视觉可控、体积可控 |
+| 后端 | 单进程 Node.js 20 + 零第三方依赖（`server.mjs` + `server/*.mjs`） | 无原生模块与依赖解析风险；同时兼容项目根与部署布局（同目录 `index.html` 或 `STATIC_DIR`） |
+| 服务端接口 | `/api/vision` 标签转录、`/api/ask` 检索增强答疑（含带图提问）、`/api/barcode` 条码查询（本地 + OFF 单条）、`/api/health` | DeepSeek key 只在服务端；未配置或失败自动降级手动录入 / 本机检索 |
+| 打包与部署 | 部署临时目录 `build.sh`：`npm ci` → `npm run build` → 复制 `server.mjs`、`server/`、7 个种子 JSON 与 `run.sh` 到 `dist/`（脚本不回写项目） | 运行时只读取 `build.output_dir`，`run.sh` 前台 `exec node server.mjs`，端口 8000 |
+| 数据 | `data/seed/*.json`（25 个 JSON，含 manifest）+ `public/archive/` 60 张用户提供图片，只读 | 部署运行时无可写持久盘；用户提供档案按图转录、未检测、待复核 |
+| 运行态 | 浏览器 IndexedDB（图片与大对象）+ localStorage（昵称、草稿、商家档案） | 部署无需数据库，重启不丢；数据在本机 |
+| 测试 | Vitest 8 个文件 104 项 + `scripts/verify.mjs` + `scripts/audit-pages.mjs` + `scripts/verify-archive-data.mjs` | 规则边界、引用校验、页面与密钥守卫可重复 |
+| 部署 | TRAE deployment 插件 `FunctionWeb`（Node 20，单端口 8000，绑定 `0.0.0.0`） | 插件唯一入口，无外挂；已上线 Site `Food-Verified` |
 
-明确排除：`node:sqlite`、任何原生模块、任何部署期数据库迁移、任何独立后台 worker、任何 ECS 外挂。
+落地实现与调研阶段方案的主要差异：未使用 Hono / Zod / esbuild / Playwright；服务端为零第三方依赖的 Node 原生 HTTP 服务，测试以 Vitest 与脚本门禁为主。明确排除：`node:sqlite`、任何原生模块、任何部署期数据库迁移、任何独立后台 worker、任何 ECS 外挂。
 
 ---
 
@@ -84,32 +85,27 @@
 Food-Verified/
 ├── README.md                                  本文件：项目基础信息
 ├── .env.example                               环境变量清单（.env.local 本地自建，不提交）
+├── index.html / vite.config.ts / tsconfig.json / package.json / package-lock.json
+├── server.mjs                                 单进程 Node 20 服务（静态 dist + SPA fallback + /api/*）
+├── server/                                    vision.mjs / ask.mjs / knowledge.mjs / deepseek.mjs / barcode.mjs
+├── src/                                       React 前端源码（70 个懒加载页面）
+├── public/archive/                            30 组用户提供商品图 + 标签图（60 张，5.50 MB）
+├── tests/                                     8 个 Vitest 测试文件（104 项）
+├── scripts/                                   导入、校验、页面审计、提交二维码生成脚本
+├── submission/                                比赛提交材料包（截图、DATA-NOTES、DISCLAIMER、DEMO-SCRIPT、qr-poster.png）
+├── handoff/                                   云端 Agent 交接文档
 ├── data/
-│   ├── standards/                             6 份标准/规章 PDF + 提取文本
+│   ├── standards/                             9 份标准/规章 PDF + 提取文本
 │   ├── derived/                               解析草稿（283 条添加剂，全部 draft）
-│   ├── seed/                                  平台种子：条款/声称/词条/示例/专题/FAQ + manifest
+│   ├── seed/                                  25 个 JSON（24 数据文件 + manifest）：条款/声称/词条/示例/30 组用户提供档案等
+│   ├── fixtures/synthetic-labels/             24 张合成标签图 + manifest（示例）
 │   ├── raw/                                   食物成分表与 OFF 词表（gitignore，不发布）
-│   ├── fixtures/synthetic-labels/             24 张合成标签图 + groundTruth（示例）
 │   └── samples/packshots/                     7 张正面图样本（gitignore，仅测试）
+├── design/                                    定稿视觉素材（只读；构建只引用 2 张）
 └── docs/
     ├── RESEARCH-REPORT.md                     调研主报告（结论汇总，先读这份）
-    ├── research/
-    │   ├── 01-competitive-landscape.md        同类项目：开源 / 政务 / 商业
-    │   ├── 02-standards-and-official-sources.md  官方标准与文件清单（可引用条款）
-    │   ├── 03-open-data-and-apis.md           开放数据库、API、模型与合规判断
-    │   ├── 04-tech-stack-and-deployment.md    部署约束、架构决策、构建方案
-    │   ├── 10-data-pipeline.md                可直接批量获取的数据与自动化管道
-    │   ├── 11-ecs-sidecar.md                  ECS 外挂实测（已否决，仅作备选）
-    │   └── 13-data-sources-verified.md        本轮实测：API、条码、Excel、图库、标准
-    └── product/
-        ├── 05-core-experience.md              核心内容与交互逻辑
-        ├── 06-ui-direction.md                 UI 基调与视觉规范
-        ├── 07-data-model-and-rules.md         数据模型与规则库设计
-        ├── 08-reflection-and-decisions.md     复盘、替代方案与待确认事项
-        ├── 09-page-specs.md                   66 个路由的逐页规格与验收清单
-        ├── 12-plan-audit-and-schedule.md      计划审计、无外挂架构、12 天排期
-        ├── 14-master-plan.md                  总规划：范围、架构、数据、排期、风险、材料
-        └── 15-frontend-brief.md               前端构建指导书：温馨漫画风、30 个素材索引、页面、验收
+    ├── research/                              01–04、10、11、13 调研与数据源核实
+    └── product/                               05–09、12、14、15 产品设计、前端指导与总规划
 ```
 
 ---
@@ -133,20 +129,25 @@ Food-Verified/
 - 不提供疾病预防、治疗、诊断建议；特殊人群请遵医嘱或咨询注册营养师。
 - 餐饮食品、现制现售食品、食用农产品、散装食品不在 GB 7718 / GB 28050 强制适用范围（依据 GB 7718—2025 问答第三问），对这类业态只做配料公示、致敏物质提示与营养估算，不套用预包装标签判定。
 - 商品档案如涉及企业信息，提供更正申请通道；有争议的记录标注"存在异议"而非直接下架。
-- 数据来源必须可见：实拍、Open Food Facts（ODbL 署名）、示例（合成）、众包，四类角标不得混淆；示例数据不计入"已复核"。
+- 数据来源必须可见：用户提供（按图转录、未检测、待复核）、Open Food Facts（ODbL 署名）、示例（合成）、本次核验、商家自述、众包等来源角标不得混淆；用户提供材料不是平台实拍；示例数据不计入"已复核"。
 
 ---
 
 ## 8. 数据与部署一句话
 
-- 规则与词条：解析官方标准 PDF 自动化，抽检比对。
-- 商品标签：12 件实拍（最低 5 件）+ OFF 国际库 + 30–50 条合成示例 + 用户众包。
-- 页面：TRAE deployment 插件的 FunctionWeb 作为官方入口。
-- 数据：浏览器 IndexedDB + localStorage，公示页数据压缩进二维码；换设备靠导出/导入备份。
-- 部署：只用 TRAE deployment 插件的 FunctionWeb，服务端无状态，不依赖任何外挂。
+- 规则与词条：9 份标准原文与 25 条可引用条款；19 条声称规则已逐条对照标准原文核对并标为 `active`（核对日期 `2026-12-14`，版本 `rules-2026.12.14`）；「非油炸」确认标准体系外，固定输出「证据不足」。
+- 商品与图片：30 组用户提供档案（60 张商品图/标签图，5.50 MB，按图转录、未检测、待复核）+ 12 组合成示例（24 张合成标签图）+ Open Food Facts 单条查询（ODbL，仅回答「这是谁」）。
+- 服务：单进程 Node 20 `server.mjs`，提供 `/api/vision`（DeepSeek 标签转录，只转录不判定）、`/api/ask`（检索增强答疑 + 带图提问，校验 `[S#]` 引用与结论词，0 来源/失败回落固定话术或本机检索）、`/api/barcode`（本地档案 + OFF 单条）、`/api/health`。
+- 页面与部署：TRAE deployment 插件 `FunctionWeb` 已上线 Site `Food-Verified`，公网 <https://37ppa85zi4ng15c96r6.traesite.cn>（部署 ID `dep_6b1fdc5bfff6179d5731cc9d`）；不接 ECS、无数据库；密钥只在运行时环境变量。
+- 数据：浏览器 IndexedDB + localStorage，公示页数据压缩进二维码 `/m?d=`，扫码端重新判定；换设备靠导出/导入备份。
 
 ---
 
-## 9. 下一轮（构建轮）的起点
+## 9. 当前交付状态（2026-12-14）
 
-按 `docs/product/08-reflection-and-decisions.md` 中的顺序执行，并以 `docs/product/12-plan-audit-and-schedule.md` 的 12 天排期为准：先立规则库与标准库（含边界值测试），再做 12 个 P0 界面，最后接识别与 P1。识别服务默认走"可替换适配器 + 手动录入降级"，不把比赛成败绑在单一模型账号上。数据管道见 `research/10-data-pipeline.md`；ECS 外挂已否决，仅作备选记录在 `research/11-ecs-sidecar.md`。
+- **公网验证**：首页、`/products`、`/products/arch-01`、`/result?d=demo-1`、`/m?d=demo-1`、`/archive/g01-food.jpg` 均 200；`/api/health` 200；`GET /api/vision`、`GET /api/ask` 返回 `configured:true`；公网实测 `POST /api/vision` 转录字段、`POST /api/ask` 带 `[S#]` 回答与无结果固定话术、带图提问、`GET /api/barcode` 命中 / 未命中 / 非法条码均正常。
+- **数据校验**：`node scripts/verify-archive-data.mjs` 通过（30 条、60 图 5.50 MB、4 条自动提取声称；种子 JSON 25 个 / manifest 登记 24 个）。
+- **代码门禁**：`npm run check`、`npx vitest run`（8 个文件 104 项）、`node scripts/verify.mjs`、`node scripts/audit-pages.mjs`、`npm run build` 全部通过；源码与静态资源未发现密钥明文；`.env.local`、`食品分组.zip`、`data/raw/`、`data/samples/`、`dist/` 未被 Git 跟踪。
+- **提交材料**：见 `submission/README.md`（13 张公网 375×812×2 手机视口截图、`DATA-NOTES.md`、`DISCLAIMER.md`、`DEMO-SCRIPT.md`、`qr-poster.png`、`public-url.txt`）。
+- **仍需本人完成**：3 个关键任务 Session ID、作品帖发布与上传、演示视频录制（本包提供脚本与截图，不伪造视频 / 帖子 / Session ID）。
+- **识别与答疑降级**：未配置 `DEEPSEEK_API_KEY` 或上游失败时，拍照识别退回手动录入，答疑退回本机确定性检索；不把比赛成败绑在单一模型账号上。
