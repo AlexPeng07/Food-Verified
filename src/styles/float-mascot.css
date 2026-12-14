@@ -5,10 +5,8 @@
   right: 14px;
   bottom: calc(var(--tabbar-h) + 16px);
   z-index: 45;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  max-width: calc(100vw - 12px);
+  width: 68px;
+  height: 68px;
   pointer-events: none;
 }
 
@@ -41,9 +39,20 @@
   box-shadow: var(--shadow-float);
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   animation: mascot-peek 3.4s ease-in-out infinite;
-  transition: transform var(--dur-fast) ease-out, background-color var(--dur-fast) ease-out;
+  transition: transform var(--dur-fast) ease-out, background-color var(--dur-fast) ease-out, box-shadow var(--dur-fast) ease-out;
+}
+
+.float-mascot__orb.is-dragging {
+  cursor: grabbing;
+  animation: none;
+  transform: scale(1.05);
+  background: var(--moss-soft);
+  box-shadow: 0 8px 22px rgba(31, 36, 32, 0.22);
 }
 
 .float-mascot__orb:hover,
@@ -80,8 +89,9 @@
 /* ============ 主动建议气泡 ============ */
 
 .float-mascot__bubble {
-  position: relative;
-  margin-bottom: 12px;
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
   width: min(268px, calc(100vw - 28px));
   padding: 10px 12px;
   border: var(--stroke-2) solid var(--ink);
@@ -91,6 +101,20 @@
   display: grid;
   gap: 8px;
   animation: float-bubble-in 200ms var(--ease) both;
+}
+
+.float-mascot--bubble-below .float-mascot__bubble {
+  top: calc(100% + 12px);
+  bottom: auto;
+}
+
+.float-mascot--bubble-below .float-mascot__tail {
+  top: -9px;
+  bottom: auto;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: var(--stroke-2) solid var(--ink);
+  border-top: var(--stroke-2) solid var(--ink);
 }
 
 .float-mascot__head {

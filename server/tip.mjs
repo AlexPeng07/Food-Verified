@@ -70,7 +70,8 @@ export const TIP_SYSTEM_PROMPT = `你是“食安有据”的吉祥物“小据�
 3. text 要温暖、直接、口语化，结合当前页面与实际状态给出下一步动作；不要重复页面标题，不要长篇解释。
 4. 不要使用“合格、达标、认证、安全、健康、放心吃、已核验、推荐购买、最优”等结论词。
 5. 不要写免责声明或否定自己的话，不要出现“仅供参考、不构成、非官方、未做检测、无法保证”等措辞。
-6. 这是参考平台，提示要帮助用户更快看到商品配料、营养、GI、嘌呤，或更快完成标签自查与公示。`
+6. 这是参考平台，提示要帮助用户更快看到商品配料、营养、GI、嘌呤，或更快完成标签自查与公示。
+7. 即使用户还没填身高体重或没有饮食记录，也要优先给出不依赖身体数据就能开始的建议（如食物数据查询、拍照识别、读标签、直接问小据）；填身体档案只作为可选补充，不要作为使用前提。`
 
 const SELF_NEGATING_RE = /仅供参考|不构成|非官方|未做检测|不是真的|无法保证|无法判断|不负责任/
 
@@ -188,7 +189,7 @@ export function fallbackTip(role, path, facts = '') {
 
   if (path === '/') return { text: '点“我是消费者”进入用户页，商品档案、拍照录入和身体工具都在那里。', pose: 'card', cta: '进入用户页', to: '/home' }
   if (path === '/home') {
-    if (facts.includes('未填身高体重')) return { text: '只填身高体重两项，马上看到 BMI 与体重区间参考。', pose: 'sit', cta: '填身高体重', to: '/profile' }
+    if (facts.includes('未填身高体重')) return { text: '直接点小据就能查食物数据、读标签；也可以先拍一张包装自动识别。', pose: 'card', cta: '拍照录入', to: '/scan' }
     if (facts.includes('无核验记录')) return { text: '拍一张包装，名称、配料和营养表会自动识别填好。', pose: 'card', cta: '拍照录入', to: '/scan' }
     if (facts.includes('今日无饮食记录')) return { text: '记下今天第一餐，小据会按你的参考目标算出差额和搭配。', pose: 'write', cta: '去记一餐', to: '/diary' }
     return { text: '试试食物速查：成分、GI 与嘌呤一次就能查到。', pose: 'magnifier', cta: '食物速查', to: '/foods' }
@@ -209,7 +210,7 @@ export function fallbackTip(role, path, facts = '') {
   if (path === '/products') return { text: '点开任意商品能看到配料、营养表和逐条结论，也可以拍照录入新包装。', pose: 'magnifier', cta: '拍照录入', to: '/scan' }
   if (path.startsWith('/foods')) return { text: '搜食物名就能同时看到成分、GI 分级与嘌呤，番茄和西红柿都能搜到。', pose: 'magnifier', cta: '问小据', to: '/ask' }
   if (path === '/ask') return { text: '试试问“0 蔗糖能说成无糖吗”，回答会带来源编号。', pose: 'think', cta: '看声称词典', to: '/claims' }
-  if (path === '/profile') return { text: '身高体重填好后，记一餐就能看到小据的 AI 解读。', pose: 'write', cta: '看 AI 分析', to: '/analysis' }
+  if (path === '/profile') return { text: '点开小据随时问食物数据与标签条款；填好身高体重后还能看到个性化分析。', pose: 'wave', cta: '去食物库', to: '/foods' }
   return { text: '拿不准从哪开始？先看商品档案或拍一张包装。', pose: 'wave', cta: '看商品档案', to: '/products' }
 }
 

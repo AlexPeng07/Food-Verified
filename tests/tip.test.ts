@@ -88,7 +88,7 @@ describe('服务端 /api/tip 契约与校验（不发起真实网络请求）', 
       expect(merchantAllowed.has(tip.to)).toBe(true)
       expect(tip.to).not.toBe(p)
     }
-    expect(__test__.fallbackTip('user', '/home', '未填身高体重').to).toBe('/profile')
+    expect(__test__.fallbackTip('user', '/home', '未填身高体重').to).toBe('/scan')
     expect(__test__.fallbackTip('merchant', '/merchant', '已选业态；产品 0 件').to).toBe('/merchant/products/new')
   })
 
@@ -116,7 +116,7 @@ describe('服务端 /api/tip 契约与校验（不发起真实网络请求）', 
     const body = JSON.parse(postRes.body) as { ok: boolean; source: string; tip: { text: string; to: string } }
     expect(body.ok).toBe(true)
     expect(body.source).toBe('local')
-    expect(body.tip.to).toBe('/profile')
+    expect(body.tip.to).toBe('/scan')
 
     const badRes = mockRes()
     await __test__.handleTip(mockReq('POST', '/api/tip', { role: 'user', path: '../x' }), badRes, {})

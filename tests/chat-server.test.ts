@@ -248,6 +248,12 @@ describe('食物数据检索与 /api/chat 契约（不发起真实网络请求�
     const fbMerchant = chat.fallbackChat({ message: '怎么自查？', sources: [], context: null, role: 'merchant' })
     expect(fbMerchant.actions.every((a) => a.to.startsWith('/merchant') || a.to === '/claims' || a.to === '/ask')).toBe(true)
     assertClean(JSON.stringify(fbMerchant))
+
+    // 未填身体数据也能正常给出通用搭配建议
+    const fbNoBody = chat.fallbackChat({ message: '今天下一餐怎么搭配？', sources: [], context: null, role: 'user' })
+    expect(fbNoBody.reply).toContain('主食')
+    expect(fbNoBody.reply).toContain('不用先填身体数据')
+    assertClean(fbNoBody.reply)
   })
 
   it('HTTP 契约：GET 状态、未配置返回本地回答、非法输入 400、方法限制 405', async () => {

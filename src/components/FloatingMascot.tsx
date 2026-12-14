@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Icon } from './Icons'
 import { Mascot, type MascotPose } from './Mascot'
@@ -9,6 +9,32 @@ import '../styles/float-mascot.css'
 
 const POSES: MascotPose[] = ['wave', 'card', 'write', 'magnifier', 'thumb', 'question', 'alert', 'think', 'sit', 'stand', 'tea', 'milk', 'ring', 'hang', 'sleep']
 const CHAT_LIMIT = 20
+const ORB_SIZE = 68
+const ORB_MARGIN = 8
+const ORB_POS_KEY = 'mascot:pos'
+
+function clampOrb(x: number, y: number): { x: number; y: number } {
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 375
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 812
+  return {
+    x: Math.min(Math.max(ORB_MARGIN, Math.round(x)), Math.max(ORB_MARGIN, vw - ORB_SIZE - ORB_MARGIN)),
+    y: Math.min(Math.max(ORB_MARGIN, Math.round(y)), Math.max(ORB_MARGIN, vh - ORB_SIZE - ORB_MARGIN)),
+  }
+}
+
+function loadOrbPos(): { x: number; y: number } | null {
+  const raw = readKV<unknown>(ORB_POS_KEY, null)
+  if (!raw || typeof raw !== 'object') return null
+  const p = raw as { x?: unknown; y?: unknown }
+  if (typeof p.x !== 'number' || typeof p.y !== 'number' || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return null
+  return clampOrb(p.x, p.y)
+}
+
+function hasBodyProfile(): boolean {
+  const profile = readKV<{ members?: { heightCm?: number | null; weightKg?: number | null }[] }>('profile', { members: [] })
+  const members = Array.isArray(profile.members) ? profile.members : []
+  return members.some((m) => m.heightCm !== null && m.heightCm !== undefined && m.weightKg !== null && m.weightKg !== undefined)
+}
 
 interface ChatMessage {
   id: string
@@ -71,7 +97,7 @@ function loadMessages(role: TipRole): ChatMessage[] {
     .slice(-CHAT_LIMIT)
 }
 
-function startersFor(role: TipRole, path: string): string[] {
+function startersFor(role: TipRole, path: string, bodyReady: boolean): string[] {
   if (role === 'merchant') {
     if (path.startsWith('/merchant/check/claim') || path.startsWith('/merchant/label-studio')) {
       return ['0 蔗糖需要满足什么条件？', '替代表述怎么选？', '配料表致敏怎么核对？']
@@ -83,6 +109,19 @@ function startersFor(role: TipRole, path: string): string[] {
       return ['NRV% 怎么计算？', '能量 kJ 和 kcal 怎么换算？', '营养标签强制标示项有哪些？']
     }
     return ['0 蔗糖能说成无糖吗？', '标签强制标示项有哪些？', '三项自查先看哪一项？']
+  }
+  // 未填身体数据时也能直接使用：常用问题以食物数据、标签条款与通用搭配为主
+  if (!bodyReady) {
+    if (path === '/profile') return ['身高体重怎么填？', '基础代谢怎么算？', '下一餐怎么搭配？']
+    if (path === '/foods') return ['番茄的嘌呤和 GI 是多少？', '米饭的 GI 是多少？', '土豆和米饭哪个碳水高？']
+    if (path.startsWith('/products') || path.startsWith('/scan') || path === '/history') {
+      return ['无糖需要满足什么条件？', '0 蔗糖和无糖的区别？', '拍照核验怎么用？']
+    }
+    if (path === '/claims' || path === '/standards' || path === '/myths') {
+      return ['0 蔗糖能说成无糖吗？', '无糖和低糖有什么区别？', '非油炸怎么判定？']
+    }
+    if (path.startsWith('/tools')) return ['能量 kJ 和 kcal 怎么换算？', '过敏原速查怎么用？', 'NRV% 怎么计算？']
+    return ['今天下一餐怎么搭配？', '番茄的嘌呤和 GI 是多少？', '0 蔗糖能说成无糖吗？']
   }
   if (path === '/analysis' || path === '/diary' || path === '/intake' || path === '/home') {
     return ['今天下一餐怎么搭配？', '帮我看看今天的缺口', '番茄的嘌呤和 GI 是多少？']
@@ -121,14 +160,37 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const [messages, setMessages] = useState<ChatMessage[]>(() => loadMessages(role))
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(() => loadOrbPos())
+  const [dragging, setDragging] = useState(false)
+  const [vp, setVp] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 375,
+    h: typeof window !== 'undefined' ? window.innerHeight : 812,
+  }))
   const seqRef = useRef(0)
   const panelOpenRef = useRef(false)
   const listRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
+  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; originX: number; originY: number } | null>(null)
+  const movedRef = useRef(false)
+  const dragEndAtRef = useRef(0)
 
   useEffect(() => {
     panelOpenRef.current = panelOpen
   }, [panelOpen])
+
+  useEffect(() => {
+    const onResize = () => {
+      setVp({ w: window.innerWidth, h: window.innerHeight })
+      setPos((prev) => {
+        if (!prev) return prev
+        const next = clampOrb(prev.x, prev.y)
+        if (next.x !== prev.x || next.y !== prev.y) writeKV(ORB_POS_KEY, next)
+        return next
+      })
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
 
   useEffect(() => {
     const seq = ++seqRef.current
@@ -194,6 +256,68 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const closePanel = () => {
     setPanelOpen(false)
     setDismissed(true)
+  }
+
+  const onOrbPointerDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: rect.left,
+      originY: rect.top,
+    }
+    movedRef.current = false
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const onOrbPointerMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const d = dragRef.current
+    if (!d || d.pointerId !== e.pointerId) return
+    const dx = e.clientX - d.startX
+    const dy = e.clientY - d.startY
+    if (!movedRef.current && Math.hypot(dx, dy) < 6) return
+    if (!movedRef.current) {
+      movedRef.current = true
+      setDragging(true)
+      setBubbleOpen(false)
+    }
+    setPos(clampOrb(d.originX + dx, d.originY + dy))
+  }
+
+  const onOrbPointerEnd = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const d = dragRef.current
+    if (!d || d.pointerId !== e.pointerId) return
+    dragRef.current = null
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId)
+    } catch {
+      /* ignore */
+    }
+    if (movedRef.current) {
+      const next = clampOrb(d.originX + (e.clientX - d.startX), d.originY + (e.clientY - d.startY))
+      setPos(next)
+      writeKV(ORB_POS_KEY, next)
+      setDragging(false)
+      dragEndAtRef.current = Date.now()
+    }
+  }
+
+  const onOrbPointerCancel = () => {
+    dragRef.current = null
+    movedRef.current = false
+    setDragging(false)
+  }
+
+  const onOrbClick = () => {
+    // 拖动结束后的 click 不触发打开面板
+    if (Date.now() - dragEndAtRef.current < 350) return
+    openPanel()
   }
 
   const clearChat = () => {
@@ -274,7 +398,19 @@ export function FloatingMascot({ role }: { role: TipRole }) {
 
   if (!tip) return null
   const pose: MascotPose = POSES.includes(tip.pose as MascotPose) ? (tip.pose as MascotPose) : 'wave'
-  const starters = startersFor(role, tipPath)
+  const starters = startersFor(role, tipPath, hasBodyProfile())
+  const orbPos = pos
+  const bubbleBelow = orbPos !== null && orbPos.y < 260
+  const bubbleW = Math.min(268, Math.max(160, vp.w - 28))
+  const bubbleLeftVp = orbPos
+    ? Math.min(Math.max(8, orbPos.x + ORB_SIZE / 2 - bubbleW / 2), Math.max(8, vp.w - bubbleW - 8))
+    : 0
+  const bubbleStyle: CSSProperties | undefined = orbPos
+    ? { left: `${Math.round(bubbleLeftVp - orbPos.x)}px`, right: 'auto' }
+    : undefined
+  const tailStyle: CSSProperties | undefined = orbPos
+    ? { left: `${Math.round(orbPos.x + ORB_SIZE / 2 - bubbleLeftVp - 8)}px`, right: 'auto' }
+    : undefined
 
   return (
     <>
@@ -430,9 +566,12 @@ export function FloatingMascot({ role }: { role: TipRole }) {
         </section>
       ) : null}
 
-      <div className={`float-mascot float-mascot--${role}${panelOpen ? ' is-panel-open' : ''}`}>
+      <div
+        className={`float-mascot float-mascot--${role}${panelOpen ? ' is-panel-open' : ''}${bubbleBelow ? ' float-mascot--bubble-below' : ''}`}
+        style={orbPos ? { left: orbPos.x, top: orbPos.y, right: 'auto', bottom: 'auto' } : undefined}
+      >
         {!panelOpen && bubbleOpen ? (
-          <div className={`float-mascot__bubble${tipLoading ? ' is-loading' : ''}`} role="status" aria-live="polite">
+          <div className={`float-mascot__bubble${tipLoading ? ' is-loading' : ''}`} style={bubbleStyle} role="status" aria-live="polite">
             <div className="float-mascot__head">
               <span className="tag tag--moss">小据提示</span>
               <div className="float-mascot__tools">
@@ -461,11 +600,21 @@ export function FloatingMascot({ role }: { role: TipRole }) {
                 问小据
               </button>
             </div>
-            <span className="float-mascot__tail" aria-hidden="true" />
+            <span className="float-mascot__tail" style={tailStyle} aria-hidden="true" />
           </div>
         ) : null}
         {!panelOpen ? (
-          <button type="button" className="float-mascot__orb" onClick={openPanel} aria-label="打开小据 AI 助手" title="问小据">
+          <button
+            type="button"
+            className={`float-mascot__orb${dragging ? ' is-dragging' : ''}`}
+            onPointerDown={onOrbPointerDown}
+            onPointerMove={onOrbPointerMove}
+            onPointerUp={onOrbPointerEnd}
+            onPointerCancel={onOrbPointerCancel}
+            onClick={onOrbClick}
+            aria-label="打开小据 AI 助手（可拖动）"
+            title="问小据 · 按住可拖动"
+          >
             <span className="float-mascot__orb-art" aria-hidden="true">
               <Mascot pose={pose} size={58} />
             </span>
