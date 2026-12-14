@@ -157,7 +157,7 @@ export default function ClaimsPage() {
         </div>
 
         <Notice tone="sand">
-          {hasDraftRules ? '规则待核验，仅供参考。' : '规则已按标准原文核对，仅供参考。'}
+          {hasDraftRules ? '规则核对中。' : '规则已按标准原文核对。'}
           {RULE_STATUS_NOTE}
         </Notice>
       </Card>
@@ -350,7 +350,7 @@ export default function ClaimsPage() {
       <Section title="怎么用这一页" sub="词典只给条件，不给结论">
         <Card className="card--flat stack stack--sm">
           <p className="muted">每条规则都写明：条件、附加条件、缺数据时的结论、依据条款。判定由规则引擎在核验结果页完成，这里只解释条件本身。</p>
-          <p className="tiny">正例与反例是合成示例，用来说明条件怎么用，不是真实商品数据。</p>
+          <p className="tiny">正例与反例为合成示例，用来说明条件怎么用。</p>
           <p className="tiny">现行标准（2011 版）与 2025 版分开展示；2025 版 2027-03-16 起实施。</p>
           <Disclaimer kind="user" />
         </Card>

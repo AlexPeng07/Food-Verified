@@ -2,7 +2,7 @@
  * 规则引擎 —— 纯函数、无 IO、只在浏览器里跑一份。
  * 判定全部由确定性规则完成：归一化 → 声称绑定 → 逐条判定 → 交叉检查 → 四态输出。
  * 依据：docs/product/07-data-model-and-rules.md、docs/research/13-data-sources-verified.md §8。
- * 规则库状态见 claims.json 的 status：active 表示已逐条对照标准原文核对；仍有 draft 时界面标注“规则待核验，仅供参考”。
+ * 规则库状态见 claims.json 的 status：active 表示已逐条对照标准原文核对；仍有 draft 时界面标注“规则核对中”。
  */
 import {
   additives,
@@ -744,7 +744,7 @@ function evaluateNoAdded(rule: ClaimRule, product: ProductData, claimText: strin
       reason: `配料表含“${conflict.term}”；“不添加/不使用”为禁用表述`,
       citations: dedupeCitations([...nxt, buildCitation('GB 7718—2025', '4.4.2.2')]),
     }
-    notes.push('这是措辞与事实问题，不是数值问题。')
+    notes.push('这是措辞与定量标示问题，按配料强调规则核对。')
   } else if (conflict) {
     // 配料类（糖、盐、油）：现行版未直接禁止，但属特别强调，需定量标示
     current = {
@@ -759,7 +759,7 @@ function evaluateNoAdded(rule: ClaimRule, product: ProductData, claimText: strin
       reason: `配料含“${conflict.term}”；“不添加/不使用”为禁用表述`,
       citations: [...nxt, buildCitation('GB 7718—2025', '4.4.2.2')],
     }
-    notes.push('这是措辞问题，不是数值问题。')
+    notes.push('这是措辞与定量标示问题。')
   } else {
     current = {
       status: 'needs_check',
@@ -787,7 +787,7 @@ function evaluateNonFried(rule: ClaimRule): { current: LayerResult; next: LayerR
     reason: '“非油炸”不属于 GB 28050 含量声称体系，标签无法证明工艺',
     missing: ['工艺说明'],
   }
-  return { current: { ...base, citations: cur }, next: { ...base, citations: nxt }, notes: ['固定输出证据不足：只核对工艺事实，不做含量判定。'] }
+  return { current: { ...base, citations: cur }, next: { ...base, citations: nxt }, notes: ['固定输出证据不足：该表述属于工艺描述，需要核对工艺事实。'] }
 }
 
 /* ============ 主入口 ============ */
@@ -1016,5 +1016,5 @@ export function hasHydrogenatedOil(product: ProductData): string | null {
 }
 
 export const RULE_STATUS_NOTE = claims.some((c) => c.status !== 'active')
-  ? `规则库状态：draft（部分规则待核验，核对日期 ${claimsUpdatedAt}）。结论仅供参考。`
-  : `规则库共 ${claims.length} 条，均已逐条对照标准原文核对（核对日期 ${claimsUpdatedAt}）。结论仅供参考，不构成检测或认证。`
+  ? `规则库状态：核对中（核对日期 ${claimsUpdatedAt}）。`
+  : `规则库共 ${claims.length} 条，均已逐条对照标准原文核对（核对日期 ${claimsUpdatedAt}）。`

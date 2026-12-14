@@ -14,7 +14,7 @@ import { demoProducts } from '../../lib/seed'
 
 /**
  * 条码查询 `/scan/barcode`（09 §2.18）
- * 扫条码或输入条码：先匹配本地用户提供档案，再查 Open Food Facts 单条；条码只回答“这是谁”，不做判定。
+ * 扫条码或输入条码：先匹配本地用户提供档案，再查 Open Food Facts 单条；条码回答“这是谁”，营养与声称仍按包装核对。
  * 摄像头识别使用浏览器原生 BarcodeDetector，用户点击后才申请权限；不支持或不授权时保留手动输入。
  */
 
@@ -234,7 +234,7 @@ export default function BarcodePage() {
       </Notice>
 
       <Card className="card--sunken">
-        <MascotNote pose="question" text="条码只告诉我它叫什么，不能代替配料表和营养表。拿到商品后，我还是按包装标示值与标准条件比对。" />
+        <MascotNote pose="question" text="条码告诉我它叫什么；拿到商品后，我还是按包装标示值与标准条件比对配料、营养与声称。" />
       </Card>
 
       <Section title="取景" sub="点击“打开摄像头”才会申请权限；不支持时请手动输入">
@@ -391,8 +391,8 @@ export default function BarcodePage() {
             <Card className="card--flat">
               <EmptyState
                 art="frame"
-                title="Open Food Facts 里没有这件商品"
-                text="Open Food Facts 里没有这件商品（对中国大陆商品覆盖很低）。条码只能回答身份，不能替代配料表与营养成分表。"
+                title="Open Food Facts 暂未收录这件商品"
+                text="Open Food Facts 对中国大陆商品覆盖较低。条码用于识别商品身份，配料表与营养成分表仍以包装为准。"
                 actions={
                   <>
                     <Link className="btn btn--primary btn--sm" to="/scan">
@@ -449,14 +449,14 @@ export default function BarcodePage() {
         </div>
       </Section>
 
-      <Section title="条码能做什么、不能做什么" sub="三条路都能到同一个结果页">
+      <Section title="条码查询说明" sub="拍照、手动录入、查条码都能到同一个结果页">
         <Card className="stack stack--sm">
-          <p className="muted">本地档案优先：当前用户提供的 30 组档案没有可用条码，命中时才使用本地数据。</p>
+          <p className="muted">本地档案优先：当前用户提供的 30 组档案暂未收录可用条码，命中时直接使用本地数据。</p>
           <p className="muted">
-            Open Food Facts 单条查询：只查当前条码一次，不批量抓取；数据 ODbL 许可、志愿者贡献，可能缺失或过时，字段缺失不补 0。
+            Open Food Facts 单条查询：按当前条码查询一次，不批量抓取；数据 ODbL 许可、志愿者贡献，可能缺失或过时，字段缺失不补 0。
           </p>
-          <p className="muted">条码只回答“这是谁”，不提供判定结论；营养与声称仍按包装标示值与本工具规则比对。</p>
-          <p className="muted">未命中时可拍照核验、手动录入标签，或扫商家公示码看同源结论。</p>
+          <p className="muted">条码回答“这是谁”；营养与声称仍按包装标示值与本工具规则比对。</p>
+          <p className="muted">未命中时可以拍照录入、手动录入标签，或扫商家公示码看同源结论。</p>
           <div className="btn-row">
             <Link className="btn btn--soft btn--sm" to="/m?d=demo-1">
               看公示页示例

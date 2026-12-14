@@ -207,7 +207,7 @@ export default function StandardWatchPage() {
           <SourceBadge kind="ref" label="标准原文" />
           <span className="tiny">条款与日期均来自公开标准文本摘录，核对日期 {standardsUpdatedAt}。</span>
         </div>
-        <Notice tone="sand">本页只做版本与条款提示，不构成合规认证或法律意见。以标准原文与监管口径为准。</Notice>
+        <Notice tone="sand">本页整理标准版本与条款变化，方便提前对照改版；具体以标准原文与监管口径为准。</Notice>
         <Disclaimer kind="merchant" />
       </Card>
     </div>

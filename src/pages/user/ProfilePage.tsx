@@ -283,7 +283,7 @@ export default function ProfilePage() {
       <PageHead
         eyebrow="身体档案"
         title="身体档案"
-        lead="填好身高、体重和年龄，这里只做单位换算与参考区间对照，不给诊断。"
+        lead="填好身高和体重，马上看到 BMI、体重区间与每日参考；年龄、围度与活动量可随时补充。"
         right={
           <Link className="btn btn--soft btn--sm" to="/analysis">
             去个性化分析
@@ -462,9 +462,9 @@ export default function ProfilePage() {
               </Field>
 
               {calc.isMinor ? (
-                <p className="tiny">未满 18 岁不显示体重目标，只做界值对照。</p>
+                <p className="tiny">未满 18 岁按儿童青少年界值做对照。</p>
               ) : (
-                <Field label="目标" hint={`参考系数 ${calc.goalFactor}（${calc.goalLabel}），不构成减重方案`}>
+                <Field label="目标" hint={`参考系数 ${calc.goalFactor}（${calc.goalLabel}），供能量参考`}>
                   <Segmented
                     value={extra.goal}
                     ariaLabel="目标"
@@ -621,7 +621,7 @@ export default function ProfilePage() {
           </Section>
 
           <Card className="card--sunken">
-            <MascotNote pose="think" text="这里只把数字换算成参考区间，不下结论。数值有疑问，请咨询专业人士。" />
+            <MascotNote pose="think" text="我把身高体重换算成参考区间；数值有疑问时，可以结合专业人士的建议一起看。" />
           </Card>
 
           <Section title="接下来">

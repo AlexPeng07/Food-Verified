@@ -113,7 +113,7 @@ export function VerdictBar({
               </span>
             ) : (
               <span className="tag tag--stone" title={RULE_STATUS_NOTE}>
-                规则待核验，仅供参考
+                规则核对中
               </span>
             )}
             {showNext && ev.next.status !== ev.current.status ? (
@@ -345,16 +345,24 @@ export function ArchiveCard({
   to,
   claimCount,
   summary,
+  showMedia = false,
 }: {
   product: ProductData
   no?: string
   to: string
   claimCount?: number
   summary?: string
+  showMedia?: boolean
 }) {
   const source: SourceKind = product.source === 'demo' ? 'demo' : product.source === 'provided' ? 'provided' : product.source === 'merchant' ? 'merchant' : product.source === 'off' ? 'off' : product.source === 'crowd' ? 'crowd' : 'photo'
+  const thumb = showMedia && product.images?.front ? `/archive/${product.images.front}` : null
   return (
-    <Link to={to} className="archive">
+    <Link to={to} className={`archive${thumb ? ' archive--media' : ''}`}>
+      {thumb ? (
+        <span className="archive__thumb">
+          <img src={thumb} alt={`${product.name} 商品图`} loading="lazy" />
+        </span>
+      ) : null}
       {no ? <span className="archive__no">{no}</span> : null}
       <span className="archive__body">
         <span className="archive__title">
@@ -367,6 +375,12 @@ export function ArchiveCard({
           {typeof claimCount === 'number' ? `${claimCount} 条声称` : '无声称'}
           {summary ? ` · ${summary}` : ''}
         </span>
+        {showMedia && product.ingredientsText ? (
+          <span className="archive__ing">
+            配料：{product.ingredientsText.slice(0, 64)}
+            {product.ingredientsText.length > 64 ? '…' : ''}
+          </span>
+        ) : null}
       </span>
       <span className="archive__arrow" aria-hidden="true">
         <Icon name="chevron-right" size={18} />

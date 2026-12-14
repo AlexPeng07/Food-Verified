@@ -1,19 +1,141 @@
-import { useMemo } from 'react'
-import { Link } from 'react-router-dom'
+import { useMemo, useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import '../styles/home.css'
+import { FeatureIcon, Icon, OUTCOME_CLASS, OUTCOME_LABEL, StateBadge } from '../components/Icons'
 import { Mascot } from '../components/Mascot'
 import { EmptyState } from '../components/States'
-import { OUTCOME_CLASS, OUTCOME_LABEL, StateBadge } from '../components/Icons'
-import { BigCard, Card, Disclaimer, FunctionCard, Section, SourceBadge } from '../components/ui'
-import { COPY } from '../lib/copy'
-import { listHistory } from '../lib/models'
-import { topics } from '../lib/seed'
+import { BigCard, Card, FunctionCard, Section, SourceBadge } from '../components/ui'
+import { getProfile, listHistory, saveProfile, type ProfileMember } from '../lib/models'
+import { readKV, uid, writeKV } from '../lib/store'
+import { archiveProducts, topics } from '../lib/seed'
+import { calcProfile, currentMember, fmt, readExtra } from './user/ProfilePage'
 
-/**
- * 用户端首页 `/home` —— 四张大卡 + 小功能台 + 最近核验（15 §3.2）
- */
+const QUICK_FOODS = ['米饭', '鸡蛋', '豆腐', '牛奶', '虾', '燕麦']
+
+function FoodQuickSearch() {
+  const navigate = useNavigate()
+  const [q, setQ] = useState('')
+  // 使用 navigate 跳转到食物库并带上查询词
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    navigate(q.trim() ? `/foods?q=${encodeURIComponent(q.trim())}` : '/foods')
+  }
+  return (
+    <Card className="home-foodsearch stack stack--sm">
+      <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <div>
+          <h2 className="card__title">食物速查</h2>
+          <p className="tiny">搜一次，同时看中国食物成分表、GI 分级与嘌呤含量。</p>
+        </div>
+        <Link className="section__more" to="/foods">
+          打开食物库
+        </Link>
+      </div>
+      <form className="search" role="search" onSubmit={submit}>
+        <Icon name="search" size={18} />
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="搜食物：米饭、番茄、鸡胸肉、酸奶…"
+          aria-label="食物速查"
+        />
+        <button type="submit" className="btn btn--sm btn--soft">
+          查一下
+        </button>
+      </form>
+      <div className="chiprow">
+        {QUICK_FOODS.map((x) => (
+          <Link key={x} className="filter" to={`/foods?q=${encodeURIComponent(x)}`}>
+            {x}
+          </Link>
+        ))}
+      </div>
+    </Card>
+  )
+}
+
+/** 用户端首页 `/home` —— 商品档案 + 拍照大入口 + 身体信息指引 + 全部身体与实用工具与最近核验 */
 export default function UserHomePage() {
   const history = useMemo(() => listHistory().slice(0, 4), [])
   const picked = useMemo(() => topics.slice(0, 3), [])
+  const [tick, setTick] = useState(0)
+  const member = useMemo(() => currentMember(), [tick])
+  const calc = useMemo(() => (member ? calcProfile(member, readExtra(member.id)) : null), [member, tick])
+  const hasHealth = Boolean(member && member.heightCm && member.weightKg && calc && calc.bmi !== null)
+
+  const [editHealth, setEditHealth] = useState(() => {
+    const m = currentMember()
+    return !(m && m.heightCm && m.weightKg)
+  })
+  const [height, setHeight] = useState(member?.heightCm ? String(member.heightCm) : '')
+  const [weight, setWeight] = useState(member?.weightKg ? String(member.weightKg) : '')
+  const [sex, setSex] = useState<'unset' | 'male' | 'female'>(member?.sex ?? 'unset')
+  const [age, setAge] = useState(member?.age !== null && member?.age !== undefined ? String(member.age) : '')
+  const [healthError, setHealthError] = useState('')
+
+  const openHealthForm = () => {
+    const m = currentMember()
+    setHeight(m?.heightCm ? String(m.heightCm) : '')
+    setWeight(m?.weightKg ? String(m.weightKg) : '')
+    setSex(m?.sex ?? 'unset')
+    setAge(m?.age !== null && m?.age !== undefined ? String(m.age) : '')
+    setHealthError('')
+    setEditHealth(true)
+  }
+
+  const saveHealth = () => {
+    const hRaw = height.trim()
+    const wRaw = weight.trim()
+    if (!hRaw || !wRaw) {
+      setHealthError('填上身高和体重两项，就能生成参考。')
+      return
+    }
+    const h = Number(hRaw)
+    const w = Number(wRaw)
+    if (!Number.isFinite(h) || h < 80 || h > 250) {
+      setHealthError('身高请填 80–250 cm 之间的数字。')
+      return
+    }
+    if (!Number.isFinite(w) || w < 15 || w > 300) {
+      setHealthError('体重请填 15–300 kg 之间的数字。')
+      return
+    }
+    const ageNum = age.trim() === '' ? null : Number(age)
+    if (ageNum !== null && (!Number.isFinite(ageNum) || ageNum < 6 || ageNum > 120)) {
+      setHealthError('年龄选填，填的话请在 6–120 岁之间。')
+      return
+    }
+    const profile = getProfile()
+    const currentId = readKV<string>('profile:current', '')
+    const target = profile.members.find((m) => m.id === currentId) ?? profile.members[0]
+    const patch: Pick<ProfileMember, 'heightCm' | 'weightKg' | 'sex' | 'age'> = {
+      heightCm: h,
+      weightKg: w,
+      sex: sex === 'unset' ? null : sex,
+      age: ageNum,
+    }
+    let members: ProfileMember[]
+    if (target) {
+      members = profile.members.map((m) => (m.id === target.id ? { ...m, ...patch } : m))
+    } else {
+      const created: ProfileMember = {
+        id: uid(),
+        label: '我自己',
+        ...patch,
+        activity: 'light',
+        allergens: [],
+      }
+      members = [created]
+      writeKV('profile:current', created.id)
+    }
+    saveProfile({ ...profile, members })
+    setHealthError('')
+    setEditHealth(false)
+    setTick((t) => t + 1)
+  }
+
+  const showcase = archiveProducts.slice(0, 6)
 
   return (
     <div className="stack stack--lg">
@@ -23,21 +145,207 @@ export default function UserHomePage() {
         <div className="selfhead__mascot" aria-hidden="true">
           <Mascot pose="wave" size={88} />
         </div>
-        <p className="lead selfhead__lead">拍照、手动录入、扫商家码、从档案库选，四条路都能到同一个结果页。</p>
+        <p className="lead selfhead__lead">看商品档案、拍照自动识别、查食物与身体工具，都在这一页。</p>
       </section>
 
-      <section className="bigcards" aria-label="四张主卡">
-        <BigCard to="/scan" icon="camera" title="拍照核验" text="正面、配料表、营养成分表，缺哪张都行。" action="开始" tone="moss" />
+      {/* 身体信息指引：只有身高体重必填 */}
+      {hasHealth && !editHealth ? (
+        <Card className="home-health stack stack--sm">
+          <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <div>
+              <span className="tag tag--moss">身体参考</span>
+              <h2 className="card__title" style={{ marginTop: 6 }}>
+                {member?.label ?? '我自己'}的参考区间
+              </h2>
+            </div>
+            <button type="button" className="link-btn" onClick={openHealthForm}>
+              修改身高体重
+            </button>
+          </div>
+          <div className="home-health__stats">
+            <div className="home-health__stat">
+              <span>BMI</span>
+              <b className="num">{calc?.bmi !== null && calc?.bmi !== undefined ? calc.bmi.toFixed(1) : '—'}</b>
+            </div>
+            <div className="home-health__stat">
+              <span>参考区间</span>
+              <b>{calc?.band ? calc.band.label : calc?.bmiNote ?? '填上身高体重就能算 BMI'}</b>
+            </div>
+            <div className="home-health__stat">
+              <span>体重区间折算</span>
+              <b className="num">{calc?.weightRange ? `${calc.weightRange[0]}–${calc.weightRange[1]} kg` : '—'}</b>
+            </div>
+          </div>
+          <div className="btn-row">
+            <Link className="btn btn--soft btn--sm" to="/profile">
+              看完整身体档案
+            </Link>
+            <Link className="btn btn--ghost btn--sm" to="/analysis">
+              今日食物对照
+            </Link>
+            <Link className="btn btn--ghost btn--sm" to="/diary">
+              记一餐
+            </Link>
+          </div>
+        </Card>
+      ) : (
+        <Card className="home-health home-health--form stack stack--sm">
+          <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <div>
+              <span className="tag tag--moss">身体信息</span>
+              <h2 className="card__title" style={{ marginTop: 6 }}>
+                先填身高体重，参考马上出来
+              </h2>
+            </div>
+            {hasHealth ? (
+              <button type="button" className="link-btn" onClick={() => setEditHealth(false)}>
+                取消修改
+              </button>
+            ) : null}
+          </div>
+          <p className="muted">只要求身高和体重两项；性别与年龄选填，填了还能看到基础代谢与更多参考。</p>
+          <div className="home-health__form">
+            <label className="field" htmlFor="home-height">
+              <span className="field__label">
+                身高（cm） <b className="home-req">必填</b>
+              </span>
+              <input
+                id="home-height"
+                className="input num"
+                type="number"
+                inputMode="decimal"
+                min={80}
+                max={250}
+                placeholder="如 168"
+                value={height}
+                onChange={(e) => {
+                  setHeight(e.target.value)
+                  if (healthError) setHealthError('')
+                }}
+              />
+            </label>
+            <label className="field" htmlFor="home-weight">
+              <span className="field__label">
+                体重（kg） <b className="home-req">必填</b>
+              </span>
+              <input
+                id="home-weight"
+                className="input num"
+                type="number"
+                inputMode="decimal"
+                min={15}
+                max={300}
+                placeholder="如 58"
+                value={weight}
+                onChange={(e) => {
+                  setWeight(e.target.value)
+                  if (healthError) setHealthError('')
+                }}
+              />
+            </label>
+          </div>
+          <details className="home-health__more">
+            <summary className="link-btn">选填：性别与年龄</summary>
+            <div className="home-health__form" style={{ marginTop: 10 }}>
+              <label className="field" htmlFor="home-sex">
+                <span className="field__label">性别（选填）</span>
+                <select id="home-sex" className="select" value={sex} onChange={(e) => setSex(e.target.value as 'unset' | 'male' | 'female')}>
+                  <option value="unset">暂不填</option>
+                  <option value="male">男</option>
+                  <option value="female">女</option>
+                </select>
+              </label>
+              <label className="field" htmlFor="home-age">
+                <span className="field__label">年龄（选填）</span>
+                <input
+                  id="home-age"
+                  className="input num"
+                  type="number"
+                  inputMode="numeric"
+                  min={6}
+                  max={120}
+                  placeholder="如 24"
+                  value={age}
+                  onChange={(e) => setAge(e.target.value)}
+                />
+              </label>
+            </div>
+          </details>
+          {healthError ? (
+            <p className="field__error" role="alert">
+              {healthError}
+            </p>
+          ) : null}
+          <div className="btn-row">
+            <button type="button" className="btn btn--primary btn--sm" onClick={saveHealth}>
+              保存并生成我的参考
+              <Icon name="arrow-right" size={16} />
+            </button>
+            <Link className="btn btn--ghost btn--sm" to="/profile">
+              去完整身体档案
+            </Link>
+          </div>
+        </Card>
+      )}
+
+      {/* 拍照大功能入口 */}
+      <Link to="/scan" className="home-photo-entry">
+        <span className="home-photo-entry__icon" aria-hidden="true">
+          <FeatureIcon name="camera" size={44} />
+        </span>
+        <span className="home-photo-entry__body">
+          <span className="home-photo-entry__title">拍照录入</span>
+          <span className="home-photo-entry__text">拍一张包装，名称、配料、营养成分表自动识别并填入；需要修改时再展开手动修改。</span>
+        </span>
+        <span className="home-photo-entry__cta">
+          去拍照
+          <Icon name="arrow-right" size={18} />
+        </span>
+      </Link>
+
+      <section className="bigcards" aria-label="常用入口">
+        <BigCard
+          to="/products"
+          icon="box"
+          title="商品档案"
+          text="看 30 组用户提供商品与配料、营养表和原始标签图。"
+          action="看档案"
+          tone="moss"
+        />
+        <BigCard to="/foods" icon="apple" title="食物速查" text="成分表、GI 分级与嘌呤，一次搜索就能查到。" action="去搜索" />
         <BigCard to="/translate" icon="translate" title="文字 / 配料翻译" text="把一句宣传语或配料表，拆成能核对的说法。" action="去翻译" />
-        <BigCard to="/scan/barcode" icon="qr" title="扫商家公示码" text="扫一下店里的公示码，看商家自述与同源结论。" action="去扫码" />
-        <BigCard to="/topics" icon="booklet" title="科普专题" text="12 个专题，每个都挂标准条款。" action="看专题" />
+        <BigCard to="/scan/barcode" icon="qr" title="扫条码 / 公示码" text="扫一下看商品身份，或看商家公示与同源结论。" action="去扫码" />
       </section>
 
-      <section aria-label="小功能台">
+      <Section title="商品档案" sub={`共 ${archiveProducts.length} 件用户提供商品 · 先看 6 件，全部档案可查看全部`} more="全部档案" moreTo="/products">
+        <div className="home-products">
+          {showcase.map((p) => (
+            <Link key={p.id} to={`/products/${p.id}`} className="home-product">
+              <span className="home-product__img">
+                {p.images?.front ? <img src={`/archive/${p.images.front}`} alt={`${p.name} 商品图`} loading="lazy" /> : null}
+              </span>
+              <span className="home-product__body">
+                <span className="home-product__title">
+                  {p.name} <SourceBadge kind="provided" />
+                </span>
+                <span className="home-product__meta">{[p.brand, p.spec, p.category].filter(Boolean).join(' · ')}</span>
+                <span className="home-product__ing">
+                  配料：{p.ingredientsText.slice(0, 58)}
+                  {p.ingredientsText.length > 58 ? '…' : ''}
+                </span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </Section>
+
+      <FoodQuickSearch />
+
+      <section aria-label="身体与实用工具">
         <div className="section__head" style={{ marginBottom: 'var(--sp-3)' }}>
           <div>
-            <h2 className="section__title">小功能台</h2>
-            <p className="section__sub">查食物、算份量、拆话术、看储存</p>
+            <h2 className="section__title">身体与实用工具</h2>
+            <p className="section__sub">查食物、算份量、记饮食、做计划、拆话术</p>
           </div>
           <Link className="section__more" to="/tools">
             全部工具
@@ -45,16 +353,17 @@ export default function UserHomePage() {
         </div>
         <div className="desk">
           <FunctionCard to="/foods" icon="apple" title="食物库" />
-          <FunctionCard to="/foods?tab=gi" icon="curve" title="GI" />
+          <FunctionCard to="/foods?tab=gi" icon="curve" title="GI 分级" />
           <FunctionCard to="/foods?tab=purine" icon="molecule" title="嘌呤" />
           <FunctionCard to="/tools" icon="calculator" title="工具台" />
-          <FunctionCard to="/me" icon="user" title="我的档案" />
+          <FunctionCard to="/profile" icon="human" title="身体档案" />
           <FunctionCard to="/diary" icon="notepad" title="饮食日记" />
           <FunctionCard to="/goals" icon="ring" title="目标挑战" />
           <FunctionCard to="/cook" icon="pot" title="来做菜" />
           <FunctionCard to="/quiz" icon="qbook" title="知识闯关" />
           <FunctionCard to="/myths" icon="quote" title="话术拆解" />
           <FunctionCard to="/shelf-life" icon="calendar" title="保质期储存" />
+          <FunctionCard to="/me" icon="user" title="我的档案" />
         </div>
       </section>
 
@@ -66,8 +375,7 @@ export default function UserHomePage() {
                 <StateBadge outcome={h.status} size={30} />
                 <span className="list__main">
                   <span className="list__title">
-                    {h.name}{' '}
-                    <SourceBadge kind={h.source === 'demo' ? 'demo' : h.source === 'merchant' ? 'merchant' : 'photo'} />
+                    {h.name} <SourceBadge kind={h.source === 'demo' ? 'demo' : h.source === 'merchant' ? 'merchant' : h.source === 'provided' ? 'provided' : h.source === 'off' ? 'off' : 'photo'} />
                   </span>
                   <span className="list__sub">
                     {OUTCOME_LABEL[h.status]} · {h.claimCount} 条声称 · {new Date(h.at).toLocaleDateString('zh-CN')}
@@ -84,14 +392,14 @@ export default function UserHomePage() {
             <EmptyState
               art="card"
               title="这台设备上还没有核验记录"
-              text="拍一件包装，或者先用示例商品走一遍完整流程。"
+              text="拍一件包装，或者从上面的商品档案里挑一件看看。"
               actions={
                 <>
                   <Link className="btn btn--primary btn--sm" to="/scan">
-                    拍照核验
+                    拍照录入
                   </Link>
-                  <Link className="btn btn--ghost btn--sm" to="/scan?demo=1">
-                    用示例体验
+                  <Link className="btn btn--ghost btn--sm" to="/products">
+                    看商品档案
                   </Link>
                 </>
               }
@@ -119,13 +427,9 @@ export default function UserHomePage() {
             <Mascot pose="magnifier" size={88} />
           </div>
           <div className="bubble" style={{ marginBottom: 10 }}>
-            我只做一件事：把包装上的话拆成可以核对的条件，再把条款摆给你看。
+            把包装上的话拆成可以核对的条件，再把条款摆给你看；{fmt(calc?.bmi ?? null, 1) === '—' ? '填上身高体重后，还能看到自己的参考区间。' : '身体参考与食物数据都在这台设备上现算。'}
           </div>
         </div>
-        <Disclaimer kind="user" />
-        <p className="tiny" style={{ marginTop: 8 }}>
-          {COPY.localOnly}
-        </p>
       </Card>
     </div>
   )

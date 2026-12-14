@@ -50,7 +50,7 @@ export default function PublicPage() {
               </Link>
             ))}
           </div>
-          <p className="tiny">示例码指向合成示例商品，不是真实商家。</p>
+          <p className="tiny">示例码指向合成示例商品，用于演示公示页展示效果。</p>
         </Card>
       </div>
     )
@@ -101,7 +101,7 @@ export default function PublicPage() {
       <div className="wrap wrap--narrow stack stack--lg" style={{ padding: 0 }}>
         <div className="pub-declare">{COPY.publicDisclaimer}</div>
 
-        {decoded.hashOk === false ? <Notice tone="ochre">{COPY.qrDamaged}。结论仅供参考。</Notice> : null}
+        {decoded.hashOk === false ? <Notice tone="ochre">{COPY.qrDamaged}。</Notice> : null}
 
         <Card className="stack">
           <div className="row row--between">
@@ -170,7 +170,7 @@ export default function PublicPage() {
         </Section>
 
         {decoded.faq?.length ? (
-          <Section title="商家预设问答" sub="商家自行填写，平台未核验">
+          <Section title="商家预设问答" sub="商家自行填写">
             <div className="stack stack--sm">
               {decoded.faq.map((f) => (
                 <Card key={f.q} className="card--flat stack stack--sm">

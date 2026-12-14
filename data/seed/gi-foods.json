@@ -1,4 +1,5 @@
 {
+ "updatedAt": "2026-12-14",
  "source": "成人糖尿病食养指南（2023 年版）附录 1 表 1.1",
  "count": 116,
  "levels": {
@@ -6,471 +7,897 @@
   "中": "55 < GI ≤70",
   "高": "GI >70"
  },
- "note": "指南只给分类，不给具体数值；页面只展示分类，不编造数值",
+ "note": "指南只给分类，不给具体数值；页面只展示分类，不编造数值 已按指南表补充品类、子类与常用别名，方便筛选与检索。",
+ "categoryCounts": {
+  "谷类及制品": 37,
+  "方便食品": 15,
+  "薯类、淀粉及制品": 12,
+  "豆类及制品": 9,
+  "蔬菜": 13,
+  "水果及制品": 17,
+  "乳及乳制品": 4,
+  "坚果、种子": 2,
+  "糖果类": 7
+ },
  "items": [
   {
    "name": "小麦",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "整谷粒",
+   "aliases": [
+    "麦子"
+   ]
   },
   {
    "name": "大麦",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "整谷粒"
   },
   {
    "name": "黑麦",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "整谷粒"
   },
   {
    "name": "荞麦",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "整谷粒"
   },
   {
    "name": "黑米",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "整谷粒"
   },
   {
    "name": "莜麦",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "整谷粒",
+   "aliases": [
+    "裸燕麦"
+   ]
   },
   {
    "name": "燕麦",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "整谷粒",
+   "aliases": [
+    "皮燕麦"
+   ]
   },
   {
    "name": "青稞",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "整谷粒"
   },
   {
    "name": "玉米",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "整谷粒",
+   "aliases": [
+    "苞米",
+    "棒子"
+   ]
   },
   {
    "name": "稻麸",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "谷麸"
   },
   {
    "name": "燕麦麸",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "谷麸"
   },
   {
    "name": "青稞麸",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "谷麸"
   },
   {
    "name": "玉米粒粥",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "粥",
+   "aliases": [
+    "玉米粥"
+   ]
   },
   {
    "name": "燕麦片粥",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "粥",
+   "aliases": [
+    "燕麦粥"
+   ]
   },
   {
    "name": "强化蛋白面条",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "面（粉）条"
   },
   {
    "name": "加鸡蛋面条",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "面（粉）条"
   },
   {
    "name": "硬质小麦面条",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "面（粉）条"
   },
   {
    "name": "通心面",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "面（粉）条",
+   "aliases": [
+    "通心粉"
+   ]
   },
   {
    "name": "意大利面",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "面（粉）条",
+   "aliases": [
+    "意面"
+   ]
   },
   {
    "name": "乌冬面",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "面（粉）条"
   },
   {
    "name": "玉米饼",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "饼"
   },
   {
    "name": "薄煎饼",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "谷类及制品",
+   "subgroup": "饼"
   },
   {
    "name": "黑麦粒面包",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "方便食品",
+   "subgroup": "面包"
   },
   {
    "name": "大麦粒面包",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "方便食品",
+   "subgroup": "面包"
   },
   {
    "name": "小麦粒面包",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "方便食品",
+   "subgroup": "面包"
   },
   {
    "name": "燕麦粗粉饼干",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "方便食品",
+   "subgroup": "饼干"
   },
   {
    "name": "牛奶香脆饼干",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "方便食品",
+   "subgroup": "饼干"
   },
   {
    "name": "山药",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "薯类、淀粉及制品",
+   "subgroup": "薯类与淀粉制品",
+   "aliases": [
+    "淮山",
+    "薯蓣"
+   ]
   },
   {
    "name": "雪魔芋",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "薯类、淀粉及制品",
+   "subgroup": "薯类与淀粉制品",
+   "aliases": [
+    "魔芋"
+   ]
   },
   {
    "name": "芋头（蒸）",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "薯类、淀粉及制品",
+   "subgroup": "薯类与淀粉制品",
+   "aliases": [
+    "芋头",
+    "芋艿"
+   ]
   },
   {
    "name": "山芋",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "薯类、淀粉及制品",
+   "subgroup": "薯类与淀粉制品"
   },
   {
    "name": "土豆粉条",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "薯类、淀粉及制品",
+   "subgroup": "薯类与淀粉制品",
+   "aliases": [
+    "土豆粉"
+   ]
   },
   {
    "name": "藕粉",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "薯类、淀粉及制品",
+   "subgroup": "薯类与淀粉制品",
+   "aliases": [
+    "莲藕粉"
+   ]
   },
   {
    "name": "苕粉",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "薯类、淀粉及制品",
+   "subgroup": "薯类与淀粉制品"
   },
   {
    "name": "豌豆粉丝",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "薯类、淀粉及制品",
+   "subgroup": "薯类与淀粉制品",
+   "aliases": [
+    "粉丝",
+    "豌豆粉"
+   ]
   },
   {
    "name": "黄豆",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "豆类及制品",
+   "subgroup": "豆类",
+   "aliases": [
+    "大豆"
+   ]
   },
   {
    "name": "黑豆",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "豆类及制品",
+   "subgroup": "豆类"
   },
   {
    "name": "青豆",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "豆类及制品",
+   "subgroup": "豆类"
   },
   {
    "name": "绿豆",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "豆类及制品",
+   "subgroup": "豆类"
   },
   {
    "name": "蚕豆",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "豆类及制品",
+   "subgroup": "豆类"
   },
   {
    "name": "鹰嘴豆",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "豆类及制品",
+   "subgroup": "豆类"
   },
   {
    "name": "芸豆",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "豆类及制品",
+   "subgroup": "豆类"
   },
   {
    "name": "豆腐",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "豆类及制品",
+   "subgroup": "豆制品"
   },
   {
    "name": "豆腐干",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "豆类及制品",
+   "subgroup": "豆制品",
+   "aliases": [
+    "豆干",
+    "香干"
+   ]
   },
   {
    "name": "芦笋",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "蔬菜",
+   "subgroup": "蔬菜"
   },
   {
    "name": "菜花",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "蔬菜",
+   "subgroup": "蔬菜",
+   "aliases": [
+    "花椰菜",
+    "花菜"
+   ]
   },
   {
    "name": "西兰花",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "蔬菜",
+   "subgroup": "蔬菜",
+   "aliases": [
+    "青花菜",
+    "绿花菜"
+   ]
   },
   {
    "name": "芹菜",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "蔬菜",
+   "subgroup": "蔬菜"
   },
   {
    "name": "黄瓜",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "蔬菜",
+   "subgroup": "蔬菜"
   },
   {
    "name": "茄子",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "蔬菜",
+   "subgroup": "蔬菜"
   },
   {
    "name": "莴笋",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "蔬菜",
+   "subgroup": "蔬菜",
+   "aliases": [
+    "青笋",
+    "莴苣"
+   ]
   },
   {
    "name": "生菜",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "蔬菜",
+   "subgroup": "蔬菜",
+   "aliases": [
+    "叶用莴苣"
+   ]
   },
   {
    "name": "青椒",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "蔬菜",
+   "subgroup": "蔬菜",
+   "aliases": [
+    "柿子椒",
+    "甜椒",
+    "菜椒"
+   ]
   },
   {
    "name": "西红柿",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "蔬菜",
+   "subgroup": "蔬菜",
+   "aliases": [
+    "番茄"
+   ]
   },
   {
    "name": "菠菜",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "蔬菜",
+   "subgroup": "蔬菜"
   },
   {
    "name": "苹果",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "水果及制品",
+   "subgroup": "水果及制品"
   },
   {
    "name": "梨",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "水果及制品",
+   "subgroup": "水果及制品"
   },
   {
    "name": "桃",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "水果及制品",
+   "subgroup": "水果及制品"
   },
   {
    "name": "李子",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "水果及制品",
+   "subgroup": "水果及制品"
   },
   {
    "name": "樱桃",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "水果及制品",
+   "subgroup": "水果及制品",
+   "aliases": [
+    "车厘子"
+   ]
   },
   {
    "name": "葡萄",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "水果及制品",
+   "subgroup": "水果及制品"
   },
   {
    "name": "猕猴桃",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "水果及制品",
+   "subgroup": "水果及制品",
+   "aliases": [
+    "奇异果"
+   ]
   },
   {
    "name": "柑橘",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "水果及制品",
+   "subgroup": "水果及制品",
+   "aliases": [
+    "橘子",
+    "橙子"
+   ]
   },
   {
    "name": "芒果",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "水果及制品",
+   "subgroup": "水果及制品"
   },
   {
    "name": "芭蕉",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "水果及制品",
+   "subgroup": "水果及制品"
   },
   {
    "name": "香蕉",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "水果及制品",
+   "subgroup": "水果及制品"
   },
   {
    "name": "草莓",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "水果及制品",
+   "subgroup": "水果及制品"
   },
   {
    "name": "牛奶",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "乳及乳制品",
+   "subgroup": "乳及乳制品",
+   "aliases": [
+    "纯牛奶",
+    "鲜奶"
+   ]
   },
   {
    "name": "奶粉",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "乳及乳制品",
+   "subgroup": "乳及乳制品",
+   "aliases": [
+    "乳粉"
+   ]
   },
   {
    "name": "酸奶",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "乳及乳制品",
+   "subgroup": "乳及乳制品",
+   "aliases": [
+    "酸牛奶",
+    "发酵乳"
+   ]
   },
   {
    "name": "酸乳酪",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "乳及乳制品",
+   "subgroup": "乳及乳制品",
+   "aliases": [
+    "优格"
+   ]
   },
   {
    "name": "花生",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "坚果、种子",
+   "subgroup": "坚果、种子",
+   "aliases": [
+    "落花生",
+    "长生果"
+   ]
   },
   {
    "name": "腰果",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "坚果、种子",
+   "subgroup": "坚果、种子"
   },
   {
    "name": "巧克力",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "糖果类",
+   "subgroup": "糖果类",
+   "aliases": [
+    "朱古力"
+   ]
   },
   {
    "name": "乳糖",
-   "giLevel": "低"
+   "giLevel": "低",
+   "category": "糖果类",
+   "subgroup": "糖果类"
   },
   {
    "name": "糙米饭",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "谷类及制品",
+   "subgroup": "米饭",
+   "aliases": [
+    "糙米"
+   ]
   },
   {
    "name": "小米粥",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "谷类及制品",
+   "subgroup": "粥",
+   "aliases": [
+    "小米稀饭"
+   ]
   },
   {
    "name": "全麦面",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "谷类及制品",
+   "subgroup": "面（粉）条",
+   "aliases": [
+    "全麦面条"
+   ]
   },
   {
    "name": "黄豆挂面",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "谷类及制品",
+   "subgroup": "面（粉）条"
   },
   {
    "name": "荞麦面条",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "谷类及制品",
+   "subgroup": "面（粉）条"
   },
   {
    "name": "玉米面粗粉",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "谷类及制品",
+   "subgroup": "面（粉）条"
   },
   {
    "name": "印度卷饼",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "谷类及制品",
+   "subgroup": "饼"
   },
   {
    "name": "比萨饼",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "谷类及制品",
+   "subgroup": "饼",
+   "aliases": [
+    "披萨"
+   ]
   },
   {
    "name": "全麦面包",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "方便食品",
+   "subgroup": "面包",
+   "aliases": [
+    "全麦吐司"
+   ]
   },
   {
    "name": "大麦面包",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "方便食品",
+   "subgroup": "面包"
   },
   {
    "name": "燕麦面包",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "方便食品",
+   "subgroup": "面包"
   },
   {
    "name": "高纤面包",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "方便食品",
+   "subgroup": "面包"
   },
   {
    "name": "小麦饼干",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "方便食品",
+   "subgroup": "饼干"
   },
   {
    "name": "油酥脆饼干",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "方便食品",
+   "subgroup": "饼干"
   },
   {
    "name": "土豆（煮、蒸、烤）",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "薯类、淀粉及制品",
+   "subgroup": "薯类与淀粉制品",
+   "aliases": [
+    "土豆",
+    "马铃薯",
+    "洋芋"
+   ]
   },
   {
    "name": "土豆片（油炸）",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "薯类、淀粉及制品",
+   "subgroup": "薯类与淀粉制品",
+   "aliases": [
+    "薯片",
+    "炸薯片"
+   ]
   },
   {
    "name": "甜菜",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "蔬菜",
+   "subgroup": "蔬菜"
   },
   {
    "name": "菠萝",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "水果及制品",
+   "subgroup": "水果及制品",
+   "aliases": [
+    "凤梨"
+   ]
   },
   {
    "name": "哈密瓜",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "水果及制品",
+   "subgroup": "水果及制品",
+   "aliases": [
+    "甜瓜"
+   ]
   },
   {
    "name": "水果罐头",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "水果及制品",
+   "subgroup": "水果及制品",
+   "aliases": [
+    "糖水水果",
+    "水果罐头（如桃、杏）"
+   ]
   },
   {
    "name": "葡萄干",
-   "giLevel": "中"
+   "giLevel": "中",
+   "category": "水果及制品",
+   "subgroup": "水果及制品"
   },
   {
    "name": "大米饭",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "谷类及制品",
+   "subgroup": "米饭",
+   "aliases": [
+    "米饭",
+    "白米饭"
+   ]
   },
   {
    "name": "糯米饭",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "谷类及制品",
+   "subgroup": "米饭"
   },
   {
    "name": "速食米饭",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "谷类及制品",
+   "subgroup": "米饭",
+   "aliases": [
+    "方便米饭"
+   ]
   },
   {
    "name": "即食大米粥",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "谷类及制品",
+   "subgroup": "粥",
+   "aliases": [
+    "即食粥",
+    "方便粥"
+   ]
   },
   {
    "name": "白面馒头",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "谷类及制品",
+   "subgroup": "馒头",
+   "aliases": [
+    "馒头",
+    "白馒头"
+   ]
   },
   {
    "name": "烙饼",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "谷类及制品",
+   "subgroup": "饼"
   },
   {
    "name": "米饼",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "谷类及制品",
+   "subgroup": "饼"
   },
   {
    "name": "白面包",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "方便食品",
+   "subgroup": "面包",
+   "aliases": [
+    "吐司",
+    "白吐司"
+   ]
   },
   {
    "name": "梳打饼干",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "方便食品",
+   "subgroup": "饼干",
+   "aliases": [
+    "苏打饼干"
+   ]
   },
   {
    "name": "华夫饼干",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "方便食品",
+   "subgroup": "饼干",
+   "aliases": [
+    "华夫饼"
+   ]
   },
   {
    "name": "膨化薄脆饼干",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "方便食品",
+   "subgroup": "饼干"
   },
   {
    "name": "土豆泥",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "薯类、淀粉及制品",
+   "subgroup": "薯类与淀粉制品",
+   "aliases": [
+    "马铃薯泥"
+   ]
   },
   {
    "name": "红薯（煮）",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "薯类、淀粉及制品",
+   "subgroup": "薯类与淀粉制品",
+   "aliases": [
+    "红薯",
+    "地瓜",
+    "甘薯",
+    "番薯"
+   ]
   },
   {
    "name": "南瓜",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "蔬菜",
+   "subgroup": "蔬菜"
   },
   {
    "name": "西瓜",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "水果及制品",
+   "subgroup": "水果及制品"
   },
   {
    "name": "葡萄糖",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "糖果类",
+   "subgroup": "糖果类"
   },
   {
    "name": "麦芽糖",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "糖果类",
+   "subgroup": "糖果类"
   },
   {
    "name": "白糖",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "糖果类",
+   "subgroup": "糖果类",
+   "aliases": [
+    "白砂糖",
+    "砂糖"
+   ]
   },
   {
    "name": "蜂蜜",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "糖果类",
+   "subgroup": "糖果类"
   },
   {
    "name": "胶质软糖",
-   "giLevel": "高"
+   "giLevel": "高",
+   "category": "糖果类",
+   "subgroup": "糖果类",
+   "aliases": [
+    "软糖",
+    "橡皮糖"
+   ]
   }
  ]
 }

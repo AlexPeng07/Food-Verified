@@ -6,6 +6,8 @@
  *   GET  /api/ask      → AI 答疑配置状态
  *   POST /api/ask      → DeepSeek 检索增强答疑（密钥只在服务端）
  *   GET  /api/barcode  → 条码查询（本地档案 + Open Food Facts 单条，ODbL）
+ *   GET  /api/tip      → 悬浮小据提示配置状态
+ *   POST /api/tip      → 按端与页面生成实时小据提示（DeepSeek，关闭思考）
  *   GET  /api/health   → 健康检查
  * 启动：node server.mjs（本地可 node --env-file=.env.local server.mjs）
  */
@@ -16,12 +18,15 @@ import { fileURLToPath } from 'node:url'
 import { handleVision } from './server/vision.mjs'
 import { handleAsk } from './server/ask.mjs'
 import { handleBarcode } from './server/barcode.mjs'
+import { handleTip } from './server/tip.mjs'
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
-// 项目根运行：托管 dist/；部署布局（dist/ 内独立运行）：server.mjs 与 index.html 同目录，直接托管 ROOT
+// 项目根运行（含 src / vite.config.ts）：托管 dist/；
+// 部署布局（dist/ 内独立运行）：server.mjs 与构建后的 index.html 同目录，直接托管 ROOT
+const selfContained = fs.existsSync(path.join(ROOT, 'index.html')) && !fs.existsSync(path.join(ROOT, 'vite.config.ts')) && !fs.existsSync(path.join(ROOT, 'src'))
 const DIST = process.env.STATIC_DIR
   ? path.resolve(process.env.STATIC_DIR)
-  : fs.existsSync(path.join(ROOT, 'index.html'))
+  : selfContained
     ? ROOT
     : path.join(ROOT, 'dist')
 const HOST = process.env.HOST || '0.0.0.0'
@@ -107,6 +112,10 @@ const server = http.createServer((req, res) => {
   }
   if (url.pathname === '/api/barcode') {
     void handleBarcode(req, res, process.env)
+    return
+  }
+  if (url.pathname === '/api/tip') {
+    void handleTip(req, res, process.env)
     return
   }
   if (url.pathname === '/api/health') {

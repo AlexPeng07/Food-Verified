@@ -101,7 +101,7 @@ export default function ResultPage() {
       ) : null}
       {product.source === 'provided' ? (
         <Notice tone="sand">
-          用户提供的商品图与标签图按图转录，未做检测、待复核；结论只比对标签标示值与标准文本。 <SourceBadge kind="provided" />
+          基于用户提供的商品图与标签图按图转录，结论依据标签标示值与公开标准文本。 <SourceBadge kind="provided" />
         </Notice>
       ) : null}
       {product.source === 'merchant' ? (
@@ -111,9 +111,7 @@ export default function ResultPage() {
       ) : null}
       {product.source !== 'demo' && product.source !== 'merchant' ? <Notice tone="sand">{COPY.userDisclaimer}</Notice> : null}
       {resolved.hashOk === false ? (
-        <Notice tone="ochre">
-          {COPY.qrDamaged}。结论仅供参考。
-        </Notice>
+        <Notice tone="ochre">{COPY.qrDamaged}。</Notice>
       ) : null}
 
       <SummaryCard evaluation={evaluation} />
@@ -121,7 +119,7 @@ export default function ResultPage() {
       <div className="row" style={{ gap: 8 }}>
         <SourceBadge kind={source.kind} label={source.label} />
         {hasDraftRules ? (
-          <span className="tag tag--stone">规则待核验，仅供参考</span>
+          <span className="tag tag--stone">规则核对中</span>
         ) : (
           <span className="tag tag--stone" title={`规则版本 ${RULE_VERSION} · 已按标准原文逐条核对`}>
             规则已核对
@@ -218,7 +216,7 @@ export default function ResultPage() {
       ) : null}
 
       {resolved.faq?.length ? (
-        <Section title="商家预设问答" sub="商家自行填写，平台未核验">
+        <Section title="商家预设问答" sub="商家自行填写">
           <div className="stack stack--sm">
             {resolved.faq.map((f) => (
               <Card key={f.q} className="card--flat stack stack--sm">

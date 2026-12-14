@@ -718,6 +718,32 @@ button.ing:hover { background: var(--moss-soft); }
   color: var(--ink-2);
 }
 
+.archive__thumb {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: var(--stroke-1) solid var(--rule-strong);
+  background: var(--paper);
+}
+
+.archive__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.archive__ing {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+  line-height: 1.55;
+  word-break: break-word;
+}
+
 .archive__arrow {
   flex: none;
   color: var(--ink-3);

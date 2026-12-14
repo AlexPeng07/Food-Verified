@@ -102,11 +102,11 @@ export default function RankingsPage() {
       />
 
       <Notice tone="sand">
-        参考值，不是标签标示值。样本口径：{foodReferenceSource}与“各种食物营养成分表（本地整理）”两份表合并，每 100 g。
+        食物参考值（每 100 g）。样本口径：{foodReferenceSource}与“各种食物营养成分表（本地整理）”两份表合并。
       </Notice>
 
       <Card className="card--sunken">
-        <MascotNote pose="think" text="排序只回答谁高谁低，不回答该吃哪个。" />
+        <MascotNote pose="think" text="排序只回答谁高谁低，怎么搭配由你决定。" />
       </Card>
 
       <Section title="选指标" sub="切换指标后列表会重排；同值按名称排序">

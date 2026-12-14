@@ -8,2027 +8,2143 @@
   "较高": "75–150",
   "高": "≥150"
  },
- "note": "数值来自指南表格；个别食物名含加工方式，检索时按名称匹配",
+ "note": "数值来自指南表格；个别食物名含加工方式，检索时按名称匹配 已补充常见别名，方便同义检索。",
  "items": [
   {
    "name": "面包(带皮)",
-   "mgPer100g": 51.0,
+   "mgPer100g": 51,
    "level": "较低",
    "category": "谷类及制品"
   },
   {
    "name": "油条",
-   "mgPer100g": 19.0,
+   "mgPer100g": 19,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "粽子",
-   "mgPer100g": 12.0,
+   "mgPer100g": 12,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "面包(去皮)",
-   "mgPer100g": 50.0,
+   "mgPer100g": 50,
    "level": "较低",
    "category": "谷类及制品"
   },
   {
    "name": "虎皮糕",
-   "mgPer100g": 13.0,
+   "mgPer100g": 13,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "煎饼(玉米味)",
-   "mgPer100g": 46.0,
+   "mgPer100g": 46,
    "level": "较低",
    "category": "谷类及制品"
   },
   {
    "name": "花卷",
-   "mgPer100g": 45.0,
+   "mgPer100g": 45,
    "level": "较低",
    "category": "谷类及制品"
   },
   {
    "name": "长白糕",
-   "mgPer100g": 13.0,
+   "mgPer100g": 13,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "玉米面发糕",
-   "mgPer100g": 19.0,
+   "mgPer100g": 19,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "全麦粉",
-   "mgPer100g": 42.0,
+   "mgPer100g": 42,
    "level": "较低",
    "category": "谷类及制品"
   },
   {
    "name": "黑米",
-   "mgPer100g": 63.0,
+   "mgPer100g": 63,
    "level": "较低",
    "category": "谷类及制品"
   },
   {
    "name": "玉米面",
-   "mgPer100g": 12.0,
+   "mgPer100g": 12,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "麻花",
-   "mgPer100g": 39.0,
+   "mgPer100g": 39,
    "level": "较低",
    "category": "谷类及制品"
   },
   {
    "name": "糯米",
-   "mgPer100g": 50.0,
+   "mgPer100g": 50,
    "level": "较低",
    "category": "谷类及制品"
   },
   {
    "name": "小馇子",
-   "mgPer100g": 10.0,
+   "mgPer100g": 10,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "富强粉",
-   "mgPer100g": 37.0,
+   "mgPer100g": 37,
    "level": "较低",
    "category": "谷类及制品"
   },
   {
    "name": "江米",
-   "mgPer100g": 48.0,
+   "mgPer100g": 48,
    "level": "较低",
    "category": "谷类及制品"
   },
   {
    "name": "大馇子",
-   "mgPer100g": 8.0,
+   "mgPer100g": 8,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "煎饼(大米味)",
-   "mgPer100g": 36.0,
+   "mgPer100g": 36,
    "level": "较低",
    "category": "谷类及制品"
   },
   {
    "name": "大米",
-   "mgPer100g": 44.0,
+   "mgPer100g": 44,
    "level": "较低",
    "category": "谷类及制品"
   },
   {
    "name": "大麦",
-   "mgPer100g": 47.0,
+   "mgPer100g": 47,
    "level": "较低",
    "category": "谷类及制品"
   },
   {
    "name": "馒头",
-   "mgPer100g": 27.0,
+   "mgPer100g": 27,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "糙米",
-   "mgPer100g": 35.0,
+   "mgPer100g": 35,
    "level": "较低",
    "category": "谷类及制品"
   },
   {
    "name": "小米",
-   "mgPer100g": 20.0,
+   "mgPer100g": 20,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "油饼",
-   "mgPer100g": 27.0,
+   "mgPer100g": 27,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "红米",
-   "mgPer100g": 33.0,
+   "mgPer100g": 33,
    "level": "较低",
    "category": "谷类及制品"
   },
   {
    "name": "黄米",
-   "mgPer100g": 16.0,
+   "mgPer100g": 16,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "烧饼",
-   "mgPer100g": 27.0,
+   "mgPer100g": 27,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "粳米",
-   "mgPer100g": 31.0,
+   "mgPer100g": 31,
    "level": "较低",
    "category": "谷类及制品"
   },
   {
    "name": "燕麦",
-   "mgPer100g": 59.0,
+   "mgPer100g": 59,
    "level": "较低",
    "category": "谷类及制品"
   },
   {
    "name": "面粉",
-   "mgPer100g": 26.0,
+   "mgPer100g": 26,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "油炸糕",
-   "mgPer100g": 21.0,
+   "mgPer100g": 21,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "荞麦",
-   "mgPer100g": 34.0,
+   "mgPer100g": 34,
    "level": "较低",
    "category": "谷类及制品"
   },
   {
    "name": "挂面",
-   "mgPer100g": 21.0,
+   "mgPer100g": 21,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "肉粽子",
-   "mgPer100g": 18.0,
+   "mgPer100g": 18,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "雪饼",
-   "mgPer100g": 28.0,
+   "mgPer100g": 28,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "高筋粉",
-   "mgPer100g": 21.0,
+   "mgPer100g": 21,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "薏米",
-   "mgPer100g": 15.0,
+   "mgPer100g": 15,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "高粱米",
-   "mgPer100g": 15.0,
+   "mgPer100g": 15,
    "level": "低",
    "category": "谷类及制品"
   },
   {
    "name": "甘薯(紫心, 杭州)",
-   "mgPer100g": 24.0,
+   "mgPer100g": 24,
    "level": "低",
-   "category": "薯类、淀粉及制品"
+   "category": "薯类、淀粉及制品",
+   "aliases": [
+    "红薯",
+    "甘薯",
+    "地瓜",
+    "山芋"
+   ]
   },
   {
    "name": "马铃薯",
-   "mgPer100g": 13.0,
+   "mgPer100g": 13,
    "level": "低",
-   "category": "薯类、淀粉及制品"
+   "category": "薯类、淀粉及制品",
+   "aliases": [
+    "土豆",
+    "洋芋"
+   ]
   },
   {
    "name": "拉皮",
-   "mgPer100g": 3.0,
+   "mgPer100g": 3,
    "level": "低",
    "category": "薯类、淀粉及制品"
   },
   {
    "name": "甘薯(红心, 杭州)",
-   "mgPer100g": 19.0,
+   "mgPer100g": 19,
    "level": "低",
-   "category": "薯类、淀粉及制品"
+   "category": "薯类、淀粉及制品",
+   "aliases": [
+    "红薯",
+    "甘薯",
+    "地瓜",
+    "山芋"
+   ]
   },
   {
    "name": "木薯",
-   "mgPer100g": 10.0,
+   "mgPer100g": 10,
    "level": "低",
    "category": "薯类、淀粉及制品"
   },
   {
    "name": "粉条",
-   "mgPer100g": 2.0,
+   "mgPer100g": 2,
    "level": "低",
    "category": "薯类、淀粉及制品"
   },
   {
    "name": "地瓜",
-   "mgPer100g": 13.0,
+   "mgPer100g": 13,
    "level": "低",
-   "category": "薯类、淀粉及制品"
+   "category": "薯类、淀粉及制品",
+   "aliases": [
+    "红薯",
+    "甘薯",
+    "山芋"
+   ]
   },
   {
    "name": "土豆淀粉",
-   "mgPer100g": 5.0,
+   "mgPer100g": 5,
    "level": "低",
-   "category": "薯类、淀粉及制品"
+   "category": "薯类、淀粉及制品",
+   "aliases": [
+    "土豆",
+    "马铃薯",
+    "洋芋"
+   ]
   },
   {
    "name": "番薯粉干",
-   "mgPer100g": 2.0,
+   "mgPer100g": 2,
    "level": "低",
    "category": "薯类、淀粉及制品"
   },
   {
    "name": "干豆腐(南豆腐)",
-   "mgPer100g": 94.0,
+   "mgPer100g": 94,
    "level": "较高",
    "category": "干豆类及制品"
   },
   {
    "name": "豆制品",
-   "mgPer100g": 89.0,
+   "mgPer100g": 89,
    "level": "较高",
    "category": "干豆类及制品"
   },
   {
    "name": "生豆浆(2.5%,无糖)",
-   "mgPer100g": 8.0,
+   "mgPer100g": 8,
    "level": "低",
    "category": "干豆类及制品"
   },
   {
    "name": "黄豆",
-   "mgPer100g": 218.0,
+   "mgPer100g": 218,
    "level": "高",
-   "category": "干豆类及制品"
+   "category": "干豆类及制品",
+   "aliases": [
+    "大豆"
+   ]
   },
   {
    "name": "水豆腐(北豆腐)",
-   "mgPer100g": 68.0,
+   "mgPer100g": 68,
    "level": "较低",
    "category": "干豆类及制品"
   },
   {
    "name": "绿豆",
-   "mgPer100g": 196.0,
+   "mgPer100g": 196,
    "level": "高",
    "category": "干豆类及制品"
   },
   {
    "name": "黑豆",
-   "mgPer100g": 170.0,
+   "mgPer100g": 170,
    "level": "高",
    "category": "干豆类及制品"
   },
   {
    "name": "生豆浆(20%,无糖)",
-   "mgPer100g": 63.0,
+   "mgPer100g": 63,
    "level": "较低",
    "category": "干豆类及制品"
   },
   {
    "name": "红小豆",
-   "mgPer100g": 156.0,
+   "mgPer100g": 156,
    "level": "高",
    "category": "干豆类及制品"
   },
   {
    "name": "豆粉",
-   "mgPer100g": 167.0,
+   "mgPer100g": 167,
    "level": "高",
    "category": "干豆类及制品"
   },
   {
    "name": "生豆浆(15%,无糖)",
-   "mgPer100g": 46.0,
+   "mgPer100g": 46,
    "level": "较低",
    "category": "干豆类及制品"
   },
   {
    "name": "白芸豆",
-   "mgPer100g": 125.0,
+   "mgPer100g": 125,
    "level": "较高",
    "category": "干豆类及制品"
   },
   {
    "name": "纳豆",
-   "mgPer100g": 110.0,
+   "mgPer100g": 110,
    "level": "较高",
    "category": "干豆类及制品"
   },
   {
    "name": "生豆浆(10%,无糖)",
-   "mgPer100g": 29.0,
+   "mgPer100g": 29,
    "level": "低",
    "category": "干豆类及制品"
   },
   {
    "name": "花芸豆",
-   "mgPer100g": 118.0,
+   "mgPer100g": 118,
    "level": "较高",
    "category": "干豆类及制品"
   },
   {
    "name": "豆腐渣",
-   "mgPer100g": 109.0,
+   "mgPer100g": 109,
    "level": "较高",
    "category": "干豆类及制品"
   },
   {
    "name": "熟豆浆(甜)",
-   "mgPer100g": 29.0,
+   "mgPer100g": 29,
    "level": "低",
    "category": "干豆类及制品"
   },
   {
    "name": "蚕豆",
-   "mgPer100g": 307.0,
+   "mgPer100g": 307,
    "level": "高",
    "category": "干豆类及制品"
   },
   {
    "name": "内酯豆腐",
-   "mgPer100g": 100.0,
+   "mgPer100g": 100,
    "level": "较高",
    "category": "干豆类及制品"
   },
   {
    "name": "生豆浆(5%,无糖)",
-   "mgPer100g": 18.0,
+   "mgPer100g": 18,
    "level": "低",
    "category": "干豆类及制品"
   },
   {
    "name": "微豆",
-   "mgPer100g": 175.0,
+   "mgPer100g": 175,
    "level": "高",
    "category": "干豆类及制品"
   },
   {
    "name": "胡萝卜",
-   "mgPer100g": 17.0,
+   "mgPer100g": 17,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "苦瓜",
-   "mgPer100g": 12.0,
+   "mgPer100g": 12,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "油菜",
-   "mgPer100g": 17.0,
+   "mgPer100g": 17,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "水萝卜",
-   "mgPer100g": 14.0,
+   "mgPer100g": 14,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "黄瓜",
-   "mgPer100g": 11.0,
+   "mgPer100g": 11,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "生菜",
-   "mgPer100g": 16.0,
+   "mgPer100g": 16,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "红萝卜",
-   "mgPer100g": 13.0,
+   "mgPer100g": 13,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "尖椒",
-   "mgPer100g": 6.0,
+   "mgPer100g": 6,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "茼蒿",
-   "mgPer100g": 15.0,
+   "mgPer100g": 15,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "白萝卜",
-   "mgPer100g": 11.0,
+   "mgPer100g": 11,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "青椒",
-   "mgPer100g": 6.0,
+   "mgPer100g": 6,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "黄花菜(鲜)",
-   "mgPer100g": 14.0,
+   "mgPer100g": 14,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "豌豆",
-   "mgPer100g": 86.0,
+   "mgPer100g": 86,
    "level": "较高",
    "category": "蔬菜类及制品"
   },
   {
    "name": "冬瓜",
-   "mgPer100g": 1.0,
+   "mgPer100g": 1,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "大白菜",
-   "mgPer100g": 14.0,
+   "mgPer100g": 14,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "豇豆角",
-   "mgPer100g": 45.0,
+   "mgPer100g": 45,
    "level": "较低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "大葱",
-   "mgPer100g": 31.0,
+   "mgPer100g": 31,
    "level": "较低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "油麦菜",
-   "mgPer100g": 13.0,
+   "mgPer100g": 13,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "豆角",
-   "mgPer100g": 40.0,
+   "mgPer100g": 40,
    "level": "较低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "西兰花[绿菜花]",
-   "mgPer100g": 58.0,
+   "mgPer100g": 58,
    "level": "较低",
-   "category": "蔬菜类及制品"
+   "category": "蔬菜类及制品",
+   "aliases": [
+    "菜花",
+    "花椰菜",
+    "花菜",
+    "西兰花",
+    "青花菜"
+   ]
   },
   {
    "name": "竹笋",
-   "mgPer100g": 13.0,
+   "mgPer100g": 13,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "黄豆芽",
-   "mgPer100g": 29.0,
+   "mgPer100g": 29,
    "level": "低",
-   "category": "蔬菜类及制品"
+   "category": "蔬菜类及制品",
+   "aliases": [
+    "黄豆",
+    "大豆"
+   ]
   },
   {
    "name": "菜花[花椰菜]",
-   "mgPer100g": 41.0,
+   "mgPer100g": 41,
    "level": "较低",
-   "category": "蔬菜类及制品"
+   "category": "蔬菜类及制品",
+   "aliases": [
+    "菜花",
+    "花椰菜",
+    "花菜"
+   ]
   },
   {
    "name": "莴笋",
-   "mgPer100g": 12.0,
+   "mgPer100g": 12,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "四季豆",
-   "mgPer100g": 23.0,
+   "mgPer100g": 23,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "香椿",
-   "mgPer100g": 40.0,
+   "mgPer100g": 40,
    "level": "较低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "大头菜",
-   "mgPer100g": 10.0,
+   "mgPer100g": 10,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "绿豆芽",
-   "mgPer100g": 11.0,
+   "mgPer100g": 11,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "茴香",
-   "mgPer100g": 38.0,
+   "mgPer100g": 38,
    "level": "较低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "菠菜",
-   "mgPer100g": 8.0,
+   "mgPer100g": 8,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "南瓜",
-   "mgPer100g": 29.0,
+   "mgPer100g": 29,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "黄花菜(干)",
-   "mgPer100g": 32.0,
+   "mgPer100g": 32,
    "level": "较低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "芹菜(茎)",
-   "mgPer100g": 5.0,
+   "mgPer100g": 5,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "蛇瓜",
-   "mgPer100g": 23.0,
+   "mgPer100g": 23,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "茭白",
-   "mgPer100g": 23.0,
+   "mgPer100g": 23,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "莲藕",
-   "mgPer100g": 10.0,
+   "mgPer100g": 10,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "西葫芦",
-   "mgPer100g": 20.0,
+   "mgPer100g": 20,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "空心菜",
-   "mgPer100g": 22.0,
+   "mgPer100g": 22,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "香芋(生)",
-   "mgPer100g": 21.0,
+   "mgPer100g": 21,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "番茄[西红柿]",
-   "mgPer100g": 17.0,
+   "mgPer100g": 17,
    "level": "低",
-   "category": "蔬菜类及制品"
+   "category": "蔬菜类及制品",
+   "aliases": [
+    "番茄",
+    "西红柿"
+   ]
   },
   {
    "name": "香菜",
-   "mgPer100g": 21.0,
+   "mgPer100g": 21,
    "level": "低",
-   "category": "蔬菜类及制品"
+   "category": "蔬菜类及制品",
+   "aliases": [
+    "芫荽"
+   ]
   },
   {
    "name": "芋头(生)",
-   "mgPer100g": 15.0,
+   "mgPer100g": 15,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "倭瓜",
-   "mgPer100g": 15.0,
+   "mgPer100g": 15,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "芥蓝",
-   "mgPer100g": 19.0,
+   "mgPer100g": 19,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "山药(生)",
-   "mgPer100g": 15.0,
+   "mgPer100g": 15,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "丝瓜",
-   "mgPer100g": 14.0,
+   "mgPer100g": 14,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "酸白菜[酸菜]",
-   "mgPer100g": 17.0,
+   "mgPer100g": 17,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "香芋(熟)",
-   "mgPer100g": 12.0,
+   "mgPer100g": 12,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "茄子(紫皮,长)",
-   "mgPer100g": 13.0,
+   "mgPer100g": 13,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "菜心",
-   "mgPer100g": 17.0,
+   "mgPer100g": 17,
    "level": "低",
    "category": "蔬菜类及制品"
   },
   {
    "name": "鲍鱼菇(干)",
-   "mgPer100g": 424.0,
+   "mgPer100g": 424,
    "level": "高",
    "category": "菌藻类"
   },
   {
    "name": "木耳(干)",
-   "mgPer100g": 166.0,
+   "mgPer100g": 166,
    "level": "高",
-   "category": "菌藻类"
+   "category": "菌藻类",
+   "aliases": [
+    "木耳",
+    "黑木耳"
+   ]
   },
   {
    "name": "猴头菇(鲜,熟)",
-   "mgPer100g": 50.0,
+   "mgPer100g": 50,
    "level": "较低",
    "category": "菌藻类"
   },
   {
    "name": "榆黄蘑(干)",
-   "mgPer100g": 415.0,
+   "mgPer100g": 415,
    "level": "高",
    "category": "菌藻类"
   },
   {
    "name": "银耳(干)",
-   "mgPer100g": 124.0,
+   "mgPer100g": 124,
    "level": "较高",
    "category": "菌藻类"
   },
   {
    "name": "茶树菇(鲜)",
-   "mgPer100g": 48.0,
+   "mgPer100g": 48,
    "level": "较低",
    "category": "菌藻类"
   },
   {
    "name": "香菇(干，金钱菇)",
-   "mgPer100g": 405.0,
+   "mgPer100g": 405,
    "level": "高",
-   "category": "菌藻类"
+   "category": "菌藻类",
+   "aliases": [
+    "香菇",
+    "冬菇"
+   ]
   },
   {
    "name": "杏鲍蘑(鲜)",
-   "mgPer100g": 94.0,
+   "mgPer100g": 94,
    "level": "较高",
    "category": "菌藻类"
   },
   {
    "name": "白灵菇(鲜)",
-   "mgPer100g": 39.0,
+   "mgPer100g": 39,
    "level": "较低",
    "category": "菌藻类"
   },
   {
    "name": "香菇(干,花菇)",
-   "mgPer100g": 357.0,
+   "mgPer100g": 357,
    "level": "高",
-   "category": "菌藻类"
+   "category": "菌藻类",
+   "aliases": [
+    "香菇",
+    "冬菇"
+   ]
   },
   {
    "name": "平菇(鲜)",
-   "mgPer100g": 89.0,
+   "mgPer100g": 89,
    "level": "较高",
    "category": "菌藻类"
   },
   {
    "name": "木耳(发后)",
-   "mgPer100g": 38.0,
+   "mgPer100g": 38,
    "level": "较低",
-   "category": "菌藻类"
+   "category": "菌藻类",
+   "aliases": [
+    "木耳",
+    "黑木耳"
+   ]
   },
   {
    "name": "茶树菇(干)",
-   "mgPer100g": 293.0,
+   "mgPer100g": 293,
    "level": "高",
    "category": "菌藻类"
   },
   {
    "name": "滑子蘑(鲜,熟)",
-   "mgPer100g": 84.0,
+   "mgPer100g": 84,
    "level": "较高",
    "category": "菌藻类"
   },
   {
    "name": "香菇(鲜)",
-   "mgPer100g": 37.0,
+   "mgPer100g": 37,
    "level": "较低",
-   "category": "菌藻类"
+   "category": "菌藻类",
+   "aliases": [
+    "香菇",
+    "冬菇"
+   ]
   },
   {
    "name": "竹荪（干）",
-   "mgPer100g": 285.0,
+   "mgPer100g": 285,
    "level": "高",
    "category": "菌藻类"
   },
   {
    "name": "滑子蘑(鲜)",
-   "mgPer100g": 73.0,
+   "mgPer100g": 73,
    "level": "较低",
    "category": "菌藻类"
   },
   {
    "name": "榛蘑(鲜)",
-   "mgPer100g": 23.0,
+   "mgPer100g": 23,
    "level": "低",
    "category": "菌藻类"
   },
   {
    "name": "元蘑(干)",
-   "mgPer100g": 267.0,
+   "mgPer100g": 267,
    "level": "高",
    "category": "菌藻类"
   },
   {
    "name": "鸡腿蘑(干)",
-   "mgPer100g": 68.0,
+   "mgPer100g": 68,
    "level": "较低",
    "category": "菌藻类"
   },
   {
    "name": "鸡腿蘑(鲜)",
-   "mgPer100g": 21.0,
+   "mgPer100g": 21,
    "level": "低",
    "category": "菌藻类"
   },
   {
    "name": "姬松茸(干)",
-   "mgPer100g": 226.0,
+   "mgPer100g": 226,
    "level": "高",
    "category": "菌藻类"
   },
   {
    "name": "金针菇(鲜)",
-   "mgPer100g": 59.0,
+   "mgPer100g": 59,
    "level": "较低",
-   "category": "菌藻类"
+   "category": "菌藻类",
+   "aliases": [
+    "金针菇",
+    "金菇"
+   ]
   },
   {
    "name": "紫菜(干)",
-   "mgPer100g": 415.0,
+   "mgPer100g": 415,
    "level": "高",
-   "category": "菌藻类"
+   "category": "菌藻类",
+   "aliases": [
+    "紫菜"
+   ]
   },
   {
    "name": "滑子蘑(干)",
-   "mgPer100g": 205.0,
+   "mgPer100g": 205,
    "level": "高",
    "category": "菌藻类"
   },
   {
    "name": "白玉茹(鲜)",
-   "mgPer100g": 56.0,
+   "mgPer100g": 56,
    "level": "较低",
    "category": "菌藻类"
   },
   {
    "name": "海苔",
-   "mgPer100g": 249.0,
+   "mgPer100g": 249,
    "level": "高",
    "category": "菌藻类"
   },
   {
    "name": "白灵菇(干)",
-   "mgPer100g": 201.0,
+   "mgPer100g": 201,
    "level": "高",
    "category": "菌藻类"
   },
   {
    "name": "猴头菇(鲜)",
-   "mgPer100g": 53.0,
+   "mgPer100g": 53,
    "level": "较低",
    "category": "菌藻类"
   },
   {
    "name": "裙带菜(干)[海芥菜]",
-   "mgPer100g": 136.0,
+   "mgPer100g": 136,
    "level": "较高",
    "category": "菌藻类"
   },
   {
    "name": "榛蘑(干)",
-   "mgPer100g": 186.0,
+   "mgPer100g": 186,
    "level": "高",
    "category": "菌藻类"
   },
   {
    "name": "黄蘑(鲜)",
-   "mgPer100g": 52.0,
+   "mgPer100g": 52,
    "level": "较低",
    "category": "菌藻类"
   },
   {
    "name": "海木耳(干)",
-   "mgPer100g": 90.0,
+   "mgPer100g": 90,
    "level": "较高",
-   "category": "菌藻类"
+   "category": "菌藻类",
+   "aliases": [
+    "木耳",
+    "黑木耳"
+   ]
   },
   {
    "name": "猴头菇(干)",
-   "mgPer100g": 178.0,
+   "mgPer100g": 178,
    "level": "高",
    "category": "菌藻类"
   },
   {
    "name": "口蘑(鲜)",
-   "mgPer100g": 50.0,
+   "mgPer100g": 50,
    "level": "较低",
    "category": "菌藻类"
   },
   {
    "name": "海带根",
-   "mgPer100g": 17.0,
+   "mgPer100g": 17,
    "level": "低",
-   "category": "菌藻类"
+   "category": "菌藻类",
+   "aliases": [
+    "海带",
+    "昆布"
+   ]
   },
   {
    "name": "香梨",
-   "mgPer100g": 5.0,
+   "mgPer100g": 5,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "菇娘",
-   "mgPer100g": 25.0,
+   "mgPer100g": 25,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "大芒果",
-   "mgPer100g": 12.0,
+   "mgPer100g": 12,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "苹果",
-   "mgPer100g": 1.0,
+   "mgPer100g": 1,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "提子",
-   "mgPer100g": 9.0,
+   "mgPer100g": 9,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "菠萝",
-   "mgPer100g": 11.0,
+   "mgPer100g": 11,
    "level": "低",
-   "category": "水果类及制品"
+   "category": "水果类及制品",
+   "aliases": [
+    "凤梨"
+   ]
   },
   {
    "name": "桃",
-   "mgPer100g": 14.0,
+   "mgPer100g": 14,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "巨峰葡萄",
-   "mgPer100g": 8.0,
+   "mgPer100g": 8,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "龙眼(干)[桂圆]",
-   "mgPer100g": 7.0,
+   "mgPer100g": 7,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "大枣",
-   "mgPer100g": 13.0,
+   "mgPer100g": 13,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "马奶葡萄",
-   "mgPer100g": 7.0,
+   "mgPer100g": 7,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "香蕉",
-   "mgPer100g": 7.0,
+   "mgPer100g": 7,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "樱桃",
-   "mgPer100g": 11.0,
+   "mgPer100g": 11,
    "level": "低",
-   "category": "水果类及制品"
+   "category": "水果类及制品",
+   "aliases": [
+    "车厘子"
+   ]
   },
   {
    "name": "蜜橘",
-   "mgPer100g": 9.0,
+   "mgPer100g": 9,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "木瓜",
-   "mgPer100g": 4.0,
+   "mgPer100g": 4,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "杨梅",
-   "mgPer100g": 10.0,
+   "mgPer100g": 10,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "砂糖橘",
-   "mgPer100g": 5.0,
+   "mgPer100g": 5,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "香瓜",
-   "mgPer100g": 7.0,
+   "mgPer100g": 7,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "李子",
-   "mgPer100g": 5.0,
+   "mgPer100g": 5,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "荔枝(干)",
-   "mgPer100g": 20.0,
+   "mgPer100g": 20,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "伊丽莎白瓜",
-   "mgPer100g": 7.0,
+   "mgPer100g": 7,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "杏",
-   "mgPer100g": 5.0,
+   "mgPer100g": 5,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "火龙果[仙蜜果、红龙果]",
-   "mgPer100g": 13.0,
+   "mgPer100g": 13,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "西瓜",
-   "mgPer100g": 6.0,
+   "mgPer100g": 6,
    "level": "低",
    "category": "水果类及制品"
   },
   {
    "name": "野生榛子(熟)",
-   "mgPer100g": 76.0,
+   "mgPer100g": 76,
    "level": "较高",
    "category": "坚果、种子类"
   },
   {
    "name": "香榧(熟，干，绍兴诸暨枫桥)",
-   "mgPer100g": 37.0,
+   "mgPer100g": 37,
    "level": "较低",
    "category": "坚果、种子类"
   },
   {
    "name": "花生(熟)",
-   "mgPer100g": 85.0,
+   "mgPer100g": 85,
    "level": "较高",
-   "category": "坚果、种子类"
+   "category": "坚果、种子类",
+   "aliases": [
+    "花生",
+    "落花生"
+   ]
   },
   {
    "name": "松子(熟)",
-   "mgPer100g": 75.0,
+   "mgPer100g": 75,
    "level": "较高",
    "category": "坚果、种子类"
   },
   {
    "name": "栗子(熟)",
-   "mgPer100g": 35.0,
+   "mgPer100g": 35,
    "level": "较低",
    "category": "坚果、种子类"
   },
   {
    "name": "白芝麻(熟)",
-   "mgPer100g": 66.0,
+   "mgPer100g": 66,
    "level": "较低",
    "category": "坚果、种子类"
   },
   {
    "name": "开心果(熟)",
-   "mgPer100g": 70.0,
+   "mgPer100g": 70,
    "level": "较低",
    "category": "坚果、种子类"
   },
   {
    "name": "小野杏(熟)",
-   "mgPer100g": 34.0,
+   "mgPer100g": 34,
    "level": "较低",
    "category": "坚果、种子类"
   },
   {
    "name": "南瓜子(熟)",
-   "mgPer100g": 61.0,
+   "mgPer100g": 61,
    "level": "较低",
    "category": "坚果、种子类"
   },
   {
    "name": "腰果(熟)",
-   "mgPer100g": 80.0,
+   "mgPer100g": 80,
    "level": "较高",
    "category": "坚果、种子类"
   },
   {
    "name": "杏仁(熟)",
-   "mgPer100g": 32.0,
+   "mgPer100g": 32,
    "level": "较低",
    "category": "坚果、种子类"
   },
   {
    "name": "黑芝麻(熟)",
-   "mgPer100g": 43.0,
+   "mgPer100g": 43,
    "level": "较低",
    "category": "坚果、种子类"
   },
   {
    "name": "大杏仁(熟)",
-   "mgPer100g": 45.0,
+   "mgPer100g": 45,
    "level": "较低",
    "category": "坚果、种子类"
   },
   {
    "name": "碧根果(熟)",
-   "mgPer100g": 32.0,
+   "mgPer100g": 32,
    "level": "较低",
    "category": "坚果、种子类"
   },
   {
    "name": "葵花子(熟)",
-   "mgPer100g": 27.0,
+   "mgPer100g": 27,
    "level": "低",
    "category": "坚果、种子类"
   },
   {
    "name": "开口大榛子(熟)",
-   "mgPer100g": 42.0,
+   "mgPer100g": 42,
    "level": "较低",
    "category": "坚果、种子类"
   },
   {
    "name": "夏威夷果(熟)",
-   "mgPer100g": 26.0,
+   "mgPer100g": 26,
    "level": "低",
    "category": "坚果、种子类"
   },
   {
    "name": "核桃(熟)",
-   "mgPer100g": 40.0,
+   "mgPer100g": 40,
    "level": "较低",
-   "category": "坚果、种子类"
+   "category": "坚果、种子类",
+   "aliases": [
+    "核桃",
+    "胡桃"
+   ]
   },
   {
    "name": "鲍鱼果(熟)",
-   "mgPer100g": 16.0,
+   "mgPer100g": 16,
    "level": "低",
    "category": "坚果、种子类"
   },
   {
    "name": "猪肥肠(熟)",
-   "mgPer100g": 296.0,
+   "mgPer100g": 296,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "牛肝",
-   "mgPer100g": 251.0,
+   "mgPer100g": 251,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "鸡胗",
-   "mgPer100g": 218.0,
+   "mgPer100g": 218,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "猪肝",
-   "mgPer100g": 275.0,
+   "mgPer100g": 275,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "牛肉",
-   "mgPer100g": 105.0,
+   "mgPer100g": 105,
    "level": "较高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "鸡肉(鸡胸)",
-   "mgPer100g": 208.0,
+   "mgPer100g": 208,
    "level": "高",
-   "category": "畜禽肉类及制品"
+   "category": "畜禽肉类及制品",
+   "aliases": [
+    "鸡胸肉",
+    "鸡胸"
+   ]
   },
   {
    "name": "猪肺",
-   "mgPer100g": 272.0,
+   "mgPer100g": 272,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "牛肉火腿肠",
-   "mgPer100g": 85.0,
+   "mgPer100g": 85,
    "level": "较高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "烧鸡(熟)",
-   "mgPer100g": 188.0,
+   "mgPer100g": 188,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "猪肚(熟)",
-   "mgPer100g": 252.0,
+   "mgPer100g": 252,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "牛肉松",
-   "mgPer100g": 71.0,
+   "mgPer100g": 71,
    "level": "较低",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "乌鸡肉(生)",
-   "mgPer100g": 173.0,
+   "mgPer100g": 173,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "猪肾",
-   "mgPer100g": 239.0,
+   "mgPer100g": 239,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "牛肉汤",
-   "mgPer100g": 70.0,
+   "mgPer100g": 70,
    "level": "较低",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "鸡心",
-   "mgPer100g": 168.0,
+   "mgPer100g": 168,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "猪胰",
-   "mgPer100g": 234.0,
+   "mgPer100g": 234,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "牛骨头汤(火锅后)",
-   "mgPer100g": 53.0,
+   "mgPer100g": 53,
    "level": "较低",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "乌鸡肉(熟)",
-   "mgPer100g": 159.0,
+   "mgPer100g": 159,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "猪舌(熟)",
-   "mgPer100g": 186.0,
+   "mgPer100g": 186,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "牛蹄肉筋",
-   "mgPer100g": 40.0,
+   "mgPer100g": 40,
    "level": "较低",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "鸭肝(熟)(北京)",
-   "mgPer100g": 398.0,
+   "mgPer100g": 398,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "猪心",
-   "mgPer100g": 170.0,
+   "mgPer100g": 170,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "牛骨头汤(火锅前)",
-   "mgPer100g": 4.0,
+   "mgPer100g": 4,
    "level": "低",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "鸭肠(熟)",
-   "mgPer100g": 346.0,
+   "mgPer100g": 346,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "猪肉",
-   "mgPer100g": 138.0,
+   "mgPer100g": 138,
    "level": "较高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "羊肝(生)",
-   "mgPer100g": 228.0,
+   "mgPer100g": 228,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "鸭胗(熟)",
-   "mgPer100g": 316.0,
+   "mgPer100g": 316,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "猪手(熟)",
-   "mgPer100g": 134.0,
+   "mgPer100g": 134,
    "level": "较高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "羊肝(熟)",
-   "mgPer100g": 227.0,
+   "mgPer100g": 227,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "鸭脑(熟)",
-   "mgPer100g": 227.0,
+   "mgPer100g": 227,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "叉烧肉(熟)",
-   "mgPer100g": 124.0,
+   "mgPer100g": 124,
    "level": "较高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "羊肉串(熟)",
-   "mgPer100g": 223.0,
+   "mgPer100g": 223,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "烧鸭(熟)",
-   "mgPer100g": 88.0,
+   "mgPer100g": 88,
    "level": "较高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "猪耳朵(熟)",
-   "mgPer100g": 114.0,
+   "mgPer100g": 114,
    "level": "较高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "羊肉(生)",
-   "mgPer100g": 109.0,
+   "mgPer100g": 109,
    "level": "较高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "鹅肝",
-   "mgPer100g": 377.0,
+   "mgPer100g": 377,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "火腿罐头",
-   "mgPer100g": 103.0,
+   "mgPer100g": 103,
    "level": "较高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "驴肉(熟)",
-   "mgPer100g": 117.0,
+   "mgPer100g": 117,
    "level": "较高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "鹅心(熟)",
-   "mgPer100g": 259.0,
+   "mgPer100g": 259,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "午餐肉罐头",
-   "mgPer100g": 94.0,
+   "mgPer100g": 94,
    "level": "较高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "兔肉(熟)",
-   "mgPer100g": 148.0,
+   "mgPer100g": 148,
    "level": "较高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "鹅胗(熟)",
-   "mgPer100g": 182.0,
+   "mgPer100g": 182,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "猪肉松",
-   "mgPer100g": 76.0,
+   "mgPer100g": 76,
    "level": "较高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "牛蛙腿肉",
-   "mgPer100g": 92.0,
+   "mgPer100g": 92,
    "level": "较高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "鹅胗(生)",
-   "mgPer100g": 169.0,
+   "mgPer100g": 169,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "猪血",
-   "mgPer100g": 40.0,
+   "mgPer100g": 40,
    "level": "较低",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "鸡肝",
-   "mgPer100g": 317.0,
+   "mgPer100g": 317,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "鹅脑(熟)",
-   "mgPer100g": 140.0,
+   "mgPer100g": 140,
    "level": "较高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "牛肉干",
-   "mgPer100g": 127.0,
+   "mgPer100g": 127,
    "level": "较高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "鸡肚(熟)",
-   "mgPer100g": 229.0,
+   "mgPer100g": 229,
    "level": "高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "烧鹅",
-   "mgPer100g": 89.0,
+   "mgPer100g": 89,
    "level": "较高",
    "category": "畜禽肉类及制品"
   },
   {
    "name": "奶粉",
-   "mgPer100g": 4.0,
+   "mgPer100g": 4,
    "level": "低",
    "category": "乳类及制品"
   },
   {
    "name": "奶酪",
-   "mgPer100g": 2.0,
+   "mgPer100g": 2,
    "level": "低",
    "category": "乳类及制品"
   },
   {
    "name": "鸡蛋(熟)",
-   "mgPer100g": 1.0,
+   "mgPer100g": 1,
    "level": "低",
    "category": "蛋类及制品"
   },
   {
    "name": "鹅蛋(熟)",
-   "mgPer100g": 1.0,
+   "mgPer100g": 1,
    "level": "低",
    "category": "蛋类及制品"
   },
   {
    "name": "鹌鹑蛋(熟)",
-   "mgPer100g": 7.0,
+   "mgPer100g": 7,
    "level": "低",
    "category": "蛋类及制品"
   },
   {
    "name": "松花蛋(熟,鸭蛋,皮蛋)",
-   "mgPer100g": 1.0,
+   "mgPer100g": 1,
    "level": "低",
    "category": "蛋类及制品"
   },
   {
    "name": "鲅鱼(烤)",
-   "mgPer100g": 452.0,
+   "mgPer100g": 452,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "象鱼",
-   "mgPer100g": 135.0,
+   "mgPer100g": 135,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "小龙虾",
-   "mgPer100g": 174.0,
+   "mgPer100g": 174,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "面条鱼(干)",
-   "mgPer100g": 383.0,
+   "mgPer100g": 383,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "草鱼",
-   "mgPer100g": 134.0,
+   "mgPer100g": 134,
    "level": "较高",
-   "category": "鱼虾蟹贝类"
+   "category": "鱼虾蟹贝类",
+   "aliases": [
+    "鲩鱼"
+   ]
   },
   {
    "name": "龙虾(澳洲)",
-   "mgPer100g": 163.0,
+   "mgPer100g": 163,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鲭鱼",
-   "mgPer100g": 298.0,
+   "mgPer100g": 298,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "比目鱼(熟)",
-   "mgPer100g": 134.0,
+   "mgPer100g": 134,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "河蟹黄(熟)",
-   "mgPer100g": 182.0,
+   "mgPer100g": 182,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "凤尾鱼(香辣)",
-   "mgPer100g": 263.0,
+   "mgPer100g": 263,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "河鲈鱼",
-   "mgPer100g": 133.0,
+   "mgPer100g": 133,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "河蟹黄(生)",
-   "mgPer100g": 180.0,
+   "mgPer100g": 180,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "泥鳅鱼",
-   "mgPer100g": 247.0,
+   "mgPer100g": 247,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鱼肉松",
-   "mgPer100g": 131.0,
+   "mgPer100g": 131,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "河蟹肉(生)",
-   "mgPer100g": 167.0,
+   "mgPer100g": 167,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鳕鱼(烤)",
-   "mgPer100g": 230.0,
+   "mgPer100g": 230,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "金昌鱼",
-   "mgPer100g": 130.0,
+   "mgPer100g": 130,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "河蟹(生)",
-   "mgPer100g": 147.0,
+   "mgPer100g": 147,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "海鲈鱼",
-   "mgPer100g": 227.0,
+   "mgPer100g": 227,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "武昌鱼",
-   "mgPer100g": 128.0,
+   "mgPer100g": 128,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "河蟹肉(熟)",
-   "mgPer100g": 144.0,
+   "mgPer100g": 144,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鲅鱼",
-   "mgPer100g": 214.0,
+   "mgPer100g": 214,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鳝鱼",
-   "mgPer100g": 127.0,
+   "mgPer100g": 127,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "冬蟹(熟)",
-   "mgPer100g": 137.0,
+   "mgPer100g": 137,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "黑鱼(熟)",
-   "mgPer100g": 214.0,
+   "mgPer100g": 214,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "罗非鱼",
-   "mgPer100g": 126.0,
+   "mgPer100g": 126,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "大闸蟹(熟)",
-   "mgPer100g": 121.0,
+   "mgPer100g": 121,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鸦片鱼",
-   "mgPer100g": 211.0,
+   "mgPer100g": 211,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鲤鱼",
-   "mgPer100g": 122.0,
+   "mgPer100g": 122,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "贻贝",
-   "mgPer100g": 414.0,
+   "mgPer100g": 414,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鲟鱼(熟)",
-   "mgPer100g": 202.0,
+   "mgPer100g": 202,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "桂鱼",
-   "mgPer100g": 121.0,
+   "mgPer100g": 121,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "毛蚶(熟)",
-   "mgPer100g": 343.0,
+   "mgPer100g": 343,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "红头鱼",
-   "mgPer100g": 195.0,
+   "mgPer100g": 195,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "编织鱼",
-   "mgPer100g": 119.0,
+   "mgPer100g": 119,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "生蚝",
-   "mgPer100g": 282.0,
+   "mgPer100g": 282,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鲫鱼(熟)",
-   "mgPer100g": 190.0,
+   "mgPer100g": 190,
    "level": "高",
-   "category": "鱼虾蟹贝类"
+   "category": "鱼虾蟹贝类",
+   "aliases": [
+    "鲫鱼",
+    "鲗鱼"
+   ]
   },
   {
    "name": "鳗鱼",
-   "mgPer100g": 117.0,
+   "mgPer100g": 117,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "海兔",
-   "mgPer100g": 266.0,
+   "mgPer100g": 266,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鱼片(烤)",
-   "mgPer100g": 188.0,
+   "mgPer100g": 188,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "大马哈鱼",
-   "mgPer100g": 117.0,
+   "mgPer100g": 117,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "牡蛎",
-   "mgPer100g": 242.0,
+   "mgPer100g": 242,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鲶鱼",
-   "mgPer100g": 187.0,
+   "mgPer100g": 187,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "章鱼片",
-   "mgPer100g": 116.0,
+   "mgPer100g": 116,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "扇贝",
-   "mgPer100g": 235.0,
+   "mgPer100g": 235,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鱼肝",
-   "mgPer100g": 185.0,
+   "mgPer100g": 185,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鲟鱼",
-   "mgPer100g": 114.0,
+   "mgPer100g": 114,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "蚬子(熟)",
-   "mgPer100g": 206.0,
+   "mgPer100g": 206,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "深海鲐鱼(酱汁)",
-   "mgPer100g": 179.0,
+   "mgPer100g": 179,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "甲鱼",
-   "mgPer100g": 110.0,
+   "mgPer100g": 110,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鸳鸯贝",
-   "mgPer100g": 202.0,
+   "mgPer100g": 202,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鲽鱼",
-   "mgPer100g": 175.0,
+   "mgPer100g": 175,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "比目鱼",
-   "mgPer100g": 104.0,
+   "mgPer100g": 104,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "干贝",
-   "mgPer100g": 193.0,
+   "mgPer100g": 193,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "虹鳟鱼",
-   "mgPer100g": 172.0,
+   "mgPer100g": 172,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鲽鱼(熟)",
-   "mgPer100g": 85.0,
+   "mgPer100g": 85,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "蛏子(熟)",
-   "mgPer100g": 193.0,
+   "mgPer100g": 193,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鱼片",
-   "mgPer100g": 169.0,
+   "mgPer100g": 169,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "沙丁鱼",
-   "mgPer100g": 82.0,
+   "mgPer100g": 82,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "牡蛎(熟)",
-   "mgPer100g": 193.0,
+   "mgPer100g": 193,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "黑鱼",
-   "mgPer100g": 169.0,
+   "mgPer100g": 169,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鳕鱼",
-   "mgPer100g": 71.0,
+   "mgPer100g": 71,
    "level": "较低",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "蚬子",
-   "mgPer100g": 180.0,
+   "mgPer100g": 180,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "三文鱼",
-   "mgPer100g": 168.0,
+   "mgPer100g": 168,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "多宝鱼",
-   "mgPer100g": 70.0,
+   "mgPer100g": 70,
    "level": "较低",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "干鲍鱼",
-   "mgPer100g": 171.0,
+   "mgPer100g": 171,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "海鲈鱼(熟)",
-   "mgPer100g": 165.0,
+   "mgPer100g": 165,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "晶鱼",
-   "mgPer100g": 58.0,
+   "mgPer100g": 58,
    "level": "较低",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鲜贝",
-   "mgPer100g": 167.0,
+   "mgPer100g": 167,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "黄花鱼",
-   "mgPer100g": 165.0,
+   "mgPer100g": 165,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "银鱼",
-   "mgPer100g": 23.0,
+   "mgPer100g": 23,
    "level": "低",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "蛏子",
-   "mgPer100g": 149.0,
+   "mgPer100g": 149,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "河鲈鱼(熟)",
-   "mgPer100g": 165.0,
+   "mgPer100g": 165,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "大马哈鱼籽",
-   "mgPer100g": 136.0,
+   "mgPer100g": 136,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鲜鲍鱼(熟)",
-   "mgPer100g": 112.0,
+   "mgPer100g": 112,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "草鱼(熟)",
-   "mgPer100g": 162.0,
+   "mgPer100g": 162,
    "level": "高",
-   "category": "鱼虾蟹贝类"
+   "category": "鱼虾蟹贝类",
+   "aliases": [
+    "草鱼",
+    "鲩鱼"
+   ]
   },
   {
    "name": "烤虾",
-   "mgPer100g": 389.0,
+   "mgPer100g": 389,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "即食鲍鱼",
-   "mgPer100g": 110.0,
+   "mgPer100g": 110,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "刀鱼",
-   "mgPer100g": 161.0,
+   "mgPer100g": 161,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "干对虾",
-   "mgPer100g": 349.0,
+   "mgPer100g": 349,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鲜鲍鱼",
-   "mgPer100g": 102.0,
+   "mgPer100g": 102,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "白鱼(熟)",
-   "mgPer100g": 160.0,
+   "mgPer100g": 160,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
@@ -2040,363 +2156,390 @@
   },
   {
    "name": "大海螺",
-   "mgPer100g": 95.0,
+   "mgPer100g": 95,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鲫鱼",
-   "mgPer100g": 154.0,
+   "mgPer100g": 154,
    "level": "高",
-   "category": "鱼虾蟹贝类"
+   "category": "鱼虾蟹贝类",
+   "aliases": [
+    "鲗鱼"
+   ]
   },
   {
    "name": "干虾仁",
-   "mgPer100g": 345.0,
+   "mgPer100g": 345,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "小海螺",
-   "mgPer100g": 97.0,
+   "mgPer100g": 97,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "白鱼",
-   "mgPer100g": 153.0,
+   "mgPer100g": 153,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "江虾(熟)",
-   "mgPer100g": 265.0,
+   "mgPer100g": 265,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "干鲍鱼(发后)",
-   "mgPer100g": 9.0,
+   "mgPer100g": 9,
    "level": "低",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "棒棒鱼",
-   "mgPer100g": 149.0,
+   "mgPer100g": 149,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "皮皮虾(生)",
-   "mgPer100g": 254.0,
+   "mgPer100g": 254,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鱿鱼",
-   "mgPer100g": 244.0,
+   "mgPer100g": 244,
    "level": "高",
-   "category": "鱼虾蟹贝类"
+   "category": "鱼虾蟹贝类",
+   "aliases": [
+    "枪乌贼"
+   ]
   },
   {
    "name": "怀头鱼",
-   "mgPer100g": 147.0,
+   "mgPer100g": 147,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "江虾(生)",
-   "mgPer100g": 231.0,
+   "mgPer100g": 231,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "八爪鱼",
-   "mgPer100g": 198.0,
+   "mgPer100g": 198,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "大马哈鱼(熏熟)",
-   "mgPer100g": 147.0,
+   "mgPer100g": 147,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "海米(小虾米)",
-   "mgPer100g": 220.0,
+   "mgPer100g": 220,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鱿鱼丝",
-   "mgPer100g": 106.0,
+   "mgPer100g": 106,
    "level": "较高",
-   "category": "鱼虾蟹贝类"
+   "category": "鱼虾蟹贝类",
+   "aliases": [
+    "鱿鱼",
+    "枪乌贼"
+   ]
   },
   {
    "name": "金鳟鱼",
-   "mgPer100g": 146.0,
+   "mgPer100g": 146,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "皮皮虾(熟)",
-   "mgPer100g": 200.0,
+   "mgPer100g": 200,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "干海参(发后)",
-   "mgPer100g": 18.0,
+   "mgPer100g": 18,
    "level": "低",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "鲢鱼",
-   "mgPer100g": 141.0,
+   "mgPer100g": 141,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "基围虾(生)",
-   "mgPer100g": 187.0,
+   "mgPer100g": 187,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "燕窝",
-   "mgPer100g": 10.0,
+   "mgPer100g": 10,
    "level": "低",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "梭鱼",
-   "mgPer100g": 137.0,
+   "mgPer100g": 137,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "青虾",
-   "mgPer100g": 180.0,
+   "mgPer100g": 180,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "海蜇丝",
-   "mgPer100g": 9.0,
+   "mgPer100g": 9,
    "level": "低",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "红线鱼",
-   "mgPer100g": 136.0,
+   "mgPer100g": 136,
    "level": "较高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "基围虾(熟)",
-   "mgPer100g": 174.0,
+   "mgPer100g": 174,
    "level": "高",
    "category": "鱼虾蟹贝类"
   },
   {
    "name": "水饺(三鲜馅)",
-   "mgPer100g": 145.0,
+   "mgPer100g": 145,
    "level": "较高",
    "category": "速食食品"
   },
   {
    "name": "方便面",
-   "mgPer100g": 36.0,
+   "mgPer100g": 36,
    "level": "较低",
    "category": "速食食品"
   },
   {
    "name": "绿豆糕",
-   "mgPer100g": 56.0,
+   "mgPer100g": 56,
    "level": "较低",
    "category": "速食食品"
   },
   {
    "name": "饺子(猪肉芹菜)",
-   "mgPer100g": 56.0,
+   "mgPer100g": 56,
    "level": "较低",
    "category": "速食食品"
   },
   {
    "name": "包子(羊肉萝卜馅)",
-   "mgPer100g": 35.0,
+   "mgPer100g": 35,
    "level": "较低",
    "category": "速食食品"
   },
   {
    "name": "薯片",
-   "mgPer100g": 32.0,
+   "mgPer100g": 32,
    "level": "较低",
    "category": "速食食品"
   },
   {
    "name": "黑芝麻糊",
-   "mgPer100g": 47.0,
+   "mgPer100g": 47,
    "level": "较低",
    "category": "速食食品"
   },
   {
    "name": "饼干",
-   "mgPer100g": 11.0,
+   "mgPer100g": 11,
    "level": "低",
    "category": "速食食品"
   },
   {
    "name": "月饼",
-   "mgPer100g": 29.0,
+   "mgPer100g": 29,
    "level": "低",
    "category": "速食食品"
   },
   {
    "name": "饺子(猪肉香菇馅)",
-   "mgPer100g": 42.0,
+   "mgPer100g": 42,
    "level": "较低",
-   "category": "速食食品"
+   "category": "速食食品",
+   "aliases": [
+    "香菇",
+    "冬菇"
+   ]
   },
   {
    "name": "锅巴",
-   "mgPer100g": 73.0,
+   "mgPer100g": 73,
    "level": "较低",
    "category": "速食食品"
   },
   {
    "name": "爆米花",
-   "mgPer100g": 20.0,
+   "mgPer100g": 20,
    "level": "低",
    "category": "速食食品"
   },
   {
    "name": "雪碧",
-   "mgPer100g": 1.0,
+   "mgPer100g": 1,
    "level": "低",
    "category": "饮料类"
   },
   {
    "name": "杏仁露",
-   "mgPer100g": 1.0,
+   "mgPer100g": 1,
    "level": "低",
    "category": "饮料类"
   },
   {
    "name": "苹果汁",
-   "mgPer100g": 1.0,
+   "mgPer100g": 1,
    "level": "低",
    "category": "饮料类"
   },
   {
    "name": "芒果味果肉果汁",
-   "mgPer100g": 3.0,
+   "mgPer100g": 3,
    "level": "低",
    "category": "饮料类"
   },
   {
    "name": "橙汁",
-   "mgPer100g": 1.0,
+   "mgPer100g": 1,
    "level": "低",
    "category": "饮料类"
   },
   {
    "name": "南瓜汁",
-   "mgPer100g": 3.0,
+   "mgPer100g": 3,
    "level": "低",
    "category": "饮料类"
   },
   {
    "name": "山楂汁",
-   "mgPer100g": 2.0,
+   "mgPer100g": 2,
    "level": "低",
    "category": "饮料类"
   },
   {
    "name": "沙棘汁",
-   "mgPer100g": 1.0,
+   "mgPer100g": 1,
    "level": "低",
    "category": "饮料类"
   },
   {
    "name": "绿茶",
-   "mgPer100g": 1.0,
+   "mgPer100g": 1,
    "level": "低",
    "category": "饮料类"
   },
   {
    "name": "菠萝汁",
-   "mgPer100g": 2.0,
+   "mgPer100g": 2,
    "level": "低",
-   "category": "饮料类"
+   "category": "饮料类",
+   "aliases": [
+    "菠萝",
+    "凤梨"
+   ]
   },
   {
    "name": "C 柚汁",
-   "mgPer100g": 1.0,
+   "mgPer100g": 1,
    "level": "低",
    "category": "饮料类"
   },
   {
    "name": "冰红茶",
-   "mgPer100g": 1.0,
+   "mgPer100g": 1,
    "level": "低",
    "category": "饮料类"
   },
   {
    "name": "海鲜酱油",
-   "mgPer100g": 58.0,
+   "mgPer100g": 58,
    "level": "较低",
    "category": "调味品类"
   },
   {
    "name": "豆瓣酱",
-   "mgPer100g": 77.0,
+   "mgPer100g": 77,
    "level": "较高",
    "category": "调味品类"
   },
   {
    "name": "甜面酱",
-   "mgPer100g": 10.0,
+   "mgPer100g": 10,
    "level": "低",
    "category": "调味品类"
   },
   {
    "name": "山西陈醋",
-   "mgPer100g": 12.0,
+   "mgPer100g": 12,
    "level": "低",
    "category": "调味品类"
   },
   {
    "name": "葱味虾酱",
-   "mgPer100g": 45.0,
+   "mgPer100g": 45,
    "level": "较低",
    "category": "调味品类"
   },
   {
    "name": "番茄酱",
-   "mgPer100g": 7.0,
+   "mgPer100g": 7,
    "level": "低",
-   "category": "调味品类"
+   "category": "调味品类",
+   "aliases": [
+    "番茄",
+    "西红柿"
+   ]
   },
   {
    "name": "3.5 度米醋",
-   "mgPer100g": 3.0,
+   "mgPer100g": 3,
    "level": "低",
    "category": "调味品类"
   },
   {
    "name": "颗粒花生酱",
-   "mgPer100g": 41.0,
+   "mgPer100g": 41,
    "level": "较低",
-   "category": "调味品类"
+   "category": "调味品类",
+   "aliases": [
+    "花生",
+    "落花生"
+   ]
   },
   {
    "name": "沙拉酱",
-   "mgPer100g": 3.0,
+   "mgPer100g": 3,
    "level": "低",
    "category": "调味品类"
   }
- ]
+ ],
+ "updatedAt": "2026-12-14"
 }

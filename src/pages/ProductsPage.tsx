@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { EmptyState } from '../components/States'
+import { Icon } from '../components/Icons'
 import { MascotNote } from '../components/Mascot'
 import { ArchiveCard } from '../components/domain'
 import { Card, Filters, SearchBar, SourceBadge } from '../components/ui'
@@ -12,7 +13,7 @@ type SourceFilter = '全部来源' | '用户提供' | '示例'
 
 /**
  * 商品档案库 `/products` —— 搜索、品类/来源/声称筛选、来源角标（15 §3.6）
- * 档案 = 30 件用户提供（按图转录、未检测、待复核）+ 12 件合成示例（示例模式用）。
+ * 档案 = 30 件用户提供（按图转录）+ 12 件合成示例（示例模式用）。
  */
 export default function ProductsPage() {
   const [params, setParams] = useSearchParams()
@@ -71,8 +72,20 @@ export default function ProductsPage() {
         </div>
         <h1>商品档案</h1>
         <p className="lead">
-          {archiveProducts.length} 件用户提供档案（商品图与标签图按图转录、未做检测、待复核）和 {demoProducts.length} 件合成示例。可按商品名、品类、来源、声称或配料搜索。
+          {archiveProducts.length} 件用户提供档案（商品图与标签图按图转录）和 {demoProducts.length} 件合成示例。可按商品名、品类、来源、声称或配料搜索。
         </p>
+        <div className="btn-row">
+          <Link className="btn btn--primary btn--sm" to="/scan">
+            <Icon name="scan" size={16} />
+            拍照录入
+          </Link>
+          <Link className="btn btn--soft btn--sm" to="/foods">
+            食物速查
+          </Link>
+          <Link className="btn btn--ghost btn--sm" to="/home">
+            回用户页
+          </Link>
+        </div>
       </header>
 
       <div className="toolbar">
@@ -85,7 +98,7 @@ export default function ProductsPage() {
       <Card className="card--sunken">
         <MascotNote
           pose="magnifier"
-          text={`共 ${allProducts.length} 件档案：${archiveProducts.length} 件用户提供、${demoProducts.length} 件示例。点进档案能看到逐条结论、条款与原始标签图。`}
+          text={`共 ${allProducts.length} 件档案：${archiveProducts.length} 件用户提供、${demoProducts.length} 件示例。点进档案能看到逐条结论、条款与标签图；也可以点上方“拍照录入”识别新包装。`}
           size={84}
         />
       </Card>
@@ -129,6 +142,7 @@ export default function ProductsPage() {
                 to={`/products/${p.id}`}
                 claimCount={p.claims.length}
                 summary={ev.summary.sentence}
+                showMedia
               />
             )
           })}
@@ -155,7 +169,7 @@ export default function ProductsPage() {
                     清空筛选
                   </button>
                   <Link className="btn btn--primary btn--sm" to="/scan">
-                    拍照核验
+                    拍照录入
                   </Link>
                 </>
               }
@@ -177,19 +191,19 @@ export default function ProductsPage() {
         <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
           <span className="tiny">来源角标：</span>
           <span className="row" style={{ gap: 4 }}>
-            <SourceBadge kind="provided" /> <span className="tiny">商品图与标签图由用户提供，按图转录，未做检测</span>
+            <SourceBadge kind="provided" /> <span className="tiny">商品图与标签图由用户提供，按图转录</span>
           </span>
           <span className="row" style={{ gap: 4 }}>
-            <SourceBadge kind="demo" /> <span className="tiny">合成示例，不是真实商品</span>
+            <SourceBadge kind="demo" /> <span className="tiny">合成示例，用于演示</span>
           </span>
           <span className="row" style={{ gap: 4 }}>
-            <SourceBadge kind="photo" /> <span className="tiny">真实包装照片</span>
+            <SourceBadge kind="photo" /> <span className="tiny">包装照片</span>
           </span>
           <span className="row" style={{ gap: 4 }}>
-            <SourceBadge kind="synthetic" /> <span className="tiny">合成标签图，仅演示</span>
+            <SourceBadge kind="synthetic" /> <span className="tiny">合成标签图，用于演示</span>
           </span>
           <span className="row" style={{ gap: 4 }}>
-            <SourceBadge kind="ref" /> <span className="tiny">参考值，不是标签标示值</span>
+            <SourceBadge kind="ref" /> <span className="tiny">参考值，供日常对照</span>
           </span>
         </div>
         <p className="tiny">{archiveProductsNote}</p>

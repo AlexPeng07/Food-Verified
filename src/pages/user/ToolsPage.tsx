@@ -85,7 +85,7 @@ function UnitTool() {
           </>
         )}
         <p className="u2-formula">每 100 g(mL) 单价 = 价格 ÷ 净含量 × 100</p>
-        <p className="tiny">只做算术，不评价贵不贵。促销装、多件装请按实际净含量填。</p>
+        <p className="tiny">按每 100 g(mL) 做单价换算；促销装、多件装请按实际净含量填。</p>
       </div>
     </div>
   )
@@ -241,7 +241,7 @@ function NrvTool() {
           <span className="u2-kv__v">{pct === null ? '待填' : `${pct.toFixed(0)}%`}</span>
         </div>
         <p className="u2-formula">NRV% = 标示值 ÷ NRV 参考值 × 100%（GB 28050 附录 A）</p>
-        <p className="tiny">NRV% 是参考比例，不是摄入建议，也不代表该吃多少。</p>
+        <p className="tiny">NRV% 是营养素参考值比例，方便对照每日摄入参考。</p>
       </div>
     </div>
   )
@@ -255,13 +255,13 @@ export default function ToolsPage() {
 
   return (
     <div className="stack stack--lg">
-      <PageHead eyebrow="工具台" title="四个小工具" lead="都在本机算，不上传任何内容。结果只做单位换算与算术，不作评价。" />
+      <PageHead eyebrow="工具台" title="四个小工具" lead="都在本机算，结果用于单位换算与算术对照。" />
 
       <Card className="card--sunken">
         <div className="u2-band">
           <div className="u2-band__text">
             <p className="muted">
-              单价比较、过敏原速查、份量换算、NRV% 计算。四个都只做算术，出来的数字要你自己判断怎么用。
+              单价比较、过敏原速查、份量换算、NRV% 计算，日常选购与读标签时随手可用。
             </p>
           </div>
           <div className="u2-band__mascot" aria-hidden="true">
@@ -308,7 +308,7 @@ export default function ToolsPage() {
             看声称条件
           </Link>
         </div>
-        <Notice tone="sand">工具只处理你自己填的数值，不读取包装，也不替你判断该不该买。</Notice>
+        <Notice tone="sand">工具只处理你填入的数值，帮你快速换算与对照。</Notice>
         <Disclaimer kind="user" />
       </Card>
     </div>

@@ -322,7 +322,7 @@ export default function ImportPage() {
       </Section>
 
       <Card className="card--flat stack stack--sm">
-        <Notice tone="sand">导入的数据只在这台设备上生效。校验只是格式与算术检查，不代表内容真实或合规。</Notice>
+        <Notice tone="sand">导入的数据只在这台设备上生效，校验覆盖字段格式与算术检查。</Notice>
         <div className="row" style={{ gap: 8 }}>
           <Link className="btn btn--ghost btn--sm" to="/merchant/export">
             导出备份

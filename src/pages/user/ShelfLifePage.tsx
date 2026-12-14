@@ -187,7 +187,7 @@ export default function ShelfLifePage() {
             去食物库查怎么存放更细
           </Link>
         </div>
-        <Notice tone="sand">储存参考是通用做法汇总，不构成对具体产品品质的判断，也不替代包装上的储存说明。</Notice>
+        <Notice tone="sand">储存参考是通用做法汇总；具体产品的储存方式可结合包装说明一起看。</Notice>
         <Disclaimer kind="user" />
       </Card>
     </div>

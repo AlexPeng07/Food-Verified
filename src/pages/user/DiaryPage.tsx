@@ -422,7 +422,7 @@ export default function DiaryPage() {
               去食物库查成分
             </Link>
           </div>
-          <p className="tiny">能量按 {foodReferenceSource} 每 100 g 换算 <SourceBadge kind="ref" />，不是标签标示值。</p>
+          <p className="tiny">能量按 {foodReferenceSource} 每 100 g 换算 <SourceBadge kind="ref" />，作为食物参考值展示。</p>
         </Card>
       </Section>
 

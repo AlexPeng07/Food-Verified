@@ -365,7 +365,7 @@ export default function HistoryPage() {
             </div>
 
             <NutritionTable product={built.viewData} evaluation={built.viewEval} mode="per100" />
-            <p className="tiny">快照按当前规则库重新判定，只用于回看当时的内容，不代表今天的结论。</p>
+            <p className="tiny">快照按当前规则库重新判定，用于回看当时的内容；最新结论以最新记录为准。</p>
           </Card>
         </Section>
       ) : null}

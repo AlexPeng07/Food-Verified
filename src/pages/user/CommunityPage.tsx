@@ -211,7 +211,7 @@ export default function CommunityPage() {
                             </div>
                             {'example' in n && n.example ? <span className="tag tag--stone">示例</span> : <span className="tiny num">{fmtAt(n.at)}</span>}
                           </div>
-                          {'example' in n && n.example ? <p className="tiny">示例笔记，仅用于演示页面结构，不是真实用户内容。</p> : null}
+                          {'example' in n && n.example ? <p className="tiny">示例笔记，用于演示页面结构。</p> : null}
                         </div>
                       ))}
                     </div>

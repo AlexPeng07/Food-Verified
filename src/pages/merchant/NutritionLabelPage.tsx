@@ -566,7 +566,7 @@ export default function NutritionLabelPage() {
         )}
 
         <p className="tiny" style={{ marginTop: 8 }}>
-          成分数据来源：中国食物成分表（聚合）与各种食物营养成分表，仅作参考值，不是标签标示值。1 mL 按 1 g 计，未做密度换算。
+          成分数据来源：中国食物成分表（聚合）与各种食物营养成分表，作为参考值展示；1 mL 按 1 g 估算。
         </p>
       </Section>
 

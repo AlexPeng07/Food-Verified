@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import '../styles/scan-review.css'
 import { Icon } from '../components/Icons'
 import { Mascot } from '../components/Mascot'
 import { Card, Field, Notice, Segmented, SourceBadge, Steps } from '../components/ui'
-import { COPY } from '../lib/copy'
 import { claims, demoProducts, foodCategories, labelFixtures, loadLabelImage } from '../lib/seed'
 import { draftToProduct, getDraft, loadDraftImage, newDraft, pushHistory, saveDraft, clearDraft, type ImageSlot, type ScanDraft } from '../lib/models'
 import { applyRecognizedToDraft, confidenceLevel, getVisionStatus, recognizeLabel, type VisionFailReason, type VisionServiceStatus } from '../lib/vision'
@@ -57,10 +57,16 @@ function fieldTarget(field: string): FieldTarget | null {
 }
 
 function visionFailMessage(reason: VisionFailReason | ''): string {
-  if (reason === 'unconfigured') return '识别服务未配置，直接手动录入即可。'
-  if (reason === 'too_large') return '照片体积偏大，识别服务没有接收。可以直接手动录入，或重拍后再试。'
-  if (reason === 'rate_limited') return '识别请求太频繁，稍后再试，或直接手动录入。'
-  return COPY.recognizeFail
+  if (reason === 'unconfigured') return '当前环境未启用自动识别，已为你展开手动填写。'
+  if (reason === 'too_large') return '照片体积偏大，识别服务没有接收；可以重拍更清晰的照片，或展开手动填写。'
+  if (reason === 'rate_limited') return '识别请求较频繁，稍等片刻再点“重新识别”；也可以展开手动填写。'
+  return '可以点“重新识别”再试一次，或展开手动填写。'
+}
+
+function basisLabel(basis: Basis): string {
+  if (basis.type === '100ml') return '每 100 mL'
+  if (basis.type === 'serving') return basis.servingSize ? `每份 ${basis.servingSize} ${basis.servingUnit === 'ml' ? 'mL' : 'g'}` : '每份（份量未填）'
+  return '每 100 g'
 }
 
 /**
@@ -80,6 +86,8 @@ export default function ScanReviewPage() {
   const [visionBusy, setVisionBusy] = useState(false)
   const [visionMsg, setVisionMsg] = useState<'ok' | VisionFailReason | ''>('')
   const [visionSummary, setVisionSummary] = useState('')
+  const [manualOpen, setManualOpen] = useState(false)
+  const autoStartedRef = useRef(false)
 
   useEffect(() => {
     if (!getDraft()) saveDraft(draft)
@@ -95,6 +103,28 @@ export default function ScanReviewPage() {
       alive = false
     }
   }, [])
+
+  /* 自动识别：进入确认页后，有真实照片就自动转录并填入全部字段，用户无需手打 */
+  useEffect(() => {
+    if (!vision) return
+    if (autoStartedRef.current) return
+    if (draft.mode === 'example') return
+    const hasRealPhoto = draft.images.some((img) => !img.key.startsWith('example-'))
+    if (!hasRealPhoto) return
+    if (draft.recognition) {
+      setVisionMsg('ok')
+      return
+    }
+    autoStartedRef.current = true
+    if (!vision.configured) {
+      setVisionMsg('unconfigured')
+      setVisionSummary('')
+      setManualOpen(true)
+      return
+    }
+    void runVision()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vision, draft.images, draft.recognition, draft.mode])
 
   useEffect(() => {
     let alive = true
@@ -183,6 +213,7 @@ export default function ScanReviewPage() {
     if (!images.length) {
       setVisionMsg('failed')
       setVisionSummary('')
+      setManualOpen(true)
       return
     }
     setVisionBusy(true)
@@ -192,6 +223,7 @@ export default function ScanReviewPage() {
     setVisionBusy(false)
     if (!result.ok) {
       setVisionMsg(result.reason)
+      setManualOpen(true)
       return
     }
     const prev = draft
@@ -200,11 +232,11 @@ export default function ScanReviewPage() {
     setDraft(next)
     const filledKeys = Object.keys(next.recognition?.confidence ?? {})
     const parts: string[] = []
-    parts.push(filledKeys.length ? `已把识别结果填入 ${filledKeys.length} 个字段` : '没有找到可填入的空字段')
-    if (result.data.uncertain.length) parts.push(`识别服务提示不确定：${result.data.uncertain.slice(0, 3).join('、')}`)
+    parts.push(filledKeys.length ? `已自动填入 ${filledKeys.length} 项字段` : '照片里暂未识别到可填入的字段')
+    if (result.data.uncertain.length) parts.push(`识别提示：${result.data.uncertain.slice(0, 3).join('、')}`)
     const newClaims = next.claims.length - prev.claims.length
     if (newClaims > 0) parts.push(`新增 ${newClaims} 条声称原文`)
-    parts.push('请逐项核对后再勾选“与包装一致”')
+    parts.push('核对无误即可查看结论；需要修改可展开“手动修改”')
     setVisionSummary(`${parts.join('；')}。`)
     setVisionMsg('ok')
     setActiveField('')
@@ -237,17 +269,29 @@ export default function ScanReviewPage() {
 
   const currentImage = draft.images.find((i) => i.slot === activeSlot)
   const currentUrl = currentImage ? imageUrls[currentImage.key] : undefined
-  const canSubmit = draft.confirmed
 
   const target = activeField ? fieldTarget(activeField) : null
   const targetUploaded = target ? draft.images.some((i) => i.slot === target.slot) : false
   const highlight = target && targetUploaded && target.slot === activeSlot ? target : null
 
-  const showVisionCard = draft.mode !== 'example' && draft.images.length > 0 && vision?.configured === true
+  const hasPhoto = draft.images.length > 0 && draft.mode !== 'example'
+  const showVisionCard = hasPhoto && vision?.configured === true
+  const hasAnyInfo = Boolean(
+    draft.name.trim() ||
+      draft.spec.trim() ||
+      draft.ingredientsText.trim() ||
+      draft.claims.length ||
+      Object.values(draft.nutrition).some((v) => v !== null && v !== undefined),
+  )
+  const canSubmit = !visionBusy && hasAnyInfo
+  const manualByDefault = !draft.images.length && draft.mode !== 'example'
+  const manualVisible = manualOpen || manualByDefault
 
   const submit = () => {
     if (!canSubmit) return
-    const product = draftToProduct(draft)
+    const next: ScanDraft = { ...draft, confirmed: true }
+    saveDraft(next)
+    const product = draftToProduct(next)
     pushHistory(product)
     clearDraft()
     navigate(`/result/${product.id}`)
@@ -257,46 +301,47 @@ export default function ScanReviewPage() {
     <div className="stack stack--lg">
       {draft.mode === 'example' ? (
         <Notice tone="sand">
-          示例模式：字段来自合成示例商品 <SourceBadge kind="demo" />，可以随意修改。
+          示例模式：已自动填入示例商品字段 <SourceBadge kind="demo" />，可直接确认查看结论，也可展开手动修改。
         </Notice>
-      ) : draft.images.length ? (
+      ) : hasPhoto ? (
         visionBusy ? (
-          <Notice tone="sand">正在识别照片里的标签文字（只转录字段，不做判定）……</Notice>
+          <Notice tone="sand">正在识别照片里的标签，并自动填入名称、配料和营养表……</Notice>
         ) : visionMsg === 'ok' ? (
-          <Notice tone="moss">识别结果已填入空字段，请逐项核对；看不清的项保持为空。</Notice>
+          <Notice tone="moss">识别结果已自动填入，无需手打；核对无误即可点“确认并查看结论”。</Notice>
         ) : visionMsg ? (
           <Notice tone="ochre">{visionFailMessage(visionMsg)}</Notice>
         ) : vision === null ? (
-          <Notice tone="sand">正在检查识别服务……不检查也可以直接手动核对。</Notice>
+          <Notice tone="sand">正在准备自动识别……</Notice>
         ) : vision.configured ? (
-          <Notice tone="sand">有照片：可以点“识别并填入”让服务预填字段（可选），也可以直接手动核对。识别只转录，不做判定。</Notice>
+          <Notice tone="sand">即将自动识别照片并填入字段。</Notice>
         ) : (
-          <Notice tone="sand">{COPY.recognizeFail}</Notice>
+          <Notice tone="sand">{visionFailMessage('unconfigured')}</Notice>
         )
       ) : (
-        <Notice tone="sand">{COPY.manualMode}：字段由你填写，提交后用同一套规则判定。</Notice>
+        <Notice tone="sand">手动录入模式：也可以返回上一步上传照片，让字段自动填入。</Notice>
       )}
 
       <header className="stack stack--sm">
-        <Steps steps={['拍包装（可选）', '确认标签信息', '看核验结果']} current={1} />
+        <Steps steps={['拍包装（可选）', '自动填好并核对', '看核验结果']} current={1} />
         <div className="row" style={{ alignItems: 'center', gap: 10, flexWrap: 'nowrap' }}>
-          <h1 style={{ flex: 1, minWidth: 0 }}>确认标签信息</h1>
+          <h1 style={{ flex: 1, minWidth: 0 }}>核对标签信息</h1>
           <div style={{ flex: 'none', width: 56 }} aria-hidden="true">
-            <Mascot pose="question" size={56} />
+            <Mascot pose="magnifier" size={56} />
           </div>
         </div>
-        <p className="lead">照着包装填。空着的项会显示“未标示”，不会替你补 0。</p>
+        <p className="lead">照片会自动识别成字段并填入，正常流程不需要手打；需要改时再展开“手动修改”。</p>
       </header>
 
       {showVisionCard ? (
         <Card className="card--sunken stack stack--sm">
           <div className="row row--between" style={{ gap: 10, flexWrap: 'wrap' }}>
             <div className="stack" style={{ gap: 4, flex: '1 1 220px' }}>
-              <h2 className="card__title">识别服务（可选）</h2>
-              <p className="tiny">只在点击时把当前照片发给识别服务转录，不保存照片、不做判定。识别结果只是草稿，仍需逐项核对。</p>
+              <h2 className="card__title">自动识别</h2>
+              <p className="tiny">进入本页会自动把照片发给识别服务并填入字段；需要修改时展开下方“手动修改”。</p>
             </div>
-            <button type="button" className="btn btn--soft btn--sm" onClick={runVision} disabled={visionBusy}>
-              {visionBusy ? '正在识别…' : visionMsg === 'ok' ? '再识别一次（只补空字段）' : '识别并填入'}
+            <button type="button" className="btn btn--soft btn--sm" onClick={() => void runVision()} disabled={visionBusy}>
+              <Icon name="scan" size={16} />
+              {visionBusy ? '正在识别…' : '重新识别'}
             </button>
           </div>
           {visionMsg === 'ok' && visionSummary ? <p className="tiny">{visionSummary}</p> : null}
@@ -373,7 +418,7 @@ export default function ScanReviewPage() {
             <div className="stack stack--sm" style={{ alignItems: 'center', padding: '18px 0' }}>
               <Mascot pose="card" size={110} />
               <p className="tiny" style={{ textAlign: 'center' }}>
-                这次没有照片。没关系，字段照样可以填。
+                这次没有照片，可以在下方手动填写。
               </p>
               <Link className="link-btn" to="/scan">
                 去补拍
@@ -388,14 +433,93 @@ export default function ScanReviewPage() {
               <span className="tag tag--stone">低置信</span>
               <span className="tag tag--plain">人工确认</span>
             </div>
-            <p className="tiny">
-              接入识别服务时，字段会按置信度标出；手动填写或改过的字段记为“人工确认”。每一项都必须由你核对。
-            </p>
+            <p className="tiny">自动识别会按置信度标出字段；手动填写或改过的字段记为“人工确认”，核对后即可查看结论。</p>
           </div>
         </Card>
 
         {/* 右：字段 */}
         <div className="stack">
+          {!visionBusy && (draft.recognition || draft.mode === 'example' || !hasPhoto) ? (
+            <Card className="stack review-summary">
+              <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
+                <h2 className="card__title">{draft.mode === 'example' ? '示例商品信息' : draft.recognition ? '已自动填入的信息' : '当前录入的信息'}</h2>
+                <span className="tiny">点任意一项可在左侧原图查看对照</span>
+              </div>
+              <div className="review-summary__rows">
+                <button type="button" className="review-summary__row" onClick={() => focusField('name')}>
+                  <span className="review-summary__k">商品名称</span>
+                  <span className="review-summary__v">
+                    {draft.name || '未识别到'}
+                    {confidenceTag('name')}
+                  </span>
+                </button>
+                <button type="button" className="review-summary__row" onClick={() => focusField('spec')}>
+                  <span className="review-summary__k">规格</span>
+                  <span className="review-summary__v">
+                    {draft.spec || '未识别到'}
+                    {confidenceTag('spec')}
+                  </span>
+                </button>
+                <button type="button" className="review-summary__row" onClick={() => focusField('category')}>
+                  <span className="review-summary__k">品类</span>
+                  <span className="review-summary__v">
+                    {draft.category || '未识别到'}
+                    {confidenceTag('category')}
+                  </span>
+                </button>
+                <button type="button" className="review-summary__row" onClick={() => focusField('basis')}>
+                  <span className="review-summary__k">标示基准</span>
+                  <span className="review-summary__v">
+                    {basisLabel(draft.basis)}
+                    {confidenceTag('basisType')}
+                  </span>
+                </button>
+                <button type="button" className="review-summary__row" onClick={() => focusField('ingredients')}>
+                  <span className="review-summary__k">配料表</span>
+                  <span className="review-summary__v">
+                    {draft.ingredientsText || '未识别到'}
+                    {confidenceTag('ingredientsText')}
+                  </span>
+                </button>
+                <button type="button" className="review-summary__row" onClick={() => focusField('claims')}>
+                  <span className="review-summary__k">包装声称</span>
+                  <span className="review-summary__v">
+                    {draft.claims.length ? draft.claims.map((c) => c.text).join('、') : '未识别到'}
+                    {confidenceTag('claims')}
+                  </span>
+                </button>
+              </div>
+              <div className="stack stack--sm">
+                <div className="row row--between">
+                  <span className="tiny">营养成分表（{basisLabel(draft.basis)}）</span>
+                  {confidenceTag('nutrition')}
+                </div>
+                <div className="review-summary__nut">
+                  {NUTRIENTS.map((n) => {
+                    const v = draft.nutrition[n.key] as number | null | undefined
+                    const missing = v === null || v === undefined
+                    return (
+                      <span key={n.key} className={`review-nut${missing ? ' review-nut--missing' : ''}`}>
+                        <span>{n.label}</span>
+                        <b className="num">{missing ? '未识别' : `${v} ${n.unit}`}</b>
+                      </span>
+                    )
+                  })}
+                </div>
+              </div>
+            </Card>
+          ) : null}
+
+          <details
+            className="card review-manual stack"
+            open={manualVisible}
+            onToggle={(e) => setManualOpen(e.currentTarget.open)}
+          >
+            <summary className="review-manual__summary">
+              <span>手动修改 / 补充识别结果</span>
+              <span className="tiny">{manualByDefault ? '没有照片时在这里填写' : '自动识别无误时无需展开'}</span>
+            </summary>
+            <div className="stack" style={{ marginTop: 14 }}>
           <Card className="stack">
             <h2 className="card__title">基本信息</h2>
             <Field label="商品名称" htmlFor="f-name" hint="照包装写即可，没有名字也可以留空" badge={confidenceTag('name', 'name')}>
@@ -537,7 +661,7 @@ export default function ScanReviewPage() {
                 )
               })}
             </div>
-            <p className="tiny">数值必须来自标签本身。扫描后请逐项核对；不确定的项留空，不要猜。</p>
+            <p className="tiny">数值来自标签本身；识别后可以核对修改，不确定的项留空。</p>
           </Card>
 
           <Card className="stack">
@@ -609,26 +733,26 @@ export default function ScanReviewPage() {
                 ))}
               </ul>
             ) : (
-              <p className="tiny">还没有加声称。没有声称也可以提交，结果页会写“这件商品没有可核验的声称”。</p>
+              <p className="tiny">还没有加声称。也可以确认查看结论，结果页会标注“这件商品没有可核验的声称”。</p>
             )}
           </Card>
+            </div>
+          </details>
 
           <Card className="stack">
-            <label className="check">
-              <input type="checkbox" checked={draft.confirmed} onChange={(e) => update({ confirmed: e.target.checked })} />
-              <span>以上信息与包装一致。</span>
-            </label>
-            <p className="tiny">勾选后才能提交。草稿会自动保存在这台设备上。</p>
+            <p className="tiny">确认后会用同一套规则生成四态结论与条款依据；草稿自动保存在这台设备上。</p>
             <div className="btn-row">
               <button type="button" className="btn btn--primary" onClick={submit} disabled={!canSubmit} aria-disabled={!canSubmit}>
-                提交核验
+                确认并查看结论
                 <Icon name="arrow-right" size={18} />
               </button>
               <Link className="btn btn--ghost" to="/scan">
                 返回上一步
               </Link>
             </div>
-            {!canSubmit ? <p className="field__hint">先勾选“以上信息与包装一致”。</p> : null}
+            {!canSubmit ? (
+              <p className="field__hint">{visionBusy ? '正在自动识别照片…' : '先上传包装照片自动识别，或展开“手动修改”填写至少一项信息。'}</p>
+            ) : null}
           </Card>
         </div>
       </div>

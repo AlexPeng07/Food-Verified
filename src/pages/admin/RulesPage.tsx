@@ -49,7 +49,7 @@ export default function RulesPage() {
         lead={
           draftRules
             ? `每条规则写清阈值、基准、附加条件与条款出处。当前 ${activeRules} 条已按标准原文核对（active），${draftRules} 条仍待核验（draft）；只有 active 规则才允许用于对外结论。`
-            : `每条规则写清阈值、基准、附加条件与条款出处。${activeRules} 条规则均已逐条对照标准原文核对（active），对外结论附规则版本与核对日期，仅供参考。`
+            : `每条规则写清阈值、基准、附加条件与条款出处。${activeRules} 条规则均已逐条对照标准原文核对（active），对外结论附规则版本与核对日期。`
         }
         right={
           <span className={`ad-badge ${draftRules === 0 ? 'ad-badge--active' : 'ad-badge--draft'}`}>
@@ -195,7 +195,7 @@ export default function RulesPage() {
           <p className="muted">
             {draftRules === 0
               ? `${claims.length} 条规则已逐条对照 data/standards/ 原文核对并标为 active（核对日期 ${claimsUpdatedAt}）。其中“非油炸”确认不属于 GB 28050 含量声称体系，固定输出“证据不足”；涉及商品时只比对标签标示值与标准条件，不称为检测结果。`
-              : `当前仍有 ${draftRules} 条 draft 规则待核验，相关结论附「规则待核验，仅供参考」；其余 ${activeRules} 条已按标准原文核对为 active。`}
+              : `当前仍有 ${draftRules} 条规则核对中，界面会标注“规则核对中”；其余 ${activeRules} 条已按标准原文核对为 active。`}
           </p>
           <div className="ad-row">
             <span className="ad-row__k">标准库版本</span>

@@ -158,7 +158,7 @@ export default function MythsPage() {
           <SourceBadge kind="ref" label="规则库" />
           <span className="tiny">话术口径按现行 GB 7718—2011 与 GB 28050—2011；2025 版实施后的变化另标。</span>
         </div>
-        <p className="tiny">拆解只解释措辞，不评价产品，也不替代监管判定。</p>
+        <p className="tiny">拆解聚焦话术本身，帮你把包装文案与配料表对照着看。</p>
         <Disclaimer kind="user" />
       </Card>
     </div>

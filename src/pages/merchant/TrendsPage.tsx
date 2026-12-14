@@ -254,7 +254,7 @@ export default function TrendsPage() {
             看版本历史
           </Link>
         </div>
-        <Notice tone="sand">趋势只反映你自己档案的改动，不代表行业水平，也不能用来对外宣传。</Notice>
+        <Notice tone="sand">趋势反映你自己档案的改版记录，方便回看每次调整。</Notice>
         <Disclaimer kind="merchant" />
       </Card>
     </div>

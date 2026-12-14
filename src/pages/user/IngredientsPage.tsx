@@ -107,7 +107,7 @@ export default function IngredientsPage() {
 
   return (
     <div className="stack stack--lg">
-      <PageHead eyebrow="成分词典" title="配料表里的词，查这里" lead="把配料表上的词翻译成人话：是什么、属于哪一类、要不要提示致敏。只解释词义，不评价好坏。" />
+      <PageHead eyebrow="成分词典" title="配料表里的词，查这里" lead="把配料表上的词翻译成人话：是什么、属于哪一类、要不要提示致敏。" />
 
       <Card tape="left" className="u1-hero">
         <div className="u1-hero__top">
@@ -306,7 +306,7 @@ export default function IngredientsPage() {
           词条来源：{seedFile?.source ?? '种子数据'} · 词条状态：{seedFile?.status ?? '未标注'} · 数据更新 {manifest.updatedAt} <SourceBadge kind="ref" />
         </p>
         <p className="tiny">词库目前没有“营养强化剂”类词条，这一类在添加剂查询里按功能类别查看。</p>
-        <Notice tone="sand">词条只解释词义与致敏映射，不做安全性评价，也不代表某种配料的用量。</Notice>
+        <Notice tone="sand">词条解释词义与致敏映射，帮助读懂配料表；具体用量以标准与产品标签为准。</Notice>
         <Disclaimer kind="user" />
       </Card>
     </div>

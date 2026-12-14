@@ -23,7 +23,7 @@ const SOURCE_OF_KIND: Record<Kind, SourceKind> = {
 
 const KINDS: { id: Kind; label: string; desc: string; available: boolean }[] = [
   { id: 'fixture', label: '合成标签图 + 真值字段', desc: `${labelFixtures.length} 张合成示例，含真实字段与预期结论`, available: true },
-  { id: 'archive', label: '用户提供商品档案', desc: `${archiveProducts.length} 组商品图与标签图（按图转录、未检测、待复核）`, available: true },
+  { id: 'archive', label: '用户提供商品档案', desc: `${archiveProducts.length} 组商品图与标签图（按图转录）`, available: true },
   { id: 'off', label: 'Open Food Facts 单条条码', desc: '输入条码单条查询 OFF（ODbL），不批量抓取', available: true },
   { id: 'additive', label: 'GB 2760 解析结果', desc: `${additives.length} 条添加剂词条（含待复核）`, available: true },
   { id: 'ingredient', label: '配料词条', desc: `${ingredients.length} 条常见配料解释`, available: true },

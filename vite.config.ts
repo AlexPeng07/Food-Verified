@@ -4,6 +4,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { handleVision } from './server/vision.mjs'
 import { handleAsk } from './server/ask.mjs'
 import { handleBarcode } from './server/barcode.mjs'
+import { handleTip } from './server/tip.mjs'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 
@@ -15,6 +16,7 @@ function apiProxy(env: Record<string, string>): Plugin {
     ['/api/vision', handleVision],
     ['/api/ask', handleAsk],
     ['/api/barcode', handleBarcode],
+    ['/api/tip', handleTip],
   ]
   const middleware = (handler: ApiHandler) => (req: unknown, res: unknown) => {
     void handler(req, res, env)

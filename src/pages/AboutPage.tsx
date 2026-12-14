@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { OUTCOME_LABEL, StateBadge, type Outcome } from '../components/Icons'
 import { Mascot, type MascotPose } from '../components/Mascot'
-import { Card, Disclaimer, Section } from '../components/ui'
+import { Card, Section } from '../components/ui'
 import { COPY } from '../lib/copy'
 import {
   archiveProducts,
@@ -22,17 +22,18 @@ import {
 
 const FOUR_STATES: { outcome: Outcome; pose: MascotPose; text: string }[] = [
   { outcome: 'meets', pose: 'wave', text: '标签标示值满足该声称在标准里的条件。' },
-  { outcome: 'not_meets', pose: 'alert', text: '标签标示值或配料与该声称冲突。只指出冲突，不评价产品。' },
-  { outcome: 'insufficient_evidence', pose: 'question', text: '缺数据，无法判断。缺什么写什么，不补 0、不猜测。' },
-  { outcome: 'needs_check', pose: 'think', text: '数值满足，但还有附加条件需要核对。' },
+  { outcome: 'not_meets', pose: 'alert', text: '标签标示值或配料与该声称冲突，逐条列出冲突点。' },
+  { outcome: 'insufficient_evidence', pose: 'question', text: '缺少关键数据时，会列出缺哪些项；未标示项如实显示“未标示”。' },
+  { outcome: 'needs_check', pose: 'think', text: '数值满足，同时列出需要继续核对的附加条件。' },
 ]
 
-const NOT_DOING = [
-  '不出“合格 / 达标 / 认证 / 安全 / 放心吃”这类结论。',
-  '不补 0：标签没写的项一律显示“未标示”。',
-  '不做健康判定，不替代监管、医生或营养师。',
-  '不把参考值说成标签标示值。',
-  '不编造标准条款、来源链接或生效日期。',
+const PLATFORM_NOTES = [
+  '结论基于公开标准文本与标签标示值对照，给出四态结论与条款依据。',
+  '标签未写的项显示“未标示”，按原始标签信息如实呈现。',
+  '身体与饮食数据用于日常参考，特殊人群可以咨询医生或营养师。',
+  '参考值统一标注“参考值”，与标签标示值分开展示。',
+  '标准条款、来源链接与生效日期来自公开标准原文。',
+  '支持拍照自动识别、手动修改与 AI 检索增强答疑。',
 ]
 
 /**
@@ -81,10 +82,10 @@ export default function AboutPage() {
         </div>
       </Section>
 
-      <Section title="我们不做的事" sub="边界比功能更重要">
+      <Section title="平台口径" sub="清晰、可核对、可追溯">
         <Card>
           <ul className="stack stack--sm" style={{ margin: 0, paddingLeft: 18 }}>
-            {NOT_DOING.map((t) => (
+            {PLATFORM_NOTES.map((t) => (
               <li key={t}>{t}</li>
             ))}
           </ul>
@@ -121,7 +122,7 @@ export default function AboutPage() {
           </table>
         </div>
         <p className="tiny" style={{ marginTop: 8 }}>
-          2025 版两份标准 2027-03-16 实施，页面只作改版预览，不用于判定今天的产品。
+          2025 版两份标准 2027-03-16 实施，页面同时提供现行版与新标版双版本对照，方便提前核对标签改版。
         </p>
       </Section>
 
@@ -145,7 +146,7 @@ export default function AboutPage() {
           <Card className="card--flat stack stack--sm">
             <strong>生长曲线</strong>
             <p className="tiny">{growthBmiSource}</p>
-            <p className="tiny">仅用于身高体重记录参考，不作诊断。</p>
+            <p className="tiny">用于身高体重记录与参考区间对照。</p>
           </Card>
         </div>
       </Section>
@@ -166,7 +167,7 @@ export default function AboutPage() {
         </Card>
       </Section>
 
-      <Section title="本机数据" sub="没有账号，也没有服务端">
+      <Section title="本机数据" sub="无需账号，数据保存在本机">
         <Card className="stack stack--sm">
           <p className="muted">{COPY.localOnly}</p>
           <p className="muted">草稿、核验历史、清单、日记、商家产品与版本记录都存在浏览器里，可以在“我的”里导出备份。</p>
@@ -178,18 +179,18 @@ export default function AboutPage() {
         </Card>
       </Section>
 
-      <Section title="演示版限制与反馈" sub="哪里能用，哪里还只是演示">
+      <Section title="功能说明与反馈" sub="照片自动填、AI 答疑与数据来源">
         <Card className="stack stack--sm">
           <ul className="stack stack--sm" style={{ margin: 0, paddingLeft: 18 }}>
-            <li>拍照识别是可选加速器：配置识别服务后，在“确认标签信息”页点“识别并填入”可把照片转录成字段草稿（照片只用于本次转录，不保存）；未配置或识别失败时照样手动录入。答疑在配置后由 DeepSeek 只依据本机知识库来源作答并校验引用；未配置或服务不可用时自动降级为本机检索。</li>
+            <li>拍照识别：上传包装照片后，进入下一步会自动识别并填入名称、配料、营养成分表与声称，需要修改时展开手动修改即可。答疑由 DeepSeek 依据本机知识库来源作答并校验引用编号。</li>
             <li>
               {hasDraftRules
-                ? '规则库仍有待核验的 draft 规则，相关结论仅供参考，不构成合规认证或法律意见。'
-                : `规则库共 ${claims.length} 条，已按标准原文逐条核对（核对日期 ${claimsUpdatedAt}）；所有结论仅供参考，不构成合规认证或法律意见。`}
+                ? '规则库持续核对中，核对通过的规则会即时用于判定。'
+                : `规则库共 ${claims.length} 条，已按标准原文逐条核对（核对日期 ${claimsUpdatedAt}），每次判定附规则版本与核对日期。`}
             </li>
-            <li>没有服务端账号：草稿、历史、产品与版本只保存在这台设备的浏览器里。</li>
+            <li>无需注册账号：草稿、历史、产品与版本保存在这台设备的浏览器里。</li>
             <li>
-              档案库包含 {archiveProducts.length} 组用户提供的商品图与标签图（按图转录、未检测、待复核）和 {demoProducts.length} 组合成示例；用户提供材料不是平台实拍。
+              档案库包含 {archiveProducts.length} 组用户提供的商品图与标签图（按图转录）和 {demoProducts.length} 组合成示例，通过来源角标清晰区分。
             </li>
           </ul>
           <div className="btn-row">
@@ -204,11 +205,8 @@ export default function AboutPage() {
       </Section>
 
       <Card className="stack stack--sm">
-        <Disclaimer kind="user" />
-        <Disclaimer kind="merchant" />
-        <Disclaimer kind="public" />
         <p className="tiny">
-          食安有据 · Food-Verified · 演示版。{hasDraftRules ? '规则库仍有待核验规则，结论仅供参考。' : `规则库已按标准原文逐条核对（${claimsUpdatedAt}），结论仅供参考。`}
+          食安有据 · Food-Verified · 公开标准文本对照参考平台。{hasDraftRules ? '规则库持续核对中。' : `规则库已按标准原文逐条核对（${claimsUpdatedAt}）。`}
         </p>
       </Card>
     </div>

@@ -1,0 +1,117 @@
+/**
+ * 悬浮小据提示客户端：
+ * 先在本地立即给出即时建议，再请求 /api/tip 由 DeepSeek 生成更贴合当前页面的建议；
+ * 接口失败/超时/限流时保留本地建议，保证气泡实时可用。
+ */
+export type TipRole = 'user' | 'merchant'
+
+export interface TipPayload {
+  text: string
+  pose: string
+  cta: string
+  to: string
+  source: 'ai' | 'local'
+}
+
+export interface TipRequest {
+  role: TipRole
+  path: string
+  facts?: string
+  refresh?: boolean
+}
+
+const POSES = ['wave', 'card', 'write', 'magnifier', 'thumb', 'question', 'alert', 'think', 'sit']
+
+export function localTip(role: TipRole, path: string, facts = ''): TipPayload {
+  if (role === 'merchant') {
+    if (path === '/merchant/onboard') return { text: '选一个业态（如预包装食品），就能进入商家工作台。', pose: 'wave', cta: '回工作台', to: '/merchant', source: 'local' }
+    if (path === '/merchant') {
+      if (facts.includes('未选业态')) return { text: '先选一个业态（如预包装食品），就能进入工作台。', pose: 'wave', cta: '去选业态', to: '/merchant/onboard', source: 'local' }
+      if (facts.includes('产品 0 件')) return { text: '先建一份产品档案，或点“用示例产品体验”快速看流程。', pose: 'card', cta: '开始建档', to: '/merchant/products/new', source: 'local' }
+      return { text: '三项自查跑一遍，修正清单会按优先级排好。', pose: 'magnifier', cta: '看修正清单', to: '/merchant/fixes', source: 'local' }
+    }
+    if (path === '/merchant/check/claim') return { text: '替代表述只改语言不改数值，可复制使用或保留留痕。', pose: 'write', cta: '看文案工坊', to: '/merchant/label-studio', source: 'local' }
+    if (path === '/merchant/label-studio') return { text: '改写只改语言不改数值；可以回声称自查看逐条结论。', pose: 'write', cta: '声称自查', to: '/merchant/check/claim', source: 'local' }
+    if (path === '/merchant/check/nutrition') return { text: '营养结构看 NRV% 与同类对照，改版式可用标签生成器。', pose: 'write', cta: '营养标签生成器', to: '/merchant/nutrition-label', source: 'local' }
+    if (path === '/merchant/nutrition-label') return { text: '版式确认后记得在营养结构里核对 NRV% 与应标项。', pose: 'write', cta: '营养结构', to: '/merchant/check/nutrition', source: 'local' }
+    if (path === '/merchant/public') return { text: '生成公示码后，顾客扫码会用同一套规则重新判定。', pose: 'card', cta: '二维码物料', to: '/merchant/qr-kit', source: 'local' }
+    if (path === '/merchant/qr-kit') return { text: '打印前先回公示页确认内容与版本号。', pose: 'card', cta: '看公示页', to: '/merchant/public', source: 'local' }
+    if (path === '/merchant/fixes') return { text: '先清掉必改项，再按建议改的顺序处理。', pose: 'alert', cta: '声称自查', to: '/merchant/check/claim', source: 'local' }
+    return { text: '建档后先看修正清单，再生成公示页与二维码。', pose: 'write', cta: '看公示页', to: '/merchant/public', source: 'local' }
+  }
+
+  if (path === '/') return { text: '点“我是消费者”进入用户页，商品档案、拍照录入和身体工具都在那里。', pose: 'card', cta: '进入用户页', to: '/home', source: 'local' }
+  if (path === '/home') {
+    if (facts.includes('未填身高体重')) return { text: '只填身高体重两项，马上看到 BMI 与体重区间参考。', pose: 'sit', cta: '填身高体重', to: '/profile', source: 'local' }
+    if (facts.includes('无核验记录')) return { text: '拍一张包装，名称、配料和营养表会自动识别填好。', pose: 'card', cta: '拍照录入', to: '/scan', source: 'local' }
+    return { text: '试试食物速查：成分、GI 与嘌呤一次就能查到。', pose: 'magnifier', cta: '食物速查', to: '/foods', source: 'local' }
+  }
+  if (path.startsWith('/scan/barcode')) return { text: '输入条码先查本地档案，再查 Open Food Facts；也可以直接拍照录入。', pose: 'card', cta: '拍照录入', to: '/scan', source: 'local' }
+  if (path === '/scan') return { text: '拍正面、配料表、营养表，下一步会自动识别并填好。', pose: 'card', cta: '看商品档案', to: '/products', source: 'local' }
+  if (path.startsWith('/scan/review')) return { text: '识别结果已自动填入，需要修改再展开手动修改，核对后点确认。', pose: 'write', cta: '重拍一张', to: '/scan', source: 'local' }
+  if (path.startsWith('/products/')) return { text: '想看同品类别的商品，把它们放进对比表里更直观。', pose: 'magnifier', cta: '去对比', to: '/compare', source: 'local' }
+  if (path === '/products') return { text: '点开任意商品能看到配料、营养表和逐条结论，也可以拍照录入新包装。', pose: 'magnifier', cta: '拍照录入', to: '/scan', source: 'local' }
+  if (path.startsWith('/foods')) return { text: '搜食物名就能同时看到成分、GI 分级与嘌呤，番茄和西红柿都能搜到。', pose: 'magnifier', cta: '问小据', to: '/ask', source: 'local' }
+  if (path === '/ask') return { text: '试试问“0 蔗糖能说成无糖吗”，回答会带来源编号。', pose: 'think', cta: '看声称词典', to: '/claims', source: 'local' }
+  if (path === '/profile' || path === '/analysis') return { text: '记一餐或拍一件包装，今日对照会更完整。', pose: 'write', cta: '饮食日记', to: '/diary', source: 'local' }
+  return { text: '拿不准从哪开始？先看商品档案或拍一张包装。', pose: 'wave', cta: '看商品档案', to: '/products', source: 'local' }
+}
+
+interface CacheItem {
+  at: number
+  tip: TipPayload
+}
+
+const memoryCache = new Map<string, CacheItem>()
+const CLIENT_TTL = 90_000
+
+function cacheKey(req: TipRequest): string {
+  return `${req.role}|${req.path}|${req.facts ?? ''}`
+}
+
+function isTipPayload(value: unknown): value is Omit<TipPayload, 'source'> {
+  if (!value || typeof value !== 'object') return false
+  const v = value as Record<string, unknown>
+  return (
+    typeof v.text === 'string' &&
+    v.text.trim().length > 0 &&
+    typeof v.pose === 'string' &&
+    POSES.includes(v.pose) &&
+    typeof v.cta === 'string' &&
+    v.cta.trim().length > 0 &&
+    typeof v.to === 'string' &&
+    v.to.startsWith('/')
+  )
+}
+
+export async function getTip(req: TipRequest): Promise<TipPayload> {
+  const key = cacheKey(req)
+  if (!req.refresh) {
+    const hit = memoryCache.get(key)
+    if (hit && Date.now() - hit.at < CLIENT_TTL) return hit.tip
+  }
+  try {
+    const res = await fetch('/api/tip', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ role: req.role, path: req.path, facts: req.facts ?? '', refresh: req.refresh === true }),
+      signal: AbortSignal.timeout(10_000),
+    })
+    if (!res.ok) return localTip(req.role, req.path, req.facts)
+    const type = res.headers.get('content-type') || ''
+    if (!type.includes('application/json')) return localTip(req.role, req.path, req.facts)
+    const data = (await res.json()) as { ok?: unknown; source?: unknown; tip?: unknown }
+    if (data?.ok !== true || !isTipPayload(data.tip)) return localTip(req.role, req.path, req.facts)
+    const tip: TipPayload = {
+      text: data.tip.text.trim(),
+      pose: data.tip.pose,
+      cta: data.tip.cta.trim(),
+      to: data.tip.to,
+      source: data.source === 'ai' ? 'ai' : 'local',
+    }
+    if (!req.refresh) memoryCache.set(key, { at: Date.now(), tip })
+    return tip
+  } catch {
+    return localTip(req.role, req.path, req.facts)
+  }
+}

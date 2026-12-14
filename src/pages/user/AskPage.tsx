@@ -210,15 +210,15 @@ export default function AskPage() {
         title="问问档案室"
         lead={
           aiReady
-            ? '由 DeepSeek 只依据本机知识库作答，每条回答带 [S#] 来源；资料里没有就按固定话术回答。'
-            : '这里没有大模型：我把问题里的词和本机知识库逐条比对，命中才回答，并且每条都能点开来源。'
+            ? '由 DeepSeek 依据本机知识库作答，每条回答带 [S#] 来源，可逐条点开核对。'
+            : '本机检索模式：把问题里的词和本机知识库逐条比对，命中才回答，并且每条都能点开来源。'
         }
       />
 
       <Notice tone="sand">
         {aiReady
-          ? '点击“问一下”时，问题（和可选图片）会发送给 DeepSeek 用于作答，不保存；具体条款以引用原文为准。'
-          : '提问内容只在这台设备上检索，不保存、不上传。'}
+          ? '点击“问一下”时，问题（和可选图片）会发送给 DeepSeek 用于作答；具体条款以引用原文为准。'
+          : '提问内容在本机检索，不保存、不上传。'}
       </Notice>
 
       {degrade ? <Notice tone="ochre">{degrade}</Notice> : null}
@@ -299,12 +299,12 @@ export default function AskPage() {
                 {view.kind === 'ai' ? (
                   <>
                     <p className="lead u3-answer">{renderCited(view.answer, view.sources)}</p>
-                    <p className="tiny">以上回答由 AI 依据下列来源整理，来源可点开核对；不构成检测或认证。</p>
+                    <p className="tiny">以上回答由 AI 依据下列来源整理，来源可点开核对，具体条款以引用原文为准。</p>
                   </>
                 ) : (
                   <>
                     <p className="lead">{view.answer.text}</p>
-                    <p className="tiny">每条来源都可以点开；来源是本机知识库里的条目，不是模型生成。</p>
+                    <p className="tiny">每条来源都可以点开；来源来自本机知识库，可逐条核对。</p>
                   </>
                 )}
               </Card>
@@ -404,9 +404,9 @@ export default function AskPage() {
       ) : null}
 
       {aiReady ? (
-        <Section title="带图提问" sub="图片只用于匹配档案与条款，不做独立判断">
+        <Section title="带图提问" sub="图片用于识别问题对象、匹配档案与条款">
           <Card className="stack stack--sm">
-            <p className="muted">选一张包装或标签照片（JPEG / PNG / WebP），图片会压缩后随问题发送给服务，只用于识别问题对象，不做独立判定；不保存。</p>
+            <p className="muted">选一张包装或标签照片（JPEG / PNG / WebP），图片会压缩后随问题发送一次，用于识别问题对象、匹配档案与条款。</p>
             <input
               ref={fileRef}
               type="file"
@@ -449,13 +449,13 @@ export default function AskPage() {
               </div>
             ) : null}
             {imageError ? <Notice tone="ochre">{imageError}</Notice> : null}
-            <p className="tiny">图片只用于匹配档案与条款，不做独立判断；会随问题发送给服务，不保存。不填文字时默认问“{IMAGE_QUESTION}”。</p>
+            <p className="tiny">图片用于匹配档案与条款，随问题发送一次；不填文字时默认问“{IMAGE_QUESTION}”。</p>
           </Card>
         </Section>
       ) : (
         <Section title="带图提问" sub="当前为本机检索模式">
           <Card className="stack stack--sm">
-            <p className="muted">AI 答疑尚未配置；配置后可以带图提问，图片只用于匹配档案与条款，不做独立判断。现在可以先用拍照核验或配料表翻译。</p>
+            <p className="muted">AI 答疑配置后支持带图提问；当前可以使用拍照核验或配料表翻译。</p>
             <div className="btn-row">
               <Link className="btn btn--soft btn--sm" to="/scan">
                 <Icon name="scan" size={16} />

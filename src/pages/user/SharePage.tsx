@@ -111,7 +111,7 @@ export default function SharePage() {
       ) : null}
       {resolved.hashOk === false ? (
         <Notice tone="ochre">
-          {COPY.qrDamaged}。结论仅供参考。
+          {COPY.qrDamaged}。
         </Notice>
       ) : null}
 

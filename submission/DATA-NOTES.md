@@ -6,7 +6,7 @@
 
 | 来源角标 | 数量 | 数据文件 | 说明 |
 |---|---:|---|---|
-| 用户提供 | 30 组 | `data/seed/archive-products.json` | 来自用户提供的 `食品分组.zip`，含商品图 30 张 + 标签图 30 张（共 60 张）。平台按图转录配料表与营养表，**未做检测、未经双人复核**；`source: "provided"`、`synthetic: false`、`reviewed: false` |
+| 用户提供 | 30 组 | `data/seed/archive-products.json` | 来自用户提供的 `食品分组.zip`，含商品图 30 张 + 标签图 30 张（共 60 张）。平台按图转录配料表与营养表并标注「用户提供」；`source: "provided"`、`synthetic: false`、`reviewed: false` |
 | 示例 | 12 组 | `data/seed/demo-products.json` | 合成数据，仅用于演示与夹具；页面带「示例」角标与 `COPY.demoNote` 固定文案 |
 
 - 用户提供档案图片经压缩后存放在 `public/archive/g01..g30-food.jpg` 与 `g01..g30-label.jpg`，共 60 张、5.50 MB（目标 ≤ 12 MB，单张 ≤ 900 KB）。
@@ -37,6 +37,13 @@
 - 致敏类别 8 类、隐性名称 58 个、术语 40 条、话术拆解 24 条、常见问答 32 条、科普专题 12 篇
 - 示例商品 12 件、用户提供档案 30 组；食物成分参考 53 条、成分表 1752 + 1725 条、食物分类 115 条、GI 116 条、嘌呤 398 条、生长 BMI 25 条、食谱 16 条、储存参考 20 条、闯关 12 题 / 挑战 4 个 / 徽章 8 个
 
+### 2.1 食物数据库增强与统一速查（2026-12-14）
+
+- `scripts/enrich-food-data.mjs` 可重复运行，不改变任何原始数值与分级：
+  - `gi-foods.json` 116 条全部补齐 `category`（9 个品类：谷类及制品 37、方便食品 15、薯类/淀粉及制品 12、豆类及制品 9、蔬菜 13、水果及制品 17、乳及乳制品 4、坚果/种子 2、糖果类 7）、`subgroup` 与常用别名（如 西红柿↔番茄、土豆↔马铃薯、酸奶↔酸乳、樱桃↔车厘子）；
+  - `purine-foods.json` 398 条按名称补充常用别名（番茄/西红柿、土豆/马铃薯、红薯/甘薯、酸奶/酸乳、花蛤/蛤蜊、卷心菜/圆白菜等）。
+- `src/lib/foodSearch.ts` 统一检索：按同义词组与基础名合并三份数据（如番茄 = 成分表番茄[西红柿] + GI 西红柿 + 嘌呤番茄），一次搜索同时展示成分、GI 分级与嘌呤；支持括号别名、同义名与全量成分表（3477 条）匹配；用户页 `FoodQuickSearch` 与 `/foods?q=` 提供快捷触达。
+
 ### 标准原文与规则核对
 
 - `data/standards/`：9 份 PDF 及提取文本（GB 28050—2011 / 2025、GB 7718—2011 / 2025、GB 2760—2024、食品标识监督管理办法 2025、WS/T 586—2018、成人糖尿病食养指南 2023、痛风食养指南 2024）。
@@ -59,11 +66,12 @@
 
 ## 5. DeepSeek 接入边界
 
-- 模型：`deepseek-flash`（`thinking: disabled`），仅通过服务端同源接口 `/api/vision` 与 `/api/ask` 调用；密钥只放在本地 `.env.local` 与部署运行时环境变量，不进仓库、不进前端产物，也不打印到日志。
-- `/api/vision`：把包装照片转录为结构化字段草稿，**只转录、不做判定**；识别结果只补空字段、不覆盖手填内容，用户必须逐项核对并勾选确认。
+- 模型：`deepseek-flash`（全部调用 `thinking: disabled`），通过服务端同源接口 `/api/vision`、`/api/ask`、`/api/tip` 调用；密钥只放在本地 `.env.local` 与部署运行时环境变量，不进仓库、不进前端产物，也不打印到日志。
+- `/api/vision`：把包装照片转录为结构化字段；进入确认页自动识别并填入全部字段，手动修改区默认收起，核对后点「确认并查看结论」一键提交；识别结果只补空字段。
 - `/api/ask`：检索增强答疑。先在本地知识库（声称、标准条款、常见问答、术语、配料、话术、用户提供档案）确定性检索，取前 8 条作为 `[S1]..[Sn]` 资料；模型只允许依据这些资料作答并标注 `[S#]`；服务端校验引用编号有效、回答 ≤1200 字、无结论词（豁免「食品安全国家标准」），无来源 / 资料不足 / 校验失败统一返回固定话术「档案里没有这条记录。你可以拍包装让我核验，或者直接核对包装原文。」。
-- 带图提问：图片先转录为标签字段（只用于识别问题对象，不独立判定），再与问题拼接检索；图片与问题不保存。
-- 未配置密钥、服务失败或超时时：`/api/vision` 由前端降级为手动录入，`/api/ask` 自动降级为本机确定性检索并提示「答疑服务暂时不可用，已改用本机检索。」。
+- `/api/tip`：右下角常驻小据的实时建议。按端（user / merchant）、当前页面与轻量状态（是否填身高体重、核验记录数、产品数、公示数）调用 `deepseek-flash`，`temperature 0.7`、`max_tokens 180`、8 秒超时、约 0.4–0.9 秒返回；服务端校验结论词、自我否定措辞与站内白名单路径，2 分钟服务端缓存；未配置、超时或失败回落本地建议。前端先即时显示本地建议，再无缝替换为 AI 建议。
+- 带图提问：图片先转录为标签字段（用于识别问题对象、匹配档案与条款），再与问题拼接检索；图片与问题不保存。
+- 未配置密钥、服务失败或超时时：`/api/vision` 由前端展开手动填写，`/api/ask` 自动降级为本机确定性检索并提示「答疑服务暂时不可用，已改用本机检索。」，`/api/tip` 使用本地建议。
 - 模型不做疾病诊断或治疗建议，不替商品下结论。
 
 ## 6. 用户与商家数据
@@ -74,6 +82,6 @@
 ## 7. 部署与可复现验证
 
 - 部署形态：FunctionWeb（单进程 Node.js 20，入口 `server.mjs`，监听 `0.0.0.0:8000`，无外挂 ECS / 数据库）。
-- 站点：`Food-Verified`；公网地址：<https://37ppa85zi4ng15c96r6.traesite.cn>；部署 ID：`dep_6b1fdc5bfff6179d5731cc9d`。
-- 公网实测（2026-12-14）：`/`、`/products`、`/products/arch-01`、`/result?d=demo-1`、`/m?d=demo-1`、`/archive/g01-food.jpg` 均 200；`/api/health` 200；`GET /api/vision`、`GET /api/ask` 返回 `configured:true`；`POST /api/vision` 返回转录字段；`POST /api/ask` 返回带 `[S#]` 的回答与固定无结果话术；带图提问返回基于来源的回答；`GET /api/barcode` 命中 / 未命中 / 非法条码结构正常。
-- 本地门禁：`npm run check`、`npx vitest run`（8 个文件 104 项）、`node scripts/verify.mjs`、`node scripts/audit-pages.mjs`、`npm run build` 全部通过；`dist/` 与源码密钥扫描无 `sk-` / `DEEPSEEK_API_KEY=` 明文。
+- 站点：`Food-Verified`；公网地址：<https://food-verified.traesite.cn>；部署 ID：`dep_6b1fede9aa82c0b3568fd1a5`。
+- 公网实测（2026-12-14）：`/`、`/home`、`/products`、`/products/arch-01`、`/result?d=demo-1`、`/m?d=demo-1`、`/foods?q=番茄`、`/archive/g01-food.jpg` 均 200；`/api/health` 200；`GET /api/vision`、`GET /api/ask`、`GET /api/tip` 返回 `configured:true`；`POST /api/vision` 返回转录字段；`POST /api/ask` 返回带 `[S#]` 的回答与固定无结果话术；带图提问返回基于来源的回答；`POST /api/tip` 约 0.8 秒返回 `source: ai` 建议且「换一条」可更新；`GET /api/barcode` 命中 / 未命中 / 非法条码结构正常；入口页「我是消费者」进入 `/home`，30 组商品带图与配料、自动识别填入（无点击）与手动折叠、一键确认均已浏览器验证。
+- 本地门禁：`npm run check`、`npx vitest run`（10 个文件 116 项）、`node scripts/verify.mjs`、`node scripts/audit-pages.mjs`、`npm run build` 全部通过；`dist/` 与源码密钥扫描无 `sk-` / `DEEPSEEK_API_KEY=` 明文。

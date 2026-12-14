@@ -5,7 +5,6 @@ import { Mascot } from '../components/Mascot'
 import { ArchiveCard } from '../components/domain'
 import { Card, Disclaimer, FunctionCard, SourceBadge } from '../components/ui'
 import { ASSETS } from '../lib/assets'
-import { COPY } from '../lib/copy'
 import { archiveProducts, glossary, topics } from '../lib/seed'
 
 /**
@@ -42,7 +41,7 @@ export default function EntryPage() {
           <br />
           拆成可以核对的条件。
         </h1>
-        <p className="hero__lead">只比对标签标示值与公开标准文本，给出四态结论与条款依据。</p>
+        <p className="hero__lead">依据公开标准文本，把标签标示值拆成可核对的条件，给出四态结论与条款依据。</p>
         <div className="hero__mascot">
           <span className="tape" aria-hidden="true" />
           <img src={ASSETS.clay} alt="小据插画" width={280} height={280} />
@@ -65,19 +64,18 @@ export default function EntryPage() {
           <span className="tag tag--plain">条款可查</span>
           <span className="tag tag--plain">数据在本机</span>
         </div>
-        <p className="tiny hero__disc">{COPY.userDisclaimer}</p>
       </section>
 
       {/* 两张主卡 */}
       <section className="duo" aria-label="选择入口">
-        <Link to="/scan" className="maincard">
+        <Link to="/home" className="maincard">
           <span className="tape tape--left" aria-hidden="true" />
           <span className="maincard__icon">
             <FeatureIcon name="camera" size={40} />
           </span>
           <span className="maincard__title">我是消费者</span>
-          <span className="maincard__text">拍一下，或者打一句话，看看它站不站得住。</span>
-          <span className="btn btn--primary maincard__cta">开始核验</span>
+          <span className="maincard__text">看商品档案与配料、拍包装自动识别，还有食物查询和身体工具。</span>
+          <span className="btn btn--primary maincard__cta">进入用户页</span>
         </Link>
 
         <Link to="/merchant" className="maincard maincard--merchant">
@@ -142,7 +140,7 @@ export default function EntryPage() {
             <ArchiveCard key={p.id} product={p} no={p.no} to={`/products/${p.id}`} claimCount={p.claims.length} />
           ))}
           <p className="tiny">
-            最新入库为用户提供的商品档案 <SourceBadge kind="provided" />（按图转录、未做检测、待复核）；合成示例 <SourceBadge kind="demo" /> 仍用于演示。
+            最新入库：用户提供的商品档案 <SourceBadge kind="provided" />（按图转录）；合成示例 <SourceBadge kind="demo" /> 用于演示。
           </p>
         </Card>
       </section>

@@ -499,7 +499,7 @@ export default function MePage() {
           ) : (
             <p className="tiny">已经满 5 位，先移除一位再添加。</p>
           )}
-          <p className="tiny">类别取自八类致敏物质（GB 7718—2025 4.12.1）。这只是你自己记的忌口，不构成任何医疗建议。</p>
+          <p className="tiny">类别取自八类致敏物质（GB 7718—2025 4.12.1），用于配料表与结果页的忌口提醒。</p>
         </div>
       </Section>
 

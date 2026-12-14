@@ -180,7 +180,7 @@ export default function QueuePage() {
 
       <Card className="card--flat stack stack--sm">
         <p className="ad-note">
-          复核台不连接服务端，所有决定只写在本机。它不构成合规认证，也不替代监管判定。
+          复核台在本机运行，所有决定只写在本机，用于内部复核留痕。
         </p>
         <Disclaimer kind="merchant" />
       </Card>

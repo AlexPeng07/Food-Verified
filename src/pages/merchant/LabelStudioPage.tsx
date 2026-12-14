@@ -331,8 +331,8 @@ export default function LabelStudioPage() {
                         规则已核对
                       </span>
                     ) : (
-                      <span className="tag tag--stone" title="规则库状态为 draft">
-                        规则待核验，仅供参考
+                      <span className="tag tag--stone" title="规则库状态：核对中">
+                        规则核对中
                       </span>
                     )}
                   </div>

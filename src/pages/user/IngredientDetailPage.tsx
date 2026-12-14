@@ -167,7 +167,7 @@ export default function IngredientDetailPage() {
               { k: '致敏类别', v: ing.allergens.length ? ing.allergens.map((a) => allergenById.get(a)?.name ?? a).join('、') : '未标示' },
             ]}
           />
-          <p className="tiny">“词条状态”是种子数据里的 status 字段原文，不代表任何检测或认证。</p>
+          <p className="tiny">“词条状态”来自种子数据的 status 字段，用于标注词条整理进度。</p>
         </Card>
       </Section>
 
@@ -218,7 +218,7 @@ export default function IngredientDetailPage() {
         ) : (
           <Card className="stack stack--sm">
             <p>本词典没有收录它的 GB 2760 条目。</p>
-            <p className="muted">这只说明词库里没有可引用的条目，不代表它被禁止使用，也不构成任何安全性判断。</p>
+            <p className="muted">词库里暂未收录这个配料的可引用条目，可以结合 GB 2760 原文进一步核对。</p>
             <p className="tiny">
               想查原文，可以去
               <a href={OFFICIAL_CHANNELS['食品安全国家标准数据检索平台']} target="_blank" rel="noreferrer noopener">
@@ -288,7 +288,7 @@ export default function IngredientDetailPage() {
             {inHistory.map((h) => (
               <ArchiveCard key={h.id} product={h.product} to={`/result/${h.id}`} claimCount={h.claimCount} summary="本机核验记录" />
             ))}
-            <p className="tiny">用户提供档案按图转录、未做检测；示例档案是合成数据，非真实商品；本机记录只保存在这台设备上。</p>
+            <p className="tiny">用户提供档案按图转录；示例档案为合成数据；本机记录保存在这台设备上。</p>
           </div>
         ) : (
           <Card className="card--flat stack stack--sm">

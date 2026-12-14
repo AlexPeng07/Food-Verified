@@ -1,0 +1,106 @@
+/* 转录确认页：自动识别摘要与默认收起的手动修改区 */
+
+.review-summary__rows {
+  display: grid;
+  gap: 8px;
+}
+
+.review-summary__row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border: var(--stroke-1) solid var(--rule);
+  border-radius: 12px;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease-out, background-color var(--dur-fast) ease-out;
+}
+
+.review-summary__row:hover,
+.review-summary__row:focus-visible {
+  border-color: var(--ink);
+  background: var(--paper-raised);
+}
+
+.review-summary__k {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  font-weight: 600;
+  padding-top: 2px;
+}
+
+.review-summary__v {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.review-summary__nut {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 8px;
+}
+
+.review-nut {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: var(--stroke-1) solid var(--rule);
+  border-radius: 12px;
+  background: var(--paper);
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+
+.review-nut b {
+  font-size: var(--fs-sm);
+  color: var(--ink);
+}
+
+.review-nut--missing {
+  border-style: dashed;
+  color: var(--ink-3);
+}
+
+.review-nut--missing b {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.review-manual {
+  gap: 0;
+}
+
+.review-manual__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+}
+
+.review-manual__summary::-webkit-details-marker {
+  display: none;
+}
+
+.review-manual__summary > span:first-child::before {
+  content: '▸ ';
+  color: var(--moss);
+}
+
+.review-manual[open] .review-manual__summary > span:first-child::before {
+  content: '▾ ';
+}

@@ -292,7 +292,7 @@ export default function CookPage() {
       <PageHead
         eyebrow="来做菜"
         title="来做菜"
-        lead="选几样手边的食材，看能配出哪几道菜；热量按食物成分表估算，仅供参考。"
+        lead="选几样手边的食材，看能配出哪几道菜；热量按食物成分表估算。"
         right={
           <Link className="btn btn--soft btn--sm" to="/diary">
             去饮食日记
@@ -486,11 +486,11 @@ export default function CookPage() {
             {est.missing.length ? (
               <p className="tiny">以下食材暂无成分数据，未计入合计：{est.missing.join('、')}。</p>
             ) : null}
-            <p className="tiny">来源：{foodReferenceSource}，每 100 g 可食部。估算值，不是标签标示值，也不代表营养等价。</p>
+            <p className="tiny">来源：{foodReferenceSource}，每 100 g 可食部，按食材克数估算能量与营养。</p>
 
             {pickedHits.length ? (
               <div className="stack stack--sm">
-                <p className="tiny">按食材名称匹配到的致敏物质（未标注不等于不含，请以包装为准）：</p>
+                <p className="tiny">按食材名称匹配到的致敏物质（配料表原文以包装为准）：</p>
                 <div className="row" style={{ gap: 6 }}>
                   {pickedHits.map((h) => (
                     <span key={`${h.classId}-${h.term}`} className={`tag ${h.confidence === 'high' ? 'tag--ochre' : 'tag--stone'}`}>

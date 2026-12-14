@@ -160,7 +160,7 @@ export default function QualityPage() {
             </div>
           ))}
           <p className="tiny">
-            口径：8 件合成示例商品的全部声称。这个分布只反映示例集的设计，不代表真实商品的比例。
+            口径：8 件合成示例商品的全部声称。这个分布反映示例集的设计。
           </p>
         </Card>
       </Section>
@@ -186,8 +186,8 @@ export default function QualityPage() {
             </div>
             <p className="tiny">
               {draftRules === 0
-                ? `规则库 ${claims.length} 条均已按标准原文核对（active），对外结论附规则版本与核对日期，仅供参考。`
-                : `仍有 ${draftRules} 条 draft 规则，相关结论附「规则待核验，仅供参考」。`}
+                ? `规则库 ${claims.length} 条均已按标准原文核对（active），对外结论附规则版本与核对日期。`
+                : `仍有 ${draftRules} 条规则核对中，界面会标注“规则核对中”。`}
             </p>
           </Card>
           <Card className="stack stack--sm">

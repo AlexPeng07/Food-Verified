@@ -67,7 +67,7 @@ export const demoProducts: ProductData[] = (demoProductsJson.products as unknown
   reviewed: false,
 }))
 
-/** 用户提供的真实商品档案（食品分组.zip → scripts/import-food-groups.mjs，按图转录、未检测、待复核） */
+/** 用户提供的真实商品档案（食品分组.zip → scripts/import-food-groups.mjs，按图转录） */
 export const archiveProducts = (archiveProductsJson.products as unknown as ProductData[]).map((p) => ({
   ...p,
   source: 'provided' as const,
@@ -182,11 +182,24 @@ export const foodReference = foodReferenceJson.items as {
 export const foodReferenceLicense: string = foodReferenceJson.license
 export const foodReferenceSource: string = foodReferenceJson.source
 
-export const giFoods = giJson.items as { name: string; giLevel: '低' | '中' | '高' }[]
+export const giFoods = giJson.items as {
+  name: string
+  giLevel: '低' | '中' | '高'
+  category?: string
+  subgroup?: string
+  aliases?: string[]
+}[]
 export const giLevels = giJson.levels as Record<string, string>
 export const giSource: string = giJson.source
+export const giCategoryCounts = (giJson as { categoryCounts?: Record<string, number> }).categoryCounts ?? {}
 
-export const purineFoods = purineJson.items as { name: string; mgPer100g: number; level: string; category: string }[]
+export const purineFoods = purineJson.items as {
+  name: string
+  mgPer100g: number
+  level: string
+  category: string
+  aliases?: string[]
+}[]
 export const purineLevels = purineJson.levels as Record<string, string>
 export const purineSource: string = purineJson.source
 

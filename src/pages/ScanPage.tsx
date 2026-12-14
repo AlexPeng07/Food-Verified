@@ -99,7 +99,7 @@ export default function ScanPage() {
 
   return (
     <div className="stack stack--lg">
-      <Notice tone="sand">照片默认保存在这台设备的浏览器里；只有在下一步点“识别并填入”时，照片才会发给识别服务转录，不保存。</Notice>
+      <Notice tone="sand">照片默认保存在这台设备的浏览器里；进入下一步会自动发给识别服务转录并填入字段，不保存照片。</Notice>
 
       <header className="stack stack--sm">
         <Steps steps={['拍包装（可选）', '确认标签信息', '看核验结果']} current={0} />
@@ -113,7 +113,7 @@ export default function ScanPage() {
             或者直接录入
           </h1>
         </div>
-        <p className="lead">三张照片都不是必需的。缺哪一项，结论里会写“证据不足”，不会替你补 0。</p>
+        <p className="lead">拍齐正面、配料表、营养成分表，下一步会自动识别并填入全部字段；缺哪项就标为未提供。</p>
       </header>
 
       {error ? (
@@ -169,13 +169,13 @@ export default function ScanPage() {
           })}
         </div>
         <p className="tiny" style={{ marginTop: 10 }}>
-          点“识别并填入”时才会把照片发给识别服务，其余时候只留在这台设备。尺寸偏小或偏暗时只给提示，不阻断。
+          进入下一步会自动识别并填入，全程不需要手打；尺寸偏小或偏暗时只给提示，不阻断。
         </p>
       </section>
 
       <div className="btn-row">
         <button type="button" className="btn btn--primary" onClick={() => navigate('/scan/review')}>
-          {existing ? '下一步：确认标签信息' : '不拍照，直接手动录入'}
+          {existing ? '下一步：自动识别并填入' : '不拍照，直接手动录入'}
           <Icon name="arrow-right" size={18} />
         </button>
         <Link className="btn btn--ghost" to="/products">

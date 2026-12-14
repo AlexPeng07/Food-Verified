@@ -8,7 +8,7 @@ import path from 'node:path'
 import QRCode from 'qrcode'
 import sharp from 'sharp'
 
-const url = process.argv[2] || 'https://37ppa85zi4ng15c96r6.traesite.cn/m?d=demo-1'
+const url = process.argv[2] || 'https://food-verified.traesite.cn/m?d=demo-1'
 const out = path.resolve(process.argv[3] || path.join('submission', 'qr-poster.png'))
 fs.mkdirSync(path.dirname(out), { recursive: true })
 
@@ -65,7 +65,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" 
     <rect x="-4" y="86" width="8" height="34" rx="4" fill="#7A5230"/>
   </g>
 
-  <text x="112" y="1328" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="20" fill="#8A8377">本工具仅比对包装标示值与公开标准文本，不构成检测、认证、医疗或法律意见。</text>
+  <text x="112" y="1328" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="20" fill="#8A8377">本工具依据公开标准文本比对包装标示值，供日常选购与标签自查参考。</text>
 </svg>`
 
 await sharp(Buffer.from(svg)).png().toFile(out)

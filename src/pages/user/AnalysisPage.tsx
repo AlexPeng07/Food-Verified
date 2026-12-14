@@ -298,7 +298,7 @@ export default function AnalysisPage() {
       <PageHead
         eyebrow="个性化分析"
         title="个性化分析"
-        lead="把这一天的记录与参考目标并排看：目标、已摄入、还差多少。只做对照，不做判定。"
+        lead="把这一天的记录与参考目标并排看：目标、已摄入、还差多少，一眼看清。"
         right={
           <Link className="btn btn--soft btn--sm" to="/profile">
             改身体档案
@@ -431,7 +431,7 @@ export default function AnalysisPage() {
                       ))}
                     </div>
                   ) : null}
-                  <p className="tiny">只给食物类别与克数，不推品牌；数值来自 {foodReferenceSource}，仅供参考。</p>
+                  <p className="tiny">给出食物类别与克数（不推品牌）；数值来自 {foodReferenceSource}。</p>
                 </div>
               ))}
             </div>

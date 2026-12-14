@@ -343,7 +343,7 @@ export default function GoalsPage() {
 
                 {done ? (
                   <Notice tone="moss">
-                    7 天都有记录，挑战完成。徽章已点亮；这只是记录完成，不代表任何效果。
+                    7 天都有记录，挑战完成，徽章已点亮。
                   </Notice>
                 ) : null}
               </>

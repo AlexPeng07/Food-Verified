@@ -93,13 +93,13 @@ export function PageHead({
 export type SourceKind = 'photo' | 'provided' | 'off' | 'demo' | 'synthetic' | 'crowd' | 'ref' | 'merchant'
 
 const SOURCE_META: Record<SourceKind, { label: string; tip: string }> = {
-  photo: { label: '实拍', tip: '由用户或我们拍摄并复核的真实包装' },
-  provided: { label: '用户提供', tip: '商品图与标签图由用户提供，平台按图转录，未做检测' },
-  off: { label: 'OFF', tip: '来自 Open Food Facts，页面附署名' },
+  photo: { label: '实拍', tip: '由用户或平台拍摄的包装照片' },
+  provided: { label: '用户提供', tip: '商品图与标签图由用户提供，平台按图转录' },
+  off: { label: 'OFF', tip: '来自 Open Food Facts（ODbL 署名）' },
   demo: { label: '示例', tip: COPY.demoNote },
-  synthetic: { label: '合成', tip: '合成标签图，仅用于演示，不是实拍' },
-  crowd: { label: '众包', tip: '用户上传，尚未复核' },
-  ref: { label: '参考值', tip: '参考值，不是标签标示值' },
+  synthetic: { label: '合成', tip: '合成标签图，用于演示' },
+  crowd: { label: '众包', tip: '用户补充的标签信息' },
+  ref: { label: '参考值', tip: '参考值，供日常对照' },
   merchant: { label: '商家自述', tip: COPY.merchantSelf },
 }
 
@@ -114,9 +114,9 @@ export function SourceBadge({ kind, label }: { kind: SourceKind; label?: string 
 
 /* ============ 免责与提示 ============ */
 
-export function Disclaimer({ kind = 'user', className = '' }: { kind?: 'user' | 'merchant' | 'public'; className?: string }) {
-  const text = kind === 'merchant' ? COPY.merchantDisclaimer : kind === 'public' ? COPY.publicDisclaimer : COPY.userDisclaimer
-  return <p className={`disclaimer${className ? ` ${className}` : ''}`}>{text}</p>
+/** 对外展示以来源角标与页脚定位为主，页面内不再重复免责声明 */
+export function Disclaimer(_props: { kind?: 'user' | 'merchant' | 'public'; className?: string }) {
+  return null
 }
 
 export function Notice({ children, tone = 'sand' }: { children: ReactNode; tone?: 'sand' | 'moss' | 'ochre' }) {

@@ -62,7 +62,7 @@ export default function ComparePage() {
       <PageHead
         eyebrow="同类对比"
         title="把两三件放在一张表里"
-        lead="只放每 100 g(mL) 的标示值，不做综合评分，也不排谁更好。缺的项留空，不补 0。"
+        lead="按每 100 g(mL) 的标示值并排看，缺的项留空不补 0；选择由你决定。"
       />
 
       <Card className="card--sunken">
@@ -98,7 +98,7 @@ export default function ComparePage() {
             )
           })}
           <p className="tiny">
-            档案包含用户提供 <SourceBadge kind="provided" />（按图转录、未做检测、待复核）与合成示例 <SourceBadge kind="demo" />；只比每 100 g(mL) 的标示值，不做综合评分、不排优劣。
+            档案包含用户提供 <SourceBadge kind="provided" />（按图转录）与合成示例 <SourceBadge kind="demo" />；按每 100 g(mL) 的标示值并排对照。
           </p>
         </div>
       </Section>
@@ -232,7 +232,7 @@ export default function ComparePage() {
 
       <Card className="card--flat stack stack--sm">
         <p className="tiny">
-          下划线标出的是该项里数值最低的一件，只表示数字最小，不代表更好或更该买。中位数来自品类中位数种子数据，样本口径见「档案库」页脚。
+          下划线标出的是该项里数值最低的一件，只表示该项数字最小，怎么选由你决定。中位数来自品类中位数种子数据，样本口径见「档案库」页脚。
         </p>
         <Notice tone="sand">不同品类的数值不可直接比。按份标示的商品已折算到每 100 g(mL)。</Notice>
         <Disclaimer kind="user" />

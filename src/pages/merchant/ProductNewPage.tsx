@@ -154,7 +154,7 @@ export default function ProductNewPage() {
           <div className="stack stack--sm">
             <span className="field__label">
               包装标签照片
-              <span className="tiny">可选，仅本机留证，不参与判定</span>
+              <span className="tiny">可选，仅本机留证</span>
             </span>
             <input
               ref={photoRef}

@@ -124,7 +124,7 @@ export default function TopicPage() {
           <div className="u1-body">
             <p>{topic.body}</p>
           </div>
-          <p className="tiny">专题内容为条文整理，不构成健康建议；判定以包装标示值与标准原文为准。</p>
+          <p className="tiny">专题内容为条文整理，帮助理解标准与标签；具体判定以包装标示值与标准原文为准。</p>
         </Card>
       </Section>
 
@@ -209,7 +209,7 @@ export default function TopicPage() {
             {relatedHistory.map((h) => (
               <ArchiveCard key={h.id} product={h.product} to={`/result/${h.id}`} claimCount={h.claimCount} summary="本机核验记录" />
             ))}
-            <p className="tiny">用户提供档案按图转录、未做检测、待复核；示例档案是合成数据，非真实商品；本机记录只保存在这台设备上。</p>
+            <p className="tiny">用户提供档案按图转录；示例档案为合成数据；本机记录保存在这台设备上。</p>
           </div>
         ) : (
           <Card className="card--flat stack stack--sm">

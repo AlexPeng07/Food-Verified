@@ -88,10 +88,18 @@ FunctionWeb（Node 20 单进程，无状态，已上线 Site Food-Verified）
 ├─ /api/vision   标签转录代理（DeepSeek，隐藏密钥、限流，失败降级手动录入）
 ├─ /api/ask      检索增强答疑（DeepSeek 只依据本地来源，校验 [S#] 引用，失败降级本机检索）
 ├─ /api/barcode  条码查询（本地档案 + Open Food Facts 单条，ODbL）
+├─ /api/tip      悬浮小据实时提示（DeepSeek 关闭思考、白名单校验、缓存与本地降级）
 └─ /api/health   健康检查
 ```
 
-公开地址：<https://37ppa85zi4ng15c96r6.traesite.cn>（部署 ID `dep_6b1fdc5bfff6179d5731cc9d`，2026-12-14 上线）。
+### 3.4 消费端使用链路优化（2026-12-14）
+
+- 入口页「我是消费者」→ `/home` 用户页：首屏身体信息指引（身高体重两项必填、性别年龄选填）、整行拍照大入口、30 件用户提供商品带图与配料展示（首页先看 6 件，`/products` 查看全部 42 件）、食物速查入口、全部身体与实用工具保留。
+- `/scan/review`：进入页面自动识别并填入全部字段，手动修改区默认收起；一键「确认并查看结论」。
+- `/foods`：顶部统一速查合并成分、GI 与嘌呤，支持同义名与括号别名；GI 116 条补 9 个品类/子类/别名，嘌呤 398 条补常用别名。
+- 全局：右下角常驻小据自动弹出气泡，按端与页面调用 `/api/tip`（DeepSeek 关闭思考，约 0.4–0.9 秒）生成建议；对外固定文案改为正向参考平台口径，页面内不再重复免责声明。
+
+公开地址：<https://food-verified.traesite.cn>（部署 ID `dep_6b1fede9aa82c0b3568fd1a5`，2026-12-14 上线）。
 
 | 决策 | 选择 | 理由 |
 |---|---|---|
@@ -150,7 +158,7 @@ FunctionWeb（Node 20 单进程，无状态，已上线 Site Food-Verified）
 | 标准与声称 | `standards.json`、`claims.json` | 25 条条款、19 条声称（已核对为 active） |
 | 词条 | `additives.json`、`ingredients.json`、`allergens.json` | 283 / 100 / 8 类 58 隐性名 |
 | 食物数据 | `food-composition.json`、`food-composition-misc.json`、`food-categories.json`、`food-reference.json` | 1752 / 1725 / 115 / 53 |
-| 健康参考 | `gi-foods.json`、`purine-foods.json`、`growth-bmi.json`、`profile-targets.json` | 116 / 398 / 25 组 / 公式常量 |
+| 健康参考 | `gi-foods.json`、`purine-foods.json`、`growth-bmi.json`、`profile-targets.json` | 116（9 品类+子类+别名）/ 398（含别名）/ 25 组 / 公式常量 |
 | 示例与内容 | `demo-products.json`、`recipes.json`、`topics.json`、`faq.json`、`engagement.json` | 12 / 16 / 12 / 32 / 12 题 |
 | 用户提供档案 | `archive-products.json`（图片在 `public/archive/`） | 30 组商品图 + 30 张标签图（5.50 MB），按图转录、未检测、待复核 |
 | 解释与参考 | `glossary.json`、`myths.json`、`storage-guide.json` | 40 条术语 / 24 条话术 / 20 类储存 |
@@ -160,7 +168,7 @@ FunctionWeb（Node 20 单进程，无状态，已上线 Site Food-Verified）
 
 - 19 条声称规则：无糖、低糖、无钠、极低钠、低钠、无脂肪、低脂肪、脱脂、无饱和脂肪、低饱和脂肪、无反式脂肪、无胆固醇、低胆固醇、高蛋白、高纤维、无能量、0 蔗糖、不添加、非油炸；已逐条对照 `data/standards/` 原文核对并标为 `active`（`reviewedAt: 2026-12-14`，规则版本 `rules-2026.12.14`，判定基准日 `2026-12-14`）；「非油炸」确认不属于 GB 28050 含量声称体系，无条款可引，固定输出「证据不足」。
 - 每条规则带标准号与条款；2011 与 2025 结论可以不同，不得混用。
-- `additives.json` 中 16 条 `needsReview` 不得展示；未核对通过的规则保持 `draft`，界面才显示「规则待核验，仅供参考」。
+- `additives.json` 中 16 条 `needsReview` 不得展示；未核对通过的规则保持 `draft`，界面标注「规则核对中」。
 - 配料降序只出"提示"，因为无法排除"≤2% 可不按顺序"。
 - 果葡糖浆不等同蔗糖，不得据此判"0 蔗糖"不满足。
 

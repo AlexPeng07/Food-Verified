@@ -164,7 +164,7 @@ export default function StandardsPage() {
                     发布 {s.published} · 实施 {s.effective} · 来源 {s.source}
                   </p>
                   <p className="tiny">
-                    这部标准还没有条款摘录，不参与判定。原文可到
+                    这部标准暂未收录条款摘录，可直接查阅原文：
                     <a href={OFFICIAL_CHANNELS[s.source] ?? OFFICIAL_CHANNELS['食品安全国家标准数据检索平台']} target="_blank" rel="noreferrer noopener">
                       官方检索渠道
                     </a>

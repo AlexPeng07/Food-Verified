@@ -159,12 +159,12 @@ export default function ExchangePage() {
       <PageHead
         eyebrow="食物交换表"
         title="90 kcal 等量换算"
-        lead="同样一份能量，不同食物要吃多少克。这里只做能量等值换算，不代表营养等价。"
+        lead="同样一份能量，不同食物要吃多少克，按能量等值换算一目了然。"
         right={<SourceBadge kind="ref" />}
       />
 
       <Notice tone="sand">
-        仅能量等值换算，不代表营养等价。来源：{foodReferenceSource}。许可：{foodReferenceLicense}。
+        按能量等值换算。来源：{foodReferenceSource}。许可：{foodReferenceLicense}。
       </Notice>
 
       <Card className="card--sunken">
@@ -420,7 +420,7 @@ export default function ExchangePage() {
             交换份按 {EXCHANGE_KCAL} kcal 一份计算：把每 100 g 的能量代入「{EXCHANGE_KCAL} ÷ 能量 × 100」，得到提供 {EXCHANGE_KCAL} kcal 所需的克数。
           </p>
           <p className="tiny">
-            精选 53 条的克数来自 {foodReferenceSource}；全量表的克数按同一公式在本机计算。只做能量等值换算，不代表营养等价；没有能量数据的条目显示“无能量数据”，不补 0。
+            精选 53 条的克数来自 {foodReferenceSource}；全量表的克数按同一公式在本机计算，按能量等值换算；缺少能量数据的条目显示“无能量数据”。
           </p>
           <p className="tiny">许可：{foodReferenceLicense}。</p>
         </Card>

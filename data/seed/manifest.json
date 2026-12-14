@@ -134,14 +134,14 @@
   {
    "file": "gi-foods.json",
    "kind": "reference",
-   "summary": "食物 GI 分级（低/中/高）",
+   "summary": "116 种食物 GI 分级（含 9 个品类、子类与别名）",
    "source": "成人糖尿病食养指南 2023",
    "status": "verified"
   },
   {
    "file": "purine-foods.json",
    "kind": "reference",
-   "summary": "食物嘌呤含量（mg/100g）",
+   "summary": "398 条食物嘌呤含量（含品类与常用别名）",
    "source": "痛风食养指南 2024",
    "status": "verified"
   },

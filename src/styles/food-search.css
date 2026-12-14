@@ -1,0 +1,35 @@
+/* 食物统一速查：一张卡里合并成分、GI 分级与嘌呤 */
+
+.food-unified {
+  background: var(--paper-raised);
+}
+
+.food-profile {
+  background: var(--paper-raised);
+}
+
+.food-profile__sec {
+  display: grid;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-strong);
+}
+
+.food-profile__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.food-profile__row b {
+  font-weight: 600;
+}
+
+.food-profile__row .num {
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+}

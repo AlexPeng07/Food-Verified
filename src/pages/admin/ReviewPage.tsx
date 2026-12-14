@@ -206,7 +206,7 @@ export default function ReviewPage() {
               ))}
             </div>
             <p className="ad-note">
-              四项都勾选才建议通过。通过只代表这条记录在本机被核对过，不代表商品合规。
+              四项都勾选才建议通过。通过表示这条记录在本机已完成核对。
             </p>
             <div className="ad-actions">
               <button type="button" className="btn btn--primary btn--sm" onClick={() => decide('approved')} disabled={checks.length < CHECK_ITEMS.length}>

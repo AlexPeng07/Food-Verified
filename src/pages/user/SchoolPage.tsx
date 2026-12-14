@@ -138,7 +138,7 @@ export default function SchoolPage() {
   const recipeText = useMemo(() => {
     if (!template) return ''
     const lines = rows.map((r) => `${r.name} ${r.grams} g`)
-    return `${template.name}（一人份，带量食谱）\n${lines.join('\n')}\n合计约 ${num(totals.kcal, 0)} kcal · 蛋白质 ${num(totals.protein)} g · 脂肪 ${num(totals.fat)} g · 碳水化合物 ${num(totals.carb)} g · 钠 ${num(totals.sodium, 0)} mg\n数值为按食物成分表参考值估算，不是标签标示值。`
+    return `${template.name}（一人份，带量食谱）\n${lines.join('\n')}\n合计约 ${num(totals.kcal, 0)} kcal · 蛋白质 ${num(totals.protein)} g · 脂肪 ${num(totals.fat)} g · 碳水化合物 ${num(totals.carb)} g · 钠 ${num(totals.sodium, 0)} mg\n数值按食物成分表参考值估算。`
   }, [template, rows, totals])
 
   const allergenText = useMemo(() => {
@@ -202,7 +202,7 @@ export default function SchoolPage() {
       )}
 
       <Card className="card--sunken">
-        <MascotNote pose="write" text="带量食谱的克数可以改，改完下面的估算会跟着变；数值只是参考值，不是标签标示值。" />
+        <MascotNote pose="write" text="带量食谱的克数可以改，改完下面的估算会跟着变；数值按食物成分表参考值计算。" />
       </Card>
 
       <Section title="依据条款" sub="只列已入库条款，可点开官方检索渠道">
@@ -243,7 +243,7 @@ export default function SchoolPage() {
                 <SourceBadge kind="ref" label="参考值" />
               </div>
               <p className="tiny">
-                {template.note} · 成分参考来自 {foodReferenceSource}，不是标签标示值。
+                {template.note} · 成分参考来自 {foodReferenceSource}。
               </p>
               <div className="table-scroll">
                 <table className="gridtable">
@@ -404,7 +404,7 @@ export default function SchoolPage() {
         </Card>
       </Section>
 
-      <Section title="公示页示例" sub="企业自查公示，非官方数字标签">
+      <Section title="公示页示例" sub="企业自查公示页示例">
         <Card className="stack stack--sm">
           <p className="muted">{COPY.publicDisclaimer}</p>
           <p className="tiny">公示页展示的是商家自述的标签信息，扫码端用同一套规则重新判定。</p>

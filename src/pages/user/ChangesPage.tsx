@@ -380,7 +380,7 @@ export default function ChangesPage() {
                       <span className="tag tag--plain">{OUTCOME_LABEL[impact.toSummary]}</span>
                     </span>
                   </div>
-                  <p className="tiny">{hasDraftRules ? '规则待核验，仅供参考。' : '规则已按标准原文核对，仅供参考。'}结论以各自结果页为准。</p>
+                  <p className="tiny">{hasDraftRules ? '规则核对中。' : '规则已按标准原文核对。'}结论以各自结果页为准。</p>
                 </Card>
 
                 {impact.rows.length ? (
@@ -435,7 +435,7 @@ export default function ChangesPage() {
       )}
 
       <p className="tiny">
-        差异由本机两次记录逐字段比对得到 <SourceBadge kind="ref" label="本机比对" />，不代表标签变更的法律认定。
+        差异由本机两次记录逐字段比对得到 <SourceBadge kind="ref" label="本机比对" />，用于回看标签字段变化。
       </p>
       <Disclaimer kind="user" />
     </div>

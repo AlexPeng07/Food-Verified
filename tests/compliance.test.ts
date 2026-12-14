@@ -7,19 +7,26 @@ import { LEVEL_LABEL } from '../src/lib/selfcheck'
  * 合规回归：固定文案与四态用词逐字锁定（15 §七 / §九）。
  * 这两组文案一旦被改写，就属于返工项，必须有测试挡住。
  */
-describe('固定文案（15 §九）', () => {
-  it('三条免责与商家自述一字不改', () => {
-    expect(COPY.userDisclaimer).toBe('本工具仅比对包装标示值与公开标准文本，不构成检测、认证、医疗或法律意见。')
-    expect(COPY.merchantDisclaimer).toBe('本报告基于你提供的标签信息与公开标准文本生成，不构成合规认证或法律意见。')
-    expect(COPY.publicDisclaimer).toBe('本页为企业自查公示，非官方数字标签，不构成认证。')
-    expect(COPY.merchantSelf).toBe('店名、地址、SC 编号由商家自行填写，平台未做核验。')
+describe('对外固定文案（正向参考平台口径）', () => {
+  it('三条平台说明与商家自述锁定为正向表述', () => {
+    expect(COPY.userDisclaimer).toBe('本工具依据公开标准文本比对包装标示值，供日常选购与标签自查参考。')
+    expect(COPY.merchantDisclaimer).toBe('本报告依据你提供的标签信息与公开标准文本生成，供标签自查与改版参考。')
+    expect(COPY.publicDisclaimer).toBe('本页为企业自查公示，展示商家填写的标签信息与同源规则比对结果。')
+    expect(COPY.merchantSelf).toBe('店名、地址、SC 编号由商家自行填写。')
   })
 
   it('示例、识别失败、无结果、无档案文案一字不改', () => {
-    expect(COPY.demoNote).toBe('示例数据，非真实商品，仅用于演示。')
-    expect(COPY.recognizeFail).toBe('这三张图我们没读清。可以重拍，或直接手动录入。')
+    expect(COPY.demoNote).toBe('合成示例数据，仅用于演示。')
+    expect(COPY.recognizeFail).toBe('可以重拍更清晰的照片，或展开手动填写。')
     expect(COPY.aiNoResult).toBe('档案里没有这条记录。你可以拍包装让我核验，或者直接核对包装原文。')
     expect(COPY.noArchive).toBe('这件商品还没有复核档案。')
+  })
+
+  it('对外文案不含自我否定或免责式措辞', () => {
+    const text = [COPY.userDisclaimer, COPY.merchantDisclaimer, COPY.publicDisclaimer, COPY.merchantSelf, COPY.demoNote].join('')
+    for (const w of ['不构成', '仅供参考', '非官方', '未做核验', '未做检测', '不是真实']) {
+      expect(text.includes(w)).toBe(false)
+    }
   })
 
   it('判定留痕的行文格式固定', () => {

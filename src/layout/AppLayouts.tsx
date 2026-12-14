@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { FeatureIcon, Icon, type FeatureIconName } from '../components/Icons'
+import { FloatingMascot } from '../components/FloatingMascot'
 import { Disclaimer, LargeTextToggle } from '../components/ui'
 import { COPY } from '../lib/copy'
 import { storageAvailable } from '../lib/store'
@@ -133,7 +134,7 @@ export function UserLayout() {
           </div>
           <div className="footer__legal">
             <p>{COPY.userDisclaimer}</p>
-            <p style={{ marginTop: 6 }}>食安有据 · Food-Verified · 演示版</p>
+            <p style={{ marginTop: 6 }}>食安有据 · Food-Verified · 公开标准文本对照参考平台</p>
           </div>
         </div>
       </footer>
@@ -146,6 +147,7 @@ export function UserLayout() {
           </NavLink>
         ))}
       </nav>
+      <FloatingMascot role="user" />
     </>
   )
 }
@@ -263,7 +265,7 @@ export function MerchantLayout() {
 
         <div className="notice" role="note">
           <Icon name="info" size={18} />
-          <span>草稿只保存在这台设备，建议定期导出备份。{COPY.merchantDisclaimer}</span>
+          <span>草稿只保存在这台设备，建议定期导出备份。</span>
         </div>
 
         <main className="m-content">
@@ -288,6 +290,7 @@ export function MerchantLayout() {
           </div>
         </div>
       ) : null}
+      <FloatingMascot role="merchant" />
     </div>
   )
 }
@@ -317,12 +320,10 @@ export function PublicLayout() {
         <div className="wrap stack stack--sm">
           <LargeTextToggle />
           <p className="tiny">{COPY.publicDisclaimer}</p>
-          <p className="tiny">{COPY.userDisclaimer}</p>
-          <div className="footer__legal">
-            食安有据 · Food-Verified · 公示页由商家自行生成，平台未做核验。
-          </div>
+          <div className="footer__legal">食安有据 · Food-Verified · 公示页由商家自行生成</div>
         </div>
       </footer>
+      <FloatingMascot role="user" />
     </>
   )
 }
@@ -362,7 +363,7 @@ export function AdminLayout() {
       </header>
       <div className="notice">
         <Icon name="info" size={18} />
-        <span>复核台是离线工具，不连接服务端；数据同样只在这台设备上。口令只防误入，不构成防护边界。</span>
+        <span>复核台在本机运行，数据只保存在这台设备上；口令用于防误入。</span>
       </div>
       <main className="page">
         <div className="wrap">

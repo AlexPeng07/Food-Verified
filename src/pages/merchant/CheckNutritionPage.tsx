@@ -684,7 +684,7 @@ export default function CheckNutritionPage() {
                 </tbody>
               </table>
             </div>
-            <p className="tiny">整包数值 = 每 {built.per} 数值 × 净含量 ÷ 100。只是换算，不代表一次吃完。</p>
+            <p className="tiny">整包数值 = 每 {built.per} 数值 × 净含量 ÷ 100，可按实际食用量折算。</p>
           </Card>
         ) : (
           <Card>
@@ -745,7 +745,7 @@ export default function CheckNutritionPage() {
         <p className="tiny">{dataSourceLine(built.ev.judgeDate, built.ev.ruleVersion, built.ev.dataSource)}</p>
         <p className="tiny">
           <Icon name="info" size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 4 }} />
-          {hasDraftRules ? '规则待核验，仅供参考。' : '规则已按标准原文核对，仅供参考。'}未标示的项一律显示“未标示”，不补 0。
+          {hasDraftRules ? '规则核对中。' : '规则已按标准原文核对。'}未标示的项一律显示“未标示”，不补 0。
         </p>
         <Disclaimer kind="merchant" />
       </Card>

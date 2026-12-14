@@ -138,7 +138,7 @@ export default function FeedbackPage() {
         <Card className="stack stack--sm">
           <div className="m-rowline">
             <span className="m-rowline__k">顶部声明</span>
-            <span className="m-rowline__v">本页为企业自查公示，非官方数字标签，不构成认证。</span>
+            <span className="m-rowline__v">本页为企业自查公示，展示商家填写的标签信息与同源规则比对结果。</span>
           </div>
           <div className="m-rowline">
             <span className="m-rowline__k">逐条状态</span>
@@ -146,7 +146,7 @@ export default function FeedbackPage() {
           </div>
           <div className="m-rowline">
             <span className="m-rowline__k">问答区</span>
-            <span className="m-rowline__v">最多 3 条，标注“商家自行填写，平台未核验”。</span>
+            <span className="m-rowline__v">最多 3 条，标注“商家自行填写”。</span>
           </div>
           <div className="m-rowline">
             <span className="m-rowline__k">纠错入口</span>

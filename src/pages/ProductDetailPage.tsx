@@ -68,10 +68,10 @@ export default function ProductDetailPage() {
   const hasBack = isDemo ? Boolean(photos.back) : Boolean(product.images?.back)
   const toggleLabel = isDemo ? (showBack ? '看正面' : '看背面') : showBack ? '看食品图' : '看标签图'
   const photoCaption = isDemo
-    ? '合成标签图，仅用于演示，不是实拍。'
+    ? '合成标签图，用于演示。'
     : showBack
-      ? '用户提供的标签图（按图转录）；非平台实拍，以包装实物为准。'
-      : '用户提供的商品图；非平台实拍，以包装实物为准。'
+      ? '用户提供的标签图（按图转录）。'
+      : '用户提供的商品图（按图转录）。'
   const photoAlt = isDemo ? `${product.name}${showBack ? '背面' : '正面'}合成标签图` : `${product.name}${showBack ? '标签图' : '商品图'}`
   const related = topics.filter((t) => t.relatedClaims.some((c) => product.claims.some((pc) => pc.id === c))).slice(0, 3)
   const rawTables = product.nutritionTables ?? []
@@ -80,20 +80,25 @@ export default function ProductDetailPage() {
     <div className="stack stack--lg">
       {isDemo ? (
         <Notice tone="sand">
-          {COPY.demoNote} <SourceBadge kind="demo" /> 这件商品是合成示例，不是真实商品。
+          {COPY.demoNote} <SourceBadge kind="demo" /> 合成示例商品，用于演示完整流程。
         </Notice>
       ) : (
         <Notice tone="sand">
-          按用户提供的商品图与标签图转录，未做检测、未经双人复核；结论只比对标签标示值与标准文本。 <SourceBadge kind="provided" />
+          基于用户提供的商品图与标签图按图转录，结论依据标签标示值与公开标准文本。 <SourceBadge kind="provided" />
         </Notice>
       )}
 
       <header className="stack stack--sm">
-        <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-          <span className="tag tag--ink num">{no}</span>
-          <SourceBadge kind={isDemo ? 'demo' : 'provided'} label={isDemo ? '示例档案' : '用户提供'} />
-          {product.category ? <span className="tag tag--plain">{product.category}</span> : null}
-          {product.reviewed ? <span className="tag tag--moss">已复核</span> : <span className="tag tag--stone">待复核</span>}
+        <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <span className="tag tag--ink num">{no}</span>
+            <SourceBadge kind={isDemo ? 'demo' : 'provided'} label={isDemo ? '示例档案' : '用户提供'} />
+            {product.category ? <span className="tag tag--plain">{product.category}</span> : null}
+            {product.reviewed ? <span className="tag tag--moss">已复核</span> : <span className="tag tag--stone">按图转录</span>}
+          </div>
+          <Link className="btn btn--soft btn--sm" to="/scan">
+            拍照录入
+          </Link>
         </div>
         <h1>{product.name}</h1>
         <p className="lead">
@@ -157,7 +162,7 @@ export default function ProductDetailPage() {
                 {ev.dataSource} <SourceBadge kind={isDemo ? 'demo' : 'provided'} /> · {isDemo ? '示例档案 v1' : '用户提供档案 v1'}
               </dd>
               <dt>复核状态</dt>
-              <dd>{product.reviewed ? `已复核（${product.reviewedAt ?? '—'}）` : isDemo ? '示例档案，未走复核流程' : '待复核（按图转录）'}</dd>
+              <dd>{product.reviewed ? `已复核（${product.reviewedAt ?? '—'}）` : isDemo ? '合成示例档案' : '按图转录'}</dd>
             </dl>
             {product.note ? <p className="tiny">{product.note}</p> : null}
           </Card>

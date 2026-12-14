@@ -157,7 +157,14 @@ export async function addDraftImage(slot: ImageSlot, file: File): Promise<DraftI
     brightness: Math.round(compressed.brightness),
     warnings: compressed.warnings,
   }
-  saveDraft({ ...draft, mode: draft.mode === 'manual' ? 'photo' : draft.mode, images: [...draft.images.filter((i) => i.slot !== slot), image] })
+  // 换图后清空旧识别结果，进入下一步时重新自动识别
+  saveDraft({
+    ...draft,
+    mode: draft.mode === 'manual' ? 'photo' : draft.mode === 'example' ? 'photo' : draft.mode,
+    images: [...draft.images.filter((i) => i.slot !== slot), image],
+    recognition: undefined,
+    confirmed: false,
+  })
   return image
 }
 
@@ -170,7 +177,7 @@ export async function removeDraftImage(slot: ImageSlot): Promise<void> {
   if (!draft) return
   const img = draft.images.find((i) => i.slot === slot)
   if (img) await idbDel('images', img.key)
-  saveDraft({ ...draft, images: draft.images.filter((i) => i.slot !== slot) })
+  saveDraft({ ...draft, images: draft.images.filter((i) => i.slot !== slot), recognition: undefined, confirmed: false })
 }
 
 /* ============ 核验历史 ============ */
@@ -317,7 +324,7 @@ export interface MerchantProduct {
   /** 商家自述字段，不做核验 */
   scCode?: string
   standardCode?: string
-  /** 从示例商品载入的体验档案（合成数据，不是真实商品） */
+  /** 从示例商品载入的体验档案（合成数据） */
   sample?: boolean
   note?: string
 }
