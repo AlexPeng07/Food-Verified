@@ -1,17 +1,19 @@
 import '../../styles/u3.css'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Icon } from '../../components/Icons'
 import { MascotNote } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Disclaimer, Notice, PageHead, SearchBar, Section, SourceBadge } from '../../components/ui'
 import { COPY } from '../../lib/copy'
-import { PRESET_QUESTIONS, answerQuestion, sourceTag, type AskAnswer, type SourceKind } from '../../lib/ask'
+import { PRESET_QUESTIONS, answerQuestion, sourceTag, type AskAnswer, type AskSource, type SourceKind } from '../../lib/ask'
+import { askAi, getAskStatus } from '../../lib/askService'
 
 /**
- * 本机检索答疑 `/ask`（09 §2.14）
- * 没有大模型：把问题里的词和本机知识库做确定性匹配，命中才回答，并逐条给出可点开的来源。
- * 提问内容只在本机检索，不保存、不上传；无结果时输出固定话术；不显示“正在思考”打字效果。
+ * 答疑 `/ask`（09 §2.14）
+ * 配置了 AI 时走服务端检索增强（DeepSeek 只依据本机知识库来源作答，每条回答带 [S#] 且来源可点），支持带图提问；
+ * 未配置或服务不可用时自动降级为本机确定性检索，不出现空白或裸错。
+ * 无结果时输出固定话术；不显示“正在思考”打字效果。
  */
 
 const KIND_LABEL: Record<SourceKind, string> = {
@@ -21,6 +23,33 @@ const KIND_LABEL: Record<SourceKind, string> = {
   glossary: '术语',
   ingredient: '配料',
   myth: '话术',
+  product: '档案',
+}
+
+const IMAGE_QUESTION = '这张包装图里的标签说了什么？'
+const MAX_IMAGE_CHARS = 1_500_000
+
+type AskView =
+  | { kind: 'ai'; answer: string; sources: AskSource[]; used: number[]; model: string }
+  | { kind: 'local'; answer: AskAnswer }
+
+async function compressForAsk(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file)
+  const maxSide = 1200
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
+  const width = Math.max(1, Math.round(bitmap.width * scale))
+  const height = Math.max(1, Math.round(bitmap.height * scale))
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) {
+    bitmap.close?.()
+    throw new Error('无法读取图片')
+  }
+  ctx.drawImage(bitmap, 0, 0, width, height)
+  bitmap.close?.()
+  return canvas.toDataURL('image/jpeg', 0.8)
 }
 
 export default function AskPage() {
@@ -28,68 +57,186 @@ export default function AskPage() {
   const qParam = params.get('q') ?? ''
   const [draft, setDraft] = useState(qParam)
   const [query, setQuery] = useState('')
-  const [answer, setAnswer] = useState<AskAnswer | null>(null)
+  const [view, setView] = useState<AskView | null>(null)
   const [failed, setFailed] = useState('')
+  const [degrade, setDegrade] = useState('')
   const [showAll, setShowAll] = useState(false)
+  const [aiReady, setAiReady] = useState(false)
+  const [statusLoaded, setStatusLoaded] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [image, setImage] = useState<string | null>(null)
+  const [imageBusy, setImageBusy] = useState(false)
+  const [imageError, setImageError] = useState('')
+  const fileRef = useRef<HTMLInputElement | null>(null)
+  const seqRef = useRef(0)
 
-  const run = (raw: string) => {
+  useEffect(() => {
+    let alive = true
+    getAskStatus().then((s) => {
+      if (!alive) return
+      setAiReady(s.configured)
+      setStatusLoaded(true)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const run = async (raw: string, withImage?: string) => {
     const text = raw.trim()
-    setQuery(text)
-    if (!text) {
-      setAnswer(null)
-      setFailed('')
+    const activeImage = withImage ?? undefined
+    const question = text || (activeImage ? IMAGE_QUESTION : '')
+    setQuery(question)
+    setDegrade('')
+    setFailed('')
+    if (!question) {
+      setView(null)
       return
     }
+    const seq = ++seqRef.current
+    setBusy(true)
     try {
-      setAnswer(answerQuestion(text))
-      setFailed('')
+      if (aiReady) {
+        const res = await askAi(question, activeImage)
+        if (seq !== seqRef.current) return
+        if (res.ok) {
+          if (res.mode === 'ai') {
+            setView({ kind: 'ai', answer: res.answer, sources: res.sources, used: res.used, model: res.model })
+          } else {
+            setView({ kind: 'local', answer: { found: false, text: COPY.aiNoResult, sources: [] } })
+          }
+          setDegrade('')
+          return
+        }
+        setDegrade('答疑服务暂时不可用，已改用本机检索。')
+        setView({ kind: 'local', answer: answerQuestion(question) })
+        return
+      }
+      setView({ kind: 'local', answer: answerQuestion(question) })
     } catch (e) {
-      setAnswer(null)
+      if (seq !== seqRef.current) return
+      setView(null)
       setFailed(e instanceof Error ? e.message : String(e))
+    } finally {
+      if (seq === seqRef.current) setBusy(false)
     }
   }
 
-  /* 支持从结果页带 ?q= 直接检索 */
+  /* 支持从结果页带 ?q= 直接检索；等配置状态返回后再决定走 AI 还是本机 */
   useEffect(() => {
-    if (!qParam) return
+    if (!qParam || !statusLoaded) return
     setDraft(qParam)
-    run(qParam)
-    // 只在 URL 里的问题变化时检索一次
+    void run(qParam)
+    // 只在 URL 里的问题变化或配置状态就绪时检索一次
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [qParam])
+  }, [qParam, statusLoaded])
+
+  const clearAll = () => {
+    seqRef.current += 1
+    setDraft('')
+    setQuery('')
+    setView(null)
+    setFailed('')
+    setDegrade('')
+    setImage(null)
+    setImageError('')
+    setBusy(false)
+  }
+
+  const onPickImage = async (file?: File) => {
+    if (!file) return
+    setImageError('')
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+      setImageError('只支持 JPEG / PNG / WebP 图片。')
+      return
+    }
+    setImageBusy(true)
+    try {
+      const dataUrl = await compressForAsk(file)
+      if (dataUrl.length > MAX_IMAGE_CHARS) {
+        setImageError('这张图片压缩后仍然太大，换一张小一点的试试。')
+        setImage(null)
+        return
+      }
+      setImage(dataUrl)
+    } catch {
+      setImageError('这张图片读不了，换一张试试。')
+      setImage(null)
+    } finally {
+      setImageBusy(false)
+      if (fileRef.current) fileRef.current.value = ''
+    }
+  }
+
+  const renderCited = (text: string, sources: AskSource[]): ReactNode[] => {
+    const out: ReactNode[] = []
+    const re = /\[S(\d+)\]/g
+    let last = 0
+    let m: RegExpExecArray | null
+    let k = 0
+    while ((m = re.exec(text)) !== null) {
+      if (m.index > last) out.push(text.slice(last, m.index))
+      const n = Number(m[1])
+      if (n >= 1 && n <= sources.length) {
+        const target = n
+        out.push(
+          <button
+            key={`cite-${k++}`}
+            type="button"
+            className="u3-cite"
+            aria-label={`查看来源 S${target}`}
+            onClick={() => document.getElementById(`ask-src-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+          >
+            [S{target}]
+          </button>,
+        )
+      } else {
+        out.push(m[0])
+      }
+      last = m.index + m[0].length
+    }
+    if (last < text.length) out.push(text.slice(last))
+    return out
+  }
 
   const presets = showAll ? PRESET_QUESTIONS : PRESET_QUESTIONS.slice(0, 3)
   const followUps = PRESET_QUESTIONS.filter((p) => p.q !== query)
+  const found = view ? (view.kind === 'ai' ? true : view.answer.found) : false
 
   return (
     <div className="stack stack--lg">
-      <PageHead eyebrow="本机检索" title="问问档案室" lead="这里没有大模型：我把问题里的词和本机知识库逐条比对，命中才回答，并且每条都能点开来源。" />
+      <PageHead
+        eyebrow={aiReady ? 'AI 答疑 · 检索增强' : '本机检索'}
+        title="问问档案室"
+        lead={
+          aiReady
+            ? '由 DeepSeek 只依据本机知识库作答，每条回答带 [S#] 来源；资料里没有就按固定话术回答。'
+            : '这里没有大模型：我把问题里的词和本机知识库逐条比对，命中才回答，并且每条都能点开来源。'
+        }
+      />
 
-      <Notice tone="sand">提问内容只在这台设备上检索，不保存、不上传。</Notice>
+      <Notice tone="sand">
+        {aiReady
+          ? '点击“问一下”时，问题（和可选图片）会发送给 DeepSeek 用于作答，不保存；具体条款以引用原文为准。'
+          : '提问内容只在这台设备上检索，不保存、不上传。'}
+      </Notice>
+
+      {degrade ? <Notice tone="ochre">{degrade}</Notice> : null}
 
       <Card className="card--sunken">
         <MascotNote pose="magnifier" text="问得具体一点更容易命中，比如带上“蔗糖”“低钠”“每份”这样的词。" />
       </Card>
 
-      <Section title="提问" sub="回车或点“查一下”开始检索">
+      <Section title="提问" sub={aiReady ? '回车或点“问一下”开始提问' : '回车或点“查一下”开始检索'}>
         <div className="stack">
-          <SearchBar value={draft} onChange={setDraft} placeholder="如：0 蔗糖能说成无糖吗" ariaLabel="输入要检索的问题" onSubmit={() => run(draft)} />
+          <SearchBar value={draft} onChange={setDraft} placeholder="如：0 蔗糖能说成无糖吗" ariaLabel="输入要检索的问题" onSubmit={() => void run(draft)} />
           <div className="btn-row">
-            <button type="button" className="btn btn--primary btn--sm" onClick={() => run(draft)}>
-              查一下
+            <button type="button" className="btn btn--primary btn--sm" disabled={busy} onClick={() => void run(draft)}>
+              {busy ? '回答中…' : aiReady ? '问一下' : '查一下'}
               <Icon name="arrow-right" size={16} />
             </button>
             {query ? (
-              <button
-                type="button"
-                className="btn btn--ghost btn--sm"
-                onClick={() => {
-                  setDraft('')
-                  setQuery('')
-                  setAnswer(null)
-                  setFailed('')
-                }}
-              >
+              <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={clearAll}>
                 清空
               </button>
             ) : null}
@@ -103,9 +250,10 @@ export default function AskPage() {
                   type="button"
                   className="filter"
                   aria-pressed={query === p.q}
+                  disabled={busy}
                   onClick={() => {
                     setDraft(p.q)
-                    run(p.q)
+                    void run(p.q)
                   }}
                 >
                   {p.q}
@@ -125,7 +273,7 @@ export default function AskPage() {
             <ErrorState
               title="这次检索没跑成"
               text="本机知识库读取失败。可以重试，或改用拍照核验、查档案两条路。"
-              onRetry={() => run(query)}
+              onRetry={() => void run(query)}
               retryLabel="重新检索"
               detail={failed}
               actions={
@@ -143,39 +291,73 @@ export default function AskPage() {
         </Section>
       ) : null}
 
-      {query && !failed ? (
-        <Section title="回答" sub={`检索词：${query}`}>
-          {answer && answer.found ? (
+      {query && !failed && view ? (
+        <Section title="回答" sub={view.kind === 'ai' ? `提问：${query}` : `检索词：${query}`}>
+          {found ? (
             <div className="stack">
               <Card className="stack stack--sm">
-                <p className="lead">{answer.text}</p>
-                <p className="tiny">每条来源都可以点开；来源是本机知识库里的条目，不是模型生成。</p>
+                {view.kind === 'ai' ? (
+                  <>
+                    <p className="lead u3-answer">{renderCited(view.answer, view.sources)}</p>
+                    <p className="tiny">以上回答由 AI 依据下列来源整理，来源可点开核对；不构成检测或认证。</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="lead">{view.answer.text}</p>
+                    <p className="tiny">每条来源都可以点开；来源是本机知识库里的条目，不是模型生成。</p>
+                  </>
+                )}
               </Card>
 
               <div className="stack stack--sm">
-                {answer.sources.map((s, i) => (
-                  <article className="u3-src" key={s.id}>
-                    <div className="u3-src__head">
-                      <span className="u3-src__tag">{sourceTag(i)}</span>
-                      <span className="u3-src__title">{s.title}</span>
-                    </div>
-                    <p className="u3-src__snippet">{s.snippet}</p>
-                    <div className="row row--between">
-                      <span className="row" style={{ gap: 6 }}>
-                        <span className="tag tag--plain">{KIND_LABEL[s.kind]}</span>
-                        <SourceBadge kind="ref" label={s.ref} />
-                      </span>
-                      {s.to ? (
-                        <Link className="link-btn" to={s.to}>
-                          打开来源
-                          <Icon name="chevron-right" size={16} />
-                        </Link>
-                      ) : (
-                        <span className="tiny">本条没有可跳转的页面</span>
-                      )}
-                    </div>
-                  </article>
-                ))}
+                {view.kind === 'ai'
+                  ? view.sources.map((s, i) => (
+                      <article className="u3-src" key={s.id} id={`ask-src-${i + 1}`}>
+                        <div className="u3-src__head">
+                          <span className="u3-src__tag">{sourceTag(i)}</span>
+                          <span className="u3-src__title">{s.title}</span>
+                          {view.used.includes(i + 1) ? <span className="tag tag--plain">回答已引用</span> : null}
+                        </div>
+                        <p className="u3-src__snippet">{s.snippet}</p>
+                        <div className="row row--between">
+                          <span className="row" style={{ gap: 6 }}>
+                            <span className="tag tag--plain">{KIND_LABEL[s.kind]}</span>
+                            <SourceBadge kind="ref" label={s.ref} />
+                          </span>
+                          {s.to ? (
+                            <Link className="link-btn" to={s.to}>
+                              打开来源
+                              <Icon name="chevron-right" size={16} />
+                            </Link>
+                          ) : (
+                            <span className="tiny">本条没有可跳转的页面</span>
+                          )}
+                        </div>
+                      </article>
+                    ))
+                  : view.answer.sources.map((s, i) => (
+                      <article className="u3-src" key={s.id} id={`ask-src-${i + 1}`}>
+                        <div className="u3-src__head">
+                          <span className="u3-src__tag">{sourceTag(i)}</span>
+                          <span className="u3-src__title">{s.title}</span>
+                        </div>
+                        <p className="u3-src__snippet">{s.snippet}</p>
+                        <div className="row row--between">
+                          <span className="row" style={{ gap: 6 }}>
+                            <span className="tag tag--plain">{KIND_LABEL[s.kind]}</span>
+                            <SourceBadge kind="ref" label={s.ref} />
+                          </span>
+                          {s.to ? (
+                            <Link className="link-btn" to={s.to}>
+                              打开来源
+                              <Icon name="chevron-right" size={16} />
+                            </Link>
+                          ) : (
+                            <span className="tiny">本条没有可跳转的页面</span>
+                          )}
+                        </div>
+                      </article>
+                    ))}
               </div>
             </div>
           ) : (
@@ -200,17 +382,18 @@ export default function AskPage() {
         </Section>
       ) : null}
 
-      {query && answer?.found ? (
-        <Section title="追问" sub="换一个问题继续查，同样只在本机检索">
+      {query && found ? (
+        <Section title="追问" sub={aiReady ? '换一个问题继续问' : '换一个问题继续查，同样只在本机检索'}>
           <div className="chiprow">
             {followUps.slice(0, 5).map((p) => (
               <button
                 key={p.id}
                 type="button"
                 className="filter"
+                disabled={busy}
                 onClick={() => {
                   setDraft(p.q)
-                  run(p.q)
+                  void run(p.q)
                 }}
               >
                 {p.q}
@@ -220,20 +403,71 @@ export default function AskPage() {
         </Section>
       ) : null}
 
-      <Section title="带图提问" sub="本轮未接入">
-        <Card className="stack stack--sm">
-          <p className="muted">带图提问需要识别服务，本轮没有接入；图片不会被上传或保存。</p>
-          <div className="btn-row">
-            <Link className="btn btn--soft btn--sm" to="/scan">
-              <Icon name="scan" size={16} />
-              去拍照核验
-            </Link>
-            <Link className="btn btn--ghost btn--sm" to="/translate">
-              粘贴配料表翻译
-            </Link>
-          </div>
-        </Card>
-      </Section>
+      {aiReady ? (
+        <Section title="带图提问" sub="图片只用于匹配档案与条款，不做独立判断">
+          <Card className="stack stack--sm">
+            <p className="muted">选一张包装或标签照片（JPEG / PNG / WebP），图片会压缩后随问题发送给服务，只用于识别问题对象，不做独立判定；不保存。</p>
+            <input
+              ref={fileRef}
+              type="file"
+              className="sr-only"
+              accept="image/jpeg,image/png,image/webp"
+              aria-label="选择要提问的包装图片"
+              onChange={(e) => void onPickImage(e.target.files?.[0])}
+            />
+            <div className="btn-row">
+              <button type="button" className="btn btn--soft btn--sm" disabled={imageBusy} onClick={() => fileRef.current?.click()}>
+                <Icon name="scan" size={16} />
+                {imageBusy ? '处理中…' : image ? '换一张图片' : '选择图片'}
+              </button>
+              {image ? (
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  disabled={imageBusy}
+                  onClick={() => {
+                    setImage(null)
+                    setImageError('')
+                  }}
+                >
+                  移除图片
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="btn btn--primary btn--sm"
+                disabled={!image || imageBusy || busy}
+                onClick={() => void run(draft, image ?? undefined)}
+              >
+                {busy ? '回答中…' : '带图问一下'}
+              </button>
+            </div>
+            {image ? (
+              <div className="u3-ask-thumb">
+                <img src={image} alt="待提问的包装图片预览" width={96} height={96} />
+                <span className="tiny">已压缩到长边 1200 px 以内，约 {Math.round((image.length * 0.75) / 1024)} KB；提问时随问题发送一次，不保存。</span>
+              </div>
+            ) : null}
+            {imageError ? <Notice tone="ochre">{imageError}</Notice> : null}
+            <p className="tiny">图片只用于匹配档案与条款，不做独立判断；会随问题发送给服务，不保存。不填文字时默认问“{IMAGE_QUESTION}”。</p>
+          </Card>
+        </Section>
+      ) : (
+        <Section title="带图提问" sub="当前为本机检索模式">
+          <Card className="stack stack--sm">
+            <p className="muted">AI 答疑尚未配置；配置后可以带图提问，图片只用于匹配档案与条款，不做独立判断。现在可以先用拍照核验或配料表翻译。</p>
+            <div className="btn-row">
+              <Link className="btn btn--soft btn--sm" to="/scan">
+                <Icon name="scan" size={16} />
+                去拍照核验
+              </Link>
+              <Link className="btn btn--ghost btn--sm" to="/translate">
+                粘贴配料表翻译
+              </Link>
+            </div>
+          </Card>
+        </Section>
+      )}
 
       <Disclaimer kind="user" />
     </div>

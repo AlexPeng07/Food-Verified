@@ -2,23 +2,9 @@
  * /api/vision —— 标签转录代理（可选的识别服务）
  * 只把包装照片转录成结构化字段草稿，不做任何规则判定；密钥只在服务端读取，绝不下发浏览器。
  * 没有配置 DEEPSEEK_API_KEY 或 VISION_PROVIDER=manual 时返回未配置，前端自动保持手动录入。
+ * 上游调用统一走 server/deepseek.mjs（同一套提示词/解析也供 /api/ask 带图提问使用）。
  */
-import tls from 'node:tls'
-
-let trustReady = false
-/** Node 24+ 可把系统根证书并入默认信任链（部分网络环境的根证书只装在系统里）；不关闭校验 */
-function ensureSystemTrust() {
-  if (trustReady) return
-  trustReady = true
-  try {
-    if (typeof tls.getCACertificates === 'function' && typeof tls.setDefaultCACertificates === 'function') {
-      const merged = [...tls.getCACertificates('default'), ...tls.getCACertificates('system')]
-      tls.setDefaultCACertificates([...new Set(merged)])
-    }
-  } catch {
-    /* Node 20 等没有该 API 时沿用默认 CA */
-  }
-}
+import { callDeepSeek, extractJsonObject } from './deepseek.mjs'
 
 const MAX_IMAGES = 3
 const MAX_BODY_BYTES = 5 * 1024 * 1024
@@ -136,29 +122,53 @@ function validateImages(body) {
   return { images: out }
 }
 
-function parseModelContent(content) {
-  if (typeof content !== 'string') return null
-  let text = content.trim()
-  // 容忍模型偶尔包一层 ```json 代码块
-  const fence = text.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i)
-  if (fence) text = fence[1].trim()
-  try {
-    const parsed = JSON.parse(text)
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed
-    return null
-  } catch {
-    const start = text.indexOf('{')
-    const end = text.lastIndexOf('}')
-    if (start >= 0 && end > start) {
-      try {
-        const parsed = JSON.parse(text.slice(start, end + 1))
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed
-      } catch {
-        return null
-      }
-    }
-    return null
+const parseModelContent = extractJsonObject
+
+/**
+ * 把已校验的包装照片转录成字段草稿（不做判定）。
+ * images: [{ slot, dataUrl }]；返回 { ok:true, data } 或 { ok:false, error }
+ * error ∈ 'unconfigured' | 'timeout' | 'unreachable' | 'upstream' | 'upstream_bad_json' | 'bad_output'
+ */
+export async function transcribeImages(images, env = process.env, options = {}) {
+  if (!String(env.DEEPSEEK_API_KEY || '').trim()) {
+    return { ok: false, error: 'unconfigured' }
   }
+  const totalChars = images.reduce((n, i) => n + i.dataUrl.length, 0)
+  if (totalChars > 4_200_000) return { ok: false, error: 'too_large' }
+
+  const promptText =
+    options.promptText ||
+    `请转录以下包装照片，按字段返回 JSON：${images.map((i) => `${SLOT_LABEL[i.slot] || '包装'}（${i.slot}）`).join('、')}。看不清的填 null。`
+  const userContent = [
+    { type: 'text', text: promptText },
+    ...images.map((i) => ({ type: 'image_url', image_url: { url: i.dataUrl } })),
+  ]
+
+  const called = await callDeepSeek({
+    env,
+    model: String(env.VISION_MODEL || 'deepseek-flash'),
+    messages: [
+      { role: 'system', content: SYSTEM_PROMPT },
+      { role: 'user', content: userContent },
+    ],
+    temperature: 0,
+    maxTokens: 1200,
+    timeoutMs: 45_000,
+    json: true,
+  })
+  if (!called.ok) {
+    const map = {
+      timeout: 'timeout',
+      unreachable: 'unreachable',
+      upstream: 'upstream',
+      bad_json: 'upstream_bad_json',
+      unconfigured: 'unconfigured',
+    }
+    return { ok: false, error: map[called.reason] || 'upstream', status: called.status }
+  }
+  const parsed = parseModelContent(called.content)
+  if (!parsed) return { ok: false, error: 'bad_output' }
+  return { ok: true, data: parsed }
 }
 
 export async function handleVision(req, res, env = process.env) {
@@ -196,73 +206,24 @@ export async function handleVision(req, res, env = process.env) {
     return
   }
 
-  const images = validated.images
-  const totalChars = images.reduce((n, i) => n + i.dataUrl.length, 0)
-  if (totalChars > 4_200_000) {
-    sendJson(res, 413, { ok: false, error: 'too_large' })
+  const result = await transcribeImages(validated.images, env)
+  if (!result.ok) {
+    if (result.error === 'timeout') {
+      sendJson(res, 504, { ok: false, error: 'upstream_timeout' })
+    } else if (result.error === 'unreachable') {
+      sendJson(res, 502, { ok: false, error: 'upstream_unreachable' })
+    } else if (result.error === 'upstream') {
+      sendJson(res, 502, { ok: false, error: 'upstream_error', status: result.status })
+    } else if (result.error === 'upstream_bad_json') {
+      sendJson(res, 502, { ok: false, error: 'upstream_bad_json' })
+    } else if (result.error === 'unconfigured') {
+      sendJson(res, 503, { ok: false, error: 'unconfigured' })
+    } else {
+      sendJson(res, 502, { ok: false, error: 'bad_output' })
+    }
     return
   }
-
-  const userContent = [
-    {
-      type: 'text',
-      text: `请转录以下包装照片，按字段返回 JSON：${images.map((i) => `${SLOT_LABEL[i.slot]}（${i.slot}）`).join('、')}。看不清的填 null。`,
-    },
-    ...images.map((i) => ({ type: 'image_url', image_url: { url: i.dataUrl } })),
-  ]
-
-  const payload = {
-    model: String(env.VISION_MODEL || 'deepseek-flash'),
-    thinking: { type: 'disabled' },
-    temperature: 0,
-    response_format: { type: 'json_object' },
-    max_tokens: 1200,
-    messages: [
-      { role: 'system', content: SYSTEM_PROMPT },
-      { role: 'user', content: userContent },
-    ],
-  }
-
-  let upstream
-  try {
-    ensureSystemTrust()
-    upstream = await fetch('https://api.deepseek.com/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${String(env.DEEPSEEK_API_KEY).trim()}`,
-      },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(45_000),
-    })
-  } catch (e) {
-    const name = e && typeof e === 'object' && 'name' in e ? String(e.name) : ''
-    const detail = e && typeof e === 'object' && 'cause' in e && e.cause ? String(e.cause.code || e.cause.message || e.cause) : ''
-    console.error('[vision] upstream request failed:', name, e instanceof Error ? e.message : String(e), detail)
-    sendJson(res, name === 'TimeoutError' ? 504 : 502, { ok: false, error: name === 'TimeoutError' ? 'upstream_timeout' : 'upstream_unreachable' })
-    return
-  }
-
-  if (!upstream.ok) {
-    // 不把上游响应体（可能含账号信息）回给浏览器
-    sendJson(res, 502, { ok: false, error: 'upstream_error', status: upstream.status })
-    return
-  }
-
-  let data
-  try {
-    data = await upstream.json()
-  } catch {
-    sendJson(res, 502, { ok: false, error: 'upstream_bad_json' })
-    return
-  }
-  const content = data?.choices?.[0]?.message?.content
-  const parsed = parseModelContent(content)
-  if (!parsed) {
-    sendJson(res, 502, { ok: false, error: 'bad_output' })
-    return
-  }
-  sendJson(res, 200, { ok: true, data: parsed })
+  sendJson(res, 200, { ok: true, data: result.data })
 }
 
 export const __test__ = {

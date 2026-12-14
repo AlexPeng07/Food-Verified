@@ -2,21 +2,28 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath, URL } from 'node:url'
 import { handleVision } from './server/vision.mjs'
+import { handleAsk } from './server/ask.mjs'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 
-/** 本地 dev / preview 共用 /api/vision 代理：密钥从 .env.local 读取，不进浏览器包 */
-function visionProxy(env: Record<string, string>): Plugin {
-  const middleware = (req: unknown, res: unknown) => {
-    void handleVision(req, res, env)
+type ApiHandler = (req: unknown, res: unknown, env: Record<string, string>) => unknown
+
+/** 本地 dev / preview 共用 /api 代理：密钥从 .env.local 读取，不进浏览器包 */
+function apiProxy(env: Record<string, string>): Plugin {
+  const routes: [string, ApiHandler][] = [
+    ['/api/vision', handleVision],
+    ['/api/ask', handleAsk],
+  ]
+  const middleware = (handler: ApiHandler) => (req: unknown, res: unknown) => {
+    void handler(req, res, env)
   }
   return {
-    name: 'food-verified-vision-proxy',
+    name: 'food-verified-api-proxy',
     configureServer(server) {
-      server.middlewares.use('/api/vision', middleware)
+      for (const [path, handler] of routes) server.middlewares.use(path, middleware(handler))
     },
     configurePreviewServer(server) {
-      server.middlewares.use('/api/vision', middleware)
+      for (const [path, handler] of routes) server.middlewares.use(path, middleware(handler))
     },
   }
 }
@@ -24,7 +31,7 @@ function visionProxy(env: Record<string, string>): Plugin {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, root, '')
   return {
-    plugins: [react(), visionProxy(env)],
+    plugins: [react(), apiProxy(env)],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

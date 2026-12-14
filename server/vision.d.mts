@@ -11,6 +11,12 @@ export function handleVision(
   env?: Record<string, string | undefined>,
 ): Promise<void>
 
+export function transcribeImages(
+  images: { slot: string; dataUrl: string }[],
+  env?: Record<string, string | undefined>,
+  options?: { promptText?: string },
+): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; error: string; status?: number }>
+
 export const __test__: {
   parseModelContent: (content: unknown) => Record<string, unknown> | null
   validateImages: (body: unknown) => { images?: { slot: string; dataUrl: string }[]; error?: string }

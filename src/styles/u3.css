@@ -229,6 +229,7 @@
   border-radius: var(--r-card);
   background: var(--paper-raised);
   box-shadow: var(--ring-sticker), var(--shadow-card);
+  scroll-margin-top: 96px;
 }
 
 .u3-src__head {
@@ -256,6 +257,44 @@
   color: var(--ink-2);
   line-height: 1.7;
   word-break: break-word;
+}
+
+.u3-cite {
+  display: inline;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--moss);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.u3-cite:hover,
+.u3-cite:focus-visible {
+  color: var(--ink);
+}
+
+.u3-answer {
+  white-space: pre-wrap;
+}
+
+.u3-ask-thumb {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.u3-ask-thumb img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border: var(--stroke-1) solid var(--ink);
+  border-radius: var(--r-card);
+  background: var(--paper);
 }
 
 /* ============ 我的 ============ */
