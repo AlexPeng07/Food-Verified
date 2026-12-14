@@ -3,7 +3,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Icon } from '../components/Icons'
 import { Mascot } from '../components/Mascot'
 import { Card, Notice, SourceBadge, Steps } from '../components/ui'
-import { COPY } from '../lib/copy'
 import {
   addDraftImage,
   clearDraft,
@@ -100,7 +99,7 @@ export default function ScanPage() {
 
   return (
     <div className="stack stack--lg">
-      <Notice tone="sand">{COPY.manualMode}：本轮没有接入识别服务，照片只作为本机留证，标签信息由你确认。</Notice>
+      <Notice tone="sand">照片默认保存在这台设备的浏览器里；只有在下一步点“识别并填入”时，照片才会发给识别服务转录，不保存。</Notice>
 
       <header className="stack stack--sm">
         <Steps steps={['拍包装（可选）', '确认标签信息', '看核验结果']} current={0} />
@@ -170,7 +169,7 @@ export default function ScanPage() {
           })}
         </div>
         <p className="tiny" style={{ marginTop: 10 }}>
-          照片只保存在这台设备的浏览器里，不上传。尺寸偏小或偏暗时只给提示，不阻断。
+          点“识别并填入”时才会把照片发给识别服务，其余时候只留在这台设备。尺寸偏小或偏暗时只给提示，不阻断。
         </p>
       </section>
 

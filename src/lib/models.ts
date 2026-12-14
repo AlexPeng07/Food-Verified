@@ -38,6 +38,11 @@ export interface ScanDraft {
   claims: ProductClaim[]
   confirmed: boolean
   updatedAt: string
+  /** 识别服务返回的字段置信度（0–1）；人工改过的字段会删除对应键 */
+  recognition?: {
+    at: string
+    confidence: Record<string, number>
+  }
 }
 
 const DRAFT_KEY = 'draft:scan'
@@ -488,6 +493,7 @@ const K = {
   goals: 'goals',
   quiz: 'quiz',
   favorites: 'favorites',
+  claimKeeps: 'merchant:claim-keeps',
 }
 
 export const listNotes = () => readKV<Note[]>(K.notes, [])
@@ -530,6 +536,36 @@ export const toggleFavorite = (productId: string) => {
   const next = cur.includes(productId) ? cur.filter((x) => x !== productId) : [productId, ...cur]
   writeKV(K.favorites, next)
   return next
+}
+
+/* ============ 商家声称留痕（本机）：已确认保留原表述 / 撤回 ============ */
+
+export interface ClaimKeepRecord {
+  id: string
+  productId: string
+  productName: string
+  productVersion: number
+  claimText: string
+  action: 'keep' | 'withdraw'
+  reason: string
+  at: string
+}
+
+export const listClaimKeeps = () => readKV<ClaimKeepRecord[]>(K.claimKeeps, [])
+
+export function addClaimKeep(input: Omit<ClaimKeepRecord, 'id' | 'at'>): ClaimKeepRecord {
+  const next: ClaimKeepRecord = { ...input, id: uid(), at: new Date().toISOString() }
+  writeKV(K.claimKeeps, [next, ...listClaimKeeps()].slice(0, 500))
+  return next
+}
+
+/** 某条声称最近一次留痕（数组按时间倒序存放） */
+export function latestClaimKeep(records: ClaimKeepRecord[], productId: string, claimText: string): ClaimKeepRecord | undefined {
+  return records.find((r) => r.productId === productId && r.claimText === claimText)
+}
+
+export function claimKeepHistory(records: ClaimKeepRecord[], productId: string, claimText: string): ClaimKeepRecord[] {
+  return records.filter((r) => r.productId === productId && r.claimText === claimText)
 }
 
 export function todayStr(): string {

@@ -1,0 +1,135 @@
+/**
+ * 单进程 Node 服务器（零第三方依赖，Node 20 可用）：
+ *   GET  *             → 托管 dist/ 静态资源与 SPA 回退
+ *   GET  /api/vision   → 识别服务配置状态
+ *   POST /api/vision   → DeepSeek 标签转录代理（密钥只在服务端）
+ *   GET  /api/health   → 健康检查
+ * 启动：node server.mjs（本地可 node --env-file=.env.local server.mjs）
+ */
+import http from 'node:http'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { handleVision } from './server/vision.mjs'
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url))
+const DIST = path.join(ROOT, 'dist')
+const HOST = process.env.HOST || '0.0.0.0'
+const PORT = Number(process.env.PORT) || 8000
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.txt': 'text/plain; charset=utf-8',
+  '.map': 'application/json; charset=utf-8',
+  '.woff2': 'font/woff2',
+}
+
+function sendJson(res, status, body) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
+  res.end(JSON.stringify(body))
+}
+
+function resolveStatic(pathname) {
+  let decoded
+  try {
+    decoded = decodeURIComponent(pathname)
+  } catch {
+    return null
+  }
+  if (decoded.includes('\0')) return null
+  const rel = decoded.replace(/^\/+/, '')
+  const target = path.resolve(DIST, rel)
+  if (target !== DIST && !target.startsWith(DIST + path.sep)) return null
+  return target
+}
+
+function serveFile(req, res, filePath) {
+  let stat
+  try {
+    stat = fs.statSync(filePath)
+  } catch {
+    return false
+  }
+  if (!stat.isFile()) return false
+  const ext = path.extname(filePath).toLowerCase()
+  const cacheControl = filePath.includes(`${path.sep}assets${path.sep}`) ? 'public, max-age=31536000, immutable' : 'no-cache'
+  res.writeHead(200, {
+    'Content-Type': MIME[ext] || 'application/octet-stream',
+    'Content-Length': stat.size,
+    'Cache-Control': cacheControl,
+    'X-Content-Type-Options': 'nosniff',
+  })
+  if (req.method === 'HEAD') {
+    res.end()
+    return true
+  }
+  fs.createReadStream(filePath).pipe(res)
+  return true
+}
+
+const server = http.createServer((req, res) => {
+  let url
+  try {
+    url = new URL(req.url || '/', 'http://localhost')
+  } catch {
+    res.writeHead(400)
+    res.end('Bad Request')
+    return
+  }
+
+  if (url.pathname === '/api/vision') {
+    void handleVision(req, res, process.env)
+    return
+  }
+  if (url.pathname === '/api/health') {
+    sendJson(res, 200, { ok: true })
+    return
+  }
+  if (url.pathname.startsWith('/api/')) {
+    sendJson(res, 404, { ok: false, error: 'not_found' })
+    return
+  }
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, { Allow: 'GET, HEAD' })
+    res.end('Method Not Allowed')
+    return
+  }
+
+  const target = resolveStatic(url.pathname)
+  if (!target) {
+    res.writeHead(400)
+    res.end('Bad Request')
+    return
+  }
+  if (serveFile(req, res, target)) return
+
+  const looksLikeAsset = url.pathname.startsWith('/assets/') || path.extname(url.pathname) !== ''
+  if (!looksLikeAsset) {
+    const indexFile = path.join(DIST, 'index.html')
+    if (serveFile(req, res, indexFile)) return
+    res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' })
+    res.end('前端尚未构建，请先运行 npm run build')
+    return
+  }
+  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' })
+  res.end('Not Found')
+})
+
+server.on('error', (err) => {
+  console.error('[server] listen failed:', err && err.message ? err.message : err)
+  process.exit(1)
+})
+
+server.listen(PORT, HOST, () => {
+  console.log(`[server] Food-Verified listening on http://${HOST}:${PORT}`)
+})

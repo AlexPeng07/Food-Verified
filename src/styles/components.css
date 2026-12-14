@@ -1493,6 +1493,61 @@ button.ing:hover { background: var(--moss-soft); }
   display: block;
 }
 
+.photo__stage {
+  position: relative;
+  width: 100%;
+  cursor: zoom-in;
+}
+
+.photo__stage--zoom {
+  width: 180%;
+}
+
+/* 点击字段时在原图上框出的对照区域（取景提示，不是 OCR 坐标） */
+.photo__hl {
+  position: absolute;
+  border: 2px dashed var(--ochre);
+  border-radius: 8px;
+  background: rgba(166, 90, 58, 0.12);
+  pointer-events: none;
+  animation: photo-hl 1.8s ease-in-out infinite;
+}
+
+.photo__hl-tag {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  max-width: calc(100% - 8px);
+  padding: 1px 6px;
+  border: var(--stroke-1) solid var(--ochre);
+  border-radius: 6px;
+  background: var(--paper-raised);
+  color: var(--ochre);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes photo-hl {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo__hl {
+    animation: none;
+    opacity: 1;
+  }
+}
+
 .photo__cap {
   font-size: var(--fs-xs);
   color: var(--ink-3);

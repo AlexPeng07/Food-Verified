@@ -915,3 +915,145 @@
   font-size: var(--fs-xs);
   background: var(--paper);
 }
+
+/* ============ 声称自查：替代表述与保留留痕 ============ */
+.claim-block {
+  display: grid;
+  gap: 8px;
+}
+
+.claim-extra {
+  padding: 12px 14px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: 12px;
+  background: var(--paper-raised);
+}
+
+.claim-extra__title {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+}
+
+.rewrite-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rewrite-item {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  border: var(--stroke-1) solid var(--ink-16);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.rewrite-item__no {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: var(--stroke-1) solid var(--ink);
+  background: var(--paper-raised);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.rewrite-item__body {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.rewrite-item__text {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.rewrite-item__copy {
+  align-self: center;
+  white-space: nowrap;
+}
+
+.claim-keep {
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-strong);
+}
+
+.claim-keep__reason {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.claim-keep__history {
+  margin-top: 8px;
+}
+
+.claim-keep__history summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.claim-keep__history ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+/* 标签完整性：字高 / 日期格式提示 */
+.fmt-tip {
+  border: var(--stroke-1) solid var(--ink-16);
+  border-radius: 12px;
+  background: var(--paper-raised);
+  padding: 10px 14px;
+}
+
+.fmt-tip[open] {
+  border-color: var(--ink);
+}
+
+.fmt-tip__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.fmt-tip__summary::-webkit-details-marker {
+  display: none;
+}
+
+.fmt-tip__title {
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.fmt-tip__body {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--rule-strong);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+
+.fmt-tip__body p {
+  margin: 0;
+}

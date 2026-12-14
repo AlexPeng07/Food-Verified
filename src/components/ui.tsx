@@ -190,19 +190,22 @@ export function Field({
   label,
   hint,
   error,
+  badge,
   children,
   htmlFor,
 }: {
   label: string
   hint?: string
   error?: string
+  badge?: ReactNode
   children: ReactNode
   htmlFor?: string
 }) {
   return (
     <div className="field">
       <label className="field__label" htmlFor={htmlFor}>
-        {label}
+        <span>{label}</span>
+        {badge}
       </label>
       {children}
       {hint && !error ? <span className="field__hint">{hint}</span> : null}
