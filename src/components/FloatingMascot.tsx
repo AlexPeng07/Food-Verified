@@ -1,12 +1,26 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Icon } from './Icons'
 import { Mascot, type MascotPose } from './Mascot'
-import { readKV } from '../lib/store'
+import { readKV, removeKV, uid, writeKV } from '../lib/store'
 import { getTip, localTip, type TipPayload, type TipRole } from '../lib/tipService'
+import { askMascot, type ChatHistoryItem, type ChatSource } from '../lib/chatService'
 import '../styles/float-mascot.css'
 
 const POSES: MascotPose[] = ['wave', 'card', 'write', 'magnifier', 'thumb', 'question', 'alert', 'think', 'sit', 'stand', 'tea', 'milk', 'ring', 'hang', 'sleep']
+const CHAT_LIMIT = 20
+
+interface ChatMessage {
+  id: string
+  role: 'user' | 'assistant'
+  text: string
+  at: number
+  source?: 'ai' | 'local'
+  used?: number[]
+  sources?: ChatSource[]
+  suggestions?: string[]
+  actions?: { label: string; to: string }[]
+}
 
 function todayKey(): string {
   const d = new Date()
@@ -45,19 +59,76 @@ function tipPathOf(pathname: string, search: string): string {
   return pathname
 }
 
+function loadMessages(role: TipRole): ChatMessage[] {
+  const raw = readKV<unknown>(`mascot:chat:${role}`, [])
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter((m): m is ChatMessage => {
+      if (!m || typeof m !== 'object') return false
+      const x = m as Partial<ChatMessage>
+      return typeof x.id === 'string' && (x.role === 'user' || x.role === 'assistant') && typeof x.text === 'string'
+    })
+    .slice(-CHAT_LIMIT)
+}
+
+function startersFor(role: TipRole, path: string): string[] {
+  if (role === 'merchant') {
+    if (path.startsWith('/merchant/check/claim') || path.startsWith('/merchant/label-studio')) {
+      return ['0 蔗糖需要满足什么条件？', '替代表述怎么选？', '配料表致敏怎么核对？']
+    }
+    if (path.startsWith('/merchant/public') || path.startsWith('/merchant/qr-kit')) {
+      return ['公示码怎么生成？', '二维码里的结论怎么判？', '声称自查要看什么？']
+    }
+    if (path.startsWith('/merchant/check/nutrition') || path.startsWith('/merchant/nutrition-label')) {
+      return ['NRV% 怎么计算？', '能量 kJ 和 kcal 怎么换算？', '营养标签强制标示项有哪些？']
+    }
+    return ['0 蔗糖能说成无糖吗？', '标签强制标示项有哪些？', '三项自查先看哪一项？']
+  }
+  if (path === '/analysis' || path === '/diary' || path === '/intake' || path === '/home') {
+    return ['今天下一餐怎么搭配？', '帮我看看今天的缺口', '番茄的嘌呤和 GI 是多少？']
+  }
+  if (path === '/foods') return ['番茄的嘌呤和 GI 是多少？', '米饭的 GI 是多少？', '土豆和米饭哪个碳水高？']
+  if (path.startsWith('/products') || path.startsWith('/scan') || path === '/history') {
+    return ['无糖需要满足什么条件？', '0 蔗糖和无糖的区别？', '同品类怎么对比？']
+  }
+  if (path === '/claims' || path === '/standards' || path === '/myths') {
+    return ['0 蔗糖能说成无糖吗？', '无糖和低糖有什么区别？', '非油炸怎么判定？']
+  }
+  if (path === '/profile') return ['我的参考区间是多少？', '每日能量参考怎么算？', '下一餐怎么搭配？']
+  if (path.startsWith('/tools')) return ['能量 kJ 和 kcal 怎么换算？', '过敏原速查怎么用？', 'NRV% 怎么计算？']
+  return ['番茄的嘌呤和 GI 是多少？', '0 蔗糖能说成无糖吗？', '今天下一餐怎么搭配？']
+}
+
+function stripCitations(text: string): string {
+  return text.replace(/\s*\[S\d+\]/g, '').replace(/\s{2,}/g, ' ').trim()
+}
+
 /**
- * 右下角常驻小据：
- * 进入页面自动弹出气泡并给出建议；本地建议即时显示，同时请求 /api/tip 由 DeepSeek 生成更贴合当前页面的建议。
- * 支持换一条、收起、点击小据重新打开；动作与跳转路径由服务端白名单校验。
+ * 小据 AI 助手（贴边悬浮）：
+ * - 贴边悬浮标签始终可见，自动弹出当前页面的小据建议（本地即时 + /api/tip 实时建议）；
+ * - 点击「问小据」展开对话面板：主动建议条、多轮自由对话、数据问答（食物成分/GI/嘌呤/知识库）、
+ *   结合本机汇总数据的饮食建议、来源条目与追问建议；
+ * - 对话历史保存在本机（最多 20 条），支持新对话、Esc/点击遮罩关闭；未配置或失败时回落本机回答。
  */
 export function FloatingMascot({ role }: { role: TipRole }) {
   const { pathname, search } = useLocation()
   const tipPath = useMemo(() => tipPathOf(pathname, search), [pathname, search])
   const [tip, setTip] = useState<TipPayload | null>(null)
-  const [open, setOpen] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [bubbleOpen, setBubbleOpen] = useState(false)
+  const [tipLoading, setTipLoading] = useState(false)
   const [dismissed, setDismissed] = useState(false)
+  const [panelOpen, setPanelOpen] = useState(false)
+  const [messages, setMessages] = useState<ChatMessage[]>(() => loadMessages(role))
+  const [input, setInput] = useState('')
+  const [busy, setBusy] = useState(false)
   const seqRef = useRef(0)
+  const panelOpenRef = useRef(false)
+  const listRef = useRef<HTMLDivElement | null>(null)
+  const inputRef = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => {
+    panelOpenRef.current = panelOpen
+  }, [panelOpen])
 
   useEffect(() => {
     const seq = ++seqRef.current
@@ -65,83 +136,344 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     const local = localTip(role, tipPath, facts)
     setTip(local)
     setDismissed(false)
-    setLoading(true)
-    const openTimer = window.setTimeout(() => setOpen(true), 450)
+    setTipLoading(true)
+    let openTimer: number | null = null
+    if (!panelOpenRef.current) openTimer = window.setTimeout(() => setBubbleOpen(true), 450)
     getTip({ role, path: tipPath, facts }).then((res) => {
       if (seq !== seqRef.current) return
       setTip(res)
-      setLoading(false)
+      setTipLoading(false)
     })
     return () => {
-      window.clearTimeout(openTimer)
+      if (openTimer !== null) window.clearTimeout(openTimer)
       seqRef.current += 1
     }
   }, [role, tipPath])
 
-  const refresh = async () => {
+  const chatKey = `mascot:chat:${role}`
+  useEffect(() => {
+    if (messages.length) writeKV(chatKey, messages.slice(-CHAT_LIMIT))
+    else removeKV(chatKey)
+  }, [messages, chatKey])
+
+  useEffect(() => {
+    if (!panelOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPanelOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [panelOpen])
+
+  useEffect(() => {
+    if (!panelOpen) return
+    const el = listRef.current
+    if (el) el.scrollTop = el.scrollHeight
+  }, [panelOpen, messages, busy])
+
+  const refreshTip = async () => {
     const seq = ++seqRef.current
-    setLoading(true)
+    setTipLoading(true)
     const facts = factsFor(role)
     const res = await getTip({ role, path: tipPath, facts, refresh: true })
     if (seq !== seqRef.current) return
     setTip(res)
-    setLoading(false)
-    setOpen(true)
-    setDismissed(false)
+    setTipLoading(false)
+    if (!panelOpenRef.current) {
+      setBubbleOpen(true)
+      setDismissed(false)
+    }
+  }
+
+  const openPanel = () => {
+    setPanelOpen(true)
+    setBubbleOpen(false)
+    setDismissed(true)
+  }
+
+  const closePanel = () => {
+    setPanelOpen(false)
+    setDismissed(true)
+  }
+
+  const clearChat = () => {
+    setMessages([])
+    setInput('')
+    removeKV(chatKey)
+    window.setTimeout(() => inputRef.current?.focus(), 50)
+  }
+
+  const send = async (raw: string) => {
+    const text = raw.trim().slice(0, 500)
+    if (!text || busy) return
+    setInput('')
+    const userMsg: ChatMessage = { id: uid(), role: 'user', text, at: Date.now() }
+    const history: ChatHistoryItem[] = messages
+      .slice(-6)
+      .map((m) => ({ role: m.role, content: m.text }))
+      .filter((m) => m.content.trim())
+    setMessages((prev) => [...prev, userMsg].slice(-CHAT_LIMIT))
+    setBusy(true)
+    try {
+      let context: unknown = null
+      try {
+        const mod = await import('../lib/mascotContext')
+        context = mod.buildMascotContext()
+      } catch {
+        context = null
+      }
+      const res = await askMascot(text, { history, context, page: tipPath, role })
+      if (res.ok) {
+        const d = res.data
+        const msg: ChatMessage = {
+          id: uid(),
+          role: 'assistant',
+          text: d.reply,
+          at: Date.now(),
+          source: d.source,
+          used: d.used,
+          sources: d.sources,
+          suggestions: d.suggestions,
+          actions: d.actions,
+        }
+        setMessages((prev) => [...prev, msg].slice(-CHAT_LIMIT))
+      } else {
+        const failText =
+          res.reason === 'timeout'
+            ? '这次回复慢了一点，可以再问一次，或先从下面入口继续。'
+            : '网络开小差了，可以再问一次，或先点下面的入口。'
+        const fallbackMsg: ChatMessage = {
+          id: uid(),
+          role: 'assistant',
+          text: failText,
+          at: Date.now(),
+          source: 'local',
+          suggestions: ['番茄的嘌呤和 GI 是多少？', '无糖需要满足什么条件？'],
+          actions:
+            role === 'merchant'
+              ? [
+                  { label: '去工作台', to: '/merchant' },
+                  { label: '看声称词典', to: '/claims' },
+                ]
+              : [
+                  { label: '去食物库', to: '/foods' },
+                  { label: '看今日分析', to: '/analysis' },
+                ],
+        }
+        setMessages((prev) => [...prev, fallbackMsg].slice(-CHAT_LIMIT))
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    void send(input)
   }
 
   if (!tip) return null
   const pose: MascotPose = POSES.includes(tip.pose as MascotPose) ? (tip.pose as MascotPose) : 'wave'
+  const starters = startersFor(role, tipPath)
 
   return (
-    <div className={`float-mascot float-mascot--${role}`}>
-      {open ? (
-        <div className={`float-mascot__bubble${loading ? ' is-loading' : ''}`} role="status" aria-live="polite">
-          <div className="float-mascot__head">
-            <span className="tag tag--moss">小据提示</span>
-            <div className="float-mascot__tools">
-              <button type="button" className="link-btn" onClick={() => void refresh()} disabled={loading}>
-                {loading ? '换一条…' : '换一条'}
-              </button>
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => {
-                  setOpen(false)
-                  setDismissed(true)
-                }}
-              >
-                收起
+    <>
+      {panelOpen ? <div className="mascot-scrim" onClick={closePanel} aria-hidden="true" /> : null}
+      {panelOpen ? (
+        <section className={`mascot-panel mascot-panel--${role}`} role="dialog" aria-label="小据 AI 助手">
+          <header className="mascot-panel__head">
+            <div className="mascot-panel__brand">
+              <span className="mascot-panel__avatar" aria-hidden="true">
+                <Mascot pose={busy ? 'think' : 'wave'} size={40} />
+              </span>
+              <div className="mascot-panel__title">
+                <strong>小据 AI 助手</strong>
+                <span>{role === 'merchant' ? '标签自查 · 声称条款 · 公示物料' : '食物数据 · 标签条款 · 今日记录'}</span>
+              </div>
+            </div>
+            <div className="mascot-panel__tools">
+              {messages.length ? (
+                <button type="button" className="link-btn" onClick={clearChat}>
+                  新对话
+                </button>
+              ) : null}
+              <button type="button" className="mascot-panel__close" onClick={closePanel} aria-label="收起小据助手">
+                <Icon name="close" size={18} />
               </button>
             </div>
+          </header>
+
+          <div className="mascot-panel__tip">
+            <div className="mascot-panel__tiphead">
+              <span className="tag tag--moss">小据建议</span>
+              <button type="button" className="link-btn" onClick={() => void refreshTip()} disabled={tipLoading}>
+                {tipLoading ? '换一条…' : '换一条'}
+              </button>
+            </div>
+            <p className="mascot-panel__tiptext">{tip.text}</p>
+            <div className="mascot-panel__tipactions">
+              <Link className="btn btn--soft btn--sm" to={tip.to} onClick={closePanel}>
+                {tip.cta}
+                <Icon name="arrow-right" size={14} />
+              </Link>
+            </div>
           </div>
-          <p className="float-mascot__text">{tip.text}</p>
-          <Link className="btn btn--primary btn--sm float-mascot__cta" to={tip.to} onClick={() => setOpen(false)}>
-            {tip.cta}
-            <Icon name="arrow-right" size={16} />
-          </Link>
-          <span className="float-mascot__tail" aria-hidden="true" />
-        </div>
+
+          <div className="mascot-panel__messages" ref={listRef} aria-live="polite">
+            {messages.length === 0 ? (
+              <div className="mascot-msg mascot-msg--assistant">
+                <span className="mascot-msg__avatar" aria-hidden="true">
+                  <Mascot pose="wave" size={30} />
+                </span>
+                <div className="mascot-msg__body">
+                  <span className="mascot-msg__who">小据</span>
+                  <p>我是小据，可以陪你查食物成分、GI 与嘌呤，读懂标签声称和标准条款，也能结合你的记录聊聊今天的饮食搭配。想问点什么？</p>
+                </div>
+              </div>
+            ) : null}
+            {messages.map((m) => {
+              if (m.role === 'user') {
+                return (
+                  <div key={m.id} className="mascot-msg mascot-msg--user">
+                    <p>{m.text}</p>
+                  </div>
+                )
+              }
+              const usedSources = (m.used ?? [])
+                .map((n) => m.sources?.[n - 1])
+                .filter((s): s is ChatSource => Boolean(s))
+              return (
+                <div key={m.id} className="mascot-msg mascot-msg--assistant">
+                  <span className="mascot-msg__avatar" aria-hidden="true">
+                    <Mascot pose="think" size={30} />
+                  </span>
+                  <div className="mascot-msg__body">
+                    <span className="mascot-msg__who">{m.source === 'local' ? '小据 · 本机回答' : '小据'}</span>
+                    <p>{stripCitations(m.text)}</p>
+                    {usedSources.length ? (
+                      <div className="mascot-msg__sources">
+                        {usedSources.map((s, i) =>
+                          s.to ? (
+                            <Link key={`${s.id}-${i}`} className="mascot-src" to={s.to} onClick={closePanel} title={s.snippet}>
+                              {s.title}
+                            </Link>
+                          ) : (
+                            <span key={`${s.id}-${i}`} className="mascot-src" title={s.snippet}>
+                              {s.title}
+                            </span>
+                          ),
+                        )}
+                      </div>
+                    ) : null}
+                    {m.actions?.length ? (
+                      <div className="mascot-msg__actions">
+                        {m.actions.map((a) => (
+                          <Link key={a.to} className="btn btn--soft btn--sm" to={a.to} onClick={closePanel}>
+                            {a.label}
+                            <Icon name="arrow-right" size={14} />
+                          </Link>
+                        ))}
+                      </div>
+                    ) : null}
+                    {m.suggestions?.length ? (
+                      <div className="mascot-msg__suggest">
+                        {m.suggestions.map((s) => (
+                          <button key={s} type="button" className="mascot-chip" disabled={busy} onClick={() => void send(s)}>
+                            {s}
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              )
+            })}
+            {busy ? (
+              <div className="mascot-msg mascot-msg--assistant">
+                <span className="mascot-msg__avatar" aria-hidden="true">
+                  <Mascot pose="write" size={30} />
+                </span>
+                <div className="mascot-msg__body">
+                  <span className="mascot-msg__who">小据</span>
+                  <p className="mascot-typing">正在整理资料…</p>
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          <div className="mascot-panel__starters" role="group" aria-label="常用问题">
+            {starters.map((s) => (
+              <button key={s} type="button" className="mascot-chip" disabled={busy} onClick={() => void send(s)}>
+                {s}
+              </button>
+            ))}
+          </div>
+
+          <form className="mascot-panel__composer" onSubmit={onSubmit}>
+            <label className="sr-only" htmlFor="mascot-chat-input">
+              问小据
+            </label>
+            <input
+              ref={inputRef}
+              id="mascot-chat-input"
+              className="input"
+              value={input}
+              maxLength={500}
+              placeholder="问小据：番茄的嘌呤和 GI 是多少？"
+              onChange={(e) => setInput(e.target.value)}
+            />
+            <button type="submit" className="btn btn--primary btn--sm" disabled={busy || !input.trim()}>
+              {busy ? '…' : '发送'}
+            </button>
+          </form>
+          <p className="mascot-panel__foot">只发送当前页面、问题与汇总数字，不含姓名等个人信息。</p>
+        </section>
       ) : null}
-      <button
-        type="button"
-        className={`float-mascot__btn${open ? ' is-open' : ''}${loading ? ' is-loading' : ''}`}
-        onClick={() => {
-          if (open) setOpen(false)
-          else {
-            setOpen(true)
-            setDismissed(false)
-            if (!tip) void refresh()
-          }
-        }}
-        aria-label={open ? '收起小据提示' : '打开小据提示'}
-        aria-expanded={open}
-      >
-        <span className="float-mascot__art" aria-hidden="true">
-          <Mascot pose={pose} size={68} />
-        </span>
-        {!open && !dismissed ? <span className="float-mascot__dot" aria-hidden="true" /> : null}
-      </button>
-    </div>
+
+      <div className={`float-mascot float-mascot--${role}${panelOpen ? ' is-panel-open' : ''}`}>
+        {!panelOpen && bubbleOpen ? (
+          <div className={`float-mascot__bubble${tipLoading ? ' is-loading' : ''}`} role="status" aria-live="polite">
+            <div className="float-mascot__head">
+              <span className="tag tag--moss">小据提示</span>
+              <div className="float-mascot__tools">
+                <button type="button" className="link-btn" onClick={() => void refreshTip()} disabled={tipLoading}>
+                  {tipLoading ? '换一条…' : '换一条'}
+                </button>
+                <button
+                  type="button"
+                  className="link-btn"
+                  onClick={() => {
+                    setBubbleOpen(false)
+                    setDismissed(true)
+                  }}
+                >
+                  收起
+                </button>
+              </div>
+            </div>
+            <p className="float-mascot__text">{tip.text}</p>
+            <div className="float-mascot__actions">
+              <Link className="btn btn--primary btn--sm" to={tip.to} onClick={() => setBubbleOpen(false)}>
+                {tip.cta}
+                <Icon name="arrow-right" size={16} />
+              </Link>
+              <button type="button" className="btn btn--ghost btn--sm" onClick={openPanel}>
+                问小据
+              </button>
+            </div>
+            <span className="float-mascot__tail" aria-hidden="true" />
+          </div>
+        ) : null}
+        {!panelOpen ? (
+          <button type="button" className="float-mascot__tab" onClick={openPanel} aria-label="打开小据 AI 助手">
+            <span className="float-mascot__tab-art" aria-hidden="true">
+              <Mascot pose={pose} size={52} />
+            </span>
+            <span className="float-mascot__tab-label">问小据</span>
+            {!bubbleOpen && !dismissed ? <span className="float-mascot__dot" aria-hidden="true" /> : null}
+          </button>
+        ) : null}
+      </div>
+    </>
   )
 }

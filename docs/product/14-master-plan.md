@@ -90,6 +90,7 @@ FunctionWeb（Node 20 单进程，无状态，已上线 Site Food-Verified）
 ├─ /api/barcode  条码查询（本地档案 + Open Food Facts 单条，ODbL）
 ├─ /api/tip      悬浮小据实时提示（DeepSeek 关闭思考、白名单校验、缓存与本地降级）
 ├─ /api/analyze  个性化分析实时解读与追问（DeepSeek 关闭思考、输出校验、缓存与本地回退）
+├─ /api/chat     小据悬浮助手多轮对话（食物数据 + 知识库 + 本机汇总，DeepSeek 关闭思考）
 └─ /api/health   健康检查
 ```
 
@@ -111,9 +112,16 @@ FunctionWeb（Node 20 单进程，无状态，已上线 Site Food-Verified）
 - 入口页「功能台」与用户页「身体与实用工具」改用共用分组目录（`src/lib/toolDirectory.ts`、`src/components/ToolDirectory.tsx`、`src/styles/tool-directory.css`）：入口页 6 组 46 项（身体与饮食 7 / 食物与营养 7 / 实用小工具 7 / 核验与档案 7 / 学习与社区 12 / 商家自查 6），用户页 5 组 40 项；顶部按分组筛选并显示数量，每项带图标、标题与一句用途提示。
 - 新增 `/favorites` 我的收藏页：读取本机收藏列表（`listFavorites`），展示商品缩略图（用户提供档案）、名称与来源角标、规格/品类/声称数，支持看结论、进商品档案与取消收藏；空状态给拍照核验与看商品档案入口。
 - `/tools` 扩展为 5 个小工具：单价比较、过敏原速查、份量换算、NRV% 计算、能量换算（kJ ↔ kcal 双向同步）；支持 `?tool=unit|allergen|portion|nrv|energy` 直达并同步地址栏，目录中的小工具卡可直接跳转。
-- 路由从 70 增至 71 个懒加载页面；新增 `tests/tool-directory.test.ts`，测试共 13 个文件 133 项。
+- 路由从 70 增至 71 个懒加载页面；新增 `tests/tool-directory.test.ts`，测试共 14 个文件 140 项。
 
-公开地址：<https://food-verified.traesite.cn>（部署 ID `dep_6b1ff7135352a3b15ab2f21e`，2026-12-14 上线）。
+### 3.7 小据 AI 助手全面升级（2026-12-14）
+
+- 贴边悬浮：右侧边缘标签始终可见（小据姿态 + 「问小据」+ 未读点），打开对话面板时不渲染标签，改为遮罩 + 右侧面板（移动端底部面板）。
+- 主动建议：保留并增强 `/api/tip` 气泡（本地即时 + AI 替换、换一条/收起），新增「问小据」入口；小据状态继续包含今日饮食条数与能量；面板顶部同步展示最新小据建议。
+- 自由对话：新增 `src/lib/chatService.ts`、`src/lib/mascotContext.ts`（按需动态加载，首屏不引入种子/引擎）、重写 `src/components/FloatingMascot.tsx` 与 `src/styles/float-mascot.css`；支持多轮上下文（最近 6 条进请求，20 条持久化本机）、页面/角色化常用问题、来源条目 chips、行动按钮、追问建议、新对话、Esc/遮罩关闭与失败本地提示。
+- 数据问答与饮食指导：新增 `server/chat.mjs` 与 `server/fooddata.mjs`；服务端合并食物数据（成分表精选 + 全量 3477 条、GI 116 条、嘌呤 398 条，支持同义名/别名与多食物比较）与知识库检索，可带本机汇总数据（身体参考 + 当天/近 7 天汇总，不含姓名）回答个人缺口与下一餐搭配；DeepSeek 统一关闭思考，服务端校验 `[S#]` 引用、结论词、否定措辞与入口白名单，失败回落本地回答。
+
+公开地址：<https://food-verified.traesite.cn>（部署 ID `dep_6b200027d7a1530021739648`，2026-12-14 上线）。
 
 | 决策 | 选择 | 理由 |
 |---|---|---|

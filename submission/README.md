@@ -1,9 +1,9 @@
 # 比赛提交材料包（submission/）
 
 - **项目**：食安有据 / Food-Verified（TRAE 大学生创造力大赛 · 社会公益方向）
-- **公网地址**：<https://food-verified.traesite.cn>（FunctionWeb · Site `Food-Verified` · 部署 ID `dep_6b1ff7135352a3b15ab2f21e`）
-- **截图环境**：公网 URL、375×812×2 移动视口（`mobile` / `touch`）截图，2026-12-14 截取；第 15、16 张为 375×812 视图，其余为全页截图
-- **截图数量**：16 张（`screenshots/01..16`），与 `qr-poster.png` 内容一致的第 12 张为二维码海报；第 14 张为食物统一速查，第 15 张为首屏悬浮小据气泡，第 16 张为小据 AI 个性化分析（预置示例身体档案与当日饮食记录）
+- **公网地址**：<https://food-verified.traesite.cn>（FunctionWeb · Site `Food-Verified` · 部署 ID `dep_6b200027d7a1530021739648`）
+- **截图环境**：公网 URL、375×812×2 移动视口（`mobile` / `touch`）截图，2026-12-14 截取；第 15、16、17 张为 375×812 视图，其余为全页截图
+- **截图数量**：17 张（`screenshots/01..17`），与 `qr-poster.png` 内容一致的第 12 张为二维码海报；第 14 张为食物统一速查，第 15 张为贴边悬浮小据与主动建议气泡，第 16 张为小据 AI 个性化分析，第 17 张为小据自由对话面板（数据问答 + 今日缺口建议）
 
 ## 文件清单
 
@@ -23,8 +23,9 @@
 | `screenshots/12-qr-poster.png` | 已生成 | 二维码海报（指向公网 `/m?d=demo-1`），与 `qr-poster.png` 相同 |
 | `screenshots/13-chat-or-barcode.png` | 已生成 | `/scan/barcode`：Open Food Facts 单条条码查询结果 |
 | `screenshots/14-food-search.png` | 已生成 | `/foods?q=番茄`：统一速查合并成分、GI 分级与嘌呤 |
-| `screenshots/15-floating-tip.png` | 已生成 | 首屏右下角常驻小据与自动弹出的 AI 建议气泡（375×812 视图） |
+| `screenshots/15-floating-tip.png` | 已生成 | 首屏右侧贴边悬浮小据标签与自动弹出的主动建议气泡（375×812 视图） |
 | `screenshots/16-ai-analysis.png` | 已生成 | `/analysis` 小据 AI 实时解读卡（DeepSeek 生成、解读条目、行动按钮、换一版与追问输入，375×812 视图） |
+| `screenshots/17-mascot-chat.png` | 已生成 | 小据自由对话面板：小据建议条、今日缺口回答（引用本机汇总数据）、行动按钮与追问建议（375×812 视图） |
 | `qr-poster.png` | 已生成 | 1080×1440 二维码海报（奶油纸 / 苔绿 / 小据视觉） |
 | `public-url.txt` | 已生成 | 公网地址 |
 | `DATA-NOTES.md` | 已生成 | 数据来源、数量、OFF 署名、DeepSeek 边界、实测记录 |
@@ -44,7 +45,7 @@ node scripts/verify-archive-data.mjs
 # 食物数据增强（GI 品类/子类/别名、嘌呤别名；可重复运行）
 node scripts/enrich-food-data.mjs
 
-# 代码门禁与构建（当前 13 个测试文件 133 项）
+# 代码门禁与构建（当前 14 个测试文件 140 项）
 npm run check
 npx vitest run
 node scripts/verify.mjs
@@ -66,3 +67,4 @@ npm run build
 - 本版新增：用户页商品档案带图展示、拍照自动识别填入与手动折叠、身高体重两项指引、成分/GI/嘌呤统一速查、右下角常驻小据 AI 实时气泡（DeepSeek 关闭思考），对外文案统一为正向参考平台口径。
 - 二次优化新增：`/analysis` 小据 AI 个性化实时解读与追问（`/api/analyze`，DeepSeek 关闭思考，先本机即时解读再实时替换）、膳食纤维对照、今日饮食结构（餐次分布 / 主要能量与钠来源）、本周小结与纤维 100 g 份量建议；用户页今日饮食摘要与「AI 个性化分析」入口；悬浮小据接入今日饮食状态；关于页「AI 小据」能力说明。
 - 三次优化新增：入口页「功能台」扩为 6 组 46 项（新增商家自查组与全部隐藏功能入口），用户页「身体与实用工具」扩为 5 组 40 项，分组可筛选并带用途提示；新增「我的收藏」页（`/favorites`）；工具台新增第 5 个工具「能量换算」并支持 `?tool=` 直达。
+- 四次优化新增：小据 AI 助手全面升级——右侧贴边悬浮标签、自动主动建议气泡（换一条 / 收起 / 问小据）、自由对话面板（小据建议条、欢迎语、多轮对话、来源条目、行动按钮、追问建议、页面/角色化常用问题、新对话、历史本机保存 20 条、Esc/遮罩关闭）；新增 `/api/chat`（食物成分/GI/嘌呤 + 知识库 + 本机汇总数据，DeepSeek 关闭思考、输出校验与本地回退），支持食物数据问答、条款问答、个人饮食指导与多轮追问。
