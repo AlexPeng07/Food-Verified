@@ -36,6 +36,83 @@ function hasBodyProfile(): boolean {
   return members.some((m) => m.heightCm !== null && m.heightCm !== undefined && m.weightKg !== null && m.weightKg !== undefined)
 }
 
+function contextSummaryFor(role: TipRole): string {
+  if (role === 'merchant') {
+    const biz = readKV<unknown>('merchant:business', null)
+    const products = readKV<unknown[]>('merchant:products', [])
+    const list = Array.isArray(products) ? products : []
+    return `${biz ? '已选业态' : '未选业态'} · 产品 ${list.length} 件`
+  }
+  const body = hasBodyProfile()
+  const diary = readKV<{ meals?: { items?: unknown[] }[] }>(`diary:${todayKey()}`, { meals: [] })
+  const meals = Array.isArray(diary?.meals) ? diary.meals : []
+  const items = meals.reduce<number>((sum, m) => sum + (m && Array.isArray(m.items) ? m.items.length : 0), 0)
+  if (body && items > 0) return `已结合：身高体重与今日 ${items} 条饮食记录`
+  if (body) return '已结合：身高体重（今日暂无饮食记录）'
+  if (items > 0) return `已结合：今日 ${items} 条饮食记录（身高体重未填）`
+  return '通用模式：未填身体数据也可直接提问，填了之后回答更贴合'
+}
+
+function quickLinksFor(role: TipRole): [string, string][] {
+  return role === 'merchant'
+    ? [
+        ['/merchant', '工作台'],
+        ['/merchant/check/claim', '声称自查'],
+        ['/merchant/public', '公示页'],
+        ['/ask', '完整答疑'],
+      ]
+    : [
+        ['/scan', '拍照核验'],
+        ['/analysis', '今日分析'],
+        ['/foods', '食物库'],
+        ['/ask', '完整答疑'],
+      ]
+}
+
+interface SpeechRecognitionLike {
+  lang: string
+  interimResults: boolean
+  continuous: boolean
+  onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void
+  onerror: () => void
+  onend: () => void
+  start: () => void
+  stop: () => void
+}
+
+function getSpeechRecognitionCtor(): (new () => SpeechRecognitionLike) | null {
+  if (typeof window === 'undefined') return null
+  const w = window as unknown as {
+    SpeechRecognition?: new () => SpeechRecognitionLike
+    webkitSpeechRecognition?: new () => SpeechRecognitionLike
+  }
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null
+}
+
+async function copyToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text)
+      return true
+    }
+  } catch {
+    /* 尝试降级复制 */
+  }
+  try {
+    const ta = document.createElement('textarea')
+    ta.value = text
+    ta.style.position = 'fixed'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.select()
+    const ok = document.execCommand('copy')
+    document.body.removeChild(ta)
+    return ok
+  } catch {
+    return false
+  }
+}
+
 interface ChatMessage {
   id: string
   role: 'user' | 'assistant'
@@ -166,17 +243,43 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     w: typeof window !== 'undefined' ? window.innerWidth : 375,
     h: typeof window !== 'undefined' ? window.innerHeight : 812,
   }))
+  const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [speakingId, setSpeakingId] = useState<string | null>(null)
+  const [listening, setListening] = useState(false)
+  const [voiceOk, setVoiceOk] = useState(false)
   const seqRef = useRef(0)
   const panelOpenRef = useRef(false)
   const listRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
+  const recRef = useRef<SpeechRecognitionLike | null>(null)
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; originX: number; originY: number } | null>(null)
   const movedRef = useRef(false)
   const dragEndAtRef = useRef(0)
+  const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
 
   useEffect(() => {
     panelOpenRef.current = panelOpen
   }, [panelOpen])
+
+  useEffect(() => {
+    setVoiceOk(getSpeechRecognitionCtor() !== null)
+  }, [])
+
+  useEffect(() => {
+    if (panelOpen) return
+    recRef.current?.stop()
+    recRef.current = null
+    setListening(false)
+    if (canSpeak) window.speechSynthesis.cancel()
+    setSpeakingId(null)
+  }, [panelOpen, canSpeak])
+
+  useEffect(() => {
+    return () => {
+      recRef.current?.stop()
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
+    }
+  }, [])
 
   useEffect(() => {
     const onResize = () => {
@@ -327,16 +430,13 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     window.setTimeout(() => inputRef.current?.focus(), 50)
   }
 
-  const send = async (raw: string) => {
-    const text = raw.trim().slice(0, 500)
-    if (!text || busy) return
-    setInput('')
+  const runSend = async (text: string, base: ChatMessage[]) => {
     const userMsg: ChatMessage = { id: uid(), role: 'user', text, at: Date.now() }
-    const history: ChatHistoryItem[] = messages
+    const history: ChatHistoryItem[] = base
       .slice(-6)
       .map((m) => ({ role: m.role, content: m.text }))
       .filter((m) => m.content.trim())
-    setMessages((prev) => [...prev, userMsg].slice(-CHAT_LIMIT))
+    setMessages([...base, userMsg].slice(-CHAT_LIMIT))
     setBusy(true)
     try {
       let context: unknown = null
@@ -391,6 +491,92 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     }
   }
 
+  const send = async (raw: string) => {
+    const text = raw.trim().slice(0, 500)
+    if (!text || busy) return
+    setInput('')
+    await runSend(text, messages)
+  }
+
+  const regenerate = async (index: number) => {
+    if (busy) return
+    let prev = -1
+    for (let i = index - 1; i >= 0; i -= 1) {
+      if (messages[i]?.role === 'user') {
+        prev = i
+        break
+      }
+    }
+    if (prev < 0) return
+    const text = messages[prev].text.slice(0, 500)
+    const base = messages.slice(0, prev)
+    setMessages(base)
+    await runSend(text, base)
+  }
+
+  const copyReply = async (m: ChatMessage) => {
+    const ok = await copyToClipboard(stripCitations(m.text))
+    if (!ok) return
+    setCopiedId(m.id)
+    window.setTimeout(() => setCopiedId((cur) => (cur === m.id ? null : cur)), 1600)
+  }
+
+  const speak = (m: ChatMessage) => {
+    if (!canSpeak) return
+    if (speakingId === m.id) {
+      window.speechSynthesis.cancel()
+      setSpeakingId(null)
+      return
+    }
+    window.speechSynthesis.cancel()
+    const u = new SpeechSynthesisUtterance(stripCitations(m.text))
+    u.lang = 'zh-CN'
+    u.onend = () => setSpeakingId((cur) => (cur === m.id ? null : cur))
+    u.onerror = () => setSpeakingId((cur) => (cur === m.id ? null : cur))
+    setSpeakingId(m.id)
+    window.speechSynthesis.speak(u)
+  }
+
+  const toggleVoice = () => {
+    const Ctor = getSpeechRecognitionCtor()
+    if (!Ctor) return
+    if (listening) {
+      recRef.current?.stop()
+      recRef.current = null
+      setListening(false)
+      return
+    }
+    try {
+      const rec = new Ctor()
+      rec.lang = 'zh-CN'
+      rec.interimResults = false
+      rec.continuous = false
+      rec.onresult = (e) => {
+        let text = ''
+        for (let i = 0; i < e.results.length; i += 1) {
+          const r = e.results[i]
+          if (r && r[0] && typeof r[0].transcript === 'string') text += r[0].transcript
+        }
+        const t = text.trim()
+        if (t) setInput((prev) => (prev.trim() ? `${prev.trim()} ${t}` : t).slice(0, 500))
+      }
+      rec.onerror = () => {
+        setListening(false)
+        recRef.current = null
+      }
+      rec.onend = () => {
+        setListening(false)
+        recRef.current = null
+      }
+      recRef.current = rec
+      rec.start()
+      setListening(true)
+    } catch {
+      setListening(false)
+      recRef.current = null
+    }
+  }
+
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
     void send(input)
@@ -401,7 +587,8 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const starters = startersFor(role, tipPath, hasBodyProfile())
   const orbPos = pos
   const bubbleBelow = orbPos !== null && orbPos.y < 260
-  const bubbleW = Math.min(268, Math.max(160, vp.w - 28))
+  const desktop = vp.w >= 768
+  const bubbleW = Math.min(desktop ? 320 : 268, Math.max(160, vp.w - (desktop ? 40 : 28)))
   const bubbleLeftVp = orbPos
     ? Math.min(Math.max(8, orbPos.x + ORB_SIZE / 2 - bubbleW / 2), Math.max(8, vp.w - bubbleW - 8))
     : 0
@@ -455,6 +642,11 @@ export function FloatingMascot({ role }: { role: TipRole }) {
             </div>
           </div>
 
+          <div className="mascot-panel__ctx" title="小据会结合的本机信息">
+            <span className="mascot-panel__ctx-dot" aria-hidden="true" />
+            <span>{contextSummaryFor(role)}</span>
+          </div>
+
           <div className="mascot-panel__messages" ref={listRef} aria-live="polite">
             {messages.length === 0 ? (
               <div className="mascot-msg mascot-msg--assistant">
@@ -467,7 +659,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
                 </div>
               </div>
             ) : null}
-            {messages.map((m) => {
+            {messages.map((m, index) => {
               if (m.role === 'user') {
                 return (
                   <div key={m.id} className="mascot-msg mascot-msg--user">
@@ -478,6 +670,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
               const usedSources = (m.used ?? [])
                 .map((n) => m.sources?.[n - 1])
                 .filter((s): s is ChatSource => Boolean(s))
+              const hasPrevUser = messages.slice(0, index).some((x) => x.role === 'user')
               return (
                 <div key={m.id} className="mascot-msg mascot-msg--assistant">
                   <span className="mascot-msg__avatar" aria-hidden="true">
@@ -520,6 +713,21 @@ export function FloatingMascot({ role }: { role: TipRole }) {
                         ))}
                       </div>
                     ) : null}
+                    <div className="mascot-msg__tools">
+                      <button type="button" className="mascot-mini" onClick={() => void copyReply(m)}>
+                        {copiedId === m.id ? '已复制' : '复制'}
+                      </button>
+                      {canSpeak ? (
+                        <button type="button" className="mascot-mini" onClick={() => speak(m)}>
+                          {speakingId === m.id ? '停止朗读' : '朗读'}
+                        </button>
+                      ) : null}
+                      {hasPrevUser ? (
+                        <button type="button" className="mascot-mini" disabled={busy} onClick={() => void regenerate(index)}>
+                          重答
+                        </button>
+                      ) : null}
+                    </div>
                   </div>
                 </div>
               )
@@ -558,11 +766,30 @@ export function FloatingMascot({ role }: { role: TipRole }) {
               placeholder="问小据：番茄的嘌呤和 GI 是多少？"
               onChange={(e) => setInput(e.target.value)}
             />
+            {voiceOk ? (
+              <button
+                type="button"
+                className={`btn btn--ghost btn--sm mascot-panel__mic${listening ? ' is-on' : ''}`}
+                onClick={toggleVoice}
+                aria-label={listening ? '停止语音输入' : '语音输入'}
+                aria-pressed={listening}
+                title="语音输入由浏览器提供，仅支持的浏览器显示"
+              >
+                {listening ? '在听…' : '语音'}
+              </button>
+            ) : null}
             <button type="submit" className="btn btn--primary btn--sm" disabled={busy || !input.trim()}>
               {busy ? '…' : '发送'}
             </button>
           </form>
-          <p className="mascot-panel__foot">只发送当前页面、问题与汇总数字，不含姓名等个人信息。</p>
+          <div className="mascot-panel__quick">
+            {quickLinksFor(role).map(([to, label]) => (
+              <Link key={to} to={to} onClick={closePanel}>
+                {label}
+              </Link>
+            ))}
+          </div>
+          <p className="mascot-panel__foot">悬浮球可拖动 · 只发送当前页面、问题与汇总数字，不含姓名</p>
         </section>
       ) : null}
 

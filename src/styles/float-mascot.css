@@ -157,6 +157,20 @@
   transform: rotate(45deg);
 }
 
+/* 电脑端：主动建议气泡稍大一些；手机端保持 268px */
+@media (min-width: 768px) {
+  .float-mascot__bubble {
+    width: min(320px, calc(100vw - 40px));
+    padding: 14px 16px;
+    gap: 10px;
+  }
+
+  .float-mascot__text {
+    font-size: var(--fs-body);
+    line-height: 1.7;
+  }
+}
+
 /* ============ 自由对话面板 ============ */
 
 .mascot-scrim {
@@ -288,6 +302,26 @@
   gap: 6px;
 }
 
+.mascot-panel__ctx {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-bottom: var(--stroke-1) solid var(--rule);
+  background: var(--paper-raised);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.mascot-panel__ctx-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sprout);
+}
+
 .mascot-panel__messages {
   flex: 1 1 auto;
   min-height: 0;
@@ -397,6 +431,34 @@ a.mascot-src:hover {
   gap: 6px;
 }
 
+.mascot-msg__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.mascot-mini {
+  padding: 2px 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 11px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.mascot-mini:hover:not(:disabled) {
+  color: var(--moss);
+  background: var(--moss-soft);
+}
+
+.mascot-mini:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .mascot-chip {
   display: inline-flex;
   align-items: center;
@@ -447,10 +509,35 @@ a.mascot-src:hover {
   min-width: 0;
 }
 
+.mascot-panel__mic.is-on {
+  background: var(--moss-soft);
+  border-color: var(--moss);
+  color: var(--moss);
+}
+
+.mascot-panel__quick {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 5px 12px 0;
+  background: var(--paper-raised);
+}
+
+.mascot-panel__quick a {
+  font-size: 11px;
+  color: var(--moss);
+  text-decoration: none;
+}
+
+.mascot-panel__quick a:hover {
+  text-decoration: underline;
+}
+
 .mascot-panel__foot {
   flex: none;
   margin: 0;
-  padding: 4px 12px 10px;
+  padding: 2px 12px 8px;
   background: var(--paper-raised);
   font-size: 11px;
   color: var(--ink-3);
