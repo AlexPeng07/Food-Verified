@@ -18,7 +18,12 @@ import { handleAsk } from './server/ask.mjs'
 import { handleBarcode } from './server/barcode.mjs'
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
-const DIST = path.join(ROOT, 'dist')
+// 项目根运行：托管 dist/；部署布局（dist/ 内独立运行）：server.mjs 与 index.html 同目录，直接托管 ROOT
+const DIST = process.env.STATIC_DIR
+  ? path.resolve(process.env.STATIC_DIR)
+  : fs.existsSync(path.join(ROOT, 'index.html'))
+    ? ROOT
+    : path.join(ROOT, 'dist')
 const HOST = process.env.HOST || '0.0.0.0'
 const PORT = Number(process.env.PORT) || 8000
 
