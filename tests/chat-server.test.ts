@@ -27,6 +27,28 @@ function mockRes() {
   }
 }
 
+function mockStreamRes() {
+  return {
+    statusCode: 0,
+    writableEnded: false,
+    destroyed: false,
+    headers: {} as Record<string, string>,
+    chunks: [] as string[],
+    setHeader(k: string, v: string) {
+      this.headers[k] = v
+    },
+    flushHeaders() {},
+    write(chunk: string) {
+      this.chunks.push(chunk)
+      return true
+    },
+    end(s?: string) {
+      if (s) this.chunks.push(s)
+      this.writableEnded = true
+    },
+  }
+}
+
 function mockReq(method: string, url = '/', body?: unknown) {
   const req = new EventEmitter() as EventEmitter & Record<string, unknown>
   req.method = method
@@ -281,6 +303,87 @@ describe('食物数据检索与 /api/chat 契约（不发起真实网络请求�
     const putRes = mockRes()
     await chat.handleChat(mockReq('PUT'), putRes, {})
     expect(putRes.statusCode).toBe(405)
+  })
+
+  it('流式输出：分片 + @@META@@ 解析 → delta 事件与 done 校验结果', async () => {
+    const env = { DEEPSEEK_API_KEY: 'test-key' }
+    const pieces = [
+      '番茄每 100 g 约 17 mg 嘌呤（低），GI 低。[S1]\n@@',
+      'META@@\n{"used":[1],"suggestions":["番茄怎么吃？","鸡蛋呢？"],"actions":[{"label":"去食物库","to":"/foods"}]}',
+    ]
+    const sse =
+      pieces.map((t) => `data: ${JSON.stringify({ choices: [{ delta: { content: t } }] })}\n\n`).join('') + 'data: [DONE]\n\n'
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(sse))
+        controller.close()
+      },
+    })
+    const fetchMock = vi.fn(async () => ({ ok: true, status: 200, body: stream }))
+    vi.stubGlobal('fetch', fetchMock)
+    const res = mockStreamRes()
+    await chat.handleChat(mockReq('POST', '/api/chat', { message: '番茄的嘌呤和 GI', stream: true }), res, env)
+    expect(res.statusCode).toBe(200)
+    expect(res.headers['Content-Type']).toContain('application/x-ndjson')
+    const events = res.chunks
+      .join('')
+      .split('\n')
+      .filter(Boolean)
+      .map((l) => JSON.parse(l) as Record<string, unknown>)
+    const deltas = events
+      .filter((e) => e.type === 'delta')
+      .map((e) => String(e.text))
+      .join('')
+    expect(deltas).toContain('番茄每 100 g')
+    expect(deltas).not.toContain('@@META@@')
+    const done = events.find((e) => e.type === 'done') as {
+      payload: {
+        ok: boolean
+        source: string
+        reply: string
+        used: number[]
+        suggestions: string[]
+        actions: { label: string; to: string }[]
+        sources: unknown[]
+      }
+    }
+    expect(done.payload.ok).toBe(true)
+    expect(done.payload.source).toBe('ai')
+    expect(done.payload.reply).toContain('17 mg')
+    expect(done.payload.used).toEqual([1])
+    expect(done.payload.suggestions).toEqual(['番茄怎么吃？', '鸡蛋呢？'])
+    expect(done.payload.actions).toEqual([{ label: '去食物库', to: '/foods' }])
+    expect(done.payload.sources.length).toBeGreaterThan(0)
+
+    const call = fetchMock.mock.calls[0] as unknown as [string, { body: string }]
+    const sent = JSON.parse(call[1].body) as {
+      stream: boolean
+      thinking: { type: string }
+      messages: { content: string }[]
+    }
+    expect(sent.stream).toBe(true)
+    expect(sent.thinking).toEqual({ type: 'disabled' })
+    expect(sent.messages[0].content).toContain('@@META@@')
+  })
+
+  it('流式未配置时：直接输出本地回答 delta 与 done', async () => {
+    const res = mockStreamRes()
+    await chat.handleChat(mockReq('POST', '/api/chat', { message: '番茄的嘌呤和 GI', stream: true }), res, {})
+    const events = res.chunks
+      .join('')
+      .split('\n')
+      .filter(Boolean)
+      .map((l) => JSON.parse(l) as Record<string, unknown>)
+    const deltas = events
+      .filter((e) => e.type === 'delta')
+      .map((e) => String(e.text))
+      .join('')
+    expect(deltas).toContain('番茄')
+    const done = events.find((e) => e.type === 'done') as { payload: { ok: boolean; source: string; reply: string } }
+    expect(done.payload.ok).toBe(true)
+    expect(done.payload.source).toBe('local')
+    expect(done.payload.reply).toContain('番茄')
+    expect(res.writableEnded).toBe(true)
   })
 
   it('已配置 AI：关闭思考、带上下文与历史；输出越界或上游失败回落本地回答', async () => {

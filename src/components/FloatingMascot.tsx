@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Icon } from './Icons'
+import { FeatureIcon, Icon, type FeatureIconName } from './Icons'
 import { Mascot, type MascotPose } from './Mascot'
 import { readKV, removeKV, uid, writeKV } from '../lib/store'
 import { getTip, localTip, type TipPayload, type TipRole } from '../lib/tipService'
-import { askMascot, type ChatHistoryItem, type ChatSource } from '../lib/chatService'
+import { streamMascot, type ChatHistoryItem, type ChatSource } from '../lib/chatService'
 import '../styles/float-mascot.css'
 
 const POSES: MascotPose[] = ['wave', 'card', 'write', 'magnifier', 'thumb', 'question', 'alert', 'think', 'sit', 'stand', 'tea', 'milk', 'ring', 'hang', 'sleep']
@@ -123,6 +123,22 @@ interface ChatMessage {
   sources?: ChatSource[]
   suggestions?: string[]
   actions?: { label: string; to: string }[]
+  streaming?: boolean
+}
+
+/** 轻量进出场挂载：关闭时保留 DOM 播放退场动画，结束后再卸载 */
+function useAnimatedPresence(visible: boolean, ms = 200): { mounted: boolean; closing: boolean } {
+  const [mounted, setMounted] = useState(visible)
+  useEffect(() => {
+    if (visible) {
+      setMounted(true)
+      return
+    }
+    if (!mounted) return
+    const timer = window.setTimeout(() => setMounted(false), ms)
+    return () => window.clearTimeout(timer)
+  }, [visible, mounted, ms])
+  return { mounted: visible || mounted, closing: mounted && !visible }
 }
 
 function todayKey(): string {
@@ -216,7 +232,11 @@ function startersFor(role: TipRole, path: string, bodyReady: boolean): string[] 
 }
 
 function stripCitations(text: string): string {
-  return text.replace(/\s*\[S\d+\]/g, '').replace(/\s{2,}/g, ' ').trim()
+  return text
+    .replace(/\s*\[S\d+\]/g, '')
+    .replace(/\s*\[S?\d*$/, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
 }
 
 /**
@@ -234,6 +254,10 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const [tipLoading, setTipLoading] = useState(false)
   const [dismissed, setDismissed] = useState(false)
   const [panelOpen, setPanelOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const panelPresence = useAnimatedPresence(panelOpen, 220)
+  const menuPresence = useAnimatedPresence(menuOpen, 180)
+  const bubblePresence = useAnimatedPresence(bubbleOpen && !panelOpen && !menuOpen, 180)
   const [messages, setMessages] = useState<ChatMessage[]>(() => loadMessages(role))
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
@@ -301,6 +325,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     const local = localTip(role, tipPath, facts)
     setTip(local)
     setDismissed(false)
+    setMenuOpen(false)
     setTipLoading(true)
     let openTimer: number | null = null
     if (!panelOpenRef.current) openTimer = window.setTimeout(() => setBubbleOpen(true), 450)
@@ -317,18 +342,23 @@ export function FloatingMascot({ role }: { role: TipRole }) {
 
   const chatKey = `mascot:chat:${role}`
   useEffect(() => {
+    // 流式输出过程中不频繁写 localStorage，结束后一次性保存
+    if (messages.some((m) => m.streaming)) return
     if (messages.length) writeKV(chatKey, messages.slice(-CHAT_LIMIT))
     else removeKV(chatKey)
   }, [messages, chatKey])
 
   useEffect(() => {
-    if (!panelOpen) return
+    if (!panelOpen && !menuOpen) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setPanelOpen(false)
+      if (e.key === 'Escape') {
+        setPanelOpen(false)
+        setMenuOpen(false)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [panelOpen])
+  }, [panelOpen, menuOpen])
 
   useEffect(() => {
     if (!panelOpen) return
@@ -351,6 +381,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   }
 
   const openPanel = () => {
+    setMenuOpen(false)
     setPanelOpen(true)
     setBubbleOpen(false)
     setDismissed(true)
@@ -389,6 +420,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
       movedRef.current = true
       setDragging(true)
       setBubbleOpen(false)
+      setMenuOpen(false)
     }
     setPos(clampOrb(d.originX + dx, d.originY + dy))
   }
@@ -418,9 +450,13 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   }
 
   const onOrbClick = () => {
-    // 拖动结束后的 click 不触发打开面板
+    // 拖动结束后的 click 不触发菜单
     if (Date.now() - dragEndAtRef.current < 350) return
-    openPanel()
+    setMenuOpen((prev) => {
+      const next = !prev
+      if (next) setBubbleOpen(false)
+      return next
+    })
   }
 
   const clearChat = () => {
@@ -432,11 +468,13 @@ export function FloatingMascot({ role }: { role: TipRole }) {
 
   const runSend = async (text: string, base: ChatMessage[]) => {
     const userMsg: ChatMessage = { id: uid(), role: 'user', text, at: Date.now() }
+    const assistantId = uid()
+    const placeholder: ChatMessage = { id: assistantId, role: 'assistant', text: '', at: Date.now(), source: 'ai', streaming: true }
     const history: ChatHistoryItem[] = base
       .slice(-6)
       .map((m) => ({ role: m.role, content: m.text }))
       .filter((m) => m.content.trim())
-    setMessages([...base, userMsg].slice(-CHAT_LIMIT))
+    setMessages([...base, userMsg, placeholder].slice(-CHAT_LIMIT))
     setBusy(true)
     try {
       let context: unknown = null
@@ -446,45 +484,64 @@ export function FloatingMascot({ role }: { role: TipRole }) {
       } catch {
         context = null
       }
-      const res = await askMascot(text, { history, context, page: tipPath, role })
+      const res = await streamMascot(text, { history, context, page: tipPath, role }, (full) => {
+        setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, streaming: true, text: full } : m)))
+      })
       if (res.ok) {
         const d = res.data
-        const msg: ChatMessage = {
-          id: uid(),
-          role: 'assistant',
-          text: d.reply,
-          at: Date.now(),
-          source: d.source,
-          used: d.used,
-          sources: d.sources,
-          suggestions: d.suggestions,
-          actions: d.actions,
-        }
-        setMessages((prev) => [...prev, msg].slice(-CHAT_LIMIT))
+        setMessages((prev) =>
+          prev
+            .map((m) => {
+              if (m.id !== assistantId) return m
+              const done: ChatMessage = {
+                id: assistantId,
+                role: 'assistant',
+                text: d.reply,
+                at: Date.now(),
+                source: d.source,
+                used: d.used,
+                sources: d.sources,
+                suggestions: d.suggestions,
+                actions: d.actions,
+                streaming: false,
+              }
+              return done
+            })
+            .slice(-CHAT_LIMIT),
+        )
       } else {
         const failText =
           res.reason === 'timeout'
             ? '这次回复慢了一点，可以再问一次，或先从下面入口继续。'
             : '网络开小差了，可以再问一次，或先点下面的入口。'
-        const fallbackMsg: ChatMessage = {
-          id: uid(),
-          role: 'assistant',
-          text: failText,
-          at: Date.now(),
-          source: 'local',
-          suggestions: ['番茄的嘌呤和 GI 是多少？', '无糖需要满足什么条件？'],
-          actions:
-            role === 'merchant'
-              ? [
-                  { label: '去工作台', to: '/merchant' },
-                  { label: '看声称词典', to: '/claims' },
-                ]
-              : [
-                  { label: '去食物库', to: '/foods' },
-                  { label: '看今日分析', to: '/analysis' },
-                ],
-        }
-        setMessages((prev) => [...prev, fallbackMsg].slice(-CHAT_LIMIT))
+        setMessages((prev) =>
+          prev
+            .map((m) => {
+              if (m.id !== assistantId) return m
+              const partial = stripCitations(m.text)
+              const fallbackMsg: ChatMessage = {
+                id: assistantId,
+                role: 'assistant',
+                text: partial ? `${partial}\n\n${failText}` : failText,
+                at: Date.now(),
+                source: 'local',
+                suggestions: ['番茄的嘌呤和 GI 是多少？', '无糖需要满足什么条件？'],
+                actions:
+                  role === 'merchant'
+                    ? [
+                        { label: '去工作台', to: '/merchant' },
+                        { label: '看声称词典', to: '/claims' },
+                      ]
+                    : [
+                        { label: '去食物库', to: '/foods' },
+                        { label: '看今日分析', to: '/analysis' },
+                      ],
+                streaming: false,
+              }
+              return fallbackMsg
+            })
+            .slice(-CHAT_LIMIT),
+        )
       }
     } finally {
       setBusy(false)
@@ -598,12 +655,46 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const tailStyle: CSSProperties | undefined = orbPos
     ? { left: `${Math.round(orbPos.x + ORB_SIZE / 2 - bubbleLeftVp - 8)}px`, right: 'auto' }
     : undefined
+  const menuBelow = orbPos !== null && orbPos.y < 320
+  const menuW = Math.min(240, Math.max(180, vp.w - 28))
+  const menuLeftVp = orbPos
+    ? Math.min(Math.max(8, orbPos.x + ORB_SIZE / 2 - menuW / 2), Math.max(8, vp.w - menuW - 8))
+    : 0
+  const menuStyle: CSSProperties | undefined = orbPos
+    ? { left: `${Math.round(menuLeftVp - orbPos.x)}px`, right: 'auto' }
+    : undefined
+  const menuLinks: { to: string; icon: FeatureIconName; title: string; hint: string }[] =
+    role === 'merchant'
+      ? [
+          { to: '/merchant', icon: 'shop', title: '工作台', hint: '产品与三项自查' },
+          { to: '/merchant/check/claim', icon: 'checklist', title: '声称自查', hint: '四态结论与替代表述' },
+          { to: '/merchant/public', icon: 'qr', title: '公示页', hint: '生成公示与二维码' },
+        ]
+      : [
+          { to: '/scan', icon: 'camera', title: '拍照核验', hint: '上传包装自动识别' },
+          { to: '/foods', icon: 'apple', title: '食物库', hint: '成分、GI 与嘌呤' },
+          { to: '/analysis', icon: 'chart', title: '今日分析', hint: '对照今天的记录' },
+        ]
 
   return (
     <>
-      {panelOpen ? <div className="mascot-scrim" onClick={closePanel} aria-hidden="true" /> : null}
-      {panelOpen ? (
-        <section className={`mascot-panel mascot-panel--${role}`} role="dialog" aria-label="小据 AI 助手">
+      {!panelOpen && menuPresence.mounted ? (
+        <div className={`mascot-menu-scrim${menuPresence.closing ? ' is-closing' : ''}`} onClick={() => setMenuOpen(false)} aria-hidden="true" />
+      ) : null}
+      {panelPresence.mounted ? (
+        <div
+          className={`mascot-scrim${panelPresence.closing ? ' is-closing' : ''}`}
+          onClick={panelPresence.closing ? undefined : closePanel}
+          aria-hidden="true"
+        />
+      ) : null}
+      {panelPresence.mounted ? (
+        <section
+          className={`mascot-panel mascot-panel--${role}${panelPresence.closing ? ' is-closing' : ''}`}
+          role="dialog"
+          aria-label="小据 AI 助手"
+          aria-hidden={panelPresence.closing ? true : undefined}
+        >
           <header className="mascot-panel__head">
             <div className="mascot-panel__brand">
               <span className="mascot-panel__avatar" aria-hidden="true">
@@ -616,7 +707,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
             </div>
             <div className="mascot-panel__tools">
               {messages.length ? (
-                <button type="button" className="link-btn" onClick={clearChat}>
+                <button type="button" className="link-btn" onClick={clearChat} disabled={busy}>
                   新对话
                 </button>
               ) : null}
@@ -671,15 +762,21 @@ export function FloatingMascot({ role }: { role: TipRole }) {
                 .map((n) => m.sources?.[n - 1])
                 .filter((s): s is ChatSource => Boolean(s))
               const hasPrevUser = messages.slice(0, index).some((x) => x.role === 'user')
+              const isStreaming = Boolean(m.streaming)
               return (
                 <div key={m.id} className="mascot-msg mascot-msg--assistant">
                   <span className="mascot-msg__avatar" aria-hidden="true">
-                    <Mascot pose="think" size={30} />
+                    <Mascot pose={isStreaming ? 'write' : 'think'} size={30} />
                   </span>
                   <div className="mascot-msg__body">
-                    <span className="mascot-msg__who">{m.source === 'local' ? '小据 · 本机回答' : '小据'}</span>
-                    <p>{stripCitations(m.text)}</p>
-                    {usedSources.length ? (
+                    <span className="mascot-msg__who">
+                      {isStreaming ? '小据 · 正在输出' : m.source === 'local' ? '小据 · 本机回答' : '小据'}
+                    </span>
+                    <p className={!m.text && isStreaming ? 'mascot-typing' : ''}>
+                      {m.text ? stripCitations(m.text) : isStreaming ? '正在整理资料…' : ''}
+                      {isStreaming && m.text ? <span className="mascot-caret" aria-hidden="true" /> : null}
+                    </p>
+                    {!isStreaming && usedSources.length ? (
                       <div className="mascot-msg__sources">
                         {usedSources.map((s, i) =>
                           s.to ? (
@@ -694,7 +791,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
                         )}
                       </div>
                     ) : null}
-                    {m.actions?.length ? (
+                    {!isStreaming && m.actions?.length ? (
                       <div className="mascot-msg__actions">
                         {m.actions.map((a) => (
                           <Link key={a.to} className="btn btn--soft btn--sm" to={a.to} onClick={closePanel}>
@@ -704,7 +801,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
                         ))}
                       </div>
                     ) : null}
-                    {m.suggestions?.length ? (
+                    {!isStreaming && m.suggestions?.length ? (
                       <div className="mascot-msg__suggest">
                         {m.suggestions.map((s) => (
                           <button key={s} type="button" className="mascot-chip" disabled={busy} onClick={() => void send(s)}>
@@ -713,26 +810,28 @@ export function FloatingMascot({ role }: { role: TipRole }) {
                         ))}
                       </div>
                     ) : null}
-                    <div className="mascot-msg__tools">
-                      <button type="button" className="mascot-mini" onClick={() => void copyReply(m)}>
-                        {copiedId === m.id ? '已复制' : '复制'}
-                      </button>
-                      {canSpeak ? (
-                        <button type="button" className="mascot-mini" onClick={() => speak(m)}>
-                          {speakingId === m.id ? '停止朗读' : '朗读'}
+                    {!isStreaming ? (
+                      <div className="mascot-msg__tools">
+                        <button type="button" className="mascot-mini" onClick={() => void copyReply(m)}>
+                          {copiedId === m.id ? '已复制' : '复制'}
                         </button>
-                      ) : null}
-                      {hasPrevUser ? (
-                        <button type="button" className="mascot-mini" disabled={busy} onClick={() => void regenerate(index)}>
-                          重答
-                        </button>
-                      ) : null}
-                    </div>
+                        {canSpeak ? (
+                          <button type="button" className="mascot-mini" onClick={() => speak(m)}>
+                            {speakingId === m.id ? '停止朗读' : '朗读'}
+                          </button>
+                        ) : null}
+                        {hasPrevUser ? (
+                          <button type="button" className="mascot-mini" disabled={busy} onClick={() => void regenerate(index)}>
+                            重答
+                          </button>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               )
             })}
-            {busy ? (
+            {busy && !messages.some((m) => m.streaming) ? (
               <div className="mascot-msg mascot-msg--assistant">
                 <span className="mascot-msg__avatar" aria-hidden="true">
                   <Mascot pose="write" size={30} />
@@ -797,10 +896,76 @@ export function FloatingMascot({ role }: { role: TipRole }) {
         className={`float-mascot float-mascot--${role}${panelOpen ? ' is-panel-open' : ''}${bubbleBelow ? ' float-mascot--bubble-below' : ''}`}
         style={orbPos ? { left: orbPos.x, top: orbPos.y, right: 'auto', bottom: 'auto' } : undefined}
       >
-        {!panelOpen && bubbleOpen ? (
-          <div className={`float-mascot__bubble${tipLoading ? ' is-loading' : ''}`} style={bubbleStyle} role="status" aria-live="polite">
+        {!panelOpen && menuPresence.mounted ? (
+          <div
+            className={`float-mascot__menu${menuBelow ? ' is-below' : ''}${menuPresence.closing ? ' is-closing' : ''}`}
+            style={menuStyle}
+            role="menu"
+            aria-label="小据快捷菜单"
+          >
+            <div className="mascot-menu__head">
+              <span className="mascot-menu__title">小据助手</span>
+              <span className="mascot-menu__hint">可拖动悬浮球</span>
+            </div>
+            <button type="button" role="menuitem" className="mascot-menu__item mascot-menu__item--primary" onClick={openPanel}>
+              <span className="mascot-menu__icon" aria-hidden="true">
+                <FeatureIcon name="chat" size={18} />
+              </span>
+              <span className="mascot-menu__text">
+                <strong>AI 对话</strong>
+                <em>问食物、标签与今日搭配</em>
+              </span>
+              <Icon name="chevron-right" size={15} />
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="mascot-menu__item"
+              onClick={() => {
+                setMenuOpen(false)
+                window.setTimeout(() => void refreshTip(), 170)
+              }}
+            >
+              <span className="mascot-menu__icon" aria-hidden="true">
+                <FeatureIcon name="spark" size={18} />
+              </span>
+              <span className="mascot-menu__text">
+                <strong>换一条建议</strong>
+                <em>按当前页面重新生成主动建议</em>
+              </span>
+              <Icon name="chevron-right" size={15} />
+            </button>
+            {menuLinks.map((it) => (
+              <Link key={it.to} role="menuitem" className="mascot-menu__item" to={it.to} onClick={() => setMenuOpen(false)}>
+                <span className="mascot-menu__icon" aria-hidden="true">
+                  <FeatureIcon name={it.icon} size={18} />
+                </span>
+                <span className="mascot-menu__text">
+                  <strong>{it.title}</strong>
+                  <em>{it.hint}</em>
+                </span>
+                <Icon name="chevron-right" size={15} />
+              </Link>
+            ))}
+          </div>
+        ) : null}
+        {!panelOpen && !menuOpen && bubblePresence.mounted ? (
+          <div
+            className={`float-mascot__bubble${tipLoading ? ' is-loading' : ''}${bubblePresence.closing ? ' is-closing' : ''}`}
+            style={bubbleStyle}
+            role="status"
+            aria-live="polite"
+          >
             <div className="float-mascot__head">
-              <span className="tag tag--moss">小据提示</span>
+              <div className="float-mascot__brand">
+                <span className="float-mascot__avatar" aria-hidden="true">
+                  <Mascot pose={pose} size={30} />
+                </span>
+                <div className="float-mascot__brandtext">
+                  <strong className="float-mascot__title">小据建议</strong>
+                  <span className="float-mascot__sub">{tipLoading ? '正在更新…' : '按当前页面生成'}</span>
+                </div>
+              </div>
               <div className="float-mascot__tools">
                 <button type="button" className="link-btn" onClick={() => void refreshTip()} disabled={tipLoading}>
                   {tipLoading ? '换一条…' : '换一条'}
@@ -819,33 +984,35 @@ export function FloatingMascot({ role }: { role: TipRole }) {
             </div>
             <p className="float-mascot__text">{tip.text}</p>
             <div className="float-mascot__actions">
-              <Link className="btn btn--primary btn--sm" to={tip.to} onClick={() => setBubbleOpen(false)}>
+              <Link className="btn btn--primary btn--sm float-mascot__cta" to={tip.to} onClick={() => setBubbleOpen(false)}>
                 {tip.cta}
                 <Icon name="arrow-right" size={16} />
               </Link>
-              <button type="button" className="btn btn--ghost btn--sm" onClick={openPanel}>
+              <button type="button" className="btn btn--ghost btn--sm float-mascot__ask" onClick={openPanel}>
                 问小据
               </button>
             </div>
             <span className="float-mascot__tail" style={tailStyle} aria-hidden="true" />
           </div>
         ) : null}
-        {!panelOpen ? (
+        {!panelOpen && !panelPresence.mounted ? (
           <button
             type="button"
-            className={`float-mascot__orb${dragging ? ' is-dragging' : ''}`}
+            className={`float-mascot__orb${dragging ? ' is-dragging' : ''}${menuOpen ? ' is-menu-open' : ''}`}
             onPointerDown={onOrbPointerDown}
             onPointerMove={onOrbPointerMove}
             onPointerUp={onOrbPointerEnd}
             onPointerCancel={onOrbPointerCancel}
             onClick={onOrbClick}
-            aria-label="打开小据 AI 助手（可拖动）"
-            title="问小据 · 按住可拖动"
+            aria-label={menuOpen ? '收起小据菜单（可拖动）' : '打开小据菜单（可拖动）'}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            title="问小据 · 点击展开菜单，按住可拖动"
           >
             <span className="float-mascot__orb-art" aria-hidden="true">
               <Mascot pose={pose} size={58} />
             </span>
-            {!bubbleOpen && !dismissed ? <span className="float-mascot__orb-dot" aria-hidden="true" /> : null}
+            {!bubbleOpen && !dismissed && !menuOpen ? <span className="float-mascot__orb-dot" aria-hidden="true" /> : null}
           </button>
         ) : null}
       </div>

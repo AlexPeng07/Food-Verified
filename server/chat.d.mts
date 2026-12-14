@@ -20,6 +20,7 @@ export interface ChatFactsLike {
   context: { profile: Record<string, unknown>; day: Record<string, unknown>; week: Record<string, unknown> } | null
   role: 'user' | 'merchant'
   page: string
+  stream: boolean
   error?: string
 }
 
@@ -40,6 +41,15 @@ export const __test__: {
     role: 'user' | 'merchant'
     sources: ChatSourceLike[]
   }) => { role: string; content: string }[]
+  buildChatStreamMessages: (args: {
+    message: string
+    history: { role: 'user' | 'assistant'; content: string }[]
+    context: ChatFactsLike['context']
+    page: string
+    role: 'user' | 'merchant'
+    sources: ChatSourceLike[]
+  }) => { role: string; content: string }[]
+  CHAT_STREAM_SYSTEM_PROMPT: string
   fallbackChat: (args: {
     message: string
     sources: ChatSourceLike[]

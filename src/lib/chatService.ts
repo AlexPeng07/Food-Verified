@@ -119,3 +119,78 @@ export async function askMascot(
   if (!data) return { ok: false, reason: 'bad_shape' }
   return { ok: true, data }
 }
+
+/**
+ * 流式提问：服务端以 NDJSON 逐行返回 { type:'delta', text } 与最终 { type:'done', payload }。
+ * onDelta 收到累计原文（含 [S#] 引用，由界面负责清洗）；完成时用经过服务端校验的最终 payload 覆盖。
+ */
+export async function streamMascot(
+  message: string,
+  opts: { history?: ChatHistoryItem[]; context?: unknown; page?: string; role?: 'user' | 'merchant' } = {},
+  onDelta?: (fullText: string) => void,
+): Promise<ChatResult> {
+  let res: Response
+  try {
+    res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' },
+      body: JSON.stringify({
+        message,
+        history: opts.history ?? [],
+        context: opts.context ?? null,
+        page: opts.page ?? '/',
+        role: opts.role ?? 'user',
+        stream: true,
+      }),
+      signal: AbortSignal.timeout(30_000),
+    })
+  } catch (e) {
+    const name = e && typeof e === 'object' && 'name' in e ? String(e.name) : ''
+    return { ok: false, reason: name === 'TimeoutError' || name === 'AbortError' ? 'timeout' : 'offline' }
+  }
+  if (res.status === 503) return { ok: false, reason: 'unconfigured' }
+  if (res.status === 504) return { ok: false, reason: 'timeout' }
+  if (!res.ok || !res.body) return { ok: false, reason: 'failed' }
+
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let acc = ''
+  let final: ChatReplyData | null = null
+  try {
+    while (true) {
+      const { value, done } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      let idx
+      while ((idx = buffer.indexOf('\n')) >= 0) {
+        const line = buffer.slice(0, idx).trim()
+        buffer = buffer.slice(idx + 1)
+        if (!line) continue
+        let ev: Record<string, unknown>
+        try {
+          ev = JSON.parse(line) as Record<string, unknown>
+        } catch {
+          continue
+        }
+        if (ev.type === 'delta' && typeof ev.text === 'string') {
+          acc += ev.text
+          onDelta?.(acc)
+        } else if (ev.type === 'done' && ev.payload && typeof ev.payload === 'object') {
+          final = parseChatData(ev.payload)
+        }
+      }
+    }
+  } catch (e) {
+    const name = e && typeof e === 'object' && 'name' in e ? String(e.name) : ''
+    return { ok: false, reason: name === 'TimeoutError' || name === 'AbortError' ? 'timeout' : 'offline' }
+  } finally {
+    try {
+      reader.releaseLock()
+    } catch {
+      /* ignore */
+    }
+  }
+  if (!final) return { ok: false, reason: 'bad_shape' }
+  return { ok: true, data: final }
+}
