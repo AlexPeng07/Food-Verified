@@ -5,6 +5,7 @@
  *   POST /api/vision   → DeepSeek 标签转录代理（密钥只在服务端）
  *   GET  /api/ask      → AI 答疑配置状态
  *   POST /api/ask      → DeepSeek 检索增强答疑（密钥只在服务端）
+ *   GET  /api/barcode  → 条码查询（本地档案 + Open Food Facts 单条，ODbL）
  *   GET  /api/health   → 健康检查
  * 启动：node server.mjs（本地可 node --env-file=.env.local server.mjs）
  */
@@ -14,6 +15,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { handleVision } from './server/vision.mjs'
 import { handleAsk } from './server/ask.mjs'
+import { handleBarcode } from './server/barcode.mjs'
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.join(ROOT, 'dist')
@@ -96,6 +98,10 @@ const server = http.createServer((req, res) => {
   }
   if (url.pathname === '/api/ask') {
     void handleAsk(req, res, process.env)
+    return
+  }
+  if (url.pathname === '/api/barcode') {
+    void handleBarcode(req, res, process.env)
     return
   }
   if (url.pathname === '/api/health') {

@@ -476,6 +476,31 @@
   background: var(--ink);
 }
 
+.u3-view--live {
+  padding: 0;
+  border-style: solid;
+  overflow: hidden;
+  gap: 0;
+}
+
+.u3-view__video {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  background: var(--ink);
+}
+
+.u3-bc-img {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  border: var(--stroke-1) solid var(--ink);
+  border-radius: var(--r-card);
+  background: var(--paper);
+}
+
 /* ============ 校园：带量食谱 ============ */
 
 .u3-recipe-name {
