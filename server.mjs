@@ -8,6 +8,8 @@
  *   GET  /api/barcode  → 条码查询（本地档案 + Open Food Facts 单条，ODbL）
  *   GET  /api/tip      → 悬浮小据提示配置状态
  *   POST /api/tip      → 按端与页面生成实时小据提示（DeepSeek，关闭思考）
+ *   GET  /api/analyze  → 个性化分析 AI 解读配置状态
+ *   POST /api/analyze  → 按身体参考与日记汇总生成实时解读与追问回答（DeepSeek，关闭思考）
  *   GET  /api/health   → 健康检查
  * 启动：node server.mjs（本地可 node --env-file=.env.local server.mjs）
  */
@@ -19,6 +21,7 @@ import { handleVision } from './server/vision.mjs'
 import { handleAsk } from './server/ask.mjs'
 import { handleBarcode } from './server/barcode.mjs'
 import { handleTip } from './server/tip.mjs'
+import { handleAnalyze } from './server/analyze.mjs'
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
 // 项目根运行（含 src / vite.config.ts）：托管 dist/；
@@ -116,6 +119,10 @@ const server = http.createServer((req, res) => {
   }
   if (url.pathname === '/api/tip') {
     void handleTip(req, res, process.env)
+    return
+  }
+  if (url.pathname === '/api/analyze') {
+    void handleAnalyze(req, res, process.env)
     return
   }
   if (url.pathname === '/api/health') {

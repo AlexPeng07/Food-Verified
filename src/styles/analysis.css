@@ -1,0 +1,317 @@
+/* 个性化分析增强：AI 小据解读卡、今日饮食结构、本周小结 */
+
+.ana-ai {
+  border: var(--stroke-1) solid var(--rule-strong);
+  background: linear-gradient(180deg, var(--paper-raised), var(--paper));
+}
+
+.ana-ai__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ana-ai__mascot {
+  flex: none;
+  width: 72px;
+  line-height: 0;
+}
+
+.ana-ai__lead {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.ana-ai__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ana-ai__sync {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+.ana-ai__headline {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.ana-ai__summary {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.ana-ai__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.ana-ai__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: var(--stroke-1) solid var(--rule);
+  border-radius: var(--r-input);
+  background: var(--paper-raised);
+}
+
+.ana-ai__num {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: var(--r-pill);
+  display: grid;
+  place-items: center;
+  background: var(--moss-soft);
+  color: var(--moss);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ana-ai__item strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: var(--fs-sm);
+}
+
+.ana-ai__item p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.ana-ai__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ana-ai__ask {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ana-ai__ask .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.ana-ai__answer {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border-radius: var(--r-input);
+  border: var(--stroke-1) solid rgba(79, 107, 74, 0.22);
+  background: var(--moss-soft);
+}
+
+.ana-ai__answer .tag {
+  justify-self: flex-start;
+}
+
+.ana-ai__answer p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.ana-ai__q {
+  color: var(--ink-3);
+  font-size: var(--fs-xs) !important;
+}
+
+.ana-ai__foot {
+  margin: 0;
+}
+
+/* ============ 今日饮食结构 ============ */
+
+.ana-struct {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+@media (min-width: 720px) {
+  .ana-struct {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-5);
+  }
+}
+
+.ana-struct__block {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+}
+
+.ana-struct__title {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.ana-meals {
+  display: grid;
+  gap: 8px;
+}
+
+.ana-meal {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+}
+
+.ana-meal__slot {
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.ana-meal__bar {
+  display: block;
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--paper-sunken);
+  overflow: hidden;
+}
+
+.ana-meal__fill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: var(--r-pill);
+  background: var(--sprout);
+}
+
+.ana-meal__val {
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.ana-src-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.ana-src-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--rule);
+  font-size: var(--fs-sm);
+}
+
+.ana-src-list li:last-child {
+  border-bottom: 0;
+}
+
+.ana-src-list span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ana-src-list b {
+  flex: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ============ 本周小结 ============ */
+
+.ana-weekstats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ana-weekstats > div {
+  display: grid;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: var(--r-input);
+  border: var(--stroke-1) solid var(--rule);
+  background: var(--paper-raised);
+  text-align: center;
+  min-width: 0;
+}
+
+.ana-weekstats span {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.ana-weekstats b {
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .ana-weekstats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .ana-ai__head {
+    gap: 8px;
+  }
+
+  .ana-ai__mascot {
+    width: 60px;
+  }
+
+  .ana-ai__mascot svg {
+    width: 60px;
+    height: 60px;
+  }
+
+  .ana-ai__ask {
+    flex-wrap: wrap;
+  }
+
+  .ana-ai__ask .btn {
+    flex: 1;
+  }
+
+  .ana-meal {
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+
+  .ana-meal__val {
+    grid-column: 2;
+    justify-self: end;
+    margin-top: -4px;
+  }
+}

@@ -33,7 +33,26 @@ const PLATFORM_NOTES = [
   '身体与饮食数据用于日常参考，特殊人群可以咨询医生或营养师。',
   '参考值统一标注“参考值”，与标签标示值分开展示。',
   '标准条款、来源链接与生效日期来自公开标准原文。',
-  '支持拍照自动识别、手动修改与 AI 检索增强答疑。',
+  '支持拍照自动识别、手动修改与 AI 检索增强答疑、个性化分析。',
+]
+
+const AI_CAPS = [
+  {
+    title: '拍照识别',
+    text: '上传包装照片后自动转录名称、配料、营养成分表与声称；字段需要修改时展开手动修改即可。',
+  },
+  {
+    title: '检索增强答疑',
+    text: '先检索本机知识库，再由 DeepSeek 依据来源作答并校验 [S#] 引用，支持带图提问。',
+  },
+  {
+    title: 'AI 个性化分析',
+    text: '把身体参考与饮食日记汇总成数字，由小据实时生成解读、缺口建议与追问回答。',
+  },
+  {
+    title: '悬浮实时提示',
+    text: '右下角常驻小据，按商家端与用户端的当前页面自动生成下一步建议，并支持换一条。',
+  },
 ]
 
 /**
@@ -167,6 +186,17 @@ export default function AboutPage() {
         </Card>
       </Section>
 
+      <Section title="AI 小据" sub="贯穿识别、答疑、分析与提示，全部关闭思考、低延迟返回">
+        <div className="grid grid--2">
+          {AI_CAPS.map((c) => (
+            <Card key={c.title} className="card--flat stack stack--sm">
+              <strong>{c.title}</strong>
+              <p className="tiny">{c.text}</p>
+            </Card>
+          ))}
+        </div>
+      </Section>
+
       <Section title="本机数据" sub="无需账号，数据保存在本机">
         <Card className="stack stack--sm">
           <p className="muted">{COPY.localOnly}</p>
@@ -182,7 +212,7 @@ export default function AboutPage() {
       <Section title="功能说明与反馈" sub="照片自动填、AI 答疑与数据来源">
         <Card className="stack stack--sm">
           <ul className="stack stack--sm" style={{ margin: 0, paddingLeft: 18 }}>
-            <li>拍照识别：上传包装照片后，进入下一步会自动识别并填入名称、配料、营养成分表与声称，需要修改时展开手动修改即可。答疑由 DeepSeek 依据本机知识库来源作答并校验引用编号。</li>
+            <li>拍照识别：上传包装照片后，进入下一步会自动识别并填入名称、配料、营养成分表与声称，需要修改时展开手动修改即可。答疑由 DeepSeek 依据本机知识库来源作答并校验引用编号；个性化分析只发送身体参考与当天汇总数字，不包含姓名等个人信息。</li>
             <li>
               {hasDraftRules
                 ? '规则库持续核对中，核对通过的规则会即时用于判定。'

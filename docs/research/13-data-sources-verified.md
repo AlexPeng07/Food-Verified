@@ -130,7 +130,8 @@
 - `/api/vision`（`server/vision.mjs`）：`deepseek-flash`、`temperature 0`、`max_tokens 1200`、`response_format json_object`，只把 1–3 张包装照片转录成字段草稿，不做判定。
 - `/api/ask`（`server/ask.mjs` + `server/knowledge.mjs`）：`deepseek-flash`、`temperature 0.2`、`max_tokens 600`、`response_format json_object`；先确定性检索本地知识库（声称、标准条款、FAQ、术语、配料、话术、用户提供档案）取前 8 条为 `[S1]..[Sn]`，只让模型依据这些资料作答；服务端校验 `used`、回答 ≤1200 字、必须带合法 `[S#]`、无结论词，0 来源或校验失败统一返回固定无结果话术。
 - 带图提问：先把图片转录为标签字段（只用于识别问题对象，用于匹配档案与条款），再与问题拼接检索；未配置或失败时前端自动降级本机检索（`src/lib/ask.ts` 同一套评分规则）。
-- `/api/tip`（`server/tip.mjs`）：右下角常驻小据实时提示，按 `role`（user / merchant）与当前页面 + 轻量状态（是否填身高体重、核验记录数、产品数、公示数）由 `deepseek-flash` 生成 1 条 ≤60 字建议与站内白名单跳转；`temperature 0.7`、`max_tokens 180`、`thinking: disabled`、8 秒超时、约 0.4–0.9 秒返回；服务端校验结论词/自我否定措辞/路径白名单，未配置、超时或失败自动回落本地建议；2 分钟服务端缓存 + 90 秒客户端缓存降低调用量。前端 `src/lib/tipService.ts` 先即时显示本地建议，再无缝替换为 AI 建议，保证气泡即时可用。
+- `/api/tip`（`server/tip.mjs`）：右下角常驻小据实时提示，按 `role`（user / merchant）与当前页面 + 轻量状态（是否填身高体重、核验记录数、今日饮食记录条数与能量、产品数、公示数）由 `deepseek-flash` 生成 1 条 ≤60 字建议与站内白名单跳转；`temperature 0.7`、`max_tokens 180`、`thinking: disabled`、8 秒超时、约 0.4–0.9 秒返回；服务端校验结论词/自我否定措辞/路径白名单，未配置、超时或失败自动回落本地建议；2 分钟服务端缓存 + 90 秒客户端缓存降低调用量。前端 `src/lib/tipService.ts` 先即时显示本地建议，再无缝替换为 AI 建议，保证气泡即时可用。
+- `/api/analyze`（`server/analyze.mjs`）：个性化分析实时解读与追问回答，`deepseek-flash`、`thinking: disabled`、`temperature 0.5`、`max_tokens 700`、10 秒超时、90 秒服务端缓存；请求只接收身体参考与当天/近 7 天汇总数字（不含姓名等个人信息），服务端以字段白名单与数值范围净化后交给模型；输出 JSON 校验 headline / summary / 2–4 条 insights / 2–3 条 actions / 可选 answer，并检查长度、结论词、自我否定措辞（含「暂无数据 / 无法对比」）与站内白名单入口；未配置、超时、上游失败或校验失败回落本地确定性解读。前端 `src/lib/analysis.ts` 先在本机即时生成解读，`src/lib/analyzeService.ts` 请求后再替换，公网实测约 1.6 秒返回。
 
 ---
 

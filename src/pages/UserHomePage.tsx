@@ -5,7 +5,7 @@ import { FeatureIcon, Icon, OUTCOME_CLASS, OUTCOME_LABEL, StateBadge } from '../
 import { Mascot } from '../components/Mascot'
 import { EmptyState } from '../components/States'
 import { BigCard, Card, FunctionCard, Section, SourceBadge } from '../components/ui'
-import { getProfile, listHistory, saveProfile, type ProfileMember } from '../lib/models'
+import { getDiary, getProfile, listHistory, saveProfile, todayStr, type ProfileMember } from '../lib/models'
 import { readKV, uid, writeKV } from '../lib/store'
 import { archiveProducts, topics } from '../lib/seed'
 import { calcProfile, currentMember, fmt, readExtra } from './user/ProfilePage'
@@ -63,6 +63,12 @@ export default function UserHomePage() {
   const member = useMemo(() => currentMember(), [tick])
   const calc = useMemo(() => (member ? calcProfile(member, readExtra(member.id)) : null), [member, tick])
   const hasHealth = Boolean(member && member.heightCm && member.weightKg && calc && calc.bmi !== null)
+  const today = todayStr()
+  const todayItems = useMemo(
+    () => getDiary(today).meals.flatMap((m) => m.items),
+    [today, tick],
+  )
+  const todayKcal = useMemo(() => todayItems.reduce((sum, it) => sum + it.kcal, 0), [todayItems])
 
   const [editHealth, setEditHealth] = useState(() => {
     const m = currentMember()
@@ -176,12 +182,23 @@ export default function UserHomePage() {
               <b className="num">{calc?.weightRange ? `${calc.weightRange[0]}–${calc.weightRange[1]} kg` : '—'}</b>
             </div>
           </div>
+          <Link to="/analysis" className="home-health__today">
+            <span className="home-health__today-main">
+              <b className="num">{todayItems.length ? `${todayKcal} kcal` : '等待第一餐'}</b>
+              <span className="tiny">
+                {todayItems.length
+                  ? `今天已记 ${todayItems.length} 条${calc?.energy ? ` · 参考 ${calc.energy} kcal` : ''}`
+                  : '记一餐后，小据会按你的参考目标算出差额与搭配'}
+              </span>
+            </span>
+            <span className="home-health__today-cta">
+              AI 个性化分析
+              <Icon name="arrow-right" size={16} />
+            </span>
+          </Link>
           <div className="btn-row">
             <Link className="btn btn--soft btn--sm" to="/profile">
               看完整身体档案
-            </Link>
-            <Link className="btn btn--ghost btn--sm" to="/analysis">
-              今日食物对照
             </Link>
             <Link className="btn btn--ghost btn--sm" to="/diary">
               记一餐
@@ -357,6 +374,7 @@ export default function UserHomePage() {
           <FunctionCard to="/foods?tab=purine" icon="molecule" title="嘌呤" />
           <FunctionCard to="/tools" icon="calculator" title="工具台" />
           <FunctionCard to="/profile" icon="human" title="身体档案" />
+          <FunctionCard to="/analysis" icon="chart" title="AI 个性化分析" />
           <FunctionCard to="/diary" icon="notepad" title="饮食日记" />
           <FunctionCard to="/goals" icon="ring" title="目标挑战" />
           <FunctionCard to="/cook" icon="pot" title="来做菜" />

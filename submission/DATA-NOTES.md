@@ -66,12 +66,13 @@
 
 ## 5. DeepSeek 接入边界
 
-- 模型：`deepseek-flash`（全部调用 `thinking: disabled`），通过服务端同源接口 `/api/vision`、`/api/ask`、`/api/tip` 调用；密钥只放在本地 `.env.local` 与部署运行时环境变量，不进仓库、不进前端产物，也不打印到日志。
+- 模型：`deepseek-flash`（全部调用 `thinking: disabled`），通过服务端同源接口 `/api/vision`、`/api/ask`、`/api/analyze`、`/api/tip` 调用；密钥只放在本地 `.env.local` 与部署运行时环境变量，不进仓库、不进前端产物，也不打印到日志。
 - `/api/vision`：把包装照片转录为结构化字段；进入确认页自动识别并填入全部字段，手动修改区默认收起，核对后点「确认并查看结论」一键提交；识别结果只补空字段。
 - `/api/ask`：检索增强答疑。先在本地知识库（声称、标准条款、常见问答、术语、配料、话术、用户提供档案）确定性检索，取前 8 条作为 `[S1]..[Sn]` 资料；模型只允许依据这些资料作答并标注 `[S#]`；服务端校验引用编号有效、回答 ≤1200 字、无结论词（豁免「食品安全国家标准」），无来源 / 资料不足 / 校验失败统一返回固定话术「档案里没有这条记录。你可以拍包装让我核验，或者直接核对包装原文。」。
-- `/api/tip`：右下角常驻小据的实时建议。按端（user / merchant）、当前页面与轻量状态（是否填身高体重、核验记录数、产品数、公示数）调用 `deepseek-flash`，`temperature 0.7`、`max_tokens 180`、8 秒超时、约 0.4–0.9 秒返回；服务端校验结论词、自我否定措辞与站内白名单路径，2 分钟服务端缓存；未配置、超时或失败回落本地建议。前端先即时显示本地建议，再无缝替换为 AI 建议。
+- `/api/tip`：右下角常驻小据的实时建议。按端（user / merchant）、当前页面与轻量状态（是否填身高体重、核验记录数、今日饮食记录条数与能量、产品数、公示数）调用 `deepseek-flash`，`temperature 0.7`、`max_tokens 180`、8 秒超时、约 0.4–0.9 秒返回；服务端校验结论词、自我否定措辞与站内白名单路径，2 分钟服务端缓存；未配置、超时或失败回落本地建议。前端先即时显示本地建议，再无缝替换为 AI 建议。
+- `/api/analyze`：个性化分析实时解读与追问回答。只接收身体参考（阶段、BMI 区间、目标、活动量、每日参考区间）与当天/近 7 天汇总数字（能量、蛋白质、脂肪、碳水、膳食纤维、钠、餐次、主要能量/钠来源、缺口与候选食物克数），不含姓名等个人信息；`deepseek-flash`、`temperature 0.5`、`max_tokens 700`、10 秒超时、90 秒服务端缓存，公网实测约 1.6 秒；服务端校验结构、长度、结论词、自我否定措辞（含「暂无数据 / 无法对比」）与站内白名单入口；未配置、超时、上游失败或校验失败回落本机确定性解读。前端先即时显示本机解读（含膳食纤维、餐次分布、主要来源、周小结与缺口清单），再由 AI 解读替换，支持「换一版」与「追问小据」。
 - 带图提问：图片先转录为标签字段（用于识别问题对象、匹配档案与条款），再与问题拼接检索；图片与问题不保存。
-- 未配置密钥、服务失败或超时时：`/api/vision` 由前端展开手动填写，`/api/ask` 自动降级为本机确定性检索并提示「答疑服务暂时不可用，已改用本机检索。」，`/api/tip` 使用本地建议。
+- 未配置密钥、服务失败或超时时：`/api/vision` 由前端展开手动填写，`/api/ask` 自动降级为本机确定性检索并提示「答疑服务暂时不可用，已改用本机检索。」，`/api/analyze` 使用本机即时解读，`/api/tip` 使用本地建议。
 - 模型不做疾病诊断或治疗建议，不替商品下结论。
 
 ## 6. 用户与商家数据
@@ -82,6 +83,6 @@
 ## 7. 部署与可复现验证
 
 - 部署形态：FunctionWeb（单进程 Node.js 20，入口 `server.mjs`，监听 `0.0.0.0:8000`，无外挂 ECS / 数据库）。
-- 站点：`Food-Verified`；公网地址：<https://food-verified.traesite.cn>；部署 ID：`dep_6b1fede9aa82c0b3568fd1a5`。
-- 公网实测（2026-12-14）：`/`、`/home`、`/products`、`/products/arch-01`、`/result?d=demo-1`、`/m?d=demo-1`、`/foods?q=番茄`、`/archive/g01-food.jpg` 均 200；`/api/health` 200；`GET /api/vision`、`GET /api/ask`、`GET /api/tip` 返回 `configured:true`；`POST /api/vision` 返回转录字段；`POST /api/ask` 返回带 `[S#]` 的回答与固定无结果话术；带图提问返回基于来源的回答；`POST /api/tip` 约 0.8 秒返回 `source: ai` 建议且「换一条」可更新；`GET /api/barcode` 命中 / 未命中 / 非法条码结构正常；入口页「我是消费者」进入 `/home`，30 组商品带图与配料、自动识别填入（无点击）与手动折叠、一键确认均已浏览器验证。
-- 本地门禁：`npm run check`、`npx vitest run`（10 个文件 116 项）、`node scripts/verify.mjs`、`node scripts/audit-pages.mjs`、`npm run build` 全部通过；`dist/` 与源码密钥扫描无 `sk-` / `DEEPSEEK_API_KEY=` 明文。
+- 站点：`Food-Verified`；公网地址：<https://food-verified.traesite.cn>；部署 ID：`dep_6b1ff29c87d097fa61a9fe6b`。
+- 公网实测（2026-12-14）：`/`、`/home`、`/analysis`、`/about`、`/products`、`/products/arch-01`、`/result?d=demo-1`、`/m?d=demo-1`、`/foods?q=番茄`、`/archive/g01-food.jpg` 均 200；`/api/health` 200；`GET /api/vision`、`GET /api/ask`、`GET /api/analyze`、`GET /api/tip` 返回 `configured:true`；`POST /api/vision` 返回转录字段；`POST /api/ask` 返回带 `[S#]` 的回答与固定无结果话术；带图提问返回基于来源的回答；`POST /api/tip` 约 0.8 秒返回 `source: ai` 建议且「换一条」可更新；`POST /api/analyze` 约 1.6 秒返回 `source: ai` 解读与追问回答，空记录时引导记一餐且不含否定式措辞；`GET /api/barcode` 命中 / 未命中 / 非法条码结构正常；入口页「我是消费者」进入 `/home`，30 组商品带图与配料、自动识别填入（无点击）与手动折叠、一键确认均已浏览器验证。
+- 本地门禁：`npm run check`、`npx vitest run`（12 个文件 131 项）、`node scripts/verify.mjs`、`node scripts/audit-pages.mjs`、`npm run build` 全部通过；`dist/` 与源码密钥扫描无 `sk-` / `DEEPSEEK_API_KEY=` 明文。

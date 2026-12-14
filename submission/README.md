@@ -1,9 +1,9 @@
 # 比赛提交材料包（submission/）
 
 - **项目**：食安有据 / Food-Verified（TRAE 大学生创造力大赛 · 社会公益方向）
-- **公网地址**：<https://food-verified.traesite.cn>（FunctionWeb · Site `Food-Verified` · 部署 ID `dep_6b1fede9aa82c0b3568fd1a5`）
-- **截图环境**：公网 URL、375×812×2 移动视口（`mobile` / `touch`）全页截图，2026-12-14 截取
-- **截图数量**：15 张（`screenshots/01..15`），与 `qr-poster.png` 内容一致的第 12 张为二维码海报；第 14 张为食物统一速查，第 15 张为首屏悬浮小据气泡
+- **公网地址**：<https://food-verified.traesite.cn>（FunctionWeb · Site `Food-Verified` · 部署 ID `dep_6b1ff29c87d097fa61a9fe6b`）
+- **截图环境**：公网 URL、375×812×2 移动视口（`mobile` / `touch`）截图，2026-12-14 截取；第 15、16 张为 375×812 视图，其余为全页截图
+- **截图数量**：16 张（`screenshots/01..16`），与 `qr-poster.png` 内容一致的第 12 张为二维码海报；第 14 张为食物统一速查，第 15 张为首屏悬浮小据气泡，第 16 张为小据 AI 个性化分析（预置示例身体档案与当日饮食记录）
 
 ## 文件清单
 
@@ -24,6 +24,7 @@
 | `screenshots/13-chat-or-barcode.png` | 已生成 | `/scan/barcode`：Open Food Facts 单条条码查询结果 |
 | `screenshots/14-food-search.png` | 已生成 | `/foods?q=番茄`：统一速查合并成分、GI 分级与嘌呤 |
 | `screenshots/15-floating-tip.png` | 已生成 | 首屏右下角常驻小据与自动弹出的 AI 建议气泡（375×812 视图） |
+| `screenshots/16-ai-analysis.png` | 已生成 | `/analysis` 小据 AI 实时解读卡（DeepSeek 生成、解读条目、行动按钮、换一版与追问输入，375×812 视图） |
 | `qr-poster.png` | 已生成 | 1080×1440 二维码海报（奶油纸 / 苔绿 / 小据视觉） |
 | `public-url.txt` | 已生成 | 公网地址 |
 | `DATA-NOTES.md` | 已生成 | 数据来源、数量、OFF 署名、DeepSeek 边界、实测记录 |
@@ -43,7 +44,7 @@ node scripts/verify-archive-data.mjs
 # 食物数据增强（GI 品类/子类/别名、嘌呤别名；可重复运行）
 node scripts/enrich-food-data.mjs
 
-# 代码门禁与构建（当前 10 个测试文件 116 项）
+# 代码门禁与构建（当前 12 个测试文件 131 项）
 npm run check
 npx vitest run
 node scripts/verify.mjs
@@ -63,3 +64,4 @@ npm run build
 - 30 组真实商品图片与商标归原权利人所有，仅用于本次比赛展示；页面统一带「用户提供」来源角标，并注明按用户提供的商品图与标签图转录。
 - 12 组合成示例统一带「示例」角标与合成示例文案；Open Food Facts 结果统一带「OFF」角标与 ODbL 署名；商家自述字段标注「商家自述」。
 - 本版新增：用户页商品档案带图展示、拍照自动识别填入与手动折叠、身高体重两项指引、成分/GI/嘌呤统一速查、右下角常驻小据 AI 实时气泡（DeepSeek 关闭思考），对外文案统一为正向参考平台口径。
+- 二次优化新增：`/analysis` 小据 AI 个性化实时解读与追问（`/api/analyze`，DeepSeek 关闭思考，先本机即时解读再实时替换）、膳食纤维对照、今日饮食结构（餐次分布 / 主要能量与钠来源）、本周小结与纤维 100 g 份量建议；用户页今日饮食摘要与「AI 个性化分析」入口；悬浮小据接入今日饮食状态；关于页「AI 小据」能力说明。

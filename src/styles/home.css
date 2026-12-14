@@ -55,6 +55,48 @@
   border-radius: 12px;
 }
 
+.home-health__today {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: 12px 14px;
+  border: var(--stroke-1) solid var(--moss);
+  border-radius: 12px;
+  background: var(--moss-soft);
+  color: inherit;
+  text-decoration: none;
+  transition: transform var(--dur-fast) ease-out, background-color var(--dur-fast) ease-out;
+}
+
+.home-health__today:hover {
+  transform: translateY(-1px);
+  background: var(--paper-raised);
+}
+
+.home-health__today-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.home-health__today-main b {
+  font-size: var(--fs-h3);
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.home-health__today-cta {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--moss);
+  white-space: nowrap;
+}
+
 .home-photo-entry {
   display: flex;
   align-items: center;
@@ -215,6 +257,13 @@
     flex-wrap: wrap;
   }
   .home-photo-entry__cta {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .home-health__today {
+    flex-wrap: wrap;
+  }
+  .home-health__today-cta {
     width: 100%;
     justify-content: flex-end;
   }

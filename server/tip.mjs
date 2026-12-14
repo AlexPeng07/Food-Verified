@@ -190,7 +190,16 @@ export function fallbackTip(role, path, facts = '') {
   if (path === '/home') {
     if (facts.includes('未填身高体重')) return { text: '只填身高体重两项，马上看到 BMI 与体重区间参考。', pose: 'sit', cta: '填身高体重', to: '/profile' }
     if (facts.includes('无核验记录')) return { text: '拍一张包装，名称、配料和营养表会自动识别填好。', pose: 'card', cta: '拍照录入', to: '/scan' }
+    if (facts.includes('今日无饮食记录')) return { text: '记下今天第一餐，小据会按你的参考目标算出差额和搭配。', pose: 'write', cta: '去记一餐', to: '/diary' }
     return { text: '试试食物速查：成分、GI 与嘌呤一次就能查到。', pose: 'magnifier', cta: '食物速查', to: '/foods' }
+  }
+  if (path === '/diary') {
+    if (facts.includes('今日无饮食记录')) return { text: '选一种食物记下第一餐，小据就能按你的参考算出差额。', pose: 'write', cta: '看 AI 分析', to: '/analysis' }
+    return { text: '记完后去个性化分析，小据会结合记录生成今天的解读。', pose: 'think', cta: '看 AI 分析', to: '/analysis' }
+  }
+  if (path === '/analysis') {
+    if (facts.includes('今日无饮食记录')) return { text: '先记一餐，小据马上算出今天的能量、蛋白质与钠的差额。', pose: 'write', cta: '去记一餐', to: '/diary' }
+    return { text: '记录更新后，点小据「换一版」可以重新生成今天的解读。', pose: 'think', cta: '去食物库', to: '/foods' }
   }
   if (path.startsWith('/scan/barcode')) return { text: '输入条码先查本地档案，再查 Open Food Facts；也可以直接拍照录入。', pose: 'card', cta: '拍照录入', to: '/scan' }
   if (path === '/scan') return { text: '拍正面、配料表、营养表，下一步会自动识别并填好。', pose: 'card', cta: '看商品档案', to: '/products' }
@@ -200,7 +209,7 @@ export function fallbackTip(role, path, facts = '') {
   if (path === '/products') return { text: '点开任意商品能看到配料、营养表和逐条结论，也可以拍照录入新包装。', pose: 'magnifier', cta: '拍照录入', to: '/scan' }
   if (path.startsWith('/foods')) return { text: '搜食物名就能同时看到成分、GI 分级与嘌呤，番茄和西红柿都能搜到。', pose: 'magnifier', cta: '问小据', to: '/ask' }
   if (path === '/ask') return { text: '试试问“0 蔗糖能说成无糖吗”，回答会带来源编号。', pose: 'think', cta: '看声称词典', to: '/claims' }
-  if (path === '/profile' || path === '/analysis') return { text: '记一餐或拍一件包装，今日对照会更完整。', pose: 'write', cta: '饮食日记', to: '/diary' }
+  if (path === '/profile') return { text: '身高体重填好后，记一餐就能看到小据的 AI 解读。', pose: 'write', cta: '看 AI 分析', to: '/analysis' }
   return { text: '拿不准从哪开始？先看商品档案或拍一张包装。', pose: 'wave', cta: '看商品档案', to: '/products' }
 }
 

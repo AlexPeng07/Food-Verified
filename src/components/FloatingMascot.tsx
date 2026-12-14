@@ -8,6 +8,11 @@ import '../styles/float-mascot.css'
 
 const POSES: MascotPose[] = ['wave', 'card', 'write', 'magnifier', 'thumb', 'question', 'alert', 'think', 'sit', 'stand', 'tea', 'milk', 'ring', 'hang', 'sleep']
 
+function todayKey(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 /** 轻量读取本机状态（直接读 localStorage，避免把种子与规则引擎打进首屏包） */
 function factsFor(role: TipRole): string {
   if (role === 'merchant') {
@@ -19,7 +24,16 @@ function factsFor(role: TipRole): string {
   const members = Array.isArray(profile.members) ? profile.members : []
   const hasHealth = members.some((m) => m.heightCm !== null && m.heightCm !== undefined && m.weightKg !== null && m.weightKg !== undefined)
   const history = readKV<unknown[]>('history', [])
-  return [hasHealth ? '已填身高体重' : '未填身高体重', history.length ? `本机核验记录 ${history.length} 条` : '无核验记录'].join('；')
+  const diary = readKV<{ meals?: { items?: { kcal?: number }[] }[] }>(`diary:${todayKey()}`, { meals: [] })
+  const meals = Array.isArray(diary?.meals) ? diary.meals : []
+  const items = meals.flatMap((m) => (m && Array.isArray(m.items) ? m.items : []))
+  const kcal = Math.round(items.reduce((sum, it) => sum + (typeof it?.kcal === 'number' && Number.isFinite(it.kcal) ? it.kcal : 0), 0))
+  const diaryFact = items.length ? `今日已记 ${items.length} 条、约 ${kcal} kcal` : '今日无饮食记录'
+  return [
+    hasHealth ? '已填身高体重' : '未填身高体重',
+    history.length ? `本机核验记录 ${history.length} 条` : '无核验记录',
+    diaryFact,
+  ].join('；')
 }
 
 /** 根据当前页面生成适合发送给服务端的路径（保留食物库 tab 查询） */
