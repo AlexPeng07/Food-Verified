@@ -106,7 +106,14 @@ FunctionWeb（Node 20 单进程，无状态，已上线 Site Food-Verified）
 - `/api/analyze`：`deepseek-flash`、`thinking: disabled`、`temperature 0.5`、`max_tokens 700`、10 秒超时、90 秒服务端缓存；请求只含身体参考与饮食汇总数字（不含姓名等个人信息）；输出 JSON 校验结构、长度、结论词、自我否定措辞与站内白名单入口；未配置/超时/失败回落本地确定性解读。
 - 触达与 AI 状态：用户页身体参考卡新增今日饮食摘要与「AI 个性化分析」入口，工具区新增「AI 个性化分析」功能卡；悬浮小据状态加入今日饮食条数与能量，`/diary`、`/analysis` 有对应本地提示；关于页新增「AI 小据」四项能力说明；个性化分析页清理残留的自我否定与「仅提示」措辞。
 
-公开地址：<https://food-verified.traesite.cn>（部署 ID `dep_6b1ff29c87d097fa61a9fe6b`，2026-12-14 上线）。
+### 3.6 功能台与工具区扩展（2026-12-14）
+
+- 入口页「功能台」与用户页「身体与实用工具」改用共用分组目录（`src/lib/toolDirectory.ts`、`src/components/ToolDirectory.tsx`、`src/styles/tool-directory.css`）：入口页 6 组 46 项（身体与饮食 7 / 食物与营养 7 / 实用小工具 7 / 核验与档案 7 / 学习与社区 12 / 商家自查 6），用户页 5 组 40 项；顶部按分组筛选并显示数量，每项带图标、标题与一句用途提示。
+- 新增 `/favorites` 我的收藏页：读取本机收藏列表（`listFavorites`），展示商品缩略图（用户提供档案）、名称与来源角标、规格/品类/声称数，支持看结论、进商品档案与取消收藏；空状态给拍照核验与看商品档案入口。
+- `/tools` 扩展为 5 个小工具：单价比较、过敏原速查、份量换算、NRV% 计算、能量换算（kJ ↔ kcal 双向同步）；支持 `?tool=unit|allergen|portion|nrv|energy` 直达并同步地址栏，目录中的小工具卡可直接跳转。
+- 路由从 70 增至 71 个懒加载页面；新增 `tests/tool-directory.test.ts`，测试共 13 个文件 133 项。
+
+公开地址：<https://food-verified.traesite.cn>（部署 ID `dep_6b1ff7135352a3b15ab2f21e`，2026-12-14 上线）。
 
 | 决策 | 选择 | 理由 |
 |---|---|---|

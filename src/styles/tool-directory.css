@@ -1,0 +1,91 @@
+/* 分组功能目录：入口页功能台 / 用户页身体与实用工具 */
+
+.tooldir {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.tooldir__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tooldir__count {
+  margin-left: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.72;
+}
+
+.tooldir__group {
+  display: grid;
+  gap: var(--sp-3);
+  padding: 14px;
+  border: var(--stroke-1) solid var(--rule);
+  border-radius: var(--r-big);
+  background: var(--paper-sunken);
+}
+
+.tooldir__grouphead {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.tooldir__title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  line-height: 1.35;
+}
+
+.tooldir__title::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--moss);
+  flex: none;
+}
+
+.tooldir__sub {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+}
+
+.tooldir__group .fcard {
+  min-height: 116px;
+  padding: 12px 6px 10px;
+  gap: 5px;
+  text-align: center;
+}
+
+.tooldir__group .fcard__title {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .tooldir__group {
+    padding: 12px 10px;
+    border-radius: var(--r-card);
+  }
+
+  .tooldir__group .fcard {
+    padding: 10px 4px 9px;
+    min-height: 108px;
+  }
+
+  .tooldir__group .fcard__title {
+    font-size: 13px;
+  }
+
+  .tooldir__group .fcard__hint {
+    font-size: 10px;
+  }
+}

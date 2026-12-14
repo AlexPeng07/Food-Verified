@@ -83,6 +83,6 @@
 ## 7. 部署与可复现验证
 
 - 部署形态：FunctionWeb（单进程 Node.js 20，入口 `server.mjs`，监听 `0.0.0.0:8000`，无外挂 ECS / 数据库）。
-- 站点：`Food-Verified`；公网地址：<https://food-verified.traesite.cn>；部署 ID：`dep_6b1ff29c87d097fa61a9fe6b`。
-- 公网实测（2026-12-14）：`/`、`/home`、`/analysis`、`/about`、`/products`、`/products/arch-01`、`/result?d=demo-1`、`/m?d=demo-1`、`/foods?q=番茄`、`/archive/g01-food.jpg` 均 200；`/api/health` 200；`GET /api/vision`、`GET /api/ask`、`GET /api/analyze`、`GET /api/tip` 返回 `configured:true`；`POST /api/vision` 返回转录字段；`POST /api/ask` 返回带 `[S#]` 的回答与固定无结果话术；带图提问返回基于来源的回答；`POST /api/tip` 约 0.8 秒返回 `source: ai` 建议且「换一条」可更新；`POST /api/analyze` 约 1.6 秒返回 `source: ai` 解读与追问回答，空记录时引导记一餐且不含否定式措辞；`GET /api/barcode` 命中 / 未命中 / 非法条码结构正常；入口页「我是消费者」进入 `/home`，30 组商品带图与配料、自动识别填入（无点击）与手动折叠、一键确认均已浏览器验证。
-- 本地门禁：`npm run check`、`npx vitest run`（12 个文件 131 项）、`node scripts/verify.mjs`、`node scripts/audit-pages.mjs`、`npm run build` 全部通过；`dist/` 与源码密钥扫描无 `sk-` / `DEEPSEEK_API_KEY=` 明文。
+- 站点：`Food-Verified`；公网地址：<https://food-verified.traesite.cn>；部署 ID：`dep_6b1ff7135352a3b15ab2f21e`。
+- 公网实测（2026-12-14）：`/`、`/home`、`/analysis`、`/about`、`/favorites`、`/tools?tool=energy`、`/products`、`/products/arch-01`、`/result?d=demo-1`、`/m?d=demo-1`、`/foods?q=番茄`、`/archive/g01-food.jpg` 均 200；`/api/health` 200；`GET /api/vision`、`GET /api/ask`、`GET /api/analyze`、`GET /api/tip` 返回 `configured:true`；`POST /api/vision` 返回转录字段；`POST /api/ask` 返回带 `[S#]` 的回答与固定无结果话术；带图提问返回基于来源的回答；`POST /api/tip` 约 0.8 秒返回 `source: ai` 建议且「换一条」可更新；`POST /api/analyze` 约 1.6 秒返回 `source: ai` 解读与追问回答，空记录时引导记一餐且不含否定式措辞；`GET /api/barcode` 命中 / 未命中 / 非法条码结构正常；入口页「我是消费者」进入 `/home`，30 组商品带图与配料、自动识别填入（无点击）与手动折叠、一键确认均已浏览器验证；入口页功能台 6 组 46 项、用户页身体与实用工具 5 组 40 项、`/tools?tool=energy` 能量换算、`/favorites` 空状态与收藏展示均已浏览器验证。
+- 本地门禁：`npm run check`、`npx vitest run`（13 个文件 133 项）、`node scripts/verify.mjs`、`node scripts/audit-pages.mjs`、`npm run build` 全部通过；`dist/` 与源码密钥扫描无 `sk-` / `DEEPSEEK_API_KEY=` 明文。

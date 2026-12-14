@@ -45,6 +45,7 @@ const SharePage = lazy(() => import('./pages/user/SharePage'))
 const BarcodePage = lazy(() => import('./pages/user/BarcodePage'))
 const SchoolPage = lazy(() => import('./pages/user/SchoolPage'))
 const ProfilePage = lazy(() => import('./pages/user/ProfilePage'))
+const FavoritesPage = lazy(() => import('./pages/user/FavoritesPage'))
 const AnalysisPage = lazy(() => import('./pages/user/AnalysisPage'))
 const DiaryPage = lazy(() => import('./pages/user/DiaryPage'))
 const GoalsPage = lazy(() => import('./pages/user/GoalsPage'))
@@ -135,6 +136,7 @@ export default function App() {
             <Route path="/share" element={<SharePage />} />
             <Route path="/school" element={<SchoolPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/favorites" element={<FavoritesPage />} />
             <Route path="/analysis" element={<AnalysisPage />} />
             <Route path="/diary" element={<DiaryPage />} />
             <Route path="/goals" element={<GoalsPage />} />

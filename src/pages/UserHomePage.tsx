@@ -4,10 +4,12 @@ import '../styles/home.css'
 import { FeatureIcon, Icon, OUTCOME_CLASS, OUTCOME_LABEL, StateBadge } from '../components/Icons'
 import { Mascot } from '../components/Mascot'
 import { EmptyState } from '../components/States'
-import { BigCard, Card, FunctionCard, Section, SourceBadge } from '../components/ui'
+import { ToolDirectory } from '../components/ToolDirectory'
+import { BigCard, Card, Section, SourceBadge } from '../components/ui'
 import { getDiary, getProfile, listHistory, saveProfile, todayStr, type ProfileMember } from '../lib/models'
 import { readKV, uid, writeKV } from '../lib/store'
 import { archiveProducts, topics } from '../lib/seed'
+import { CONSUMER_TOOL_GROUPS, countTools } from '../lib/toolDirectory'
 import { calcProfile, currentMember, fmt, readExtra } from './user/ProfilePage'
 
 const QUICK_FOODS = ['米饭', '鸡蛋', '豆腐', '牛奶', '虾', '燕麦']
@@ -362,27 +364,15 @@ export default function UserHomePage() {
         <div className="section__head" style={{ marginBottom: 'var(--sp-3)' }}>
           <div>
             <h2 className="section__title">身体与实用工具</h2>
-            <p className="section__sub">查食物、算份量、记饮食、做计划、拆话术</p>
+            <p className="section__sub">
+              共 {countTools(CONSUMER_TOOL_GROUPS)} 项：身体与饮食、食物与营养、实用小工具、核验与档案、学习与社区
+            </p>
           </div>
           <Link className="section__more" to="/tools">
-            全部工具
+            工具台
           </Link>
         </div>
-        <div className="desk">
-          <FunctionCard to="/foods" icon="apple" title="食物库" />
-          <FunctionCard to="/foods?tab=gi" icon="curve" title="GI 分级" />
-          <FunctionCard to="/foods?tab=purine" icon="molecule" title="嘌呤" />
-          <FunctionCard to="/tools" icon="calculator" title="工具台" />
-          <FunctionCard to="/profile" icon="human" title="身体档案" />
-          <FunctionCard to="/analysis" icon="chart" title="AI 个性化分析" />
-          <FunctionCard to="/diary" icon="notepad" title="饮食日记" />
-          <FunctionCard to="/goals" icon="ring" title="目标挑战" />
-          <FunctionCard to="/cook" icon="pot" title="来做菜" />
-          <FunctionCard to="/quiz" icon="qbook" title="知识闯关" />
-          <FunctionCard to="/myths" icon="quote" title="话术拆解" />
-          <FunctionCard to="/shelf-life" icon="calendar" title="保质期储存" />
-          <FunctionCard to="/me" icon="user" title="我的档案" />
-        </div>
+        <ToolDirectory groups={CONSUMER_TOOL_GROUPS} />
       </section>
 
       <Section title="最近核验" sub="只保存在这台设备" more="全部历史" moreTo="/history">

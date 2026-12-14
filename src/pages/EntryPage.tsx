@@ -3,12 +3,14 @@ import { Link, useNavigate } from 'react-router-dom'
 import { FeatureIcon, Icon } from '../components/Icons'
 import { Mascot } from '../components/Mascot'
 import { ArchiveCard } from '../components/domain'
-import { Card, Disclaimer, FunctionCard, SourceBadge } from '../components/ui'
+import { ToolDirectory } from '../components/ToolDirectory'
+import { Card, Disclaimer, SourceBadge } from '../components/ui'
 import { ASSETS } from '../lib/assets'
 import { archiveProducts, glossary, topics } from '../lib/seed'
+import { countTools, ENTRY_TOOL_GROUPS } from '../lib/toolDirectory'
 
 /**
- * 入口页 `/` —— 两张主卡 + 10 个功能台 + 内容条（15 §3.1）
+ * 入口页 `/` —— 两张主卡 + 分组功能台 + 内容条（15 §3.1）
  * 首屏同时出现：主视觉、两张主卡、功能台、一条内容、免责声明。
  */
 export default function EntryPage() {
@@ -89,29 +91,20 @@ export default function EntryPage() {
         </Link>
       </section>
 
-      {/* 功能台 10 个 */}
+      {/* 功能台：分组目录，全部用户端能力 + 商家自查快捷入口 */}
       <section aria-label="功能台">
         <div className="section__head" style={{ marginBottom: 'var(--sp-3)' }}>
           <div>
             <h2 className="section__title">功能台</h2>
-            <p className="section__sub">查食物、算份量、拆话术、看储存</p>
+            <p className="section__sub">
+              共 {countTools(ENTRY_TOOL_GROUPS)} 项能力：核验、食物、身体与饮食、小工具、学习与社区、商家自查
+            </p>
           </div>
-          <Link className="section__more" to="/tools">
-            全部工具
+          <Link className="section__more" to="/home">
+            打开用户页
           </Link>
         </div>
-        <div className="desk">
-          <FunctionCard to="/foods" icon="apple" title="食物库" />
-          <FunctionCard to="/foods?tab=gi" icon="curve" title="GI / 嘌呤" />
-          <FunctionCard to="/tools" icon="calculator" title="工具台" />
-          <FunctionCard to="/profile" icon="human" title="身体档案" />
-          <FunctionCard to="/diary" icon="notepad" title="饮食日记" />
-          <FunctionCard to="/goals" icon="ring" title="目标挑战" />
-          <FunctionCard to="/cook" icon="pot" title="来做菜" />
-          <FunctionCard to="/quiz" icon="qbook" title="知识闯关" />
-          <FunctionCard to="/myths" icon="quote" title="话术拆解" />
-          <FunctionCard to="/shelf-life" icon="calendar" title="保质期储存" />
-        </div>
+        <ToolDirectory groups={ENTRY_TOOL_GROUPS} />
       </section>
 
       {/* 内容条：今日一条标签知识 + 最近档案 */}

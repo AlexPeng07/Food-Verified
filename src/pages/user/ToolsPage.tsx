@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import '../../styles/u1.css'
 import '../../styles/u2.css'
 import { FeatureIcon, Icon } from '../../components/Icons'
@@ -8,14 +8,21 @@ import { Card, Disclaimer, Field, Notice, PageHead, SourceBadge, useCopy } from 
 import { detectAllergens, fmtNum, NUTRIENT_LABEL, NUTRIENT_UNIT, NRV } from '../../lib/engine'
 import { allergenClasses, foodReference, foodReferenceLicense, foodReferenceSource } from '../../lib/seed'
 
-type ToolId = 'unit' | 'allergen' | 'portion' | 'nrv'
+type ToolId = 'unit' | 'allergen' | 'portion' | 'nrv' | 'energy'
 
-const TOOLS: { id: ToolId; title: string; hint: string; icon: 'calculator' | 'molecule' | 'compare' | 'ring' }[] = [
+const TOOLS: { id: ToolId; title: string; hint: string; icon: 'calculator' | 'molecule' | 'compare' | 'ring' | 'chart' }[] = [
   { id: 'unit', title: '单价比较', hint: '按每 100 g / 100 mL 比价格', icon: 'calculator' },
   { id: 'allergen', title: '过敏原速查', hint: '粘贴配料表，看八类致敏物质', icon: 'molecule' },
   { id: 'portion', title: '份量换算', hint: '把每份折算成每 100 g(mL)', icon: 'compare' },
   { id: 'nrv', title: 'NRV% 计算', hint: '按 GB 28050 附录 A 算比例', icon: 'ring' },
+  { id: 'energy', title: '能量换算', hint: 'kJ 与 kcal 双向互转', icon: 'chart' },
 ]
+
+const TOOL_IDS: ToolId[] = ['unit', 'allergen', 'portion', 'nrv', 'energy']
+
+function isToolId(v: string | null): v is ToolId {
+  return v !== null && (TOOL_IDS as string[]).includes(v)
+}
 
 const NRV_KEYS = ['energy', 'protein', 'fat', 'saturatedFat', 'carb', 'fiber', 'sodium'] as const
 
@@ -247,21 +254,104 @@ function NrvTool() {
   )
 }
 
+/** 能量换算 */
+function EnergyTool() {
+  const [kj, setKj] = useState('')
+  const [kcal, setKcal] = useState('')
+
+  const onKj = (raw: string) => {
+    setKj(raw)
+    const n = Number(raw)
+    if (raw.trim() === '' || !Number.isFinite(n) || n < 0) {
+      setKcal('')
+      return
+    }
+    setKcal((n / 4.184).toFixed(1))
+  }
+
+  const onKcal = (raw: string) => {
+    setKcal(raw)
+    const n = Number(raw)
+    if (raw.trim() === '' || !Number.isFinite(n) || n < 0) {
+      setKj('')
+      return
+    }
+    setKj((n * 4.184).toFixed(1))
+  }
+
+  return (
+    <div className="stack">
+      <div className="u2-form">
+        <Field label="千焦（kJ）" htmlFor="u-en-kj">
+          <input
+            id="u-en-kj"
+            className="input num"
+            type="number"
+            min="0"
+            step="1"
+            inputMode="decimal"
+            value={kj}
+            placeholder="如 1500"
+            onChange={(e) => onKj(e.target.value)}
+          />
+        </Field>
+        <Field label="千卡（kcal）" htmlFor="u-en-kcal">
+          <input
+            id="u-en-kcal"
+            className="input num"
+            type="number"
+            min="0"
+            step="0.1"
+            inputMode="decimal"
+            value={kcal}
+            placeholder="如 358.5"
+            onChange={(e) => onKcal(e.target.value)}
+          />
+        </Field>
+      </div>
+
+      <div className="u2-out stack stack--sm">
+        <div className="u2-kv">
+          <span className="u2-kv__k">千焦</span>
+          <span className="u2-kv__v">{kj.trim() === '' ? '待填' : `${kj} kJ`}</span>
+        </div>
+        <div className="u2-kv">
+          <span className="u2-kv__k">千卡</span>
+          <span className="u2-kv__v">{kcal.trim() === '' ? '待填' : `${kcal} kcal`}</span>
+        </div>
+        <p className="u2-formula">1 kcal = 4.184 kJ；1 kJ = 0.239 kcal</p>
+        <p className="tiny">营养成分表能量常以 kJ 标示，NRV 能量参考值为 8400 kJ / 2000 kcal；两栏任选一栏输入即可同步换算。</p>
+      </div>
+    </div>
+  )
+}
+
 export default function ToolsPage() {
-  const [active, setActive] = useState<ToolId>('unit')
+  const [params, setParams] = useSearchParams()
+  const [active, setActive] = useState<ToolId>(() => {
+    const t = params.get('tool')
+    return isToolId(t) ? t : 'unit'
+  })
   const { copied, copy } = useCopy()
 
   const title = TOOLS.find((t) => t.id === active)?.title ?? ''
 
+  const selectTool = (id: ToolId) => {
+    setActive(id)
+    const next = new URLSearchParams(params)
+    next.set('tool', id)
+    setParams(next, { replace: true })
+  }
+
   return (
     <div className="stack stack--lg">
-      <PageHead eyebrow="工具台" title="四个小工具" lead="都在本机算，结果用于单位换算与算术对照。" />
+      <PageHead eyebrow="工具台" title="五个小工具" lead="都在本机算，结果用于单位换算与算术对照。" />
 
       <Card className="card--sunken">
         <div className="u2-band">
           <div className="u2-band__text">
             <p className="muted">
-              单价比较、过敏原速查、份量换算、NRV% 计算，日常选购与读标签时随手可用。
+              单价比较、过敏原速查、份量换算、NRV% 计算、能量换算，日常选购与读标签时随手可用。
             </p>
           </div>
           <div className="u2-band__mascot" aria-hidden="true">
@@ -272,7 +362,7 @@ export default function ToolsPage() {
 
       <div className="u2-tools">
         {TOOLS.map((t) => (
-          <button key={t.id} type="button" className="u2-tool" aria-pressed={active === t.id} onClick={() => setActive(t.id)}>
+          <button key={t.id} type="button" className="u2-tool" aria-pressed={active === t.id} onClick={() => selectTool(t.id)}>
             <FeatureIcon name={t.icon} size={30} />
             <span className="u2-tool__title">{t.title}</span>
             <span className="u2-tool__hint">{t.hint}</span>
@@ -291,6 +381,7 @@ export default function ToolsPage() {
         {active === 'allergen' ? <AllergenTool /> : null}
         {active === 'portion' ? <PortionTool /> : null}
         {active === 'nrv' ? <NrvTool /> : null}
+        {active === 'energy' ? <EnergyTool /> : null}
       </Card>
 
       <Card className="card--flat stack stack--sm">
