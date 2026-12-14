@@ -104,9 +104,9 @@ function stripCitations(text: string): string {
 }
 
 /**
- * 小据 AI 助手（贴边悬浮）：
- * - 贴边悬浮标签始终可见，自动弹出当前页面的小据建议（本地即时 + /api/tip 实时建议）；
- * - 点击「问小据」展开对话面板：主动建议条、多轮自由对话、数据问答（食物成分/GI/嘌呤/知识库）、
+ * 小据 AI 助手（右下角圆形悬浮球）：
+ * - 圆形悬浮球始终可见，自动弹出当前页面的小据建议（本地即时 + /api/tip 实时建议）；
+ * - 点击悬浮球展开对话面板：主动建议条、多轮自由对话、数据问答（食物成分/GI/嘌呤/知识库）、
  *   结合本机汇总数据的饮食建议、来源条目与追问建议；
  * - 对话历史保存在本机（最多 20 条），支持新对话、Esc/点击遮罩关闭；未配置或失败时回落本机回答。
  */
@@ -465,12 +465,11 @@ export function FloatingMascot({ role }: { role: TipRole }) {
           </div>
         ) : null}
         {!panelOpen ? (
-          <button type="button" className="float-mascot__tab" onClick={openPanel} aria-label="打开小据 AI 助手">
-            <span className="float-mascot__tab-art" aria-hidden="true">
-              <Mascot pose={pose} size={52} />
+          <button type="button" className="float-mascot__orb" onClick={openPanel} aria-label="打开小据 AI 助手" title="问小据">
+            <span className="float-mascot__orb-art" aria-hidden="true">
+              <Mascot pose={pose} size={58} />
             </span>
-            <span className="float-mascot__tab-label">问小据</span>
-            {!bubbleOpen && !dismissed ? <span className="float-mascot__dot" aria-hidden="true" /> : null}
+            {!bubbleOpen && !dismissed ? <span className="float-mascot__orb-dot" aria-hidden="true" /> : null}
           </button>
         ) : null}
       </div>
