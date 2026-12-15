@@ -506,14 +506,6 @@
   line-height: 1.25;
 }
 
-.entry-bench__sub {
-  margin: 4px 0 0;
-  max-width: 78ch;
-  font-size: var(--fs-sm);
-  line-height: 1.55;
-  color: var(--ink-2);
-}
-
 .entry-bench__more {
   flex: none;
   margin-bottom: 4px;
@@ -1112,28 +1104,6 @@
   flex: none;
 }
 
-.entry-bench .tooldir__toggle {
-  justify-self: start;
-  margin-top: 2px;
-  min-height: 32px;
-  padding: 4px 12px;
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--r-pill);
-  background: var(--paper-raised);
-  color: var(--moss);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.35;
-  cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
-}
-
-.entry-bench .tooldir__toggle:hover {
-  border-color: var(--moss);
-  background: var(--moss-soft);
-}
-
 /* 今日一学词卡增强 */
 .entry-wordcard .wordcard__term {
   align-self: flex-start;
@@ -1255,7 +1225,6 @@
   .entry-bench__scene,
   .entry-bench__scenearrow,
   .entry-bench__recentitem,
-  .entry-bench .tooldir__toggle,
   .entry-wordcard__swap,
   .entry-wordcard .wordcard__term,
   .entry-moment__ask,

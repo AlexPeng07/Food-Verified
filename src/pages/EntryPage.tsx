@@ -8,7 +8,7 @@ import { Card, SourceBadge } from '../components/ui'
 import { mascotReact } from '../lib/mascotBus'
 import { archiveProducts, glossary, topics } from '../lib/seed'
 import { DATA_COUNTS } from '../lib/dataStats'
-import { countTools, ENTRY_TOOL_GROUPS, type ToolEntry, type ToolGroup } from '../lib/toolDirectory'
+import { ENTRY_TOOL_GROUPS, type ToolEntry, type ToolGroup } from '../lib/toolDirectory'
 import {
   HOT_SEARCHES,
   listRecentTools,
@@ -307,9 +307,6 @@ export default function EntryPage() {
           <div>
             <span className="entry-bench__kicker">小据的工具箱</span>
             <h2 className="entry-bench__title">功能台</h2>
-            <p className="entry-bench__sub">
-              共 {countTools(ENTRY_TOOL_GROUPS)} 项能力：小据 AI、身体与饮食、食物与营养、实用小工具、核验与档案（含商家公示）、学习与社区、商家自查
-            </p>
           </div>
           <Link className="btn btn--ghost btn--sm entry-bench__more" to="/home">
             打开用户页
@@ -342,7 +339,7 @@ export default function EntryPage() {
           </div>
         ) : null}
 
-        <ToolDirectory groups={ENTRY_TOOL_GROUPS} collapsible onToolClick={handleToolOpen} />
+        <ToolDirectory groups={ENTRY_TOOL_GROUPS} onToolClick={handleToolOpen} />
       </section>
 
       {/* 内容条：今日一条标签知识 + 最近档案 */}
