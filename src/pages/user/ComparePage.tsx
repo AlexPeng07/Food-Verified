@@ -6,7 +6,7 @@ import { Icon, StateBadge } from '../../components/Icons'
 import { Mascot } from '../../components/Mascot'
 import { EmptyState } from '../../components/States'
 import { Card, Disclaimer, Notice, PageHead, Section, Segmented, SourceBadge } from '../../components/ui'
-import { evaluateProduct, fmtNum, per100Nutrient, per100Text } from '../../lib/engine'
+import { evaluateProduct, fmtNum, per100Nutrient, per100Text, splitClaimsByRule } from '../../lib/engine'
 import { allProducts, comparisonGroups, medians } from '../../lib/seed'
 import type { ProductData } from '../../lib/types'
 
@@ -171,40 +171,50 @@ export default function ComparePage() {
               </div>
             ) : (
               <div className="stack">
-                {products.map((p, i) => (
-                  <Card key={p.id} className="card--flat stack stack--sm">
-                    <div className="row row--between">
-                      <strong className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                        {p.name}
-                        <SourceBadge kind={p.source === 'demo' ? 'demo' : 'provided'} />
-                      </strong>
-                      <span className={`tag tag--${evals[i].summary.status === 'meets' ? 'moss' : evals[i].summary.status === 'not_meets' ? 'ochre' : 'stone'}`}>
-                        {evals[i].summary.sentence}
-                      </span>
-                    </div>
-                    {evals[i].claims.length ? (
-                      evals[i].claims.map((c) => (
-                        <div key={c.claimText} className="u2-kv">
-                          <span className="u2-kv__k row" style={{ gap: 6 }}>
-                            <StateBadge outcome={c.current.status} size={22} />
-                            {c.claimText}
-                          </span>
-                          <span className="u2-kv__v">
-                            {c.current.status === 'meets'
-                              ? '符合'
-                              : c.current.status === 'not_meets'
-                                ? '不满足'
-                                : c.current.status === 'needs_check'
-                                  ? '需核对'
-                                  : '证据不足'}
-                          </span>
-                        </div>
-                      ))
-                    ) : (
-                      <p className="tiny">未标示含量声称，可对比配料表与营养成分表。</p>
-                    )}
-                  </Card>
-                ))}
+                {products.map((p, i) => {
+                  const { ruled, unruled } = splitClaimsByRule(evals[i].claims)
+                  return (
+                    <Card key={p.id} className="card--flat stack stack--sm">
+                      <div className="row row--between">
+                        <strong className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                          {p.name}
+                          <SourceBadge kind={p.source === 'demo' ? 'demo' : 'provided'} />
+                        </strong>
+                        <span className={`tag tag--${evals[i].summary.status === 'meets' ? 'moss' : evals[i].summary.status === 'not_meets' ? 'ochre' : 'stone'}`}>
+                          {evals[i].summary.sentence}
+                        </span>
+                      </div>
+                      {ruled.length ? (
+                        ruled.map((c) => (
+                          <div key={c.claimText} className="u2-kv">
+                            <span className="u2-kv__k row" style={{ gap: 6 }}>
+                              <StateBadge outcome={c.current.status} size={22} />
+                              {c.claimText}
+                            </span>
+                            <span className="u2-kv__v">
+                              {c.current.status === 'meets'
+                                ? '符合'
+                                : c.current.status === 'not_meets'
+                                  ? '不满足'
+                                  : c.current.status === 'needs_check'
+                                    ? '需核对'
+                                    : '证据不足'}
+                            </span>
+                          </div>
+                        ))
+                      ) : unruled.length ? (
+                        <p className="tiny">包装上的说法暂未收录到核对规则，只记录原文，不判对错。</p>
+                      ) : (
+                        <p className="tiny">未标示含量声称，可对比配料表与营养成分表。</p>
+                      )}
+                      {ruled.length && unruled.length ? (
+                        <p className="tiny" style={{ margin: 0 }}>
+                          另有 {unruled.length} 条宣传语暂未收录规则：{unruled.map((c) => c.claimText).join('、')}。
+                        </p>
+                      ) : null}
+                    </Card>
+                  )
+                })}
               </div>
             )}
 

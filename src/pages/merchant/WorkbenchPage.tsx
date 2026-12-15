@@ -8,6 +8,7 @@ import { demoProducts } from '../../lib/seed'
 import { DEMO_MERCHANT_FEEDBACK, type DemoFeedbackEntry } from '../../lib/demoData'
 import { getBusiness, listClaimKeeps, listProducts, listVersions, upsertProduct } from '../../lib/models'
 import { runSelfCheck } from '../../lib/selfcheck'
+import { splitClaimsByRule } from '../../lib/engine'
 import { readKV, uid } from '../../lib/store'
 
 /**
@@ -192,7 +193,15 @@ export default function WorkbenchPage() {
                   {p.public ? <span className="tag tag--moss">已公示</span> : <span className="tag tag--stone">未公示</span>}
                   {c.counts.must > 0 ? <span className="tag tag--ochre">必改 {c.counts.must}</span> : null}
                   {c.counts.should > 0 ? <span className="tag tag--stone">建议改 {c.counts.should}</span> : null}
-                  <span className="tag tag--plain">声称 {c.evaluation.claims.length} 条</span>
+                  {(() => {
+                    const { ruled, unruled } = splitClaimsByRule(c.evaluation.claims)
+                    return (
+                      <>
+                        <span className="tag tag--plain">可核对声称 {ruled.length} 条</span>
+                        {unruled.length ? <span className="tag tag--plain">{unruled.length} 条未收录规则</span> : null}
+                      </>
+                    )
+                  })()}
                   <span className="tag tag--plain">配料 {c.evaluation.ingredients.length} 项</span>
                 </div>
                 <div className="btn-row">
@@ -312,7 +321,7 @@ export default function WorkbenchPage() {
         </div>
         <div className="btn-row">
           <Link className="btn btn--soft btn--sm" to="/merchant/check/claim">
-            声称自查{first ? ` · ${first.c.evaluation.claims.length} 条` : ''}
+            声称自查{first ? ` · ${splitClaimsByRule(first.c.evaluation.claims).ruled.length} 条可核对` : ''}
           </Link>
           <Link className="btn btn--soft btn--sm" to="/merchant/check/label">
             标签完整性{first ? ` · 已填 ${first.c.labelFields.filter((f) => f.present).length}/${first.c.labelFields.length}` : ''}

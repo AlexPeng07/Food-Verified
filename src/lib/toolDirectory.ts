@@ -75,10 +75,10 @@ export const CONSUMER_TOOL_GROUPS: ToolGroup[] = [
     title: '核验与档案',
     sub: '拍照、查档、对比与留痕，一站完成',
     items: [
-      { to: '/scan', icon: 'camera', title: '拍照核验', hint: '包装自动识别填入' },
+      { to: '/scan', icon: 'camera', title: '拍商品 / 拍商家码', hint: '包装识别与商家公示' },
       { to: '/products', icon: 'box', title: '商品档案', hint: '57 件可看配料与标签' },
       { to: '/shops', icon: 'shop', title: '商家公示', hint: '看良心食品小作坊全部信息' },
-      { to: '/scan/barcode', icon: 'qr', title: '扫条码 / 公示码', hint: '商品身份与商家公示' },
+      { to: '/scan/barcode', icon: 'qr', title: '拍商家码 / 扫条码', hint: '商家公示与商品身份' },
       { to: '/favorites', icon: 'folder', title: '我的收藏', hint: '想再看的商品存这里' },
       { to: '/history', icon: 'history', title: '核验历史', hint: '每一次核验记录' },
       { to: '/changes', icon: 'clock', title: '标签变更', hint: '两次核验差异对比' },

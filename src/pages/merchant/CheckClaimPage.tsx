@@ -6,6 +6,7 @@ import { FixCard, LevelCounts, ProductPicker } from '../../components/merchant'
 import { Card, Disclaimer, Notice, Section } from '../../components/ui'
 import { EmptyState } from '../../components/States'
 import { useMerchantProduct } from '../../lib/useMerchantProduct'
+import { splitClaimsByRule } from '../../lib/engine'
 import { addClaimKeep, claimKeepHistory, latestClaimKeep, listClaimKeeps, productToData, type ClaimKeepRecord, type MerchantBusiness, type MerchantProduct } from '../../lib/models'
 import { suggestClaimAlternatives } from '../../lib/rewrite'
 import type { ClaimEvaluation } from '../../lib/types'
@@ -218,6 +219,7 @@ export default function CheckClaimPage() {
     return <ProductPicker value={id} onChange={setId} />
   }
 
+  const { ruled, unruled } = splitClaimsByRule(check.evaluation.claims)
   const claimFixes = check.fixes.filter((f) => f.area === 'claim')
   const reloadKeeps = () => setKeeps(listClaimKeeps())
 
@@ -233,7 +235,8 @@ export default function CheckClaimPage() {
 
       <div className="row row--between" style={{ gap: 8 }}>
         <span className="tiny">
-          {product.name} · {check.evaluation.claims.length} 条声称
+          {product.name} · {ruled.length} 条可核对声称
+          {unruled.length ? ` · ${unruled.length} 条未收录规则` : ''}
         </span>
         <LevelCounts fixes={claimFixes} label="声称风险计数" />
       </div>
@@ -241,24 +244,24 @@ export default function CheckClaimPage() {
       <Card className="card--sunken">
         <div className="mascot-slot">
           <div style={{ flex: 'none', width: 88 }}>
-            <Mascot pose={check.evaluation.claims.some((c) => c.current.status === 'not_meets') ? 'alert' : 'magnifier'} size={88} />
+            <Mascot pose={ruled.some((c) => c.current.status === 'not_meets') ? 'alert' : 'magnifier'} size={88} />
           </div>
           <div className="bubble" style={{ marginBottom: 10 }}>
             {check.evaluation.claims.length
-              ? `共 ${check.evaluation.claims.length} 条声称：${check.evaluation.summary.sentence}`
+              ? check.evaluation.summary.sentence
               : '还没有声称。可以在建档页把宣传语加进来。'}
           </div>
         </div>
       </Card>
 
       <Section title="逐条结论" sub="点击“这条判断的依据”看条款原文；下方是替代表述与保留留痕">
-        {check.evaluation.claims.length ? (
+        {ruled.length ? (
           <div className="stack stack--lg">
-            {check.evaluation.claims.map((c) => (
+            {ruled.map((c) => (
               <ClaimReviewCard key={`${product.id}-${c.claimText}`} ev={c} product={product} business={business} keeps={keeps} onChanged={reloadKeeps} />
             ))}
           </div>
-        ) : (
+        ) : !unruled.length ? (
           <Card>
             <EmptyState
               art="frame"
@@ -276,7 +279,14 @@ export default function CheckClaimPage() {
               }
             />
           </Card>
-        )}
+        ) : null}
+        {unruled.length ? (
+          <Card className="card--flat">
+            <p className="tiny" style={{ margin: 0 }}>
+              包装上另有 {unruled.length} 条宣传语暂未收录到核对规则：{unruled.map((c) => c.claimText).join('、')}。这些说法只记录原文，不判对错，也不计入声称风险。
+            </p>
+          </Card>
+        ) : null}
       </Section>
 
       <Section title="怎么改" sub="问题—依据—建议">

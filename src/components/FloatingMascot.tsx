@@ -110,7 +110,8 @@ function quickLinksFor(role: TipRole): [string, string][] {
         ['/ask', '完整答疑'],
       ]
     : [
-        ['/scan', '拍照核验'],
+        ['/scan', '拍商品'],
+        ['/scan/barcode?mode=qr', '拍商家码'],
         ['/analysis', '今日分析'],
         ['/diary', '饮食日记'],
         ['/foods', '食物库'],
@@ -892,7 +893,8 @@ export function FloatingMascot({ role }: { role: TipRole }) {
           { to: '/merchant/feedback', icon: 'chat', title: '消费者反馈', hint: '提问、纠错与评价' },
         ]
       : [
-          { to: '/scan', icon: 'camera', title: '拍照核验', hint: '上传包装自动识别' },
+          { to: '/scan', icon: 'camera', title: '拍商品', hint: '上传包装自动识别' },
+          { to: '/scan/barcode?mode=qr', icon: 'qr', title: '拍商家码', hint: '看商家公示与同源结论' },
           { to: '/foods', icon: 'apple', title: '食物库', hint: '成分、GI 与嘌呤' },
           { to: '/analysis', icon: 'chart', title: '今日分析', hint: '对照今天的记录' },
           { to: '/diary', icon: 'notepad', title: '饮食日记', hint: '今天吃了什么' },

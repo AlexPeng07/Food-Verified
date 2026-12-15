@@ -6,7 +6,7 @@ import { AllergenCard, IngredientFlow, JudgeMeta, NutritionTable } from '../comp
 import { ProductConclusions } from '../components/AiProductConclusions'
 import { Card, Disclaimer, Notice, Section, SourceBadge } from '../components/ui'
 import { COPY } from '../lib/copy'
-import { basisText, evaluateProduct, netContentOf } from '../lib/engine'
+import { basisText, evaluateProduct, netContentOf, splitClaimsByRule } from '../lib/engine'
 import { decodePayload } from '../lib/payload'
 
 const DEMO_CODES: { d: string; label: string }[] = [
@@ -81,6 +81,7 @@ export default function PublicPage() {
 
   const product = decoded.product
   const ev = evaluateProduct(product)
+  const { ruled: ruledClaims } = splitClaimsByRule(ev.claims)
   const isDemo = Boolean(d?.startsWith('demo-'))
 
   return (
@@ -127,15 +128,15 @@ export default function PublicPage() {
         </Card>
 
         <Section
-          title={ev.claims.length ? '逐条状态' : '逐条解读'}
-          sub={ev.claims.length ? '由同一套规则在扫码端重新判定' : '按配料表与营养成分表生成 · 对照包装原文阅读'}
+          title={ruledClaims.length ? '逐条状态' : '逐条解读'}
+          sub={ruledClaims.length ? '由同一套规则在扫码端重新判定' : '按配料表与营养成分表生成 · 对照包装原文阅读'}
         >
           <ProductConclusions product={product} evaluation={ev} showNext={false} />
         </Section>
 
-        <Section title="配料表" id="ingredients">
+        <Section title="配料表与成分作用" sub="点任意成分，看它是什么、在这件商品里起什么作用" id="ingredients">
           <Card>
-            <IngredientFlow nodes={ev.ingredients} />
+            <IngredientFlow nodes={ev.ingredients} product={product} />
           </Card>
         </Section>
 

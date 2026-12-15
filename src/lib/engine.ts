@@ -999,6 +999,21 @@ export function worstOutcome(list: Outcome[]): Outcome {
   return 'meets'
 }
 
+/** 把声称拆成“已收录规则、可进入四态判定”和“未收录规则、只记录原文”两组 */
+export function splitClaimsByRule(claims: ClaimEvaluation[]): {
+  ruled: ClaimEvaluation[]
+  unruled: ClaimEvaluation[]
+} {
+  const ruled: ClaimEvaluation[] = []
+  const unruled: ClaimEvaluation[] = []
+  for (const c of claims) (c.ruleId ? ruled : unruled).push(c)
+  return { ruled, unruled }
+}
+
+export function hasRuledClaim(claims: ClaimEvaluation[]): boolean {
+  return claims.some((c) => Boolean(c.ruleId))
+}
+
 export function evaluateProduct(product: ProductData): ProductEvaluation {
   const claimsOut = (product.claims ?? []).map((c) => evaluateClaim(product, c.text, c.id))
   const nodes = parseIngredients(product.ingredientsText)
@@ -1017,7 +1032,7 @@ export function evaluateProduct(product: ProductData): ProductEvaluation {
     not_applicable: 0,
   }
   // 未收录规则的宣传语只记录原文，不纳入四态计数，避免结果页全是“证据不足”
-  const ruledClaims = claimsOut.filter((c) => Boolean(c.ruleId))
+  const { ruled: ruledClaims } = splitClaimsByRule(claimsOut)
   for (const c of ruledClaims) counts[c.current.status] += 1
 
   const statuses = ruledClaims.map((c) => c.current.status)

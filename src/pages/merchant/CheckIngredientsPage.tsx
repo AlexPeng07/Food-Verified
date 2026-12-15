@@ -33,7 +33,7 @@ export default function CheckIngredientsPage() {
       <header className="stack stack--sm">
         <span className="tag tag--ochre">三项自查 · 三</span>
         <h1>配料与致敏</h1>
-        <p className="lead">点配料词条看解释；致敏物质只在配料表文本内匹配，不从品名推断。</p>
+        <p className="lead">点任意成分，看它是什么、在这件商品里起什么作用；致敏物质只在配料表文本内匹配，不从品名推断。</p>
       </header>
 
       <ProductPicker value={id} onChange={setId} />
@@ -51,9 +51,9 @@ export default function CheckIngredientsPage() {
         />
       </Card>
 
-      <Section title="配料表" sub={`${check.evaluation.ingredients.length} 项`}>
+      <Section title="配料表与成分作用" sub={`${check.evaluation.ingredients.length} 项 · 点任意成分看它在商品里的作用`}>
         <Card>
-          <IngredientFlow nodes={check.evaluation.ingredients} />
+          <IngredientFlow nodes={check.evaluation.ingredients} product={check.evaluation.product} />
         </Card>
       </Section>
 

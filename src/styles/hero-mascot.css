@@ -454,11 +454,12 @@
 /* 卡片底部真实入口 */
 .hero-mascot__foot {
   display: flex;
+  flex-wrap: wrap;
   gap: 7px;
 }
 
 .hero-mascot__foot .btn {
-  flex: 1;
+  flex: 1 1 104px;
   min-height: 36px;
   padding: 0 10px;
   gap: 5px;

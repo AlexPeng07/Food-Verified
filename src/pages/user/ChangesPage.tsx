@@ -6,7 +6,7 @@ import { MascotNote } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Disclaimer, Field, Notice, PageHead, Section, Segmented, SourceBadge } from '../../components/ui'
 import { COPY } from '../../lib/copy'
-import { evaluateProduct, parseIngredients } from '../../lib/engine'
+import { evaluateProduct, parseIngredients, splitClaimsByRule } from '../../lib/engine'
 import { diffProducts, getBusiness, listHistory, listVersions, productToData } from '../../lib/models'
 import { storageAvailable } from '../../lib/store'
 import { hasDraftRules } from '../../lib/seed'
@@ -147,8 +147,8 @@ export default function ChangesPage() {
     if (!oldV || !newV || !ready) return null
     const ea = evaluateProduct(oldV.product)
     const eb = evaluateProduct(newV.product)
-    const oldMap = new Map(ea.claims.map((c) => [c.claimText, c.current.status]))
-    const newMap = new Map(eb.claims.map((c) => [c.claimText, c.current.status]))
+    const oldMap = new Map(splitClaimsByRule(ea.claims).ruled.map((c) => [c.claimText, c.current.status]))
+    const newMap = new Map(splitClaimsByRule(eb.claims).ruled.map((c) => [c.claimText, c.current.status]))
     const rows: { text: string; from: Outcome | null; to: Outcome | null }[] = []
     for (const [text, to] of newMap) rows.push({ text, from: oldMap.get(text) ?? null, to })
     for (const [text, from] of oldMap) if (!newMap.has(text)) rows.push({ text, from, to: null })
@@ -377,7 +377,9 @@ export default function ChangesPage() {
                       <StateBadge outcome={impact.fromSummary} size={24} />
                       <Icon name="arrow-right" size={16} />
                       <StateBadge outcome={impact.toSummary} size={24} />
-                      <span className="tag tag--plain">{OUTCOME_LABEL[impact.toSummary]}</span>
+                      <span className="tag tag--plain">
+                        {impact.toSummary === 'not_applicable' ? '配料与营养逐条解读' : OUTCOME_LABEL[impact.toSummary]}
+                      </span>
                     </span>
                   </div>
                   <p className="tiny">{hasDraftRules ? '规则核对中。' : '规则已按标准原文核对。'}结论以各自结果页为准。</p>
@@ -403,7 +405,7 @@ export default function ChangesPage() {
                   ))
                 ) : (
                   <Card>
-                    <EmptyState art="board" title="两次都未标示含量声称" text="未标示含量声称时，结果页会按配料表与营养成分表生成逐条解读，差异只看上面的字段。" />
+                    <EmptyState art="board" title="两次都没有可核对声称" text="没有已收录规则的声称时，结果页会按配料表与营养成分表生成逐条解读，差异只看上面的字段。" />
                   </Card>
                 )}
               </div>

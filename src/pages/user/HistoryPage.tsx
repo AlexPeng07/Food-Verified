@@ -9,7 +9,7 @@ import { Card, Disclaimer, Filters, Notice, PageHead, SearchBar, Section, Source
 import { toast } from '../../components/Toast'
 import { COPY } from '../../lib/copy'
 import { archiveProducts } from '../../lib/seed'
-import { clearHistory, listHistory, newDraft, saveDraft, type HistoryRecord } from '../../lib/models'
+import { clearHistory, listHistory, newDraft, saveDraft, withLiveHistory, type HistoryDisplayRecord, type HistoryRecord } from '../../lib/models'
 import { storageAvailable } from '../../lib/store'
 import type { ProductData } from '../../lib/types'
 
@@ -77,24 +77,24 @@ export default function HistoryPage() {
   const [q, setQ] = useState('')
   const [confirming, setConfirming] = useState(false)
 
-  const records = useMemo(() => (storageOk ? listHistory() : []), [storageOk, tick])
+  const records = useMemo(() => (storageOk ? listHistory().map(withLiveHistory) : []), [storageOk, tick])
 
   const counts = useMemo(() => {
     const c: Record<Outcome, number> = { meets: 0, not_meets: 0, insufficient_evidence: 0, needs_check: 0, not_applicable: 0 }
-    for (const r of records) c[r.status] += 1
+    for (const r of records) c[r.liveStatus] += 1
     return c
   }, [records])
 
   const visible = useMemo(() => {
     const key = q.trim().toLowerCase()
     return records
-      .filter((r) => (filter === 'all' || r.status === filter) && (!key || r.name.toLowerCase().includes(key)))
+      .filter((r) => (filter === 'all' || r.liveStatus === filter) && (!key || r.name.toLowerCase().includes(key)))
       .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
   }, [records, filter, q])
 
   const groups = useMemo(() => {
-    const out: { key: string; label: string; items: HistoryRecord[] }[] = []
-    const byKey = new Map<string, { key: string; label: string; items: HistoryRecord[] }>()
+    const out: { key: string; label: string; items: HistoryDisplayRecord[] }[] = []
+    const byKey = new Map<string, { key: string; label: string; items: HistoryDisplayRecord[] }>()
     for (const r of visible) {
       const key = dayKey(r.at)
       let g = byKey.get(key)
@@ -201,17 +201,19 @@ export default function HistoryPage() {
                         {g.items.map((r) => (
                           <Card key={r.id} className="stack stack--sm">
                             <div className="u3-rec">
-                              <StateBadge outcome={r.status} size={34} />
+                              <StateBadge outcome={r.liveStatus} size={34} label={r.ruledCount ? undefined : '配料与营养逐条解读'} />
                               <div className="u3-rec__main stack stack--sm">
                                 <div className="row row--between">
                                   <span className="u3-rec__title">{r.name}</span>
                                   <span className="tiny num">{timeLabel(r.at)}</span>
                                 </div>
-                                <p className="muted u3-wrap-text">{r.sentence}</p>
+                                <p className="muted u3-wrap-text">{r.liveSentence}</p>
                                 <div className="row" style={{ gap: 6 }}>
-                                  <span className="tag tag--plain">{r.claimCount ? OUTCOME_LABEL[r.status] : '配料与营养逐条解读'}</span>
+                                  <span className="tag tag--plain">{r.ruledCount ? OUTCOME_LABEL[r.liveStatus] : '配料与营养逐条解读'}</span>
                                   <SourceBadge kind={SOURCE[r.source].kind} label={SOURCE[r.source].label} />
-                                  <span className="tag tag--plain">{r.claimCount} 条声称</span>
+                                  {r.ruledCount ? <span className="tag tag--plain">{r.ruledCount} 条可核对声称</span> : null}
+                                  {r.unruledCount ? <span className="tag tag--plain">{r.unruledCount} 条未收录规则</span> : null}
+                                  {!r.ruledCount && !r.unruledCount ? <span className="tag tag--plain">未标示含量声称</span> : null}
                                   {r.category ? <span className="tag tag--plain">{r.category}</span> : null}
                                 </div>
                                 <div className="btn-row">

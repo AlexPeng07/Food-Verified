@@ -5,8 +5,8 @@ import { FeatureIcon, OUTCOME_CLASS, OUTCOME_LABEL, StateBadge } from '../../com
 import { MascotNote } from '../../components/Mascot'
 import { Card, Notice, Section, SourceBadge } from '../../components/ui'
 import { allergenClasses } from '../../lib/seed'
-import { evaluateProduct } from '../../lib/engine'
-import { buildPublicPayload, getProduct, productToData, type MerchantProduct } from '../../lib/models'
+import { splitClaimsByRule } from '../../lib/engine'
+import { buildPublicPayload, getProduct, type MerchantProduct } from '../../lib/models'
 import { runSelfCheck } from '../../lib/selfcheck'
 import { DEMO_MERCHANT_BUSINESS, DEMO_MERCHANT_PRODUCT_SEEDS, DEMO_USER } from '../../lib/demoData'
 import { BUSINESS_TYPES } from '../../lib/models'
@@ -52,11 +52,10 @@ export default function ShopsPage() {
       products.map((p) => ({
         p,
         c: runSelfCheck(p, shop),
-        ev: evaluateProduct(productToData(p, shop)),
       })),
     [products, shop],
   )
-  const totalClaims = checks.reduce((n, x) => n + x.c.evaluation.claims.length, 0)
+  const totalClaims = checks.reduce((n, x) => n + splitClaimsByRule(x.c.evaluation.claims).ruled.length, 0)
   const published = products.filter((p) => p.public).length
   const totalMust = checks.reduce((n, x) => n + x.c.counts.must, 0)
   const totalShould = checks.reduce((n, x) => n + x.c.counts.should, 0)
@@ -170,9 +169,10 @@ export default function ShopsPage() {
 
       <Section title="公示产品" sub={`共 ${products.length} 件（合成演示数据），配料、营养表、致敏物质与声称比对结论全部展开可查`}>
         <div className="stack">
-          {checks.map(({ p, c, ev }) => {
+          {checks.map(({ p, c }) => {
             const publicLink = p.public ? `/m?d=${encodeURIComponent(p.public.d)}` : undefined
-            const claimCount = (status: string) => c.evaluation.claims.filter((x) => x.current.status === status).length
+            const { ruled, unruled } = splitClaimsByRule(c.evaluation.claims)
+            const claimCount = (status: string) => ruled.filter((x) => x.current.status === status).length
             const notMeets = claimCount('not_meets')
             const needsCheck = claimCount('needs_check')
             const insufficient = claimCount('insufficient_evidence')
@@ -237,17 +237,17 @@ export default function ShopsPage() {
 
                 <div className="shops-claims">
                   <div className="row row--between" style={{ gap: 6, flexWrap: 'wrap' }}>
-                    <h4>声称比对（{c.evaluation.claims.length} 条）</h4>
+                    <h4>声称比对（{ruled.length} 条）</h4>
                     <span className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                      {ev.claims.length === 0 ? <span className="tag tag--plain">配料与营养解读</span> : null}
+                      {ruled.length === 0 ? <span className="tag tag--plain">配料与营养解读</span> : null}
                       {notMeets > 0 ? <span className="tag tag--ochre">不满足 {notMeets}</span> : null}
                       {needsCheck > 0 ? <span className="tag tag--stone">需核对 {needsCheck}</span> : null}
                       {insufficient > 0 ? <span className="tag tag--stone">证据不足 {insufficient}</span> : null}
                     </span>
                   </div>
-                  {c.evaluation.claims.length ? (
+                  {ruled.length ? (
                     <div className="shops-claim-list">
-                      {c.evaluation.claims.map((evc) => (
+                      {ruled.map((evc) => (
                         <div key={evc.claimText} className="shops-claim">
                           <StateBadge outcome={evc.current.status} size={26} />
                           <div>
@@ -261,6 +261,11 @@ export default function ShopsPage() {
                   ) : (
                     <p className="tiny">这件商品的配料表与营养成分表已整理，可在核验结果查看逐条解读。</p>
                   )}
+                  {unruled.length ? (
+                    <p className="tiny" style={{ margin: 0 }}>
+                      另有 {unruled.length} 条宣传语暂未收录到核对规则：{unruled.map((evc) => evc.claimText).join('、')}。只记录原文，不判对错。
+                    </p>
+                  ) : null}
                 </div>
 
                 {p.faq?.length ? (

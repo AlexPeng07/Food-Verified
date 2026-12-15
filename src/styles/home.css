@@ -97,6 +97,21 @@
   white-space: nowrap;
 }
 
+.home-scan-paths .scan-path {
+  padding: 16px 18px;
+  gap: 10px;
+}
+
+.home-scan-paths .scan-path__icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+}
+
+.home-scan-paths .scan-path h2 {
+  font-size: clamp(19px, 1.8vw, 22px);
+}
+
 .home-photo-entry {
   display: flex;
   align-items: center;

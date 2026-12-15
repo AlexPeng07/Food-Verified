@@ -4,7 +4,7 @@
  */
 import { idbDel, idbGet, idbPut, readKV, uid, writeKV } from './store'
 import { encodePayload, type EncodeResult } from './payload'
-import { evaluateProduct } from './engine'
+import { evaluateProduct, splitClaimsByRule } from './engine'
 import type { Basis, Nutrition, Outcome, ProductClaim, ProductData } from './types'
 
 /* ============ 拍照核验草稿 ============ */
@@ -199,6 +199,26 @@ const HISTORY_LIMIT = 60
 
 export function listHistory(): HistoryRecord[] {
   return readKV<HistoryRecord[]>(HISTORY_KEY, [])
+}
+
+export interface HistoryDisplayRecord extends HistoryRecord {
+  ruledCount: number
+  unruledCount: number
+  liveStatus: Outcome
+  liveSentence: string
+}
+
+/** 用当前规则库重算历史记录摘要：旧记录里未收录的宣称不再显示成“证据不足” */
+export function withLiveHistory(rec: HistoryRecord): HistoryDisplayRecord {
+  const ev = evaluateProduct(rec.product)
+  const { ruled, unruled } = splitClaimsByRule(ev.claims)
+  return {
+    ...rec,
+    ruledCount: ruled.length,
+    unruledCount: unruled.length,
+    liveStatus: ev.summary.status,
+    liveSentence: ev.summary.sentence,
+  }
 }
 
 export function pushHistory(product: ProductData): HistoryRecord {

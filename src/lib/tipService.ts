@@ -64,10 +64,10 @@ function baseLocalTip(role: TipRole, path: string, facts = ''): TipPayload {
     return { text: '建档后先看修正清单，再生成公示页与二维码。', pose: 'write', cta: '看公示页', to: '/merchant/public', source: 'local' }
   }
 
-  if (path === '/') return { text: '点“我是消费者”进入用户页，商品档案、拍照录入和身体工具都在那里。', pose: 'card', cta: '进入用户页', to: '/home', source: 'local' }
+  if (path === '/') return { text: '点“我是消费者”进入用户页，商品档案、拍商品和拍商家码都在那里。', pose: 'card', cta: '进入用户页', to: '/home', source: 'local' }
   if (path === '/home') {
-    if (facts.includes('未填身高体重')) return { text: '直接点小据就能查食物数据、读标签；也可以先拍一张包装自动识别。', pose: 'card', cta: '拍照录入', to: '/scan', source: 'local' }
-    if (facts.includes('无核验记录')) return { text: '拍一张包装，名称、配料和营养表会自动识别填好。', pose: 'card', cta: '拍照录入', to: '/scan', source: 'local' }
+    if (facts.includes('未填身高体重')) return { text: '直接点小据就能查食物数据、读标签；也可以先拍一张包装自动识别。', pose: 'card', cta: '去拍商品', to: '/scan', source: 'local' }
+    if (facts.includes('无核验记录')) return { text: '拍一张包装，名称、配料和营养表会自动识别填好；扫商家公示码也能看同源结论。', pose: 'card', cta: '去拍商品', to: '/scan', source: 'local' }
     if (facts.includes('今日无饮食记录')) return { text: '记下今天第一餐，小据会按你的参考目标算出差额和搭配。', pose: 'write', cta: '去记一餐', to: '/diary', source: 'local' }
     return { text: '试试食物速查：成分、GI 与嘌呤一次就能查到。', pose: 'magnifier', cta: '食物速查', to: '/foods', source: 'local' }
   }
@@ -79,8 +79,8 @@ function baseLocalTip(role: TipRole, path: string, facts = ''): TipPayload {
     if (facts.includes('今日无饮食记录')) return { text: '先记一餐，小据马上算出今天的能量、蛋白质与钠的差额。', pose: 'write', cta: '去记一餐', to: '/diary', source: 'local' }
     return { text: '记录更新后，点小据「换一版」可以重新生成今天的解读。', pose: 'think', cta: '去食物库', to: '/foods', source: 'local' }
   }
-  if (path.startsWith('/scan/barcode')) return { text: '输入条码先查本地档案，再查 Open Food Facts；也可以直接拍照录入。', pose: 'card', cta: '拍照录入', to: '/scan', source: 'local' }
-  if (path === '/scan') return { text: '拍正面、配料表、营养表，下一步会自动识别并填好。', pose: 'card', cta: '看商品档案', to: '/products', source: 'local' }
+  if (path.startsWith('/scan/barcode')) return { text: '拍商家公示码直接看公示与同源结论；扫条码先查本地档案，再查 Open Food Facts。', pose: 'card', cta: '回扫码 / 拍照', to: '/scan', source: 'local' }
+  if (path === '/scan') return { text: '拍商品正面、配料表、营养表会自动识别；拍商家公示码直接看公示与同源结论。', pose: 'card', cta: '看商品档案', to: '/products', source: 'local' }
   if (path.startsWith('/scan/review')) return { text: '识别结果已自动填入，需要修改再展开手动修改，核对后点确认。', pose: 'write', cta: '重拍一张', to: '/scan', source: 'local' }
   if (path.startsWith('/products/')) return { text: '想看同品类别的商品，把它们放进对比表里更直观。', pose: 'magnifier', cta: '去对比', to: '/compare', source: 'local' }
   if (path === '/products') return { text: '点开任意商品能看到配料、营养表和逐条结论，也可以拍照录入新包装。', pose: 'magnifier', cta: '拍照录入', to: '/scan', source: 'local' }
@@ -94,7 +94,7 @@ function baseLocalTip(role: TipRole, path: string, facts = ''): TipPayload {
   if (path === '/lists') return { text: '把想买的先记下来，买完一项勾一项；从结果页加入会自动记下来源。', pose: 'card', cta: '去食物库', to: '/foods', source: 'local' }
   if (path === '/goals') return { text: '挑一个 7 天挑战加入，有饮食记录的那天会自动点亮日历。', pose: 'ring', cta: '去饮食日记', to: '/diary', source: 'local' }
   if (path === '/quiz') return { text: '12 道标签知识小热身，做完还能回看每次成绩。', pose: 'idea', cta: '看声称词典', to: '/claims', source: 'local' }
-  if (path === '/shops') return { text: '这里能看到商家公示产品、配料营养表与自查结论，扫码同源判定。', pose: 'card', cta: '扫公示码', to: '/scan/barcode', source: 'local' }
+  if (path === '/shops') return { text: '这里能看到商家公示产品、配料营养表与自查结论，拍商家码看同源判定。', pose: 'card', cta: '拍商家码', to: '/scan/barcode?mode=qr', source: 'local' }
   if (path === '/ingredients') return { text: '配料表里不认识的词，点开就有词义、致敏提示与常见用法。', pose: 'magnifier', cta: '去标签翻译', to: '/translate', source: 'local' }
   if (path === '/additives') return { text: '按功能类别查添加剂，CNS、INS 号与页码都能对照。', pose: 'magnifier', cta: '去成分词典', to: '/ingredients', source: 'local' }
   if (path === '/myths') return { text: '常见营销话术逐句拆解，看看每句话到底在说什么。', pose: 'think', cta: '看科普专题', to: '/topics', source: 'local' }

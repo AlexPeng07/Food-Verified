@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon, OUTCOME_CLASS, OUTCOME_LABEL, StateBadge } from './Icons'
 import { SourceBadge, type SourceKind } from './ui'
-import { NUTRIENT_UNIT, per100Nutrient, per100Text, basisText, fmtNum, rawNutrient, netContentOf } from '../lib/engine'
+import { NUTRIENT_UNIT, per100Nutrient, per100Text, basisText, fmtNum, rawNutrient, netContentOf, hasRuledClaim } from '../lib/engine'
 import type { AllergenHit, Citation, ClaimEvaluation, IngredientNode, LayerResult, ProductData, ProductEvaluation } from '../lib/types'
 import { RULE_STATUS_NOTE } from '../lib/engine'
 import { claimById, claimsUpdatedAt, RULE_VERSION } from '../lib/seed'
@@ -502,7 +502,7 @@ export function ArchiveCard({
 export function SummaryCard({ evaluation }: { evaluation: ProductEvaluation }) {
   const status = evaluation.summary.status
   const cls = OUTCOME_CLASS[status]
-  const noClaims = !evaluation.claims.some((c) => Boolean(c.ruleId))
+  const noClaims = !hasRuledClaim(evaluation.claims)
   const stateLabel = noClaims ? '配料与营养逐条解读' : OUTCOME_LABEL[status]
   return (
     <div className={`verdict verdict--${cls}`} style={{ padding: '18px 18px 18px 22px' }}>

@@ -7,6 +7,7 @@ import { Card, Disclaimer, Notice, QrCode, Section, SourceBadge, useCopy } from 
 import { COPY } from '../../lib/copy'
 import { buildPublicPayload, listVersions, publicUrl, publishProduct } from '../../lib/models'
 import { runSelfCheck } from '../../lib/selfcheck'
+import { splitClaimsByRule } from '../../lib/engine'
 import { useMerchantProduct } from '../../lib/useMerchantProduct'
 
 /**
@@ -35,6 +36,7 @@ export default function MerchantPublicPage() {
 
   const check = runSelfCheck(product, business)
   const ev = check.evaluation
+  const { ruled: ruledClaims, unruled: unruledClaims } = splitClaimsByRule(ev.claims)
   const pub = product.public
   const url = pub ? publicUrl(pub.d) : ''
   const canPublish = check.counts.must === 0
@@ -87,7 +89,7 @@ export default function MerchantPublicPage() {
                   {ev.summary.sentence}
                 </p>
               </div>
-              {ev.claims.slice(0, 2).map((c) => (
+              {ruledClaims.slice(0, 2).map((c) => (
                 <div key={c.claimText} className="card card--flat" style={{ padding: 10 }}>
                   <div className="row row--between">
                     <strong style={{ fontSize: 14 }}>{c.claimText}</strong>
@@ -97,6 +99,11 @@ export default function MerchantPublicPage() {
                   </div>
                 </div>
               ))}
+              {unruledClaims.length ? (
+                <p className="tiny" style={{ margin: 0 }}>
+                  另有 {unruledClaims.length} 条宣传语暂未收录到核对规则，只记录原文。
+                </p>
+              ) : null}
               <p className="tiny">{COPY.merchantSelf}</p>
               <p className="tiny">{COPY.packFirst}。</p>
               <div className="row" style={{ justifyContent: 'flex-end' }} aria-hidden="true">

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import '../styles/interpret.css'
 import { VerdictBar } from './domain'
 import { Card } from './ui'
+import { splitClaimsByRule } from '../lib/engine'
 import { interpretCacheKey, makeLocalResult, type InterpretResult } from '../lib/interpret'
 import { readCachedInterpret, requestInterpretStream } from '../lib/interpretService'
 import type { ProductData, ProductEvaluation } from '../lib/types'
@@ -21,8 +22,7 @@ export function ProductConclusions({
   evaluation: ProductEvaluation
   showNext?: boolean
 }) {
-  const ruled = evaluation.claims.filter((c) => Boolean(c.ruleId))
-  const unruled = evaluation.claims.filter((c) => !c.ruleId)
+  const { ruled, unruled } = splitClaimsByRule(evaluation.claims)
   if (ruled.length) {
     return (
       <div className="stack">

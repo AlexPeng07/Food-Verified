@@ -8,7 +8,7 @@ import { ErrorState } from '../../components/States'
 import { Card, Disclaimer, Notice, PageHead, Section, SourceBadge, Switch, useCopy, type SourceKind } from '../../components/ui'
 import { ASSETS } from '../../lib/assets'
 import { COPY } from '../../lib/copy'
-import { evaluateProduct } from '../../lib/engine'
+import { evaluateProduct, splitClaimsByRule } from '../../lib/engine'
 import { decodePayload } from '../../lib/payload'
 import { allProductById } from '../../lib/seed'
 import { recordShareCard } from '../../lib/achievements'
@@ -103,6 +103,7 @@ export default function SharePage() {
   }
 
   const src = SOURCE[product.source]
+  const { ruled, unruled } = splitClaimsByRule(evaluation.claims)
 
   return (
     <div className="stack stack--lg">
@@ -143,18 +144,24 @@ export default function SharePage() {
           <div className="u3-share__name">{showName ? product.name : '某商品（名称已隐藏）'}</div>
           <p className="u3-share__sentence">{evaluation.summary.sentence}</p>
 
-          <div className="u3-share__states">
-            {FOUR.map((o) => (
-              <div className={`u3-share__state${evaluation.summary.status === o ? ' is-on' : ''}`} key={o}>
-                <StateBadge outcome={o} size={26} />
-                <span>{OUTCOME_LABEL[o]}</span>
-              </div>
-            ))}
-          </div>
+          {ruled.length ? (
+            <div className="u3-share__states">
+              {FOUR.map((o) => (
+                <div className={`u3-share__state${evaluation.summary.status === o ? ' is-on' : ''}`} key={o}>
+                  <StateBadge outcome={o} size={26} />
+                  <span>{OUTCOME_LABEL[o]}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="tiny" style={{ textAlign: 'center' }}>
+              未标示可核对声称 · 按配料表与营养成分表逐条解读
+            </p>
+          )}
 
-          {evaluation.claims.length ? (
+          {ruled.length ? (
             <div>
-              {evaluation.claims.slice(0, 3).map((c) => (
+              {ruled.slice(0, 3).map((c) => (
                 <div className="u3-share__claim" key={c.claimText}>
                   <StateBadge outcome={c.current.status} size={22} />
                   <div className="u3-share__claim-main">
@@ -164,8 +171,18 @@ export default function SharePage() {
                   </div>
                 </div>
               ))}
-              {evaluation.claims.length > 3 ? <p className="tiny">其余 {evaluation.claims.length - 3} 条见结果页。</p> : null}
+              {ruled.length > 3 ? <p className="tiny">其余 {ruled.length - 3} 条见结果页。</p> : null}
+              {unruled.length ? (
+                <p className="tiny" style={{ textAlign: 'center' }}>
+                  另有 {unruled.length} 条宣传语暂未收录到核对规则，只记录原文。
+                </p>
+              ) : null}
             </div>
+          ) : unruled.length ? (
+            <p className="tiny" style={{ textAlign: 'center' }}>
+              包装上的 {unruled.length} 条说法暂未收录到核对规则，只记录原文：{unruled.slice(0, 4).map((c) => c.claimText).join('、')}
+              {unruled.length > 4 ? '…' : ''}。
+            </p>
           ) : (
             <p className="tiny" style={{ textAlign: 'center' }}>
               未标示含量声称，可对照配料表与营养成分表阅读。

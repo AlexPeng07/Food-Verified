@@ -152,8 +152,8 @@ export default function EntryPage() {
             <Link
               className="hero-search__cam"
               to="/scan"
-              aria-label="拍照核验"
-              title="拍照核验"
+              aria-label="拍商品或拍商家码"
+              title="拍商品或拍商家码"
               onClick={() => mascotReact({ pose: 'scan', face: 'happy', message: '走，先去拍一张包装，我陪你一项项核对。', tone: 'info' })}
             >
               <FeatureIcon name="camera" size={20} />
@@ -173,6 +173,14 @@ export default function EntryPage() {
           </div>
 
           <div className="hero-quick">
+            <Link className="hero-quick__pill" to="/scan">
+              <FeatureIcon name="camera" size={16} />
+              拍商品
+            </Link>
+            <Link className="hero-quick__pill" to="/scan/barcode?mode=qr">
+              <FeatureIcon name="qr" size={16} />
+              拍商家码
+            </Link>
             <Link className="hero-quick__pill" to="/search">
               <Icon name="search" size={15} />
               全站搜索

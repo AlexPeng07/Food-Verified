@@ -15,6 +15,7 @@ import {
   listFavorites,
   listGoals,
   listHistory,
+  withLiveHistory,
   listLists,
   listNotes,
   saveProfile,
@@ -115,7 +116,7 @@ function GlobalSearchBar() {
 
 /** 用户端首页 `/home` —— 商品档案 + 拍照大入口 + 身体信息指引 + 全部身体与实用工具与最近核验 */
 export default function UserHomePage() {
-  const historyAll = useMemo(() => listHistory(), [])
+  const historyAll = useMemo(() => listHistory().map(withLiveHistory), [])
   const history = useMemo(() => historyAll.slice(0, 4), [historyAll])
   const picked = useMemo(() => topics.slice(0, 6), [])
   const [tick, setTick] = useState(0)
@@ -405,20 +406,37 @@ export default function UserHomePage() {
         </Card>
       )}
 
-      {/* 拍照大功能入口 */}
-      <Link to="/scan" className="home-photo-entry">
-        <span className="home-photo-entry__icon" aria-hidden="true">
-          <FeatureIcon name="camera" size={44} />
-        </span>
-        <span className="home-photo-entry__body">
-          <span className="home-photo-entry__title">拍照录入</span>
-          <span className="home-photo-entry__text">拍一张包装，名称、配料、营养成分表自动识别并填入；需要修改时再展开手动修改。</span>
-        </span>
-        <span className="home-photo-entry__cta">
-          去拍照
-          <Icon name="arrow-right" size={18} />
-        </span>
-      </Link>
+      {/* 拍商品与拍商家码：两条同等优先级的入口 */}
+      <section className="scan-paths home-scan-paths" aria-label="拍商品或拍商家码">
+        <Link to="/scan" className="scan-path scan-path--goods">
+          <span className="scan-path__icon" aria-hidden="true">
+            <FeatureIcon name="camera" size={26} />
+          </span>
+          <span className="scan-path__body">
+            <span className="scan-path__kicker">拍商品</span>
+            <h2>拍商品包装</h2>
+            <p>拍一张包装，名称、配料、营养成分表自动识别并填入。</p>
+          </span>
+          <span className="btn btn--primary scan-path__cta">
+            <FeatureIcon name="camera" size={16} />
+            去拍商品
+          </span>
+        </Link>
+        <Link to="/scan/barcode?mode=qr" className="scan-path scan-path--merchant">
+          <span className="scan-path__icon" aria-hidden="true">
+            <FeatureIcon name="qr" size={26} />
+          </span>
+          <span className="scan-path__body">
+            <span className="scan-path__kicker">拍商家码</span>
+            <h2>拍商家公示码</h2>
+            <p>扫商家公示牌或桌贴二维码，直接看公示与同源结论。</p>
+          </span>
+          <span className="btn btn--primary scan-path__cta">
+            <FeatureIcon name="qr" size={16} />
+            去拍商家码
+          </span>
+        </Link>
+      </section>
 
       <section className="bigcards" aria-label="常用入口">
         <BigCard
@@ -445,7 +463,7 @@ export default function UserHomePage() {
         />
         <BigCard to="/foods" icon="apple" title="食物速查" text="成分表、GI 分级与嘌呤，一次搜索就能查到。" action="去搜索" />
         <BigCard to="/translate" icon="translate" title="文字 / 配料翻译" text="把一句宣传语或配料表，拆成能核对的说法。" action="去翻译" />
-        <BigCard to="/scan/barcode" icon="qr" title="扫条码 / 公示码" text="扫一下看商品身份，或看商家公示与同源结论。" action="去扫码" />
+        <BigCard to="/scan/barcode" icon="qr" title="商品条码查询" text="输入 8–14 位条码查商品身份；商家公示码入口在上方。" action="查条码" />
       </section>
 
       <Section title="今天吃了什么" sub={`${today} · 共 ${todayItems.length} 条 · 约 ${todayKcal} kcal`} more="看今日分析" moreTo="/analysis">
@@ -538,16 +556,18 @@ export default function UserHomePage() {
           <div className="list">
             {history.map((h) => (
               <Link key={h.id} to={`/result/${h.id}`} className="list__item">
-                <StateBadge outcome={h.status} size={30} />
+                <StateBadge outcome={h.liveStatus} size={30} label={h.ruledCount ? undefined : '配料与营养逐条解读'} />
                 <span className="list__main">
                   <span className="list__title">
                     {h.name} <SourceBadge kind={h.source === 'demo' ? 'demo' : h.source === 'merchant' ? 'merchant' : h.source === 'provided' ? 'provided' : h.source === 'off' ? 'off' : 'photo'} />
                   </span>
                   <span className="list__sub">
-                    {OUTCOME_LABEL[h.status]} · {h.claimCount} 条声称 · {new Date(h.at).toLocaleDateString('zh-CN')}
+                    {h.ruledCount ? OUTCOME_LABEL[h.liveStatus] : '配料与营养逐条解读'}
+                    {h.ruledCount ? ` · ${h.ruledCount} 条可核对声称` : ' · 按配料表与营养表解读'}
+                    {h.unruledCount ? ` · ${h.unruledCount} 条未收录规则` : ''} · {new Date(h.at).toLocaleDateString('zh-CN')}
                   </span>
                 </span>
-                <span className={`tag tag--${h.status === 'meets' ? 'moss' : h.status === 'not_meets' ? 'ochre' : 'stone'} ${OUTCOME_CLASS[h.status]}`}>
+                <span className={`tag tag--${h.liveStatus === 'meets' ? 'moss' : h.liveStatus === 'not_meets' ? 'ochre' : 'stone'} ${OUTCOME_CLASS[h.liveStatus]}`}>
                   查看
                 </span>
               </Link>
@@ -562,7 +582,7 @@ export default function UserHomePage() {
               actions={
                 <>
                   <Link className="btn btn--primary btn--sm" to="/scan">
-                    拍照录入
+                    拍商品 / 拍商家码
                   </Link>
                   <Link className="btn btn--ghost btn--sm" to="/products">
                     看商品档案

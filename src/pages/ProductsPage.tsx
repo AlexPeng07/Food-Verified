@@ -80,7 +80,7 @@ export default function ProductsPage() {
         <div className="btn-row">
           <Link className="btn btn--primary btn--sm" to="/scan">
             <Icon name="scan" size={16} />
-            拍照录入
+            扫码 / 拍照
           </Link>
           <Link className="btn btn--soft btn--sm" to="/foods">
             食物速查
@@ -105,7 +105,7 @@ export default function ProductsPage() {
       <Card className="card--sunken">
         <MascotNote
           pose="magnifier"
-          text={`共 ${allProducts.length} 件档案：${archiveProducts.length} 件社区上传、${demoProducts.length} 件示例。点进档案能看到逐条结论、条款与标签图；也可以点上方“拍照录入”识别新包装。`}
+          text={`共 ${allProducts.length} 件档案：${archiveProducts.length} 件社区上传、${demoProducts.length} 件示例。点进档案能看到逐条结论、条款与标签图；也可以点上方“扫码 / 拍照”识别新包装。`}
           size={84}
         />
       </Card>
@@ -182,7 +182,7 @@ export default function ProductsPage() {
                     清空筛选
                   </button>
                   <Link className="btn btn--primary btn--sm" to="/scan">
-                    拍照录入
+                    扫码 / 拍照
                   </Link>
                 </>
               }

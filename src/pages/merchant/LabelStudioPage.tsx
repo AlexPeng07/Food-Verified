@@ -8,7 +8,7 @@ import { ProductPicker } from '../../components/merchant'
 import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Disclaimer, Notice, Section, SourceBadge, useCopy } from '../../components/ui'
 import { dataSourceLine } from '../../lib/copy'
-import { NUTRIENT_LABEL, NUTRIENT_UNIT, extractAddedObject, fmtNum, per100Nutrient, per100Text } from '../../lib/engine'
+import { NUTRIENT_LABEL, NUTRIENT_UNIT, extractAddedObject, fmtNum, per100Nutrient, per100Text, splitClaimsByRule } from '../../lib/engine'
 import { listVersions, upsertProduct } from '../../lib/models'
 import { claimById, claimsUpdatedAt } from '../../lib/seed'
 import { LEVEL_LABEL, type FixLevel } from '../../lib/selfcheck'
@@ -182,11 +182,12 @@ export default function LabelStudioPage() {
     if (!product || !check) return null
     try {
       const data = check.evaluation.product
-      const rows = check.evaluation.claims.map((ev) => {
+      const { ruled, unruled } = splitClaimsByRule(check.evaluation.claims)
+      const rows = ruled.map((ev) => {
         const rule = ev.ruleId ? claimById.get(ev.ruleId) ?? null : null
         return { ev, rule, level: levelOf(ev), rewrites: buildRewrites(ev, data, rule) }
       })
-      return { data, rows, versions: listVersions(product.id).slice(0, 6) }
+      return { data, rows, unruled: unruled.map((c) => c.claimText), versions: listVersions(product.id).slice(0, 6) }
     } catch (e) {
       return { error: e instanceof Error ? e.message : String(e) }
     }
@@ -298,8 +299,10 @@ export default function LabelStudioPage() {
           </div>
           <div className="bubble" style={{ marginBottom: 10 }}>
             {built.rows.length
-              ? `共 ${built.rows.length} 条声称。改写只是换说法，数值要你自己在档案里改。`
-              : '这件产品还没有声称。先去档案第四步把宣传语加进来。'}
+              ? `共 ${built.rows.length} 条可核对声称。改写只是换说法，数值要你自己在档案里改。`
+              : built.unruled.length
+                ? '包装上的宣传语暂未收录到核对规则，只记录原文；这里先不生成改写建议。'
+                : '这件产品还没有声称。先去档案第四步把宣传语加进来。'}
           </div>
         </div>
       </Card>
@@ -427,19 +430,31 @@ export default function LabelStudioPage() {
           </div>
         ) : (
           <Card>
-            <EmptyState
-              art="card"
-              title="这件产品还没有声称"
-              text="没有声称就不用改写。去档案第四步把包装上的宣传语逐条加进来。"
-              actions={
-                <Link className="btn btn--primary btn--sm" to={`/merchant/products/new?id=${product.id}`}>
-                  去加声称
-                </Link>
-              }
-            />
+            {built.unruled.length ? (
+              <p className="muted" style={{ margin: 0 }}>
+                包装上还有 {built.unruled.length} 条宣传语暂未收录到核对规则，只记录原文，不判对错，也不生成改写建议。
+              </p>
+            ) : (
+              <EmptyState
+                art="card"
+                title="这件产品还没有声称"
+                text="没有声称就不用改写。去档案第四步把包装上的宣传语逐条加进来。"
+                actions={
+                  <Link className="btn btn--primary btn--sm" to={`/merchant/products/new?id=${product.id}`}>
+                    去加声称
+                  </Link>
+                }
+              />
+            )}
           </Card>
         )}
       </Section>
+
+      {built.rows.length > 0 && built.unruled.length > 0 ? (
+        <Notice tone="sand">
+          另有 {built.unruled.length} 条宣传语暂未收录到核对规则：{built.unruled.join('、')}。这些说法只记录原文，不判对错，也不生成改写建议。
+        </Notice>
+      ) : null}
 
       {/* ---------- 改版草稿 ---------- */}
       <Section title="改版草稿" sub="保存在个人空间；采纳写回后修正清单会重算">

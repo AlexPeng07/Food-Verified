@@ -22,7 +22,7 @@ import {
 import { unifiedFoodSearch } from './foodSearch'
 import { CONSUMER_TOOL_GROUPS, MERCHANT_TOOL_GROUPS } from './toolDirectory'
 import { DEMO_COMMUNITY_NOTES, DEMO_MERCHANT_BUSINESS, DEMO_MERCHANT_PRODUCT_SEEDS } from './demoData'
-import { listHistory, listNotes, listProducts } from './models'
+import { listHistory, listNotes, listProducts, withLiveHistory } from './models'
 
 export type SearchKind =
   | 'product'
@@ -436,7 +436,8 @@ function localHits(): SearchHit[] {
   // 本机核验历史（只补充未收录进档案库的本次核验商品，避免同一商品在“商品档案”里出现两次）
   const archivedNames = new Set([...archiveProducts, ...demoProducts].map((p) => compact(p.name)))
   const seenLocalHistory = new Set<string>()
-  for (const h of listHistory()) {
+  for (const raw of listHistory()) {
+    const h = withLiveHistory(raw)
     const pid = h.product?.id ?? h.id
     if (allProductById.has(h.id) || allProductById.has(pid) || archivedNames.has(compact(h.name))) continue
     if (seenLocalHistory.has(compact(h.name))) continue
@@ -445,7 +446,7 @@ function localHits(): SearchHit[] {
       id: `local-history-${h.id}`,
       kind: 'product',
       title: h.name,
-      snippet: trimSnippet(`核验记录 · ${h.claimCount} 条声称 · ${h.sentence}`),
+      snippet: trimSnippet(`核验记录 · ${h.ruledCount ? `${h.ruledCount} 条可核对声称` : '配料与营养逐条解读'} · ${h.liveSentence}`),
       to: `/result/${h.id}`,
       meta: '核验记录',
       keywords: `${h.product.brand ?? ''} ${h.product.category ?? ''} ${h.product.ingredientsText}`,

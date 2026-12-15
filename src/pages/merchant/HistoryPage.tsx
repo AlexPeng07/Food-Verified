@@ -7,7 +7,7 @@ import { Mascot } from '../../components/Mascot'
 import { ProductPicker } from '../../components/merchant'
 import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Disclaimer, Notice, Section, SourceBadge } from '../../components/ui'
-import { basisText, evaluateProduct } from '../../lib/engine'
+import { basisText, evaluateProduct, splitClaimsByRule } from '../../lib/engine'
 import { listVersions, productToData, upsertProduct, type MerchantProduct, type ProductVersion } from '../../lib/models'
 import { allergenById } from '../../lib/seed'
 import { storageAvailable } from '../../lib/store'
@@ -352,16 +352,34 @@ export default function HistoryPage() {
 
             <div className="stack stack--sm">
               <strong>当时声称的判定</strong>
-              {built.viewEval.claims.length ? (
-                built.viewEval.claims.map((c) => (
-                  <div key={c.claimText} className="m-rowline">
-                    <span className="m-rowline__k">{c.claimText}</span>
-                    <span className="m-rowline__v">{OUTCOME_LABEL[c.current.status]}</span>
-                  </div>
-                ))
-              ) : (
-                <p className="muted">这一版没有声称。</p>
-              )}
+              {(() => {
+                const { ruled, unruled } = splitClaimsByRule(built.viewEval.claims)
+                if (ruled.length) {
+                  return (
+                    <>
+                      {ruled.map((c) => (
+                        <div key={c.claimText} className="m-rowline">
+                          <span className="m-rowline__k">{c.claimText}</span>
+                          <span className="m-rowline__v">{OUTCOME_LABEL[c.current.status]}</span>
+                        </div>
+                      ))}
+                      {unruled.length ? (
+                        <p className="tiny" style={{ margin: 0 }}>
+                          另有 {unruled.length} 条宣传语暂未收录到核对规则：{unruled.map((c) => c.claimText).join('、')}。
+                        </p>
+                      ) : null}
+                    </>
+                  )
+                }
+                if (unruled.length) {
+                  return (
+                    <p className="tiny" style={{ margin: 0 }}>
+                      这一版有 {unruled.length} 条宣传语暂未收录到核对规则，只记录原文：{unruled.map((c) => c.claimText).join('、')}。
+                    </p>
+                  )
+                }
+                return <p className="muted">这一版没有声称。</p>
+              })()}
             </div>
 
             <NutritionTable product={built.viewData} evaluation={built.viewEval} mode="per100" />

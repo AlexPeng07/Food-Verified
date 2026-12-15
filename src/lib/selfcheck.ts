@@ -2,7 +2,7 @@
  * 商家自查 —— 三项自查（声称 / 标签完整性 / 配料与致敏）+ 营养结构，汇总成三级修正清单。
  * 只用同一套规则引擎与标准条款，不出结论性定性。
  */
-import { buildCitation, evaluateProduct, hasHydrogenatedOil, per100Nutrient, basisType } from './engine'
+import { buildCitation, evaluateProduct, hasHydrogenatedOil, per100Nutrient, basisType, splitClaimsByRule } from './engine'
 import { BUSINESS_TYPES, type BusinessTypeInfo } from './models'
 import type { MerchantBusiness, MerchantProduct } from './models'
 import type { Citation, ProductEvaluation } from './types'
@@ -66,7 +66,8 @@ export function runSelfCheck(p: MerchantProduct, business?: MerchantBusiness | n
   const fixes: FixItem[] = []
 
   /* ---- 声称 ---- */
-  for (const c of evaluation.claims) {
+  // 只对已收录规则、可核对的声称生成修正项；未收录规则的宣传语只记录原文
+  for (const c of splitClaimsByRule(evaluation.claims).ruled) {
     if (c.current.status === 'not_meets') {
       fixes.push({
         id: `claim-${c.claimText}`,

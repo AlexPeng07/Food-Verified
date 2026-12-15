@@ -178,7 +178,7 @@ export function ProductReport({
               {product.reviewed ? <span className="tag tag--moss">已复核</span> : <span className="tag tag--stone">按图转录</span>}
             </div>
             <Link className="btn btn--soft btn--sm" to="/scan">
-              拍照录入
+              扫码 / 拍照
             </Link>
           </div>
           <h1>{product.name}</h1>

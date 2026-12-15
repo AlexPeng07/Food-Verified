@@ -89,9 +89,9 @@ export function UserLayout() {
             )}
             <NavLink to="/about">关于</NavLink>
           </nav>
-          <Link to="/scan" className="btn btn--primary btn--sm topbar__cta">
+          <Link to="/scan" className="btn btn--primary btn--sm topbar__cta" title="拍商品或拍商家码">
             <Icon name="scan" size={18} />
-            拍照核验
+            扫码 / 拍照
           </Link>
         </div>
       </header>
@@ -127,6 +127,7 @@ export function UserLayout() {
               <div className="footer__title">两端</div>
               <div className="footer__links">
                 <Link to="/merchant">商家自查台</Link>
+                <Link to="/scan/barcode?mode=qr">拍商家公示码</Link>
                 <Link to="/merchant/onboard">选择业态</Link>
                 <Link to="/m?d=demo-1">公示页示例</Link>
               </div>

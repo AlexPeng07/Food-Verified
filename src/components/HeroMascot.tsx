@@ -253,8 +253,12 @@ export function HeroMascot({
 
         <div className="hero-mascot__foot">
           <Link className="btn btn--primary btn--sm" to="/scan">
-            拍照核验
-            <Icon name="arrow-right" size={15} />
+            <FeatureIcon name="camera" size={15} />
+            拍商品
+          </Link>
+          <Link className="btn btn--primary btn--sm" to="/scan/barcode?mode=qr">
+            <FeatureIcon name="qr" size={15} />
+            拍商家码
           </Link>
           <Link className="btn btn--ghost btn--sm" to="/products">
             看商品档案
