@@ -5,12 +5,30 @@ import '../../styles/u2.css'
 import { Icon } from '../../components/Icons'
 import { Mascot } from '../../components/Mascot'
 import { EmptyState } from '../../components/States'
-import { Card, Disclaimer, Field, Notice, PageHead, Section, SourceBadge } from '../../components/ui'
+import { Card, Disclaimer, Field, Notice, PageHead, Section, SourceBadge, type SourceKind } from '../../components/ui'
 import { toast } from '../../components/Toast'
-import { listFavorites, listLists, saveLists, type ShoppingList } from '../../lib/models'
+import { getBusiness, getHistory, getProduct, listFavorites, listLists, productToData, saveLists, type ShoppingList } from '../../lib/models'
 import { uid } from '../../lib/store'
 import { archiveProducts, allProductById, foodReference } from '../../lib/seed'
 import { detectAllergens } from '../../lib/engine'
+import type { ProductData } from '../../lib/types'
+
+function resolveListProduct(id: string): { product: ProductData; to: string; kind: SourceKind; label: string } | undefined {
+  const hist = getHistory(id)
+  if (hist) return { product: hist.product, to: `/result/${id}`, kind: 'photo', label: '我的核验' }
+  const known = allProductById.get(id)
+  if (known) {
+    return {
+      product: known,
+      to: `/products/${id}`,
+      kind: known.source === 'demo' ? 'demo' : 'provided',
+      label: known.source === 'demo' ? '示例' : '社区上传',
+    }
+  }
+  const mp = getProduct(id)
+  if (mp) return { product: productToData(mp, getBusiness()), to: `/result/${id}`, kind: 'merchant', label: '商家产品' }
+  return undefined
+}
 
 /**
  * 购物清单 /lists?add=名称&productId= —— 清单只在本机，勾选即存
@@ -175,7 +193,8 @@ export default function ListsPage() {
                 </div>
                 <div>
                   {active.items.map((i) => {
-                    const p = i.productId ? allProductById.get(i.productId) : undefined
+                    const resolved = i.productId ? resolveListProduct(i.productId) : undefined
+                    const p = resolved?.product
                     const hits = p ? detectAllergens(p.ingredientsText) : []
                     return (
                       <div key={i.id} className={`u2-item${i.done ? ' is-done' : ''}`}>
@@ -183,9 +202,9 @@ export default function ListsPage() {
                         <div className="u2-item__main">
                           <div className="u2-item__name">{i.name}</div>
                           <div className="u2-item__meta">
-                            {p ? (
+                            {resolved && p ? (
                               <>
-                                档案：{p.name} <SourceBadge kind="demo" />
+                                档案：{p.name} <SourceBadge kind={resolved.kind} label={resolved.label} />
                               </>
                             ) : (
                               '手动添加'
@@ -193,9 +212,9 @@ export default function ListsPage() {
                             {hits.length ? ` · 含致敏物质：${hits.map((h) => h.className).join('、')}` : ''}
                           </div>
                         </div>
-                        {p ? (
-                          <Link className="link-btn" to={`/products/${p.id}`}>
-                            看档案
+                        {resolved ? (
+                          <Link className="link-btn" to={resolved.to}>
+                            看详情
                           </Link>
                         ) : null}
                         <button type="button" className="link-btn" onClick={() => removeItem(i.id)} aria-label={`移除 ${i.name}`}>

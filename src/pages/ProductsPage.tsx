@@ -13,7 +13,7 @@ type SourceFilter = '全部来源' | '社区上传' | '示例'
 
 /**
  * 商品档案库 `/products` —— 搜索、品类/来源/声称筛选、来源角标（15 §3.6）
- * 档案 = 30 件社区上传（按图转录）+ 12 件合成示例（示例模式用）。
+ * 档案 = 社区上传（按图转录）+ 合成示例（示例模式用），数量从种子数据实时统计。
  */
 export default function ProductsPage() {
   const [params, setParams] = useSearchParams()

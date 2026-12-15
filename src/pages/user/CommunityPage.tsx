@@ -89,7 +89,7 @@ export default function CommunityPage() {
   }, [queryProductId])
 
   useEffect(() => {
-    if (queryFilter === 'mine') setFilter('mine')
+    setFilter(queryFilter)
   }, [queryFilter])
 
   const mine = useMemo(() => (storageOk ? listNotes() : []), [storageOk, tick])

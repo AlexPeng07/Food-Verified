@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { SkeletonCard } from './components/States'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { ToastHost } from './components/Toast'
 import { AdminLayout, MerchantLayout, PublicLayout, UserLayout } from './layout/AppLayouts'
 
@@ -99,7 +100,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <ToastHost />
-      <Suspense fallback={<Fallback />}>
+      <ErrorBoundary>
+        <Suspense fallback={<Fallback />}>
         <Routes>
           <Route element={<UserLayout />}>
             <Route path="/" element={<EntryPage />} />
@@ -191,8 +193,9 @@ export default function App() {
             <Route path="/admin/import" element={<AdminImportPage />} />
             <Route path="/admin/*" element={<NotFoundPage />} />
           </Route>
-        </Routes>
-      </Suspense>
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
     </BrowserRouter>
   )
 }

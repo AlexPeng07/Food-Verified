@@ -7,6 +7,8 @@ import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Disclaimer, Field, Notice, PageHead, Section, Segmented, SourceBadge, type SourceKind } from '../../components/ui'
 import { toast } from '../../components/Toast'
 import { COPY } from '../../lib/copy'
+import { getBadgeStates } from '../../lib/achievements'
+import { DEMO_SEED_KEY } from '../../lib/demoSeed'
 import { allergenClasses, badges, allProductById } from '../../lib/seed'
 import {
   getBusiness,
@@ -14,9 +16,7 @@ import {
   getProduct,
   getProfile,
   listContributions,
-  listDiaryDates,
   listFavorites,
-  listGoals,
   listHistory,
   listNotes,
   productToData,
@@ -73,32 +73,6 @@ function fmtAt(iso: string): string {
   return d.toLocaleString('zh-CN')
 }
 
-function pad(n: number): string {
-  return String(n).padStart(2, '0')
-}
-
-function dayKeyOf(d: Date): string {
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-}
-
-function maxStreak(dates: string[]): number {
-  const set = new Set(dates)
-  let best = 0
-  for (const raw of dates) {
-    const cur = new Date(`${raw}T00:00:00`)
-    if (Number.isNaN(cur.getTime())) continue
-    let n = 0
-    while (set.has(dayKeyOf(cur))) {
-      n += 1
-      cur.setDate(cur.getDate() - 1)
-    }
-    if (n > best) best = n
-  }
-  return best
-}
-
-type BadgeState = 'lit' | 'off' | 'unknown'
-
 export default function MePage() {
   const [storageOk, setStorageOk] = useState(() => storageAvailable())
   const [tick, setTick] = useState(0)
@@ -122,8 +96,8 @@ export default function MePage() {
   const corrections = useMemo(() => contributions.filter((c) => c.kind === 'correction'), [contributions])
   const myContributions = useMemo(() => contributions.filter((c) => c.kind !== 'correction'), [contributions])
   const historyCount = useMemo(() => (storageOk ? listHistory().length : 0), [storageOk, tick])
-  const streak = useMemo(() => (storageOk ? maxStreak(listDiaryDates()) : 0), [storageOk, tick])
-  const goals = useMemo(() => (storageOk ? listGoals() : []), [storageOk, tick])
+  const badgeStates = useMemo(() => (storageOk ? getBadgeStates() : {}), [storageOk, tick])
+  const litBadgeCount = badges.filter((b) => badgeStates[b.id] === 'lit').length
 
   const favRows = favorites.map((id) => ({ id, ...resolveProduct(id) }))
   const members = profile.members
@@ -190,7 +164,11 @@ export default function MePage() {
   }
 
   const clearAll = async () => {
-    for (const k of listKVKeys()) removeKV(k)
+    // 保留当前示例种子版本标记，避免刷新后又把示例数据写回已清空的账号
+    for (const k of listKVKeys()) {
+      if (k === DEMO_SEED_KEY) continue
+      removeKV(k)
+    }
     const keys = await idbKeys('images')
     for (const k of keys) await idbDel('images', k)
     setConfirmClear(false)
@@ -202,21 +180,6 @@ export default function MePage() {
     setNick(getIdentity('user').nickname)
     setProfile(getProfile())
     setTick((t) => t + 1)
-  }
-
-  const badgeState = (id: string): BadgeState => {
-    switch (id) {
-      case 'b-first-scan':
-        return historyCount > 0 ? 'lit' : 'off'
-      case 'b-3days':
-        return streak >= 3 ? 'lit' : 'off'
-      case 'b-7days':
-        return streak >= 7 ? 'lit' : 'off'
-      case 'b-goal':
-        return goals.some((g) => g.days.length >= 7) ? 'lit' : 'off'
-      default:
-        return 'unknown'
-    }
   }
 
   if (!storageOk) {
@@ -514,23 +477,21 @@ export default function MePage() {
         </div>
       </Section>
 
-      <Section title="成就墙" sub="徽章只记入个人记录，不做排行榜，也不含任何评价">
+      <Section title="成就墙" sub={`已点亮 ${litBadgeCount} / ${badges.length} 枚 · 每完成一次真实使用就会点亮对应徽章`}>
         <div className="u3-badge-wall">
           {badges.map((b) => {
-            const state = badgeState(b.id)
+            const state = badgeStates[b.id] ?? 'off'
             return (
               <div className={`badge${state === 'lit' ? ' badge--on' : ''}`} key={b.id}>
                 <strong>{b.name}</strong>
                 <span className="tiny">{b.rule}</span>
-                <span className={`tag ${state === 'lit' ? 'tag--moss' : state === 'off' ? 'tag--stone' : 'tag--plain'}`}>
-                  {state === 'lit' ? '已点亮' : state === 'off' ? '未达成' : '暂未记录'}
-                </span>
+                <span className={`tag ${state === 'lit' ? 'tag--moss' : 'tag--stone'}`}>{state === 'lit' ? '已点亮' : '未点亮'}</span>
               </div>
             )
           })}
         </div>
         <p className="tiny" style={{ marginTop: 8 }}>
-          只有能由你的记录判断的徽章才会点亮；需要看词条、分享、商家自查的徽章暂不记录。
+          徽章统计自你的核验、饮食、词条、分享与商家自查记录，完成后会自动点亮。
         </p>
       </Section>
 

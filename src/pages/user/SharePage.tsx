@@ -11,6 +11,7 @@ import { COPY } from '../../lib/copy'
 import { evaluateProduct } from '../../lib/engine'
 import { decodePayload } from '../../lib/payload'
 import { allProductById } from '../../lib/seed'
+import { recordShareCard } from '../../lib/achievements'
 import { getBusiness, getHistory, getProduct, productToData } from '../../lib/models'
 import type { ProductData } from '../../lib/types'
 
@@ -67,6 +68,10 @@ export default function SharePage() {
   const resolved = useMemo(() => resolveProduct(id, d), [id, d])
   const product = resolved.product
   const evaluation = useMemo(() => (product ? evaluateProduct(product) : null), [product])
+
+  useEffect(() => {
+    if (product) recordShareCard()
+  }, [product?.id])
 
   if (!product || !evaluation) {
     const broken = resolved.error === 'broken'

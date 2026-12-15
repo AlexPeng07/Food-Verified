@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ProductReport } from '../components/ProductReport'
 import { ErrorState } from '../components/States'
-import { Card } from '../components/ui'
+import { Card, PageHead } from '../components/ui'
 import { COPY } from '../lib/copy'
 import { evaluateProduct } from '../lib/engine'
 import { decodePayload } from '../lib/payload'
@@ -41,24 +41,36 @@ export default function ResultPage() {
 
   if (!product || !evaluation) {
     const broken = resolved.error === 'broken' || resolved.error === 'version'
+    const missing = resolved.error === 'missing'
+    const title = missing ? '还没有可回看的核验记录' : broken ? '这张二维码暂时打不开' : '这份公示码没有对应到商品'
+    const lead = missing
+      ? '拍一件包装，或从商品档案里挑一件，就能看到逐条结论与条款依据。'
+      : broken
+        ? '可能是截图或转发过程中被改动，可以重新扫描完整二维码，或手动录入标签信息继续核验。'
+        : '可以让商家重新出示公示二维码，或先手动录入标签信息再核验。'
     return (
-      <Card>
-        <ErrorState
-          title={broken ? COPY.qrDamaged : resolved.error === 'alias' ? COPY.qrNoData : '没有找到这件商品的核验记录'}
-          text={broken ? '可能是截图或转发过程中被改动。可以手动录入标签信息继续核验。' : resolved.error === 'alias' ? undefined : '这次核验已记入你的历史记录，可随时回看。'}
-          actions={
-            <>
-              <Link className="btn btn--primary btn--sm" to="/scan/review">
-                手动录入
-              </Link>
-              <Link className="btn btn--ghost btn--sm" to="/scan">
-                重新拍
-              </Link>
-            </>
-          }
-          detail={`解析结果：${resolved.error ?? 'missing'}${resolved.hashOk === false ? '（载荷哈希不匹配）' : ''}`}
-        />
-      </Card>
+      <div className="stack stack--lg">
+        <PageHead eyebrow="核验结果" title={title} lead={lead} />
+        <Card>
+          <ErrorState
+            title={missing ? '从档案库挑一件，或直接拍照录入' : broken ? COPY.qrDamaged : COPY.qrNoData}
+            text={missing ? '也可以在下方换一种方式继续。' : '换一种方式继续：手动录入标签信息，同样能得到逐条结论。'}
+            actions={
+              <>
+                <Link className="btn btn--primary btn--sm" to="/scan/review">
+                  手动录入
+                </Link>
+                <Link className="btn btn--soft btn--sm" to="/scan">
+                  重新拍
+                </Link>
+                <Link className="btn btn--ghost btn--sm" to="/products">
+                  看商品档案
+                </Link>
+              </>
+            }
+          />
+        </Card>
+      </div>
     )
   }
 

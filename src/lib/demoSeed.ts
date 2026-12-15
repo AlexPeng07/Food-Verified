@@ -20,7 +20,9 @@ import {
 } from './demoData'
 import type { Note } from './models'
 
-const SEED_VERSION = 'demo:seed:v11'
+const SEED_VERSION = 'demo:seed:v12'
+/** 供「清空个人数据」保留当前种子版本标记，避免刷新后示例数据又被写回 */
+export const DEMO_SEED_KEY = SEED_VERSION
 const SHOP_ID = 'shop-liangxin'
 
 function pad(n: number) {
@@ -678,6 +680,13 @@ function seedUser(force: boolean): void {
     ingredients.slice(0, 8).map((x) => x.name),
     force,
   )
+  seedIfEmpty(
+    'progress:terms',
+    ingredients.slice(0, 12).map((x) => x.name),
+    force,
+  )
+  seedIfEmpty('progress:labelViews', 24, force)
+  seedIfEmpty('progress:shareCards', 2, force)
 
   seedIfEmpty(
     'mascot:chat:user',

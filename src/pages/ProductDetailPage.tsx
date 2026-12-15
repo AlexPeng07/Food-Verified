@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { ProductReport } from '../components/ProductReport'
 import { EmptyState } from '../components/States'
-import { Card } from '../components/ui'
+import { Card, PageHead } from '../components/ui'
 import { COPY } from '../lib/copy'
 import { evaluateProduct } from '../lib/engine'
 import { allProductById } from '../lib/seed'
@@ -16,23 +16,26 @@ export default function ProductDetailPage() {
 
   if (!product) {
     return (
-      <Card>
-        <EmptyState
-          art="shelf"
-          title={COPY.noArchive}
-          text="可以拍一件包装，走一遍核验流程。"
-          actions={
-            <>
-              <Link className="btn btn--primary btn--sm" to="/scan">
-                拍照核验
-              </Link>
-              <Link className="btn btn--ghost btn--sm" to="/products">
-                回到档案库
-              </Link>
-            </>
-          }
-        />
-      </Card>
+      <div className="stack stack--lg">
+        <PageHead eyebrow="商品档案" title="没有找到这件档案" lead="可能编号有误，或这件档案已经调整。可以回档案库换一件，也可以拍一件包装走一遍核验流程。" />
+        <Card>
+          <EmptyState
+            art="shelf"
+            title={COPY.noArchive}
+            text="从下方入口继续即可。"
+            actions={
+              <>
+                <Link className="btn btn--primary btn--sm" to="/scan">
+                  拍照核验
+                </Link>
+                <Link className="btn btn--soft btn--sm" to="/products">
+                  回到档案库
+                </Link>
+              </>
+            }
+          />
+        </Card>
+      </div>
     )
   }
 

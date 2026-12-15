@@ -7,7 +7,8 @@ import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Disclaimer, Notice, PageHead, ProgressRing, Section, SourceBadge } from '../../components/ui'
 import { toast } from '../../components/Toast'
 import { COPY } from '../../lib/copy'
-import { getDiary, listDiaryDates, listGoals, listHistory, saveGoals, todayStr, type DiaryEntry, type GoalProgress } from '../../lib/models'
+import { getDiary, listGoals, saveGoals, todayStr, type DiaryEntry, type GoalProgress } from '../../lib/models'
+import { getBadgeStates } from '../../lib/achievements'
 import { badges, challenges, foodReferenceSource, profileTargets } from '../../lib/seed'
 import { storageAvailable } from '../../lib/store'
 import { foodRoot, matchFood } from './CookPage'
@@ -17,7 +18,7 @@ import { calcProfile, currentMember, fmt, readExtra } from './ProfilePage'
 /**
  * 目标与挑战 `/goals` —— 09 §2.35
  * 7 天小挑战只用来把记录坚持下来：日历实心点＝那天有饮食记录。
- * 不承诺任何效果；徽章只在本机记录，不做排行榜，也不做成奖状。
+ * 徽章由真实记录自动点亮，与「我的」成就墙共用同一套判定。
  */
 
 /** 种子里 metric 是英文键，展示时换成中文 */
@@ -72,22 +73,6 @@ function dayTotals(entry: DiaryEntry) {
   }
 }
 
-function longestStreak(dates: string[]): number {
-  const set = new Set(dates)
-  let best = 0
-  for (const d of set) {
-    if (set.has(shiftDate(d, -1))) continue
-    let len = 0
-    let cur = d
-    while (set.has(cur)) {
-      len += 1
-      cur = shiftDate(cur, 1)
-    }
-    best = Math.max(best, len)
-  }
-  return best
-}
-
 export default function GoalsPage() {
   const [storageOk, setStorageOk] = useState(() => storageAvailable())
   const [goals, setGoals] = useState<GoalProgress[]>(() => listGoals())
@@ -135,28 +120,8 @@ export default function GoalsPage() {
     return n
   }, [calendar])
 
-  const diaryStreak = useMemo(() => longestStreak(listDiaryDates()), [])
-  const anyDone = useMemo(
-    () =>
-      goals.some((g) => {
-        const ch = challenges.find((c) => c.id === g.goalId)
-        return ch ? g.days.length >= ch.days : false
-      }),
-    [goals],
-  )
-  const historyCount = useMemo(() => listHistory().length, [])
-
-  const badgeState = useMemo(() => {
-    const map: Record<string, 'on' | 'off' | 'unknown'> = {}
-    for (const b of badges) {
-      if (b.id === 'b-first-scan') map[b.id] = historyCount >= 1 ? 'on' : 'off'
-      else if (b.id === 'b-3days') map[b.id] = diaryStreak >= 3 ? 'on' : 'off'
-      else if (b.id === 'b-7days') map[b.id] = diaryStreak >= 7 ? 'on' : 'off'
-      else if (b.id === 'b-goal') map[b.id] = anyDone ? 'on' : 'off'
-      else map[b.id] = 'unknown'
-    }
-    return map
-  }, [historyCount, diaryStreak, anyDone])
+  const badgeState = useMemo(() => getBadgeStates(), [goals])
+  const litBadgeCount = badges.filter((b) => badgeState[b.id] === 'lit').length
 
   const join = (id: string) => {
     const next: GoalProgress[] = [...goals, { goalId: id, startedAt: todayStr(), days: [] }]
@@ -373,23 +338,21 @@ export default function GoalsPage() {
         />
       </Card>
 
-      <Section title="徽章" sub="记入个人记录，不含任何评价，也不做成奖状">
+      <Section title="徽章" sub={`已点亮 ${litBadgeCount} / ${badges.length} 枚 · 徽章由实际记录自动点亮`}>
         <div className="badges">
           {badges.map((b) => {
-            const state = badgeState[b.id]
+            const state = badgeState[b.id] ?? 'off'
             return (
-              <div key={b.id} className={`badge${state === 'on' ? ' badge--on' : ''}`}>
+              <div key={b.id} className={`badge${state === 'lit' ? ' badge--on' : ''}`}>
                 <span className="badge__name">{b.name}</span>
                 <span className="badge__rule">{b.rule}</span>
-                <span className={`tag ${state === 'on' ? 'tag--moss' : 'tag--stone'}`}>
-                  {state === 'on' ? '已点亮' : state === 'off' ? '未点亮' : '本页无法确认'}
-                </span>
+                <span className={`tag ${state === 'lit' ? 'tag--moss' : 'tag--stone'}`}>{state === 'lit' ? '已点亮' : '未点亮'}</span>
               </div>
             )
           })}
         </div>
         <p className="tiny" style={{ marginTop: 8 }}>
-          「本页无法确认」的徽章要看其它页面的记录，这里不猜，也不替你点亮。
+          徽章根据你的实际记录自动点亮，完成对应条件后会同步更新。
         </p>
       </Section>
 

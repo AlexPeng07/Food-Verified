@@ -33,23 +33,26 @@ export default function NutritionPage() {
 
   if (!product || !ev) {
     return (
-      <Card>
-        <EmptyState
-          art="shelf"
-          title="这件商品还没有复核档案"
-          text="可以拍一件包装，走一遍核验流程。"
-          actions={
-            <>
-              <Link className="btn btn--primary btn--sm" to="/scan">
-                拍照核验
-              </Link>
-              <Link className="btn btn--ghost btn--sm" to="/products">
-                回档案库
-              </Link>
-            </>
-          }
-        />
-      </Card>
+      <div className="stack stack--lg">
+        <PageHead eyebrow="营养解读" title="没有找到这件商品的营养档案" lead="可以回到档案库换一件，或者拍一件包装走一遍核验流程。" />
+        <Card>
+          <EmptyState
+            art="shelf"
+            title="这件商品还没有可查看的营养档案"
+            text="从下方入口继续即可。"
+            actions={
+              <>
+                <Link className="btn btn--primary btn--sm" to="/scan">
+                  拍照核验
+                </Link>
+                <Link className="btn btn--soft btn--sm" to="/products">
+                  回档案库
+                </Link>
+              </>
+            }
+          />
+        </Card>
+      </div>
     )
   }
 
@@ -93,7 +96,12 @@ export default function NutritionPage() {
         eyebrow="营养解读"
         title={product.name.replace('示例·', '')}
         lead={`基准：每 ${per100Text(product)}。这里只做数值对照与算术校验，不做营养评价。`}
-        right={<SourceBadge kind="demo" />}
+        right={
+          <SourceBadge
+            kind={product.source === 'demo' ? 'demo' : 'provided'}
+            label={product.source === 'demo' ? '合成示例' : '社区上传'}
+          />
+        }
       />
 
       <Card className="card--sunken">

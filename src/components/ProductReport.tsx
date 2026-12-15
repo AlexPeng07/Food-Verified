@@ -10,6 +10,7 @@ import { COPY } from '../lib/copy'
 import { basisText, netContentOf, per100Text } from '../lib/engine'
 import { allProductById, demoProducts, hasDraftRules, labelFixtures, loadLabelImage, RULE_VERSION, standards, topics } from '../lib/seed'
 import { listFavorites, listNotes, toggleFavorite } from '../lib/models'
+import { recordLabelView } from '../lib/achievements'
 import { DEMO_COMMUNITY_NOTES } from '../lib/demoData'
 import type { ProductData, ProductEvaluation } from '../lib/types'
 import '../styles/u3.css'
@@ -57,6 +58,10 @@ export function ProductReport({
   const [showBack, setShowBack] = useState(false)
   const [photos, setPhotos] = useState<{ front?: string; back?: string }>({})
   const [favTick, setFavTick] = useState(0)
+
+  useEffect(() => {
+    recordLabelView(product.id)
+  }, [product.id])
 
   const isDemo = product.source === 'demo'
   const source = SOURCE_LABEL[product.source] ?? SOURCE_LABEL.photo

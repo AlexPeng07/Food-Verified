@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import '../../styles/u1.css'
 import { Icon } from '../../components/Icons'
@@ -7,6 +7,7 @@ import { EmptyState } from '../../components/States'
 import { ArchiveCard, ClauseCite } from '../../components/domain'
 import { Card, Disclaimer, KV, Notice, Section, SourceBadge } from '../../components/ui'
 import { buildCitation, detectAllergens, parseIngredients } from '../../lib/engine'
+import { recordTermView } from '../../lib/achievements'
 import { listHistory } from '../../lib/models'
 import { OFFICIAL_CHANNELS, additivesNote, allergenById, allProducts, displayableAdditives, ingredients, manifest } from '../../lib/seed'
 import type { Additive, Ingredient, ProductData } from '../../lib/types'
@@ -79,6 +80,10 @@ export default function IngredientDetailPage() {
   }, [slug])
 
   const history = useMemo(() => listHistory(), [])
+
+  useEffect(() => {
+    if (ing) recordTermView(ing.name)
+  }, [ing])
 
   if (!ing) {
     const key = slug ? safeDecode(slug) : ''

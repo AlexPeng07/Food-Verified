@@ -9,6 +9,7 @@ import { ToolDirectory } from '../components/ToolDirectory'
 import { BigCard, Card, Section, SourceBadge } from '../components/ui'
 import {
   getDiary,
+  getProduct,
   getProfile,
   listDiaryDates,
   listFavorites,
@@ -131,7 +132,7 @@ export default function UserHomePage() {
   const goals = useMemo(() => listGoals(), [tick])
   const pendingCount = lists.reduce((sum, l) => sum + l.items.filter((i) => !i.done).length, 0)
   const favNames = favorites
-    .map((id) => allProductById.get(id)?.name ?? historyAll.find((h) => h.id === id)?.name)
+    .map((id) => allProductById.get(id)?.name ?? historyAll.find((h) => h.id === id)?.name ?? getProduct(id)?.name)
     .filter((x): x is string => Boolean(x))
     .slice(0, 2)
   const recordCards: { to: string; icon: FeatureIconName; title: string; value: string; text: string }[] = [

@@ -6,6 +6,7 @@ import { MascotNote } from '../../components/Mascot'
 import { EmptyState, SkeletonCard } from '../../components/States'
 import { Card, Disclaimer, Filters, Notice, PageHead, SearchBar, Section, SourceBadge } from '../../components/ui'
 import { additiveFunctionGroups, additivesNote, displayableAdditives, ingredients, manifest } from '../../lib/seed'
+import { recordTermView } from '../../lib/achievements'
 import type { Additive } from '../../lib/types'
 
 const GROUP_CAP = 12
@@ -183,7 +184,15 @@ export default function AdditivesPage() {
                           const ing = ingredients.find((i) => i.name === mainName(a) || alias.some((al) => i.name === al || i.aliases.includes(al)))
                           return (
                             <div key={id} className="u1-add">
-                              <button type="button" className="u1-add__btn" aria-expanded={isItemOpen} onClick={() => setOpen((prev) => ({ ...prev, [id]: !prev[id] }))}>
+                              <button
+                                type="button"
+                                className="u1-add__btn"
+                                aria-expanded={isItemOpen}
+                                onClick={() => {
+                                  if (!isItemOpen) recordTermView(a.name)
+                                  setOpen((prev) => ({ ...prev, [id]: !prev[id] }))
+                                }}
+                              >
                                 <span style={{ minWidth: 0 }}>
                                   <span className="u1-add__name">{a.name}</span>
                                   <span className="u1-add__meta">

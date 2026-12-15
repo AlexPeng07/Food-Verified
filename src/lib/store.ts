@@ -2,7 +2,7 @@
  * 本机存储 —— 没有服务端：草稿、历史、笔记、反馈只保存在这台设备的浏览器里。
  * localStorage 存小体积 JSON（身份、设置、清单），IndexedDB 存图片 Blob 与大对象。
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 const NS = 'food-verified:'
 const SYNC_EVENT = 'fv-kv-sync'
@@ -52,11 +52,13 @@ export function listKVKeys(): string[] {
 
 export function useKV<T>(key: string, initial: T): [T, (value: T | ((prev: T) => T)) => void] {
   const [value, setValue] = useState<T>(() => readKV(key, initial))
+  const valueRef = useRef(value)
+  valueRef.current = value
 
   useEffect(() => {
     const handler = (e: Event) => {
       const detail = (e as CustomEvent<string>).detail
-      if (detail === key) setValue(readKV(key, initial))
+      if (detail === key || detail === '*') setValue(readKV(key, initial))
     }
     window.addEventListener(SYNC_EVENT, handler)
     return () => window.removeEventListener(SYNC_EVENT, handler)
@@ -65,11 +67,11 @@ export function useKV<T>(key: string, initial: T): [T, (value: T | ((prev: T) =>
 
   const update = useCallback(
     (next: T | ((prev: T) => T)) => {
-      setValue((prev) => {
-        const resolved = typeof next === 'function' ? (next as (p: T) => T)(prev) : next
-        writeKV(key, resolved)
-        return resolved
-      })
+      // 在状态更新函数之外完成写盘与广播，避免在 React 更新阶段触发副作用
+      const resolved = typeof next === 'function' ? (next as (p: T) => T)(valueRef.current) : next
+      valueRef.current = resolved
+      writeKV(key, resolved)
+      setValue(resolved)
     },
     [key],
   )
@@ -213,15 +215,35 @@ export function exportBackup(): BackupFile {
 }
 
 export function importBackup(file: BackupFile, mode: 'merge' | 'overwrite' = 'merge'): { imported: number } {
-  if (!file || file.app !== 'food-verified' || file.version !== 1 || typeof file.kv !== 'object') {
+  if (!file || file.app !== 'food-verified' || file.version !== 1 || typeof file.kv !== 'object' || Array.isArray(file.kv)) {
     throw new Error('备份文件格式不正确')
   }
+  const snapshot = new Map<string, string | null>()
+  const touched: string[] = []
   let imported = 0
-  for (const [k, v] of Object.entries(file.kv)) {
-    if (mode === 'merge' && localStorage.getItem(NS + k) !== null) continue
-    localStorage.setItem(NS + k, JSON.stringify(v))
-    imported += 1
+  try {
+    for (const [k, v] of Object.entries(file.kv)) {
+      if (!k || typeof k !== 'string') continue
+      const fullKey = NS + k
+      if (mode === 'merge' && localStorage.getItem(fullKey) !== null) continue
+      snapshot.set(fullKey, localStorage.getItem(fullKey))
+      localStorage.setItem(fullKey, JSON.stringify(v))
+      touched.push(k)
+      imported += 1
+    }
+  } catch {
+    // 中途失败时恢复已改动的键，避免留下半份导入数据
+    for (const [fullKey, prev] of snapshot.entries()) {
+      try {
+        if (prev === null) localStorage.removeItem(fullKey)
+        else localStorage.setItem(fullKey, prev)
+      } catch {
+        /* ignore rollback failure */
+      }
+    }
+    throw new Error('导入未完成：浏览器存储空间不足或被禁用，原有数据已保留。')
   }
+  for (const k of touched) window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: k }))
   window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: '*' }))
   return { imported }
 }
