@@ -6,6 +6,7 @@
  */
 import type { FeatureIconName } from '../components/Icons'
 import { getBusiness, getDiary, getProfile, listHistory, listProducts, todayStr } from './models'
+import { isOnboardingDone } from './onboarding'
 import { readKV, writeKV } from './store'
 
 export const HOT_SEARCHES = ['无糖', '低钠', '高蛋白', '阿斯巴甜'] as const
@@ -129,12 +130,14 @@ export function buildResumeItems(input: ResumeInput): ResumeItem[] {
 }
 
 export function readResumeItems(): ResumeItem[] {
-  const history = listHistory()
-  const profile = getProfile()
-  const productsRaw = listProducts()
+  const userReady = isOnboardingDone('user')
+  const merchantReady = isOnboardingDone('merchant')
+  const history = userReady ? listHistory() : []
+  const profile = userReady ? getProfile() : null
+  const productsRaw = merchantReady ? listProducts() : []
   const products = Array.isArray(productsRaw) ? productsRaw : []
   const members = Array.isArray(profile?.members) ? profile.members : []
-  const meals = getDiary(todayStr())?.meals
+  const meals = userReady ? getDiary(todayStr())?.meals : undefined
   const todayItems = Array.isArray(meals)
     ? meals.flatMap((m) => (m && Array.isArray(m.items) ? m.items : []))
     : []
@@ -145,6 +148,6 @@ export function readResumeItems(): ResumeItem[] {
     profileComplete: members.some((m) => Boolean(m.heightCm && m.weightKg)),
     productCount: products.length,
     publicCount: products.filter((p) => p.public).length,
-    hasBusiness: Boolean(getBusiness()),
+    hasBusiness: merchantReady && Boolean(getBusiness()),
   })
 }

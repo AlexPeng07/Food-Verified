@@ -874,15 +874,14 @@ function seedUser(force: boolean): void {
 }
 
 /**
- * 补充示例数据（幂等）：在应用启动时调用一次。
- * 若 localStorage 中已有对应业务数据，不会覆盖。
+ * 共享演示内容初始化（幂等）：在应用启动时调用一次。
+ * 新用户的个人记录（日记、历史、收藏、笔记）与商家产品不再在启动时自动塞入，
+ * 只有用户在引导中明确选择「以示例用户/商家进入查看」时才由 applyDemoUser / applyDemoMerchant 装载。
  */
 export function ensureDemoSeed(): void {
   if (typeof window === 'undefined') return
   try {
     if (localStorage.getItem(`food-verified:${SEED_VERSION}`) === '1') return
-    seedUser(false)
-    seedMerchant(false)
     seedIfEmpty('demo:community-notes', DEMO_COMMUNITY_NOTES)
     seedIfEmpty('demo:shared-shop', { id: SHOP_ID, shopName: DEMO_MERCHANT_BUSINESS.shopName })
     localStorage.setItem(`food-verified:${SEED_VERSION}`, '1')
