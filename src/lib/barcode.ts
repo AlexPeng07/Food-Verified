@@ -15,6 +15,42 @@ export function isValidBarcode(input: string): boolean {
   return BARCODE_RE.test(input.trim())
 }
 
+/**
+ * 从扫码结果或手动输入里解析商家公示码参数 d：
+ * 支持完整链接 https://.../m?d=...、站内路径 /m?d=...，以及单独粘贴的 d=...。
+ */
+export function extractMerchantCode(input: string): string | null {
+  const raw = input.trim()
+  if (!raw) return null
+  let candidate = raw
+  if (!/^https?:\/\//i.test(candidate) && /(^|\/)m\?/i.test(candidate)) {
+    candidate = candidate.startsWith('/') ? `https://local${candidate}` : `https://local/${candidate}`
+  }
+  if (/^https?:\/\//i.test(candidate)) {
+    try {
+      const url = new URL(candidate)
+      if (url.pathname === '/m' || url.pathname.endsWith('/m')) {
+        const d = url.searchParams.get('d')?.trim()
+        return d && d.length >= 2 ? d : null
+      }
+    } catch {
+      return null
+    }
+    return null
+  }
+  const m = raw.match(/^(?:d=|\?d=|&d=)(.+)$/)
+  if (m) {
+    const value = m[1].split('&')[0]?.trim() ?? ''
+    if (!value) return null
+    try {
+      return decodeURIComponent(value)
+    } catch {
+      return value
+    }
+  }
+  return null
+}
+
 /** 浏览器是否提供原生条码识别（BarcodeDetector，Chrome/Edge/Android 等） */
 export function detectBarcodeSupport(): boolean {
   return typeof window !== 'undefined' && 'BarcodeDetector' in window

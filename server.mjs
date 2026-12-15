@@ -14,6 +14,8 @@
  *   POST /api/chat     → 小据多轮对话（食物数据 + 知识库 + 汇总数据，DeepSeek 关闭思考）
  *   GET  /api/interpret → 商品逐条解读配置状态
  *   POST /api/interpret → 按配料表与营养成分表生成逐条解读（无含量声称商品，DeepSeek 关闭思考）
+ *   GET  /api/ingredient → 成分与作用解读配置状态
+ *   POST /api/ingredient → 按配料表生成成分作用与商品整体解读（DeepSeek 关闭思考）
  *   GET  /api/health   → 健康检查
  * 启动：node server.mjs（本地可 node --env-file=.env.local server.mjs）
  */
@@ -28,6 +30,7 @@ import { handleTip } from './server/tip.mjs'
 import { handleAnalyze } from './server/analyze.mjs'
 import { handleChat } from './server/chat.mjs'
 import { handleInterpret } from './server/interpret.mjs'
+import { handleIngredient } from './server/ingredient.mjs'
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
 // 项目根运行（含 src / vite.config.ts）：托管 dist/；
@@ -137,6 +140,10 @@ const server = http.createServer((req, res) => {
   }
   if (url.pathname === '/api/interpret') {
     void handleInterpret(req, res, process.env)
+    return
+  }
+  if (url.pathname === '/api/ingredient') {
+    void handleIngredient(req, res, process.env)
     return
   }
   if (url.pathname === '/api/health') {

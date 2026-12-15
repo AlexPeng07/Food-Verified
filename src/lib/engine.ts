@@ -1016,14 +1016,19 @@ export function evaluateProduct(product: ProductData): ProductEvaluation {
     needs_check: 0,
     not_applicable: 0,
   }
-  for (const c of claimsOut) counts[c.current.status] += 1
+  // 未收录规则的宣传语只记录原文，不纳入四态计数，避免结果页全是“证据不足”
+  const ruledClaims = claimsOut.filter((c) => Boolean(c.ruleId))
+  for (const c of ruledClaims) counts[c.current.status] += 1
 
-  const statuses = claimsOut.map((c) => c.current.status)
-  const summaryStatus = claimsOut.length ? worstOutcome(statuses) : 'not_applicable'
+  const statuses = ruledClaims.map((c) => c.current.status)
+  const summaryStatus = ruledClaims.length ? worstOutcome(statuses) : 'not_applicable'
   let summarySentence = '未标示含量声称；已按配料表与营养成分表生成逐条解读。'
-  if (claimsOut.length) {
+  if (claimsOut.length && !ruledClaims.length) {
+    summarySentence = `包装上的 ${claimsOut.length} 条说法暂未收录到核对规则；已按配料表与营养成分表生成逐条解读。`
+  } else if (ruledClaims.length) {
     const parts = PRIORITY.filter((p) => counts[p] > 0).map((p) => `${counts[p]} 条${OUTCOME_WORD[p]}`)
-    summarySentence = `共 ${claimsOut.length} 条声称：${parts.join('、')}。`
+    const extra = claimsOut.length - ruledClaims.length
+    summarySentence = `共 ${ruledClaims.length} 条可核对声称：${parts.join('、')}。${extra > 0 ? `另有 ${extra} 条宣传语未收录规则。` : ''}`
   }
 
   const tips: string[] = []

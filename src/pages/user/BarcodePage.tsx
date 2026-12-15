@@ -1,6 +1,6 @@
 import '../../styles/u3.css'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Icon } from '../../components/Icons'
 import { MascotNote } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
@@ -8,7 +8,7 @@ import { ArchiveCard } from '../../components/domain'
 import { Card, Disclaimer, Field, Notice, PageHead, Section, SourceBadge } from '../../components/ui'
 import { basisText } from '../../lib/engine'
 import { pushHistory } from '../../lib/models'
-import { detectBarcodeSupport, isValidBarcode, lookupBarcode, type BarcodeLookup } from '../../lib/barcode'
+import { detectBarcodeSupport, extractMerchantCode, isValidBarcode, lookupBarcode, type BarcodeLookup } from '../../lib/barcode'
 import { archiveProducts } from '../../lib/seed'
 
 /**
@@ -46,8 +46,9 @@ function fmtNutri(v: number): string {
 }
 
 type DetectedBarcode = { rawValue?: string }
-type BarcodeDetectorLike = { detect: (source: HTMLVideoElement) => Promise<DetectedBarcode[]> }
+type BarcodeDetectorLike = { detect: (source: ImageBitmapSource) => Promise<DetectedBarcode[]> }
 type BarcodeDetectorCtor = new (options?: { formats?: string[] }) => BarcodeDetectorLike
+const SCAN_FORMATS = ['qr_code', 'ean_13', 'ean_8', 'upc_a', 'upc_e']
 
 function getDetectorCtor(): BarcodeDetectorCtor | null {
   if (typeof window === 'undefined') return null
@@ -57,6 +58,8 @@ function getDetectorCtor(): BarcodeDetectorCtor | null {
 
 export default function BarcodePage() {
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const qrMode = params.get('mode') === 'qr'
   const [code, setCode] = useState('')
   const [searchedCode, setSearchedCode] = useState('')
   const [badInput, setBadInput] = useState('')
@@ -68,6 +71,21 @@ export default function BarcodePage() {
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const scanTimerRef = useRef<number | null>(null)
+  const codeFileRef = useRef<HTMLInputElement | null>(null)
+
+  const applyScannedValue = (value: string): boolean => {
+    const merchant = extractMerchantCode(value)
+    if (merchant) {
+      navigate(`/m?d=${encodeURIComponent(merchant)}`)
+      return true
+    }
+    if (isValidBarcode(value)) {
+      setCode(value)
+      void searchCode(value)
+      return true
+    }
+    return false
+  }
 
   const searchCode = async (raw: string) => {
     const clean = raw.trim()
@@ -75,6 +93,14 @@ export default function BarcodePage() {
       setSearchedCode('')
       setResult(null)
       setBadInput('')
+      return
+    }
+    const merchant = extractMerchantCode(clean)
+    if (merchant) {
+      setBadInput('')
+      setSearchedCode('')
+      setResult(null)
+      navigate(`/m?d=${encodeURIComponent(merchant)}`)
       return
     }
     if (!isValidBarcode(clean)) {
@@ -112,11 +138,11 @@ export default function BarcodePage() {
   const startCamera = async () => {
     setCameraError('')
     if (!detectBarcodeSupport() || !getDetectorCtor()) {
-      setCameraError('这个浏览器不支持原生条码识别（BarcodeDetector）。请手动输入条码，或换用支持该功能的浏览器。')
+      setCameraError('这个浏览器不支持原生扫码识别（BarcodeDetector）。请用手机相机扫码打开链接，或在下方粘贴商家码链接 / 手动输入条码。')
       return
     }
     if (!navigator.mediaDevices?.getUserMedia) {
-      setCameraError('当前页面无法调用摄像头（需要 HTTPS 加密连接或浏览器不支持）。请手动输入条码。')
+      setCameraError('当前页面无法调用摄像头（需要 HTTPS 加密连接或浏览器不支持）。请粘贴商家码链接或手动输入条码。')
       return
     }
     try {
@@ -152,12 +178,12 @@ export default function BarcodePage() {
     let cancelled = false
     let detector: BarcodeDetectorLike
     try {
-      detector = new Ctor({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] })
+      detector = new Ctor({ formats: SCAN_FORMATS })
     } catch {
       try {
         detector = new Ctor()
       } catch {
-        setCameraError('这个浏览器不支持原生条码识别；请手动输入条码。')
+        setCameraError('这个浏览器不支持原生扫码识别；请粘贴商家码链接或手动输入条码。')
         stopCamera()
         return
       }
@@ -168,13 +194,14 @@ export default function BarcodePage() {
       try {
         if (video.readyState >= 2) {
           const codes = await detector.detect(video)
-          const hit = codes.find((c) => typeof c.rawValue === 'string' && isValidBarcode(c.rawValue))
+          const hit = codes.find((c) => typeof c.rawValue === 'string' && (extractMerchantCode(c.rawValue) || isValidBarcode(c.rawValue)))
           if (hit?.rawValue) {
             cancelled = true
             const value = hit.rawValue.trim()
             stopCamera()
-            setCode(value)
-            void searchCode(value)
+            if (!applyScannedValue(value)) {
+              setCameraError('识别到的内容不是商家码或商品条码，可以换个角度再试，或手动输入。')
+            }
             return
           }
         }
@@ -206,6 +233,39 @@ export default function BarcodePage() {
     }
   }, [])
 
+  const handleCodeFile = async (file?: File) => {
+    if (!file) return
+    setCameraError('')
+    const Ctor = getDetectorCtor()
+    if (!Ctor) {
+      setCameraError('当前浏览器不支持从图片里识别二维码，可以打开摄像头扫码，或在下方粘贴商家码链接 / 输入条码。')
+      return
+    }
+    try {
+      const bitmap = await createImageBitmap(file)
+      let detector: BarcodeDetectorLike
+      try {
+        detector = new Ctor({ formats: SCAN_FORMATS })
+      } catch {
+        detector = new Ctor()
+      }
+      const codes = await detector.detect(bitmap)
+      bitmap.close?.()
+      const hit = codes.find((c) => typeof c.rawValue === 'string' && (extractMerchantCode(c.rawValue) || isValidBarcode(c.rawValue)))
+      if (!hit?.rawValue) {
+        setCameraError('这张图片里没有读到商家码或条码，换一张清晰的图片，或手动输入。')
+        return
+      }
+      if (!applyScannedValue(hit.rawValue.trim())) {
+        setCameraError('这张图片里的码暂时用不了，可以换一张或手动输入。')
+      }
+    } catch {
+      setCameraError('这张图片读不了，换一张试试，或手动输入。')
+    } finally {
+      if (codeFileRef.current) codeFileRef.current.value = ''
+    }
+  }
+
   const nutrientRows = (() => {
     if (!result || !result.ok || !result.found) return [] as string[]
     const nut = result.product.nutrition as Record<string, number | null | undefined>
@@ -223,26 +283,39 @@ export default function BarcodePage() {
   return (
     <div className="stack stack--lg">
       <PageHead
-        eyebrow="条码"
-        title="扫条码"
-        lead="扫条码或输入条码：先在本地档案匹配，再查 Open Food Facts；条码只回答“这是谁”，营养仍以包装标注为准。"
+        eyebrow={qrMode ? '商家码' : '扫码'}
+        title={qrMode ? '拍商家公示码' : '扫商家码 / 条码'}
+        lead={
+          qrMode
+            ? '对准商家公示牌、桌贴或货架上的二维码，直接打开商家公示页，看配料、营养与同源比对结论。'
+            : '拍商家公示码直接看公示与同源结论；也可以扫商品条码，先查本地档案，再查 Open Food Facts。'
+        }
       />
 
       <Notice tone="sand">
-        本地社区上传档案里暂未收录可用条码，未命中时会查询 Open Food Facts 单条数据（ODbL 许可）。条码查询不保存、不批量抓取。
+        {qrMode
+          ? '商家公示码记录的是商家生成时的标签快照，打开后会按平台同一套规则重新比对；也可以上传二维码图片，或粘贴 /m?d=… 链接。'
+          : '拍商家码直接打开公示页；扫商品条码先在本地档案匹配，未命中时查询 Open Food Facts 单条数据（ODbL 许可）。'}
       </Notice>
 
       <Card className="card--sunken">
-        <MascotNote pose="question" text="条码告诉我它叫什么；拿到商品后，我还是按包装标示值与标准条件比对配料、营养与声称。" />
+        <MascotNote
+          pose="question"
+          text={
+            qrMode
+              ? '商家码里装着配料、营养与声称自查；打开后我按同一套规则替你重新判一遍。'
+              : '商家码带你看公示与同源结论；商品条码回答“这是谁”，营养与声称仍按包装核对。'
+          }
+        />
       </Card>
 
-      <Section title="取景" sub="点击“打开摄像头”才会申请权限；不支持时请手动输入">
+      <Section title={qrMode ? '拍商家公示码' : '扫码 / 拍商家码'} sub="打开摄像头同时识别商家码和商品条码；也可以上传码图片">
         {cameraOpen ? (
           <div className="stack stack--sm">
             <div className="u3-view u3-view--live">
-              <video ref={videoRef} className="u3-view__video" muted playsInline aria-label="条码扫描取景" />
+              <video ref={videoRef} className="u3-view__video" muted playsInline aria-label="商家码或条码扫描取景" />
             </div>
-            <p className="tiny">把条码放进取景框，识别到会自动填入并查询。</p>
+            <p className="tiny">把商家码或商品条码放进取景框，识别到会自动打开公示页或查询条码。</p>
             <div className="btn-row">
               <button type="button" className="btn btn--ghost btn--sm" onClick={stopCamera}>
                 关闭摄像头
@@ -256,26 +329,44 @@ export default function BarcodePage() {
                 <span key={i} style={{ height: h }} />
               ))}
             </div>
-            <strong>用摄像头扫条码</strong>
-            <span className="tiny">打开后才会申请摄像头权限；也可以直接用手机相机看条码，再在下面手动输入。</span>
-            <button type="button" className="btn btn--soft btn--sm" onClick={() => void startCamera()}>
-              <Icon name="scan" size={16} />
-              打开摄像头
-            </button>
+            <strong>{qrMode ? '对准商家公示码拍一下' : '拍商家码，或扫商品条码'}</strong>
+            <span className="tiny">点击“打开摄像头扫码”才会申请权限；也可以上传截图或照片里的码，或直接把链接粘贴到下方。</span>
+            <div className="btn-row" style={{ justifyContent: 'center' }}>
+              <button type="button" className="btn btn--primary btn--sm" onClick={() => void startCamera()}>
+                <Icon name="scan" size={16} />
+                打开摄像头扫码
+              </button>
+              <button type="button" className="btn btn--soft btn--sm" onClick={() => codeFileRef.current?.click()}>
+                <Icon name="image" size={16} />
+                上传码图片
+              </button>
+              <Link className="btn btn--ghost btn--sm" to="/m?d=demo-1">
+                看公示页示例
+              </Link>
+            </div>
+            <input
+              ref={codeFileRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="sr-only"
+              aria-label="上传商家公示码或商品条码图片"
+              onChange={(e) => void handleCodeFile(e.target.files?.[0])}
+            />
           </div>
         )}
         {cameraError ? <Notice tone="ochre">{cameraError}</Notice> : null}
       </Section>
 
-      <Section title="手动输入条码" sub="8–14 位数字；提交后先查本地档案，再查 Open Food Facts">
+      <Section title="手动输入" sub="输入 8–14 位商品条码，或粘贴 /m?d=… 商家码链接">
         <Card className="stack">
-          <Field label="条码" htmlFor="bc-code" hint="常见为 8 位、12 位、13 位或 14 位数字">
+          <Field label="条码 / 商家码链接" htmlFor="bc-code" hint="商品条码为 8–14 位数字；商家码可粘贴完整链接或 /m?d=…">
             <input
               id="bc-code"
-              className="input num"
-              inputMode="numeric"
+              className="input"
+              inputMode="text"
               value={code}
-              placeholder="如：6901234567892"
+              placeholder="如：6901234567892，或 /m?d=..."
               onChange={(e) => setCode(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
@@ -287,12 +378,12 @@ export default function BarcodePage() {
           </Field>
           <div className="btn-row">
             <button type="button" className="btn btn--primary btn--sm" disabled={busy} onClick={() => void searchCode(code)}>
-              {busy ? '查询中…' : '查询条码'}
+              {busy ? '查询中…' : '查询 / 打开'}
               <Icon name="arrow-right" size={16} />
             </button>
             <Link className="btn btn--soft btn--sm" to="/scan">
               <Icon name="scan" size={16} />
-              去拍照核验
+              回拍照核验
             </Link>
             <Link className="btn btn--ghost btn--sm" to="/scan/review">
               手动录入标签
@@ -301,8 +392,8 @@ export default function BarcodePage() {
 
           {badInput ? (
             <ErrorState
-              title="这不是一串条码数字"
-              text="条码应为 8–14 位纯数字。请照包装上印的数字重输，或直接拍照核验。"
+              title="这不是有效的条码或商家码链接"
+              text="商品条码应为 8–14 位纯数字；商家码可粘贴 /m?d=… 链接，或回到上一步用摄像头/图片识别。"
               onRetry={() => {
                 setBadInput('')
                 setCode('')
@@ -426,8 +517,8 @@ export default function BarcodePage() {
         <Card>
           <EmptyState
             art="frame"
-            title="还没有查询条码"
-            text="输入 8–14 位条码，或打开摄像头扫一下。条码只回答“这是谁”，真正要核对的是包装上的配料表和营养成分表。"
+            title="还没有扫码或输入"
+            text="拍商家码直接看公示与同源结论；扫商品条码或输入 8–14 位条码查询身份。也可以打开摄像头或上传码图片。"
             actions={
               <Link className="btn btn--primary btn--sm" to="/scan">
                 去拍照核验

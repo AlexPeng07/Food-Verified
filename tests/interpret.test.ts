@@ -179,4 +179,17 @@ describe('商品逐条解读（无含量声称时不再空白）', () => {
     expect(ev.summary.sentence).toContain('逐条解读')
     expect(ev.summary.sentence).not.toContain('没有可核验')
   })
+
+  it('只有未收录宣传语时，摘要按配料与营养解读，不把未收录表述计成证据不足', () => {
+    const base = archiveProducts.find((p) => p.claims.length === 0)!
+    const product = { ...base, claims: [{ text: '真实果粒' }, { text: '全家好安心' }] }
+    const ev = evaluateProduct(product)
+    expect(ev.claims).toHaveLength(2)
+    expect(ev.claims.every((c) => c.ruleId === null)).toBe(true)
+    expect(ev.claims.every((c) => c.current.status === 'insufficient_evidence')).toBe(true)
+    expect(ev.summary.status).toBe('not_applicable')
+    expect(ev.summary.sentence).toContain('暂未收录')
+    expect(ev.summary.sentence).toContain('逐条解读')
+    expect(ev.summary.counts.insufficient_evidence).toBe(0)
+  })
 })

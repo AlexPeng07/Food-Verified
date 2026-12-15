@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Icon } from '../components/Icons'
+import { FeatureIcon, Icon } from '../components/Icons'
 import { Mascot } from '../components/Mascot'
 import { Card, Notice, SourceBadge, Steps } from '../components/ui'
 import {
@@ -122,21 +122,21 @@ export default function ScanPage() {
 
   return (
     <div className="stack stack--lg">
-      <Notice tone="sand">照片仅用于本次识别：进入下一步会自动发给识别服务转录并填入字段，不保留原始照片。</Notice>
+      <Notice tone="sand">商品照片仅用于本次识别，进入下一步会自动转录并填入字段，不保留原始照片；商家码会直接打开商家公示页。</Notice>
 
       <header className="stack stack--sm">
-        <Steps steps={['拍包装（可选）', '确认标签信息', '看核验结果']} current={0} />
+        <Steps steps={['拍商品或商家码', '确认信息', '看核验结果']} current={0} />
         <div className="scan-head">
           <div className="scan-head__mascot" aria-hidden="true">
             <Mascot pose="card" size={84} />
           </div>
           <h1>
-            拍一下，
+            拍商品，
             <br className="br-sm" />
-            或者直接录入
+            或者拍商家码
           </h1>
         </div>
-        <p className="lead">拍齐正面、配料表、营养成分表，下一步会自动识别并填入全部字段；缺哪项就标为未提供。</p>
+        <p className="lead">两条路一样直接：拍商品包装会自动识别配料与营养表；拍商家公示码会直接打开公示页，查看配料、营养与逐条比对。</p>
       </header>
 
       {error ? (
@@ -145,7 +145,50 @@ export default function ScanPage() {
         </Notice>
       ) : null}
 
-      <section aria-label="上传位">
+      <section className="scan-paths" aria-label="选择核验方式">
+        <article className="scan-path scan-path--goods">
+          <span className="scan-path__icon" aria-hidden="true">
+            <FeatureIcon name="camera" size={28} />
+          </span>
+          <div className="scan-path__body">
+            <span className="scan-path__kicker">拍商品</span>
+            <h2>拍商品包装</h2>
+            <p>拍正面、配料表和营养成分表，自动识别并填入字段。</p>
+          </div>
+          <button
+            type="button"
+            className="btn btn--primary scan-path__cta"
+            onClick={() => {
+              const nextSlot = SLOTS.find((s) => !images.some((i) => i.slot === s.slot))?.slot ?? 'front'
+              inputs.current[nextSlot]?.click()
+            }}
+          >
+            <FeatureIcon name="camera" size={16} />
+            上传商品照片
+          </button>
+        </article>
+
+        <Link to="/scan/barcode?mode=qr" className="scan-path scan-path--merchant">
+          <span className="scan-path__icon" aria-hidden="true">
+            <FeatureIcon name="qr" size={28} />
+          </span>
+          <div className="scan-path__body">
+            <span className="scan-path__kicker">拍商家码</span>
+            <h2>拍商家公示码</h2>
+            <p>对准商家公示牌、桌贴或货架上的二维码，直接看公示与同源结论。</p>
+          </div>
+          <span className="btn btn--primary scan-path__cta">
+            <FeatureIcon name="qr" size={16} />
+            去拍商家码
+          </span>
+        </Link>
+      </section>
+
+      <section id="scan-goods" aria-label="拍商品标签">
+        <div className="row row--between" style={{ marginBottom: 10, alignItems: 'baseline' }}>
+          <h2 className="card__title">拍商品标签</h2>
+          <span className="tiny">拍一张正面也可以；进入下一步自动识别</span>
+        </div>
         <div className="slots">
           {SLOTS.map((s) => {
             const img = images.find((i) => i.slot === s.slot)
@@ -201,11 +244,11 @@ export default function ScanPage() {
           {existing ? '下一步：自动识别并填入' : '不拍照，直接手动录入'}
           <Icon name="arrow-right" size={18} />
         </button>
+        <Link className="btn btn--ghost" to="/scan/barcode">
+          扫商品条码
+        </Link>
         <Link className="btn btn--ghost" to="/products">
           从档案库选
-        </Link>
-        <Link className="btn btn--ghost" to="/scan/barcode">
-          扫商家公示码
         </Link>
       </div>
 
@@ -239,7 +282,6 @@ export default function ScanPage() {
           ))}
         </div>
       </Card>
-
       {draftId ? (
         <Card className="card--flat row row--between">
           <span className="muted">有一份未完成的草稿，字段都还在。</span>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon, OUTCOME_CLASS, OUTCOME_LABEL, StateBadge } from './Icons'
 import { SourceBadge, type SourceKind } from './ui'
@@ -6,6 +6,8 @@ import { NUTRIENT_UNIT, per100Nutrient, per100Text, basisText, fmtNum, rawNutrie
 import type { AllergenHit, Citation, ClaimEvaluation, IngredientNode, LayerResult, ProductData, ProductEvaluation } from '../lib/types'
 import { RULE_STATUS_NOTE } from '../lib/engine'
 import { claimById, claimsUpdatedAt, RULE_VERSION } from '../lib/seed'
+import { makeLocalIngredientRoles, type IngredientRoleItem, type IngredientRolesResult } from '../lib/ingredientRoles'
+import { readCachedIngredientRoles, requestIngredientRoles } from '../lib/ingredientRolesService'
 
 /* ============ 条款引注 ============ */
 
@@ -234,21 +236,108 @@ export function NutritionTable({
 
 /* ============ 配料流 ============ */
 
+function normRoleName(value: string): string {
+  return value
+    .replace(/[\s\u3000]/g, '')
+    .replace(/[（(].*?[)）]/g, '')
+    .toLowerCase()
+}
+
+function findIngredientRole(items: IngredientRoleItem[], node: IngredientNode | null): IngredientRoleItem | null {
+  if (!node) return null
+  const a = normRoleName(node.name)
+  const b = normRoleName(node.raw)
+  return (
+    items.find((it) => {
+      const rawName = it.name.replace(/\s+/g, '')
+      if (rawName.includes(node.name) || node.name.includes(rawName)) return true
+      const c = normRoleName(it.name)
+      if (!c) return false
+      return c === a || c === b || (a.length > 1 && (a.includes(c) || c.includes(a))) || (b.length > 1 && b.includes(c))
+    }) ?? null
+  )
+}
+
 export function IngredientFlow({
   nodes,
   onSelect,
+  product,
 }: {
   nodes: IngredientNode[]
   onSelect?: (node: IngredientNode) => void
+  product?: ProductData
 }) {
   const [active, setActive] = useState<IngredientNode | null>(null)
+  const [roles, setRoles] = useState<IngredientRolesResult | null>(() => (product ? readCachedIngredientRoles(product) : null))
+  const [rolesBusy, setRolesBusy] = useState(false)
+  const [rolesTried, setRolesTried] = useState(false)
+  const rolesBusyRef = useRef(false)
+  const localRoles = useMemo(() => (product ? makeLocalIngredientRoles(product, nodes) : null), [product, nodes])
+  const productKey = product
+    ? `${product.id}:${product.ingredientsText}:${product.nutrition.sugar ?? ''}:${product.claims.map((c) => c.text).join('|')}`
+    : ''
+
+  useEffect(() => {
+    setRoles(product ? readCachedIngredientRoles(product) : null)
+    setRolesBusy(false)
+    setRolesTried(false)
+    rolesBusyRef.current = false
+    setActive(null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productKey])
 
   if (!nodes.length) {
     return <p className="muted">未提供配料表。</p>
   }
 
+  const shown = roles ?? localRoles
+  const isAi = roles?.source === 'ai'
+  const activeRole = active
+    ? findIngredientRole(shown?.items ?? [], active) ?? (localRoles ? findIngredientRole(localRoles.items, active) : null)
+    : null
+
+  const ensureRoles = async () => {
+    if (!product || rolesBusyRef.current || roles?.source === 'ai') return
+    rolesBusyRef.current = true
+    setRolesTried(true)
+    setRolesBusy(true)
+    try {
+      const next = await requestIngredientRoles(product)
+      if (next) setRoles(next)
+    } finally {
+      rolesBusyRef.current = false
+      setRolesBusy(false)
+    }
+  }
+
+  const pick = (n: IngredientNode) => {
+    setActive(n)
+    onSelect?.(n)
+    if (product && roles?.source !== 'ai' && !rolesTried && !rolesBusyRef.current) void ensureRoles()
+  }
+
   return (
     <div className="stack stack--sm">
+      {product && shown ? (
+        <div className="ing-roles">
+          <div className="ing-roles__head">
+            <div className="stack" style={{ gap: 4, minWidth: 0 }}>
+              <span className="tiny">这件商品与配料作用</span>
+              <p className="ing-roles__overview">{shown.overview}</p>
+            </div>
+            <div className="row" style={{ gap: 6, flexWrap: 'wrap', flex: 'none' }}>
+              <span className={`tag ${isAi ? 'tag--moss' : 'tag--plain'}`}>
+                {isAi ? '小据 AI 解读' : rolesBusy ? '小据解读中…' : '本机词库'}
+              </span>
+              {!isAi ? (
+                <button type="button" className="link-btn" onClick={() => void ensureRoles()} disabled={rolesBusy}>
+                  {rolesBusy ? '生成中…' : 'AI 详细解读'}
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
       <div className="ingflow">
         {nodes.map((n, i) => {
           /* 未单独收录的词条保持普通原色，不套用致敏/需核对的高亮颜色 */
@@ -260,10 +349,7 @@ export function IngredientFlow({
               key={`${n.raw}-${i}`}
               type="button"
               className={`ing${isAllergen ? ' ing--allergen' : ''}${needsCheck ? ' ing--check' : ''}`}
-              onClick={() => {
-                setActive(n)
-                onSelect?.(n)
-              }}
+              onClick={() => pick(n)}
               aria-expanded={active?.raw === n.raw}
             >
               {n.raw}
@@ -284,14 +370,26 @@ export function IngredientFlow({
               收起
             </button>
           </div>
-          {active.ingredient ? <p className="tiny" style={{ marginTop: 4 }}>{active.ingredient.summary}</p> : null}
-          {active.additive ? (
+          {activeRole ? (
+            <div className="ing-roles__item">
+              <p className="tiny">
+                <b>是什么：</b>
+                {activeRole.what}
+              </p>
+              <p className="tiny">
+                <b>在这件商品里：</b>
+                {activeRole.role}
+              </p>
+            </div>
+          ) : null}
+          {!activeRole && active.ingredient ? <p className="tiny" style={{ marginTop: 4 }}>{active.ingredient.summary}</p> : null}
+          {!activeRole && active.additive ? (
             <p className="tiny" style={{ marginTop: 4 }}>
               {active.group ? `${active.group} · ` : '食品添加剂 · '}功能类别：{active.additive.functions.join('、')} · CNS {active.additive.cns}
               {active.additive.nameEn ? ` · ${active.additive.nameEn}` : ''}
             </p>
           ) : null}
-          {!active.ingredient && !active.additive ? (
+          {!activeRole && !active.ingredient && !active.additive ? (
             <p className="tiny" style={{ marginTop: 4 }}>
               这个词条暂未单独整理说明，可结合包装配料原文理解；需要核对标准时，也可以到成分词典或添加剂查询继续查。
             </p>
@@ -308,7 +406,11 @@ export function IngredientFlow({
           ) : null}
         </div>
       ) : null}
-      <p className="tiny">加粗下划线为致敏物质；虚线框为需核对来源。点词条可看解释，只解释词义，不作评价。</p>
+      <p className="tiny">
+        {product
+          ? '点任意成分，看它是什么、在这件商品里起什么作用；加粗下划线为致敏物质，虚线框为需核对来源，只解释词义与作用，不作评价。'
+          : '加粗下划线为致敏物质；虚线框为需核对来源。点词条可看解释，只解释词义，不作评价。'}
+      </p>
     </div>
   )
 }
@@ -400,7 +502,7 @@ export function ArchiveCard({
 export function SummaryCard({ evaluation }: { evaluation: ProductEvaluation }) {
   const status = evaluation.summary.status
   const cls = OUTCOME_CLASS[status]
-  const noClaims = evaluation.claims.length === 0
+  const noClaims = !evaluation.claims.some((c) => Boolean(c.ruleId))
   const stateLabel = noClaims ? '配料与营养逐条解读' : OUTCOME_LABEL[status]
   return (
     <div className={`verdict verdict--${cls}`} style={{ padding: '18px 18px 18px 22px' }}>

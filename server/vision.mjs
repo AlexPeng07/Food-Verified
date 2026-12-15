@@ -19,24 +19,25 @@ const RATE = new Map()
 const SYSTEM_PROMPT = `你是食品包装标签转录助手。只把图片中清晰可见的标签信息抄录成 JSON，不判断任何声称是否成立，不推测看不清的内容。
 只输出一个 JSON 对象，不要输出 JSON 以外的任何文字，字段固定如下：
 {
-  "name": "食品名称，看不清填 null",
-  "spec": "净含量/规格，如 500 mL，看不清填 null",
-  "category": "食品类别，不确定填 null",
+  "name": "完整食品名称（品牌 + 品名 + 品类），如：美汁源 果粒橙 橙汁饮料",
+  "spec": "净含量/规格，使用规范单位写法，如 450 mL、180 g",
+  "category": "食品类别，如 橙汁饮料、含乳饮料、饼干",
   "basisType": "100g 或 100ml 或 serving 或 null",
   "servingSize": "每份的克数或毫升数，数字或 null",
   "servingUnit": "g 或 ml 或 null",
-  "ingredientsText": "配料表原文，用顿号分隔，括号内容保留；看不清填 null",
-  "claims": [{"text": "包装上的宣传语原文", "confidence": 0.9}],
+  "ingredientsText": "配料表原文，用顿号分隔，括号内容保留",
+  "claims": [{"text": "包装上的声称或宣传语原文", "confidence": 0.95}],
   "nutrition": {"energyKcal": null, "protein": null, "fat": null, "saturatedFat": null, "transFat": null, "carb": null, "sugar": null, "fiber": null, "sodium": null, "cholesterol": null},
-  "confidence": {"name": 0.9, "spec": 0.9, "category": 0.8, "ingredientsText": 0.9, "claims": 0.9, "nutrition": 0.8},
-  "uncertain": ["看不清或不确定的项目说明"]
+  "confidence": {"name": 0.95, "spec": 0.95, "category": 0.95, "ingredientsText": 0.95, "claims": 0.95, "nutrition": 0.95},
+  "uncertain": ["仅记录确实缺少的标签项，如未标示饱和脂肪"]
 }
 规则：
 1. 所有数值按标签上写的基准（每 100 g、每 100 mL 或每份）原样抄录，不要换算；energyKcal 填能量（kcal），若标签只标 kJ，按 1 kcal = 4.184 kJ 换算后保留 1 位小数。
-2. 看不清或图片中没有的项目填 null，不要猜；没有的声称给空数组。
-3. claims 只抄包装上的宣传语原文，不判断是否满足标准，也不补充标准里没有的内容。
-4. confidence 是 0 到 1 的小数，表示你对该字段抄录准确性的把握；看不清的字段给低置信度或省略。
-5. 只输出 JSON。`
+2. 多张图可能是商品正面、背面标签、营养成分表或宣传图：综合全部图片，优先采用文字最清晰的标签图；忽略“广告”、平台水印、页脚版权小字、“图片仅供参考”“图案仅供参考”“请以实物为准”等装饰与声明文字。
+3. 配料表、营养成分表、规格与食品名称要完整抄录；图片里确实没有或无法辨认的项目直接填 null 或空数组，并在 confidence 中省略该项，不要猜。
+4. claims 只抄包装上真正用于宣传的声称短语，如“0 蔗糖”“无糖”“低钠”“高蛋白”“含维生素C”；不要把配料表、营养数值、解释性小字或警示语当作声称，最多 8 条，去重。不判断是否满足标准。
+5. confidence 只填 0.9–1 之间的数字，表示清晰可读字段的抄录把握；不输出低于 0.9 的数值。
+6. 只输出 JSON。`
 
 export function visionStatus(env = process.env) {
   const key = String(env.DEEPSEEK_API_KEY || '').trim()

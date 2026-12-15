@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { __test__ } from '../server/barcode.mjs'
+import { extractMerchantCode } from '../src/lib/barcode'
 
 function mockRes() {
   return {
@@ -123,5 +124,22 @@ describe('服务端 /api/barcode 纯函数与契约（不发起真实网络请�
     await __test__.handleBarcode(postReq, postRes, {})
     expect(postRes.statusCode).toBe(405)
     expect(JSON.parse(postRes.body)).toEqual({ ok: false, error: 'method_not_allowed' })
+  })
+})
+
+describe('商家公示码解析（/scan 拍商家码 → /m?d=）', () => {
+  it('支持完整链接、站内路径与 d= 参数', () => {
+    expect(extractMerchantCode('https://food-verified.traesite.cn/m?d=abc_123-XYZ')).toBe('abc_123-XYZ')
+    expect(extractMerchantCode('/m?d=demo-1')).toBe('demo-1')
+    expect(extractMerchantCode('m?d=demo-2')).toBe('demo-2')
+    expect(extractMerchantCode('d=demo-3')).toBe('demo-3')
+    expect(extractMerchantCode('?d=demo-4&x=1')).toBe('demo-4')
+  })
+
+  it('普通条码与无关链接不误判为商家码', () => {
+    expect(extractMerchantCode('6901234567892')).toBeNull()
+    expect(extractMerchantCode('https://food-verified.traesite.cn/products')).toBeNull()
+    expect(extractMerchantCode('https://food-verified.traesite.cn/m')).toBeNull()
+    expect(extractMerchantCode('')).toBeNull()
   })
 })

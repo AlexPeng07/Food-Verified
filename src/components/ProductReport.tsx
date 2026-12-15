@@ -83,7 +83,12 @@ export function ProductReport({
   }, [fixture])
 
   const evaluationResult = evaluation
-  const mascot = MASCOT_BY_STATUS[evaluationResult.summary.status] ?? MASCOT_BY_STATUS.not_applicable
+  const ruledClaimCount = evaluationResult.claims.filter((c) => Boolean(c.ruleId)).length
+  const hasRuledClaims = ruledClaimCount > 0
+  const mascot =
+    evaluationResult.claims.length > 0 && !hasRuledClaims
+      ? { pose: 'stand' as const, line: '包装上的说法暂未收录到核对规则，我先把配料表和营养表拆成逐条解读。' }
+      : MASCOT_BY_STATUS[evaluationResult.summary.status] ?? MASCOT_BY_STATUS.not_applicable
   const demoIndex = demoProducts.findIndex((p) => p.id === product.id)
   const no =
     product.no ??
@@ -120,9 +125,16 @@ export function ProductReport({
       .slice(0, 4)
   }, [product.id])
   const rawTables = product.nutritionTables ?? []
-  const standardCodes = evaluationResult.claims.length
-    ? Array.from(new Set(evaluationResult.claims.flatMap((c) => [...c.current.citations, ...c.next.citations].map((x) => x.standardCode))))
-    : ['GB 7718—2011', 'GB 28050—2011']
+  const claimStandardCodes = evaluationResult.claims.length
+    ? Array.from(
+        new Set(
+          evaluationResult.claims.flatMap((c) =>
+            [...c.current.citations, ...c.next.citations].map((x) => x.standardCode),
+          ),
+        ),
+      )
+    : []
+  const standardCodes = claimStandardCodes.length ? claimStandardCodes : ['GB 7718—2011', 'GB 28050—2011']
   const relatedStandards = standardCodes
     .map((code) => standards.find((s) => s.code === code))
     .filter((s): s is (typeof standards)[number] => Boolean(s))
@@ -318,19 +330,19 @@ export function ProductReport({
       <Section
         title="逐条结论"
         sub={
-          evaluationResult.claims.length
+          hasRuledClaims
             ? variant === 'archive'
               ? '每条都能展开条款原文与官方检索渠道'
-              : `${evaluationResult.claims.length} 条声称 · 每条都能展开依据`
+              : `${ruledClaimCount} 条可核对声称 · 每条都能展开依据`
             : '按配料表与营养成分表生成的逐条解读 · 对照包装原文阅读'
         }
       >
         <ProductConclusions product={product} evaluation={evaluationResult} />
       </Section>
 
-      <Section title="配料表" sub="点词条看解释；只解释词义，不作评价" id="ingredients">
+      <Section title="配料表与成分作用" sub="点任意成分，看它是什么、在这件商品里起什么作用；只解释词义与作用，不作评价" id="ingredients">
         <Card className="stack">
-          <IngredientFlow nodes={evaluationResult.ingredients} />
+          <IngredientFlow nodes={evaluationResult.ingredients} product={product} />
         </Card>
       </Section>
 
@@ -418,7 +430,7 @@ export function ProductReport({
 
       <Section
         title="依据的标准"
-        sub={evaluationResult.claims.length ? '条款与生效日期见标准库' : '标签配料表与营养成分表对应的公开标准'}
+        sub={hasRuledClaims ? '条款与生效日期见标准库' : '标签配料表与营养成分表对应的公开标准'}
       >
         <div className="grid grid--2">
           {relatedStandards.map((std) => (

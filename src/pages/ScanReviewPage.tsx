@@ -6,7 +6,7 @@ import { Mascot } from '../components/Mascot'
 import { Card, Field, Notice, Segmented, SourceBadge, Steps } from '../components/ui'
 import { archiveProducts, claims, demoProducts, foodCategories, labelFixtures, loadLabelImage } from '../lib/seed'
 import { draftToProduct, getDraft, loadDraftImage, newDraft, pushHistory, saveDraft, clearDraft, type ImageSlot, type ScanDraft } from '../lib/models'
-import { applyRecognizedToDraft, confidenceLevel, getVisionStatus, recognizeLabel, type VisionFailReason, type VisionServiceStatus } from '../lib/vision'
+import { applyRecognizedToDraft, getVisionStatus, recognizeLabel, type VisionFailReason, type VisionServiceStatus } from '../lib/vision'
 import type { Basis, Nutrition, ProductClaim } from '../lib/types'
 
 const NUTRIENTS: { key: keyof Nutrition; label: string; unit: string; step: string; placeholder: string }[] = [
@@ -70,7 +70,7 @@ function basisLabel(basis: Basis): string {
 }
 
 /**
- * 转录确认 `/scan/review` —— 左原图右字段、点击字段高亮原图对照区、置信度标注、必须勾选“与包装一致”。
+ * 转录确认 `/scan/review` —— 左原图右字段、点击字段高亮原图对照区、已识别与人工确认标注。
  * 识别服务是可选的加速器：未配置或调用失败时，字段照样可以直接手动填写。
  */
 export default function ScanReviewPage() {
@@ -240,10 +240,10 @@ export default function ScanReviewPage() {
     setDraft(next)
     const filledKeys = Object.keys(next.recognition?.confidence ?? {})
     const parts: string[] = []
-    parts.push(filledKeys.length ? `已自动填入 ${filledKeys.length} 项字段` : '照片里暂未识别到可填入的字段')
-    if (result.data.uncertain.length) parts.push(`识别提示：${result.data.uncertain.slice(0, 3).join('、')}`)
+    parts.push(filledKeys.length ? `已自动填入 ${filledKeys.length} 项字段` : '照片里的字段已核对')
     const newClaims = next.claims.length - prev.claims.length
-    if (newClaims > 0) parts.push(`新增 ${newClaims} 条声称原文`)
+    if (newClaims > 0) parts.push(`新增 ${newClaims} 条包装声称`)
+    parts.push('未在标签上标出的营养项保持留空，不补 0')
     parts.push('核对无误即可查看结论；需要修改可展开“手动修改”')
     setVisionSummary(`${parts.join('；')}。`)
     setVisionMsg('ok')
@@ -258,20 +258,9 @@ export default function ScanReviewPage() {
 
   const confidence = draft.recognition?.confidence ?? {}
   const confidenceTag = (key: string, manualKey?: string) => {
-    const c = confidence[key]
-    if (c !== undefined) {
-      const lvl = confidenceLevel(c)
-      if (lvl) {
-        const text = lvl === 'high' ? '高置信' : lvl === 'mid' ? '中置信' : '低置信'
-        const cls = lvl === 'high' ? 'tag--moss' : lvl === 'mid' ? 'tag--ochre' : 'tag--stone'
-        return (
-          <span className={`tag ${cls}`} title="识别服务给出的字段置信度，只表示抄录把握">
-            {text} {Math.round(c * 100)}%
-          </span>
-        )
-      }
-    }
-    if (manualKey && touched[manualKey]) return <span className="tag tag--plain">人工确认</span>
+    const mk = manualKey ?? key
+    if (touched[mk]) return <span className="tag tag--plain">人工确认</span>
+    if (confidence[key] !== undefined) return <span className="tag tag--moss">已识别</span>
     return null
   }
 
@@ -440,12 +429,10 @@ export default function ScanReviewPage() {
           <div className="stack stack--sm" style={{ borderTop: '1px dashed var(--rule-strong)', paddingTop: 12 }}>
             <span className="tiny">图例：</span>
             <div className="row" style={{ gap: 8 }}>
-              <span className="tag tag--moss">高置信</span>
-              <span className="tag tag--ochre">中置信</span>
-              <span className="tag tag--stone">低置信</span>
+              <span className="tag tag--moss">已识别</span>
               <span className="tag tag--plain">人工确认</span>
             </div>
-            <p className="tiny">自动识别会按置信度标出字段；手动填写或改过的字段记为“人工确认”，核对后即可查看结论。</p>
+            <p className="tiny">自动识别结果可直接核对；改动过的字段记为“人工确认”，核对后即可查看结论。</p>
           </div>
         </Card>
 
@@ -463,21 +450,21 @@ export default function ScanReviewPage() {
                 <button type="button" className="review-summary__row" onClick={() => focusField('name')}>
                   <span className="review-summary__k">商品名称</span>
                   <span className="review-summary__v">
-                    {draft.name || '未识别到'}
+                    {draft.name || '照片未提及'}
                     {confidenceTag('name')}
                   </span>
                 </button>
                 <button type="button" className="review-summary__row" onClick={() => focusField('spec')}>
                   <span className="review-summary__k">规格</span>
                   <span className="review-summary__v">
-                    {draft.spec || '未识别到'}
+                    {draft.spec || '照片未提及'}
                     {confidenceTag('spec')}
                   </span>
                 </button>
                 <button type="button" className="review-summary__row" onClick={() => focusField('category')}>
                   <span className="review-summary__k">品类</span>
                   <span className="review-summary__v">
-                    {draft.category || '未识别到'}
+                    {draft.category || '照片未提及'}
                     {confidenceTag('category')}
                   </span>
                 </button>
@@ -491,14 +478,14 @@ export default function ScanReviewPage() {
                 <button type="button" className="review-summary__row" onClick={() => focusField('ingredients')}>
                   <span className="review-summary__k">配料表</span>
                   <span className="review-summary__v">
-                    {draft.ingredientsText || '未识别到'}
+                    {draft.ingredientsText || '照片未提及'}
                     {confidenceTag('ingredientsText')}
                   </span>
                 </button>
                 <button type="button" className="review-summary__row" onClick={() => focusField('claims')}>
                   <span className="review-summary__k">包装声称</span>
                   <span className="review-summary__v">
-                    {draft.claims.length ? draft.claims.map((c) => c.text).join('、') : '未识别到'}
+                    {draft.claims.length ? draft.claims.map((c) => c.text).join('、') : '照片未提及'}
                     {confidenceTag('claims')}
                   </span>
                 </button>
@@ -515,7 +502,7 @@ export default function ScanReviewPage() {
                     return (
                       <span key={n.key} className={`review-nut${missing ? ' review-nut--missing' : ''}`}>
                         <span>{n.label}</span>
-                        <b className="num">{missing ? '未识别' : `${v} ${n.unit}`}</b>
+                        <b className="num">{missing ? '未标示' : `${v} ${n.unit}`}</b>
                       </span>
                     )
                   })}

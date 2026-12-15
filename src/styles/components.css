@@ -413,6 +413,42 @@ button.ing:hover { background: var(--moss-soft); }
   font-size: var(--fs-xs);
 }
 
+.ing-roles {
+  padding: 12px 14px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--r-card);
+  background: var(--paper);
+}
+
+.ing-roles__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ing-roles__overview {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.ing-roles__item {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ing-roles__item p {
+  margin: 0;
+  line-height: 1.65;
+}
+
 /* ============ 结论条（四态） ============ */
 .verdict {
   position: relative;

@@ -126,11 +126,12 @@ describe('服务端 /api/vision 助手（不发起真实网络请求）', () => 
     expect(__test__.parseModelContent(null)).toBeNull()
   })
 
-  it('提示词明确“只转录、看不清填 null、不判定声称”', () => {
+  it('提示词明确“只转录、看不清填 null、不判定声称、不输出低置信”', () => {
     const p = __test__.SYSTEM_PROMPT
     expect(p).toContain('只把图片中清晰可见的标签信息抄录成 JSON')
     expect(p).toContain('不判断任何声称是否成立')
-    expect(p).toContain('看不清或图片中没有的项目填 null，不要猜')
+    expect(p).toContain('直接填 null 或空数组')
+    expect(p).toContain('不输出低于 0.9 的数值')
     expect(p).toContain('只输出 JSON')
   })
 })

@@ -21,16 +21,36 @@ export function ProductConclusions({
   evaluation: ProductEvaluation
   showNext?: boolean
 }) {
-  if (evaluation.claims.length) {
+  const ruled = evaluation.claims.filter((c) => Boolean(c.ruleId))
+  const unruled = evaluation.claims.filter((c) => !c.ruleId)
+  if (ruled.length) {
     return (
       <div className="stack">
-        {evaluation.claims.map((c) => (
+        {ruled.map((c) => (
           <VerdictBar key={c.claimText} ev={c} showNext={showNext} />
         ))}
+        {unruled.length ? <UnruledClaims items={unruled.map((c) => c.claimText)} /> : null}
       </div>
     )
   }
-  return <InterpretedConclusions product={product} />
+  return (
+    <div className="stack">
+      <InterpretedConclusions product={product} />
+      {unruled.length ? <UnruledClaims items={unruled.map((c) => c.claimText)} /> : null}
+    </div>
+  )
+}
+
+/** 包装上有、但尚未收录到核对规则里的宣传语：只记录原文，不渲染成“无法判断”的大结论卡 */
+function UnruledClaims({ items }: { items: string[] }) {
+  return (
+    <div className="card card--flat unruled-claims">
+      <p className="tiny" style={{ margin: 0 }}>
+        包装上另有 {items.length} 条宣传语暂未收录到核对规则：{items.slice(0, 8).join('、')}
+        {items.length > 8 ? '…' : ''}。这里只记录原文，不判对错；上方按配料表与营养成分表给出逐条解读。
+      </p>
+    </div>
+  )
 }
 
 function InterpretedConclusions({ product }: { product: ProductData }) {
