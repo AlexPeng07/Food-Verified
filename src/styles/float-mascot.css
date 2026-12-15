@@ -260,30 +260,6 @@
   border-color: var(--moss);
 }
 
-.float-mascot__progress {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 4px;
-  height: 2px;
-  border-radius: 999px;
-  background: var(--moss);
-  opacity: 0.45;
-  transform-origin: left center;
-  animation: float-bubble-progress linear both;
-  pointer-events: none;
-}
-
-.float-mascot__bubble.is-hovered .float-mascot__progress {
-  opacity: 0.85;
-  animation-play-state: paused;
-}
-
-@keyframes float-bubble-progress {
-  0% { transform: scaleX(0.04); }
-  100% { transform: scaleX(1); }
-}
-
 .float-mascot__text {
   animation: float-tip-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -395,13 +371,6 @@
   color: var(--moss);
 }
 
-.float-mascot__sub {
-  font-size: 9px;
-  line-height: 1.25;
-  color: var(--ink-3);
-  white-space: nowrap;
-}
-
 .float-mascot__tools {
   flex: none;
   display: flex;
@@ -477,10 +446,6 @@
 
   .float-mascot__title {
     font-size: var(--fs-sm);
-  }
-
-  .float-mascot__sub {
-    font-size: 10px;
   }
 
   .float-mascot__text {
@@ -1223,10 +1188,6 @@ a.mascot-src:hover {
     padding-bottom: 4px;
   }
 
-  .float-mascot__sub {
-    display: none;
-  }
-
   .float-mascot__text {
     font-size: 12.5px;
     line-height: 1.45;
@@ -1242,12 +1203,6 @@ a.mascot-src:hover {
     padding-bottom: 5px;
     font-size: 12px;
   }
-
-  .float-mascot__progress {
-    left: 11px;
-    right: 11px;
-    bottom: 2px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1258,7 +1213,6 @@ a.mascot-src:hover {
   .mascot-panel,
   .mascot-scrim,
   .mascot-caret,
-  .float-mascot__progress,
   .float-mascot__live {
     animation: none;
   }

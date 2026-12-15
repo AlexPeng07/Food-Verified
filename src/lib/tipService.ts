@@ -105,7 +105,7 @@ function baseLocalTip(role: TipRole, path: string, facts = ''): TipPayload {
   return { text: '拿不准从哪开始？先看商品档案或拍一张包装。', pose: 'wave', cta: '看商品档案', to: '/products', source: 'local' }
 }
 
-/** 跨页面可轮换的通用建议：让右下角气泡在停留页面时也能持续更新 */
+/** 可轮换的补充建议：配合页面主建议，让气泡在停留页面时也能生成多条不同内容 */
 function extraLocalTips(role: TipRole, facts: string): TipPayload[] {
   const raw: Omit<TipPayload, 'source'>[] =
     role === 'merchant'

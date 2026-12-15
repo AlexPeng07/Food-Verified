@@ -5,7 +5,14 @@ import { Mascot, type MascotPose } from './Mascot'
 import { readKV, removeKV, uid, writeKV } from '../lib/store'
 import { mascotReact, subscribeMascotReaction, type MascotReaction } from '../lib/mascotBus'
 import { getTip, localTip, type TipPayload, type TipRole } from '../lib/tipService'
-import { canAutoShowBubble, chooseBubbleSide } from '../lib/mascotBubble'
+import {
+  advancePageTip,
+  canAutoShowBubble,
+  chooseBubbleSide,
+  createPageTipDeck,
+  replacePageTip,
+  type PageTipDeck,
+} from '../lib/mascotBubble'
 import { streamMascot, type ChatHistoryItem, type ChatSource } from '../lib/chatService'
 import '../styles/float-mascot.css'
 
@@ -294,7 +301,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const [bubbleOpen, setBubbleOpen] = useState(false)
   const [bubbleHovered, setBubbleHovered] = useState(false)
   const [tipLoading, setTipLoading] = useState(false)
-  const [tipRound, setTipRound] = useState(1)
+  const [tipSeq, setTipSeq] = useState(1)
   const [gapUntil, setGapUntil] = useState(0)
   const [snoozeUntil, setSnoozeUntil] = useState(0)
   const [dismissed, setDismissed] = useState(false)
@@ -326,15 +333,17 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; originX: number; originY: number } | null>(null)
   const movedRef = useRef(false)
   const dragEndAtRef = useRef(0)
-  const variantRef = useRef(0)
+  const deckRef = useRef<PageTipDeck | null>(null)
   const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
 
-  const advanceTip = (): TipPayload => {
-    variantRef.current += 1
-    const next = localTip(role, tipPath, factsFor(role), variantRef.current)
-    setTip(next)
-    setTipRound((n) => n + 1)
-    return next
+  /** 取当前页面的下一条建议：前九条为新生成，满九条后循环展示已生成内容 */
+  const advanceTip = () => {
+    const deck = deckRef.current
+    if (!deck) return null
+    const result = advancePageTip(deck, (variant) => localTip(role, tipPath, factsFor(role), variant))
+    setTip(result.tip)
+    setTipSeq((n) => n + 1)
+    return result
   }
 
   useEffect(() => {
@@ -403,9 +412,10 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     const seq = ++seqRef.current
     const facts = factsFor(role)
     const local = localTip(role, tipPath, facts, 0)
-    variantRef.current = 0
+    const deck = createPageTipDeck(`${role}|${tipPath}`, local)
+    deckRef.current = deck
     setTip(local)
-    setTipRound(1)
+    setTipSeq((n) => n + 1)
     setDismissed(false)
     setMenuOpen(false)
     setTipLoading(true)
@@ -414,8 +424,12 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     setGapUntil(0)
     setSnoozeUntil(0)
     getTip({ role, path: tipPath, facts }).then((res) => {
-      if (seq !== seqRef.current) return
-      setTip(res)
+      if (seq !== seqRef.current || deckRef.current !== deck) return
+      // AI 返回当前页面首条建议的实时版本：写回牌堆第 1 条，后续循环时也能看到
+      if (res.text && res.text !== local.text) {
+        replacePageTip(deck, 0, res)
+        if (deck.cursor === 0) setTip(res)
+      }
       setTipLoading(false)
     })
     return () => {
@@ -466,7 +480,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
       setGapUntil(Date.now() + BUBBLE_GAP_MS)
     }, BUBBLE_SHOW_MS)
     return () => window.clearTimeout(timer)
-  }, [bubbleOpen, panelOpen, menuOpen, dragging, reaction, bubbleHovered, vp, tipPath, tipRound])
+  }, [bubbleOpen, panelOpen, menuOpen, dragging, reaction, bubbleHovered, vp, tipPath, tipSeq])
 
   const chatKey = `mascot:chat:${role}`
   useEffect(() => {
@@ -495,23 +509,36 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   }, [panelOpen, messages, busy])
 
   const refreshTip = async () => {
-    const next = advanceTip()
+    const deck = deckRef.current
+    if (!deck) return
+    const result = advanceTip()
+    if (!result) return
+    const reveal = () => {
+      if (!panelOpenRef.current) {
+        setBubbleOpen(true)
+        setDismissed(false)
+        setSnoozeUntil(0)
+        setGapUntil(0)
+      }
+    }
+    // 九条已满：只在已生成内容里循环，不再发起新的生成
+    if (!result.created) {
+      setTipLoading(false)
+      reveal()
+      return
+    }
     setTipLoading(true)
     const seq = ++seqRef.current
     const facts = factsFor(role)
     const res = await getTip({ role, path: tipPath, facts, refresh: true })
     if (seq !== seqRef.current) return
     // 限流、未配置或服务端回落时保留刚轮换出的本地建议，保证每次点击都有新内容
-    if (res.source === 'ai' && res.text !== next.text) {
-      setTip(res)
+    if (deckRef.current === deck && res.source === 'ai' && res.text !== result.tip.text) {
+      replacePageTip(deck, result.index, res)
+      if (deck.cursor === result.index) setTip(res)
     }
     setTipLoading(false)
-    if (!panelOpenRef.current) {
-      setBubbleOpen(true)
-      setDismissed(false)
-      setSnoozeUntil(0)
-      setGapUntil(0)
-    }
+    reveal()
   }
 
   const openPanel = () => {
@@ -1129,12 +1156,6 @@ export function FloatingMascot({ role }: { role: TipRole }) {
               if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setBubbleHovered(false)
             }}
           >
-            <span
-              className="float-mascot__progress"
-              key={`${tipRound}-${tipPath}-${BUBBLE_SHOW_MS}`}
-              style={{ animationDuration: `${BUBBLE_SHOW_MS}ms` }}
-              aria-hidden="true"
-            />
             <div className="float-mascot__head">
               <div className="float-mascot__brand">
                 <span className="float-mascot__avatar" aria-hidden="true">
@@ -1145,9 +1166,6 @@ export function FloatingMascot({ role }: { role: TipRole }) {
                     小据建议
                     <span className="float-mascot__live" aria-hidden="true" />
                   </strong>
-                  <span className="float-mascot__sub">
-                    {tipLoading ? '正在更新…' : `第 ${tipRound} 条 · 自动更新中`}
-                  </span>
                 </div>
               </div>
               <div className="float-mascot__tools">
@@ -1179,7 +1197,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
                 </button>
               </div>
             </div>
-            <p className="float-mascot__text" key={tipRound}>
+            <p className="float-mascot__text" key={tipSeq}>
               {tip.text}
             </p>
             <div className="float-mascot__actions">
