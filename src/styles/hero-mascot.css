@@ -236,16 +236,16 @@
 
   .hero-mascot__bubble {
     width: 100%;
-    padding: 11px 13px;
+    padding: 9px 12px;
   }
 
   .hero-mascot__scene {
-    min-height: 208px;
-    padding: 6px 0 2px;
+    min-height: 182px;
+    padding: 4px 0 2px;
   }
 
   .hero-mascot__stage {
-    width: min(100%, 178px);
+    width: min(100%, 158px);
   }
 
   .hero-mascot__chip--c,

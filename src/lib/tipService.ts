@@ -41,7 +41,7 @@ const POSES = [
   'point',
 ]
 
-export function localTip(role: TipRole, path: string, facts = ''): TipPayload {
+function baseLocalTip(role: TipRole, path: string, facts = ''): TipPayload {
   if (role === 'merchant') {
     if (path === '/merchant/onboard') return { text: '选一个业态（如预包装食品），就能进入商家工作台。', pose: 'wave', cta: '回工作台', to: '/merchant', source: 'local' }
     if (path === '/merchant') {
@@ -103,6 +103,76 @@ export function localTip(role: TipRole, path: string, facts = ''): TipPayload {
   if (path === '/changes') return { text: '选出两次记录就能并排看差异，配料与营养表变化一目了然。', pose: 'scan', cta: '看核验历史', to: '/history', source: 'local' }
   if (path === '/translate') return { text: '把配料表或一句宣传语贴进来，逐词拆成能核对的说法。', pose: 'point', cta: '去成分词典', to: '/ingredients', source: 'local' }
   return { text: '拿不准从哪开始？先看商品档案或拍一张包装。', pose: 'wave', cta: '看商品档案', to: '/products', source: 'local' }
+}
+
+/** 跨页面可轮换的通用建议：让右下角气泡在停留页面时也能持续更新 */
+function extraLocalTips(role: TipRole, facts: string): TipPayload[] {
+  const raw: Omit<TipPayload, 'source'>[] =
+    role === 'merchant'
+      ? [
+          { text: '三项自查跑一遍：声称、标签完整性、配料与致敏都能逐条看到依据。', pose: 'magnifier', cta: '看声称自查', to: '/merchant/check/claim' },
+          { text: '消费者提问和纠错会汇总到反馈页，回复后会展示在公示页。', pose: 'wave', cta: '看消费者反馈', to: '/merchant/feedback' },
+          { text: '标准条款和词条都在档案库，改写前先翻一翻更省心。', pose: 'idea', cta: '看档案库', to: '/merchant/library' },
+          { text: '改版后记得在公示页重新生成公示码，旧二维码会跟着失效。', pose: 'card', cta: '看公示页', to: '/merchant/public' },
+          { text: '打印二维码物料前，先确认公示页的内容和版本号。', pose: 'card', cta: '看二维码物料', to: '/merchant/qr-kit' },
+          { text: '想对比不同版本的自查变化？趋势页会把反复出现的问题排出来。', pose: 'think', cta: '看自查趋势', to: '/merchant/trends' },
+          { text: '数据导出可以留一份备份，换设备或重装也不怕记录丢失。', pose: 'write', cta: '去数据导出', to: '/merchant/export' },
+          { text: '营养标签生成器能按 2025 版新标先预览版式与应标项。', pose: 'scan', cta: '看营养结构', to: '/merchant/check/nutrition' },
+          { text: '标签文案工坊可以保留改写留痕，替代表述只改语言不改数值。', pose: 'write', cta: '去文案工坊', to: '/merchant/label-studio' },
+          { text: '批量导入前先按模板整理数据，导入后能直接进三项自查。', pose: 'card', cta: '看批量导入', to: '/merchant/import' },
+        ]
+      : [
+          { text: '点开小据，直接问配料、营养、GI、嘌呤或包装上的说法。', pose: 'wave', cta: '问小据', to: '/ask' },
+          { text: '把两件同类商品放进对比表，配料与营养表差异更直观。', pose: 'magnifier', cta: '去同类对比', to: '/compare' },
+          { text: '拍一张包装正面和配料表，小据会帮你整理成可查的档案。', pose: 'scan', cta: '拍照录入', to: '/scan' },
+          { text: '今天的饮食记录越完整，今日分析给出的搭配参考越贴合。', pose: 'write', cta: '去饮食日记', to: '/diary' },
+          { text: '购物清单里记下的东西，买完回来勾一下就不会漏。', pose: 'card', cta: '看购物清单', to: '/lists' },
+          { text: '看看大家吃过的真实感受，也可以写下你的一句评价。', pose: 'thumb', cta: '看商品笔记', to: '/community' },
+          { text: '成就徽章、收藏、笔记和备份，都在「我的」一页里。', pose: 'star', cta: '去我的主页', to: '/me' },
+          { text: '不知道配料表里的词是什么意思？点开成分词典一查就清楚。', pose: 'magnifier', cta: '查成分词典', to: '/ingredients' },
+          { text: '「0 蔗糖」和「无糖」不是一回事，去声称词典看判定条件。', pose: 'idea', cta: '看声称词典', to: '/claims' },
+          { text: '输入商品名、食物名或关键词，全站搜索会按类别整理好。', pose: 'search', cta: '去全站搜索', to: '/search' },
+          { text: '想看今天能量、蛋白质和钠的差额？今日分析帮你对照。', pose: 'think', cta: '看今日分析', to: '/analysis' },
+          { text: '翻翻科普专题，把包装上常见的说法拆成能核对的条件。', pose: 'card', cta: '看科普专题', to: '/topics' },
+        ]
+  const dynamic: Omit<TipPayload, 'source'>[] = []
+  if (role === 'user') {
+    if (facts.includes('今日已记')) {
+      dynamic.push({ text: '今天的记录已经在了，去今日分析看看能量与营养分布。', pose: 'think', cta: '看今日分析', to: '/analysis' })
+    }
+    if (facts.includes('核验记录')) {
+      dynamic.push({ text: '最近的核验都在历史里，可以挑两条并排看标签变化。', pose: 'card', cta: '看标签变更', to: '/changes' })
+    }
+    if (facts.includes('未填身高体重')) {
+      dynamic.push({ text: '身高体重只是可选补充，填上后搭配参考会更贴合你。', pose: 'write', cta: '补充身体档案', to: '/profile' })
+    }
+  } else {
+    if (facts.includes('产品 0 件')) {
+      dynamic.push({ text: '先建一份产品档案，或点「用示例产品体验」快速看完整流程。', pose: 'card', cta: '开始建档', to: '/merchant/products/new' })
+    }
+    if (facts.includes('已公示 0 件')) {
+      dynamic.push({ text: '修正清单清完后，记得生成公示页和二维码。', pose: 'card', cta: '去生成公示', to: '/merchant/public' })
+    }
+  }
+  return [...dynamic, ...raw].map((t) => ({ ...t, text: t.text.slice(0, 40), source: 'local' as const }))
+}
+
+/**
+ * 本地建议：variant=0 返回页面主建议（与历史行为一致）；
+ * variant>0 时在页面主建议与跨页面建议池之间轮换，保证气泡经常更新。
+ */
+export function localTip(role: TipRole, path: string, facts = '', variant = 0): TipPayload {
+  const base = baseLocalTip(role, path, facts)
+  if (variant <= 0) return base
+  const seen = new Set<string>([base.text])
+  const pool: TipPayload[] = [base]
+  for (const item of extraLocalTips(role, facts)) {
+    if (item.to === path) continue
+    if (seen.has(item.text)) continue
+    seen.add(item.text)
+    pool.push(item)
+  }
+  return pool[((variant % pool.length) + pool.length) % pool.length] ?? base
 }
 
 interface CacheItem {

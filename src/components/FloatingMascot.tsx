@@ -3,8 +3,9 @@ import { Link, useLocation } from 'react-router-dom'
 import { FeatureIcon, Icon, type FeatureIconName } from './Icons'
 import { Mascot, type MascotPose } from './Mascot'
 import { readKV, removeKV, uid, writeKV } from '../lib/store'
-import { subscribeMascotReaction, type MascotReaction } from '../lib/mascotBus'
+import { mascotReact, subscribeMascotReaction, type MascotReaction } from '../lib/mascotBus'
 import { getTip, localTip, type TipPayload, type TipRole } from '../lib/tipService'
+import { canAutoShowBubble, chooseBubbleSide } from '../lib/mascotBubble'
 import { streamMascot, type ChatHistoryItem, type ChatSource } from '../lib/chatService'
 import '../styles/float-mascot.css'
 
@@ -12,10 +13,23 @@ const POSES: MascotPose[] = ['wave', 'card', 'write', 'magnifier', 'thumb', 'que
 const CHAT_LIMIT = 20
 const ORB_SIZE = 68
 const ORB_MARGIN = 8
+const ORB_DOCK_MARGIN = 14
+const ORB_MAGNET_DIST = 28
 const ORB_POS_KEY = 'mascot:pos'
+/** 主动建议气泡的节奏：停留展示 → 收起换一条 → 再次弹出 */
+const BUBBLE_AUTO_OPEN_MS = 320
+const BUBBLE_SHOW_MS = 9000
+const BUBBLE_GAP_MS = 2600
+const BUBBLE_SNOOZE_MS = 15000
+
+/** 固定定位以不含滚动条的布局视口为参照，避免贴右边时被滚动条挤出屏幕 */
+function viewportWidth(): number {
+  if (typeof document !== 'undefined' && document.documentElement.clientWidth > 0) return document.documentElement.clientWidth
+  return typeof window !== 'undefined' ? window.innerWidth : 375
+}
 
 function clampOrb(x: number, y: number): { x: number; y: number } {
-  const vw = typeof window !== 'undefined' ? window.innerWidth : 375
+  const vw = viewportWidth()
   const vh = typeof window !== 'undefined' ? window.innerHeight : 812
   return {
     x: Math.min(Math.max(ORB_MARGIN, Math.round(x)), Math.max(ORB_MARGIN, vw - ORB_SIZE - ORB_MARGIN)),
@@ -23,12 +37,32 @@ function clampOrb(x: number, y: number): { x: number; y: number } {
   }
 }
 
+/** 松手吸附到最近的左右屏幕边缘，让悬浮球始终贴边停靠 */
+function snapOrbToEdge(x: number, y: number, vw = viewportWidth()): { x: number; y: number } {
+  const clamped = clampOrb(x, y)
+  const centerX = clamped.x + ORB_SIZE / 2
+  const dockX = centerX < vw / 2 ? ORB_DOCK_MARGIN : vw - ORB_SIZE - ORB_DOCK_MARGIN
+  return {
+    x: Math.min(Math.max(ORB_MARGIN, dockX), Math.max(ORB_MARGIN, vw - ORB_SIZE - ORB_MARGIN)),
+    y: clamped.y,
+  }
+}
+
+/** 拖动过程中靠近左右边缘时提前磁吸，松手后必定停在边缘 */
+function magnetOrb(x: number, y: number): { x: number; y: number } {
+  const clamped = clampOrb(x, y)
+  const vw = viewportWidth()
+  if (clamped.x <= ORB_MAGNET_DIST) return { ...clamped, x: ORB_DOCK_MARGIN }
+  if (clamped.x + ORB_SIZE >= vw - ORB_MAGNET_DIST) return { ...clamped, x: vw - ORB_SIZE - ORB_DOCK_MARGIN }
+  return clamped
+}
+
 function loadOrbPos(): { x: number; y: number } | null {
   const raw = readKV<unknown>(ORB_POS_KEY, null)
   if (!raw || typeof raw !== 'object') return null
   const p = raw as { x?: unknown; y?: unknown }
   if (typeof p.x !== 'number' || typeof p.y !== 'number' || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return null
-  return clampOrb(p.x, p.y)
+  return snapOrbToEdge(p.x, p.y)
 }
 
 function hasBodyProfile(): boolean {
@@ -258,7 +292,11 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const [reaction, setReaction] = useState<MascotReaction | null>(null)
   const reactionTimerRef = useRef<number | null>(null)
   const [bubbleOpen, setBubbleOpen] = useState(false)
+  const [bubbleHovered, setBubbleHovered] = useState(false)
   const [tipLoading, setTipLoading] = useState(false)
+  const [tipRound, setTipRound] = useState(1)
+  const [gapUntil, setGapUntil] = useState(0)
+  const [snoozeUntil, setSnoozeUntil] = useState(0)
   const [dismissed, setDismissed] = useState(false)
   const [panelOpen, setPanelOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -270,8 +308,10 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const [busy, setBusy] = useState(false)
   const [pos, setPos] = useState<{ x: number; y: number } | null>(() => loadOrbPos())
   const [dragging, setDragging] = useState(false)
+  const [snapping, setSnapping] = useState(false)
+  const snapTimerRef = useRef<number | null>(null)
   const [vp, setVp] = useState(() => ({
-    w: typeof window !== 'undefined' ? window.innerWidth : 375,
+    w: viewportWidth(),
     h: typeof window !== 'undefined' ? window.innerHeight : 812,
   }))
   const [copiedId, setCopiedId] = useState<string | null>(null)
@@ -286,7 +326,16 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; originX: number; originY: number } | null>(null)
   const movedRef = useRef(false)
   const dragEndAtRef = useRef(0)
+  const variantRef = useRef(0)
   const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
+
+  const advanceTip = (): TipPayload => {
+    variantRef.current += 1
+    const next = localTip(role, tipPath, factsFor(role), variantRef.current)
+    setTip(next)
+    setTipRound((n) => n + 1)
+    return next
+  }
 
   useEffect(() => {
     panelOpenRef.current = panelOpen
@@ -310,6 +359,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
       recRef.current?.stop()
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
       if (reactionTimerRef.current !== null) window.clearTimeout(reactionTimerRef.current)
+      if (snapTimerRef.current !== null) window.clearTimeout(snapTimerRef.current)
     }
   }, [])
 
@@ -325,44 +375,98 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   }, [])
 
   useEffect(() => {
-    const onResize = () => {
-      setVp({ w: window.innerWidth, h: window.innerHeight })
+    const syncViewport = () => {
+      const nextVp = { w: viewportWidth(), h: window.innerHeight }
+      setVp((prev) => (prev.w === nextVp.w && prev.h === nextVp.h ? prev : nextVp))
       setPos((prev) => {
         if (!prev) return prev
-        const next = clampOrb(prev.x, prev.y)
+        const next = snapOrbToEdge(prev.x, prev.y, nextVp.w)
         if (next.x !== prev.x || next.y !== prev.y) writeKV(ORB_POS_KEY, next)
         return next
       })
     }
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
+    window.addEventListener('resize', syncViewport)
+    // 滚动条出现/消失不会触发 resize，用 ResizeObserver 同步布局视口宽度，避免气泡或悬浮球溢出
+    let ro: ResizeObserver | null = null
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(syncViewport)
+      ro.observe(document.documentElement)
+    }
+    syncViewport()
+    return () => {
+      window.removeEventListener('resize', syncViewport)
+      ro?.disconnect()
+    }
   }, [])
 
   useEffect(() => {
     const seq = ++seqRef.current
     const facts = factsFor(role)
-    const local = localTip(role, tipPath, facts)
+    const local = localTip(role, tipPath, facts, 0)
+    variantRef.current = 0
     setTip(local)
+    setTipRound(1)
     setDismissed(false)
     setMenuOpen(false)
     setTipLoading(true)
-    let openTimer: number | null = null
-    if (tipPath === '/') {
-      // 入口页已经有可交互主视觉小据，悬浮建议不自动展开，避免遮挡主视觉
-      setBubbleOpen(false)
-    } else if (!panelOpenRef.current) {
-      openTimer = window.setTimeout(() => setBubbleOpen(true), 450)
-    }
+    setBubbleOpen(false)
+    setBubbleHovered(false)
+    setGapUntil(0)
+    setSnoozeUntil(0)
     getTip({ role, path: tipPath, facts }).then((res) => {
       if (seq !== seqRef.current) return
       setTip(res)
       setTipLoading(false)
     })
     return () => {
-      if (openTimer !== null) window.clearTimeout(openTimer)
       seqRef.current += 1
     }
   }, [role, tipPath])
+
+  // 主动弹出：只要不是明显手机竖屏且放得下，就自动展开；横竖屏切换或窗口缩放也会立即响应
+  useEffect(() => {
+    if (panelOpen || menuOpen || dragging) return
+    if (!canAutoShowBubble(vp)) {
+      setBubbleOpen(false)
+      setGapUntil(0)
+      return
+    }
+    if (reaction || bubbleOpen) return
+    const now = Date.now()
+    const wait = Math.max(snoozeUntil - now, gapUntil - now, 0)
+    if (wait > 0) {
+      const timer = window.setTimeout(() => {
+        if (panelOpenRef.current) return
+        advanceTip()
+        setSnoozeUntil(0)
+        setGapUntil(0)
+        setTipLoading(false)
+        setBubbleOpen(true)
+        setDismissed(false)
+      }, wait)
+      return () => window.clearTimeout(timer)
+    }
+    const timer = window.setTimeout(() => {
+      if (panelOpenRef.current) return
+      if (!canAutoShowBubble({ w: viewportWidth(), h: window.innerHeight })) return
+      setBubbleOpen(true)
+      setDismissed(false)
+    }, BUBBLE_AUTO_OPEN_MS)
+    return () => window.clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vp, panelOpen, menuOpen, dragging, reaction, bubbleOpen, snoozeUntil, gapUntil, tipPath])
+
+  // 自动轮换：展示一段时间后收起，间隔片刻换下一条并再次弹出；鼠标悬停或键盘聚焦时暂停
+  useEffect(() => {
+    if (!bubbleOpen || panelOpen || menuOpen || dragging) return
+    if (!canAutoShowBubble(vp)) return
+    if (reaction || bubbleHovered) return
+    const timer = window.setTimeout(() => {
+      setBubbleOpen(false)
+      setGapUntil(Date.now() + BUBBLE_GAP_MS)
+    }, BUBBLE_SHOW_MS)
+    return () => window.clearTimeout(timer)
+  }, [bubbleOpen, panelOpen, menuOpen, dragging, reaction, bubbleHovered, vp, tipPath, tipRound])
 
   const chatKey = `mascot:chat:${role}`
   useEffect(() => {
@@ -391,16 +495,22 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   }, [panelOpen, messages, busy])
 
   const refreshTip = async () => {
-    const seq = ++seqRef.current
+    const next = advanceTip()
     setTipLoading(true)
+    const seq = ++seqRef.current
     const facts = factsFor(role)
     const res = await getTip({ role, path: tipPath, facts, refresh: true })
     if (seq !== seqRef.current) return
-    setTip(res)
+    // 限流、未配置或服务端回落时保留刚轮换出的本地建议，保证每次点击都有新内容
+    if (res.source === 'ai' && res.text !== next.text) {
+      setTip(res)
+    }
     setTipLoading(false)
     if (!panelOpenRef.current) {
       setBubbleOpen(true)
       setDismissed(false)
+      setSnoozeUntil(0)
+      setGapUntil(0)
     }
   }
 
@@ -446,7 +556,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
       setBubbleOpen(false)
       setMenuOpen(false)
     }
-    setPos(clampOrb(d.originX + dx, d.originY + dy))
+    setPos(magnetOrb(d.originX + dx, d.originY + dy))
   }
 
   const onOrbPointerEnd = (e: ReactPointerEvent<HTMLButtonElement>) => {
@@ -459,10 +569,16 @@ export function FloatingMascot({ role }: { role: TipRole }) {
       /* ignore */
     }
     if (movedRef.current) {
-      const next = clampOrb(d.originX + (e.clientX - d.startX), d.originY + (e.clientY - d.startY))
+      const next = snapOrbToEdge(d.originX + (e.clientX - d.startX), d.originY + (e.clientY - d.startY))
       setPos(next)
       writeKV(ORB_POS_KEY, next)
       setDragging(false)
+      setSnapping(true)
+      if (snapTimerRef.current !== null) window.clearTimeout(snapTimerRef.current)
+      snapTimerRef.current = window.setTimeout(() => {
+        setSnapping(false)
+        snapTimerRef.current = null
+      }, 320)
       dragEndAtRef.current = Date.now()
     }
   }
@@ -668,9 +784,17 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const displayPose: MascotPose = reaction?.pose ?? pose
   const starters = startersFor(role, tipPath, hasBodyProfile())
   const orbPos = pos
-  const bubbleBelow = orbPos !== null && orbPos.y < 260
+  const bubbleBelow = orbPos !== null && chooseBubbleSide(orbPos.y, ORB_SIZE, vp.h) === 'below'
   const desktop = vp.w >= 768
-  const bubbleW = Math.min(desktop ? 320 : 236, Math.max(160, vp.w - (desktop ? 40 : 28)))
+  const compactBubble = desktop ? vp.h <= 600 : vp.h <= 520
+  const bubbleW = desktop
+    ? compactBubble
+      ? Math.min(288, Math.max(180, vp.w - 26))
+      : Math.min(320, Math.max(180, vp.w - 40))
+    : compactBubble
+      ? Math.min(288, Math.max(160, vp.w - 26))
+      : Math.min(236, Math.max(160, vp.w - 28))
+  const dockedSide = orbPos ? (orbPos.x <= ORB_DOCK_MARGIN + 2 ? 'left' : 'right') : 'right'
   const bubbleLeftVp = orbPos
     ? Math.min(Math.max(8, orbPos.x + ORB_SIZE / 2 - bubbleW / 2), Math.max(8, vp.w - bubbleW - 8))
     : 0
@@ -922,7 +1046,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
       ) : null}
 
       <div
-        className={`float-mascot float-mascot--${role}${panelOpen ? ' is-panel-open' : ''}${bubbleBelow ? ' float-mascot--bubble-below' : ''}`}
+        className={`float-mascot float-mascot--${role} float-mascot--dock-${dockedSide}${panelOpen ? ' is-panel-open' : ''}${bubbleBelow ? ' float-mascot--bubble-below' : ''}${snapping ? ' is-snapping' : ''}`}
         style={orbPos ? { left: orbPos.x, top: orbPos.y, right: 'auto', bottom: 'auto' } : undefined}
       >
         {!panelOpen && menuPresence.mounted ? (
@@ -994,22 +1118,50 @@ export function FloatingMascot({ role }: { role: TipRole }) {
         ) : null}
         {!panelOpen && !menuOpen && !reaction && bubblePresence.mounted ? (
           <div
-            className={`float-mascot__bubble${tipLoading ? ' is-loading' : ''}${bubblePresence.closing ? ' is-closing' : ''}`}
+            className={`float-mascot__bubble${tipLoading ? ' is-loading' : ''}${bubblePresence.closing ? ' is-closing' : ''}${bubbleHovered ? ' is-hovered' : ''}`}
             style={bubbleStyle}
             role="status"
             aria-live="polite"
+            onMouseEnter={() => setBubbleHovered(true)}
+            onMouseLeave={() => setBubbleHovered(false)}
+            onFocusCapture={() => setBubbleHovered(true)}
+            onBlurCapture={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setBubbleHovered(false)
+            }}
           >
+            <span
+              className="float-mascot__progress"
+              key={`${tipRound}-${tipPath}-${BUBBLE_SHOW_MS}`}
+              style={{ animationDuration: `${BUBBLE_SHOW_MS}ms` }}
+              aria-hidden="true"
+            />
             <div className="float-mascot__head">
               <div className="float-mascot__brand">
                 <span className="float-mascot__avatar" aria-hidden="true">
                   <Mascot pose={displayPose} size={30} />
                 </span>
                 <div className="float-mascot__brandtext">
-                  <strong className="float-mascot__title">小据建议</strong>
-                  <span className="float-mascot__sub">{tipLoading ? '正在更新…' : '按当前页面生成'}</span>
+                  <strong className="float-mascot__title">
+                    小据建议
+                    <span className="float-mascot__live" aria-hidden="true" />
+                  </strong>
+                  <span className="float-mascot__sub">
+                    {tipLoading ? '正在更新…' : `第 ${tipRound} 条 · 自动更新中`}
+                  </span>
                 </div>
               </div>
               <div className="float-mascot__tools">
+                <button
+                  type="button"
+                  className="link-btn float-mascot__like"
+                  onClick={() =>
+                    mascotReact({ pose: 'thumb', face: 'happy', message: '收到，这条建议有用，我记下啦！', tone: 'success' })
+                  }
+                  aria-label="这条建议有用"
+                  title="这条建议有用"
+                >
+                  <Icon name="heart" size={14} />
+                </button>
                 <button type="button" className="link-btn" onClick={() => void refreshTip()} disabled={tipLoading}>
                   {tipLoading ? '换一条…' : '换一条'}
                 </button>
@@ -1019,13 +1171,17 @@ export function FloatingMascot({ role }: { role: TipRole }) {
                   onClick={() => {
                     setBubbleOpen(false)
                     setDismissed(true)
+                    setGapUntil(0)
+                    setSnoozeUntil(Date.now() + BUBBLE_SNOOZE_MS)
                   }}
                 >
                   收起
                 </button>
               </div>
             </div>
-            <p className="float-mascot__text">{tip.text}</p>
+            <p className="float-mascot__text" key={tipRound}>
+              {tip.text}
+            </p>
             <div className="float-mascot__actions">
               <Link className="btn btn--primary btn--sm float-mascot__cta" to={tip.to} onClick={() => setBubbleOpen(false)}>
                 {tip.cta}
@@ -1050,12 +1206,14 @@ export function FloatingMascot({ role }: { role: TipRole }) {
             aria-label={menuOpen ? '收起小据菜单（可拖动）' : '打开小据菜单（可拖动）'}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            title="问小据 · 点击展开菜单，按住可拖动"
+            title="问小据 · 点击展开菜单，按住可拖动，松手自动吸边"
           >
             <span className="float-mascot__orb-art" aria-hidden="true">
               <Mascot pose={displayPose} face={reaction?.face} size={58} />
             </span>
-            {!bubbleOpen && !dismissed && !menuOpen ? <span className="float-mascot__orb-dot" aria-hidden="true" /> : null}
+            {!bubbleOpen && !menuOpen ? (
+              <span className={`float-mascot__orb-dot${dismissed ? ' is-snoozed' : ''}`} aria-hidden="true" />
+            ) : null}
           </button>
         ) : null}
       </div>

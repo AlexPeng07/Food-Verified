@@ -14,6 +14,16 @@
   pointer-events: auto;
 }
 
+/* 松手吸边时让悬浮球顺滑贴到屏幕左右边缘 */
+.float-mascot.is-snapping {
+  transition: left 220ms cubic-bezier(0.16, 1, 0.3, 1), top 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.float-mascot.is-snapping .float-mascot__orb {
+  animation: mascot-orb-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform: scale(1.04);
+}
+
 .float-mascot--merchant {
   bottom: 18px;
 }
@@ -141,7 +151,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: min(262px, calc(100vw - 28px));
+  width: min(236px, calc(100vw - 28px));
+  max-width: none;
   padding: 7px 12px 7px 8px;
   border: var(--stroke-2) solid var(--ink);
   border-radius: 16px;
@@ -194,17 +205,19 @@
 }
 
 .float-mascot__reaction-text {
+  flex: 1;
   min-width: 0;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.45;
   color: var(--ink);
   word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 768px) {
   .float-mascot__reaction {
-    max-width: min(320px, calc(100vw - 40px));
+    width: min(320px, calc(100vw - 40px));
     padding: 9px 14px 9px 10px;
     gap: 10px;
   }
@@ -241,6 +254,43 @@
 .float-mascot__bubble.is-closing {
   pointer-events: none;
   animation: float-bubble-out 160ms ease-in both;
+}
+
+.float-mascot__bubble.is-hovered {
+  border-color: var(--moss);
+}
+
+.float-mascot__progress {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--moss);
+  opacity: 0.45;
+  transform-origin: left center;
+  animation: float-bubble-progress linear both;
+  pointer-events: none;
+}
+
+.float-mascot__bubble.is-hovered .float-mascot__progress {
+  opacity: 0.85;
+  animation-play-state: paused;
+}
+
+@keyframes float-bubble-progress {
+  0% { transform: scaleX(0.04); }
+  100% { transform: scaleX(1); }
+}
+
+.float-mascot__text {
+  animation: float-tip-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes float-tip-in {
+  0% { opacity: 0; transform: translateY(3px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 
 .float-mascot--bubble-below .float-mascot__bubble {
@@ -307,11 +357,42 @@
 }
 
 .float-mascot__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-family: var(--font-serif);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.25;
   color: var(--ink);
+}
+
+.float-mascot__live {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--moss);
+  box-shadow: 0 0 0 0 rgba(74, 106, 70, 0.35);
+  animation: float-mascot-live 1.8s ease-out infinite;
+}
+
+@keyframes float-mascot-live {
+  0% { transform: scale(0.9); opacity: 0.65; }
+  55% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(0.9); opacity: 0.65; }
+}
+
+.float-mascot__like {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  color: var(--ink-3);
+}
+
+.float-mascot__like:hover,
+.float-mascot__like:focus-visible {
+  color: var(--moss);
 }
 
 .float-mascot__sub {
@@ -1120,6 +1201,55 @@ a.mascot-src:hover {
   }
 }
 
+/* 小高度窗口：压缩气泡高度，让横屏小窗/低高度桌面窗口也能轻松放下 */
+@media (max-height: 600px) and (min-width: 768px), (max-height: 520px) {
+  .float-mascot__bubble,
+  .float-mascot__reaction {
+    width: min(288px, calc(100vw - 26px));
+  }
+
+  .float-mascot__bubble {
+    padding: 8px 11px;
+    gap: 5px;
+    border-radius: 15px;
+  }
+
+  .float-mascot__reaction {
+    padding: 7px 10px 7px 8px;
+    gap: 7px;
+  }
+
+  .float-mascot__head {
+    padding-bottom: 4px;
+  }
+
+  .float-mascot__sub {
+    display: none;
+  }
+
+  .float-mascot__text {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .float-mascot__actions {
+    gap: 6px;
+  }
+
+  .float-mascot__cta,
+  .float-mascot__ask {
+    padding-top: 5px;
+    padding-bottom: 5px;
+    font-size: 12px;
+  }
+
+  .float-mascot__progress {
+    left: 11px;
+    right: 11px;
+    bottom: 2px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .float-mascot__orb,
   .float-mascot__bubble,
@@ -1127,7 +1257,9 @@ a.mascot-src:hover {
   .float-mascot__menu .mascot-menu__item,
   .mascot-panel,
   .mascot-scrim,
-  .mascot-caret {
+  .mascot-caret,
+  .float-mascot__progress,
+  .float-mascot__live {
     animation: none;
   }
 }
