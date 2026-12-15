@@ -7,7 +7,7 @@ import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Disclaimer, Field, Filters, Notice, PageHead, Section, SourceBadge, type SourceKind } from '../../components/ui'
 import { toast } from '../../components/Toast'
 import { COPY } from '../../lib/copy'
-import { allProductById, allProducts, demoProducts } from '../../lib/seed'
+import { allProductById, allProducts, archiveProducts } from '../../lib/seed'
 import { NOTE_TAGS, addNote, getHistory, getProduct, listHistory, listNotes, listProducts, type Note } from '../../lib/models'
 import { DEMO_COMMUNITY_NOTES } from '../../lib/demoData'
 import { storageAvailable } from '../../lib/store'
@@ -30,8 +30,8 @@ const FILTER_OPTIONS: { value: FilterKey; label: string }[] = [
 /** 社区共享笔记：由模拟用户「我爱吃吃」发布，所有访客可见 */
 const SHARED_NOTES: Note[] = DEMO_COMMUNITY_NOTES.map((n) => ({ ...n }))
 
-/** 示例笔记：由示例商品 + 预设关联项拼出，只读，仅用于演示页面结构，不是真实用户内容 */
-const EXAMPLE_NOTES: (Note & { example: true })[] = demoProducts.slice(0, 4).map((p, i) => ({
+/** 示例笔记：由社区上传商品 + 预设关联项拼出，只读，仅用于展示页面结构，不是真实用户内容 */
+const EXAMPLE_NOTES: (Note & { example: true })[] = archiveProducts.slice(0, 4).map((p, i) => ({
   id: `example-${p.id}`,
   productId: p.id,
   productName: p.name,

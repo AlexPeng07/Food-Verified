@@ -86,9 +86,9 @@ export function draftToProduct(draft: ScanDraft): ProductData {
     nutrition: draft.nutrition,
     ingredientsText: draft.ingredientsText,
     claims: draft.claims,
-    source: draft.mode === 'example' ? 'demo' : 'photo',
+    source: draft.mode === 'example' ? 'demo' : draft.mode === 'archive' ? 'provided' : 'photo',
     reviewed: false,
-    note: draft.mode === 'example' ? '由示例包装预填的字段，用于示例对照。' : undefined,
+    note: draft.mode === 'example' ? '由示例包装预填的字段，用于示例对照。' : draft.mode === 'archive' ? '由社区上传档案带入的字段，用于核对。' : undefined,
   }
 }
 

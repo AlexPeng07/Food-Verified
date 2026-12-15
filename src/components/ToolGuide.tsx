@@ -4,7 +4,6 @@ import { Mascot, type MascotPose } from './Mascot'
 import { CONSUMER_TOOL_GROUPS, MERCHANT_TOOL_GROUPS, type ToolEntry, type ToolGroup } from '../lib/toolDirectory'
 import { readKV, writeKV } from '../lib/store'
 
-const OFF_KEY = 'guide:tool:off'
 export const toolGuideKey = (to: string) => `guide:tool:v1:${to}`
 
 interface GroupGuide {
@@ -117,7 +116,7 @@ function findTool(pathname: string, search: string): { group: ToolGroup; item: T
 
 /**
  * 功能台首次进入引导：与用户端 / 商家端首次引导一致的弹层样式。
- * 每个工具路由只弹一次，可一键关闭全部工具引导。
+ * 每个工具路由首次进入时展示一次，不提供关闭全部引导的入口。
  */
 export function ToolGuideHost() {
   const location = useLocation()
@@ -125,10 +124,6 @@ export function ToolGuideHost() {
 
   useEffect(() => {
     try {
-      if (readKV<boolean>(OFF_KEY, false)) {
-        setCurrent(null)
-        return
-      }
       const found = findTool(location.pathname, location.search)
       if (!found || found.item.to === '/merchant') {
         setCurrent(null)
@@ -148,10 +143,9 @@ export function ToolGuideHost() {
   const guide = GROUP_GUIDE[current.group.id] ?? DEFAULT_GUIDE
   const { group, item } = current
 
-  const close = (off = false) => {
+  const close = () => {
     try {
       writeKV(toolGuideKey(item.to), true)
-      if (off) writeKV(OFF_KEY, true)
     } catch {
       /* ignore */
     }
@@ -189,9 +183,6 @@ export function ToolGuideHost() {
         <p className="tiny">{guide.tip}</p>
 
         <div className="guide-card__actions">
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => close(true)}>
-            不再提示工具引导
-          </button>
           <button type="button" className="btn btn--primary btn--sm" onClick={() => close()}>
             开始使用
           </button>

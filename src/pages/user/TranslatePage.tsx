@@ -7,7 +7,7 @@ import { EmptyState, SkeletonCard } from '../../components/States'
 import { AllergenCard, ClauseCite } from '../../components/domain'
 import { Card, Disclaimer, Notice, PageHead, Section, Segmented, SourceBadge, useCopy } from '../../components/ui'
 import { buildCitation, dedupeCitations, detectAllergens, matchClaimRule, parseIngredients } from '../../lib/engine'
-import { demoProducts, glossary, ingredients } from '../../lib/seed'
+import { archiveProducts, glossary, ingredients } from '../../lib/seed'
 import type { Additive, AllergenHit, ClaimRule, Ingredient } from '../../lib/types'
 
 type Filter = 'all' | 'additive' | 'claim' | 'unknown'
@@ -65,7 +65,14 @@ const EXAMPLES: { id: string; label: string; text: string }[] = [
   { id: 'ing', label: '配料表', text: '果葡糖浆、阿斯巴甜、卡拉胶' },
   { id: 'claim', label: '宣传语', text: '0 蔗糖 0 添加防腐剂 高蛋白' },
   { id: 'nutri', label: '营养成分表', text: '能量 180 kJ、蛋白质 3.5 g、脂肪 2.0 g、碳水化合物 25 g、糖 4.2 g、钠 120 mg' },
-  { id: 'demo', label: '示例商品配料表', text: demoProducts[0]?.ingredientsText ?? '水、赤藓糖醇、白砂糖、柠檬酸、食用香精' },
+  {
+    id: 'archive',
+    label: '社区上传配料表',
+    text:
+      archiveProducts.find((p) => p.id === 'arch-08')?.ingredientsText ??
+      archiveProducts[0]?.ingredientsText ??
+      '水、果葡糖浆、白砂糖、食品添加剂（二氧化碳、焦糖色、磷酸、咖啡因）、食用香精',
+  },
 ]
 
 /**

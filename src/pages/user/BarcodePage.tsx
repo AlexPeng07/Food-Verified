@@ -6,11 +6,10 @@ import { MascotNote } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
 import { ArchiveCard } from '../../components/domain'
 import { Card, Disclaimer, Field, Notice, PageHead, Section, SourceBadge } from '../../components/ui'
-import { COPY } from '../../lib/copy'
 import { basisText } from '../../lib/engine'
 import { pushHistory } from '../../lib/models'
 import { detectBarcodeSupport, isValidBarcode, lookupBarcode, type BarcodeLookup } from '../../lib/barcode'
-import { demoProducts } from '../../lib/seed'
+import { archiveProducts } from '../../lib/seed'
 
 /**
  * 条码查询 `/scan/barcode`（09 §2.18）
@@ -438,13 +437,13 @@ export default function BarcodePage() {
         </Card>
       ) : null}
 
-      <Section title="示例入口" sub="示例商品没有条码字段，只用于查看结果页结构">
+      <Section title="也可以直接看档案" sub="从社区用户上传的真实商品开始">
         <div className="stack stack--sm">
-          {demoProducts.slice(0, 3).map((p, i) => (
-            <ArchiveCard key={p.id} product={p} no={`A-${1023 + i}`} to={`/result/${p.id}`} claimCount={p.claims.length} />
+          {archiveProducts.slice(0, 3).map((p) => (
+            <ArchiveCard key={p.id} product={p} no={p.no} to={`/products/${p.id}`} claimCount={p.claims.length} />
           ))}
           <p className="tiny">
-            {COPY.demoNote} <SourceBadge kind="demo" />
+            档案来自社区用户上传并按图转录 <SourceBadge kind="provided" />
           </p>
         </div>
       </Section>

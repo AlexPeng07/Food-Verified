@@ -4,7 +4,7 @@ import '../styles/scan-review.css'
 import { Icon } from '../components/Icons'
 import { Mascot } from '../components/Mascot'
 import { Card, Field, Notice, Segmented, SourceBadge, Steps } from '../components/ui'
-import { claims, demoProducts, foodCategories, labelFixtures, loadLabelImage } from '../lib/seed'
+import { archiveProducts, claims, demoProducts, foodCategories, labelFixtures, loadLabelImage } from '../lib/seed'
 import { draftToProduct, getDraft, loadDraftImage, newDraft, pushHistory, saveDraft, clearDraft, type ImageSlot, type ScanDraft } from '../lib/models'
 import { applyRecognizedToDraft, confidenceLevel, getVisionStatus, recognizeLabel, type VisionFailReason, type VisionServiceStatus } from '../lib/vision'
 import type { Basis, Nutrition, ProductClaim } from '../lib/types'
@@ -108,7 +108,7 @@ export default function ScanReviewPage() {
   useEffect(() => {
     if (!vision) return
     if (autoStartedRef.current) return
-    if (draft.mode === 'example') return
+    if (draft.mode === 'example' || draft.mode === 'archive') return
     const hasRealPhoto = draft.images.some((img) => !img.key.startsWith('example-'))
     if (!hasRealPhoto) return
     if (draft.recognition) {
@@ -129,10 +129,18 @@ export default function ScanReviewPage() {
   useEffect(() => {
     let alive = true
     const example = draft.mode === 'example' ? labelFixtures.find((f) => f.productId === draft.exampleId) : undefined
-    const jobs = draft.images.map((img) => {
-      if (img.key.startsWith('example-') && example) {
-        const file = img.slot === 'front' ? example.front : example.back
-        return loadLabelImage(file).then((url) => [img.key, url] as const)
+    const archiveProduct = draft.mode === 'archive' ? archiveProducts.find((p) => p.id === draft.exampleId) : undefined
+    const jobs = draft.images.map((img): Promise<readonly [string, string | null]> => {
+      if (img.key.startsWith('example-')) {
+        if (example) {
+          const file = img.slot === 'front' ? example.front : example.back
+          return loadLabelImage(file).then((url) => [img.key, url] as const)
+        }
+        if (archiveProduct) {
+          const file = img.slot === 'front' ? archiveProduct.images?.front : archiveProduct.images?.back
+          return Promise.resolve([img.key, file ? `/archive/${file}` : null] as const)
+        }
+        return Promise.resolve([img.key, null] as const)
       }
       return loadDraftImage(img.key).then((url) => [img.key, url] as const)
     })
@@ -274,7 +282,7 @@ export default function ScanReviewPage() {
   const targetUploaded = target ? draft.images.some((i) => i.slot === target.slot) : false
   const highlight = target && targetUploaded && target.slot === activeSlot ? target : null
 
-  const hasPhoto = draft.images.length > 0 && draft.mode !== 'example'
+  const hasPhoto = draft.images.length > 0 && draft.mode !== 'example' && draft.mode !== 'archive'
   const showVisionCard = hasPhoto && vision?.configured === true
   const hasAnyInfo = Boolean(
     draft.name.trim() ||
@@ -284,7 +292,7 @@ export default function ScanReviewPage() {
       Object.values(draft.nutrition).some((v) => v !== null && v !== undefined),
   )
   const canSubmit = !visionBusy && hasAnyInfo
-  const manualByDefault = !draft.images.length && draft.mode !== 'example'
+  const manualByDefault = !draft.images.length && draft.mode !== 'example' && draft.mode !== 'archive'
   const manualVisible = manualOpen || manualByDefault
 
   const submit = () => {
@@ -299,7 +307,11 @@ export default function ScanReviewPage() {
 
   return (
     <div className="stack stack--lg">
-      {draft.mode === 'example' ? (
+      {draft.mode === 'archive' ? (
+        <Notice tone="sand">
+          已带入社区上传档案字段 <SourceBadge kind="provided" />，可直接确认查看结论，也可展开手动修改。
+        </Notice>
+      ) : draft.mode === 'example' ? (
         <Notice tone="sand">
           示例模式：已自动填入示例商品字段 <SourceBadge kind="demo" />，可直接确认查看结论，也可展开手动修改。
         </Notice>
@@ -439,10 +451,12 @@ export default function ScanReviewPage() {
 
         {/* 右：字段 */}
         <div className="stack">
-          {!visionBusy && (draft.recognition || draft.mode === 'example' || !hasPhoto) ? (
+          {!visionBusy && (draft.recognition || draft.mode === 'example' || draft.mode === 'archive' || !hasPhoto) ? (
             <Card className="stack review-summary">
               <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
-                <h2 className="card__title">{draft.mode === 'example' ? '示例商品信息' : draft.recognition ? '已自动填入的信息' : '当前录入的信息'}</h2>
+                <h2 className="card__title">
+                  {draft.mode === 'archive' ? '档案带入的商品信息' : draft.mode === 'example' ? '示例商品信息' : draft.recognition ? '已自动填入的信息' : '当前录入的信息'}
+                </h2>
                 <span className="tiny">点任意一项可在左侧原图查看对照</span>
               </div>
               <div className="review-summary__rows">

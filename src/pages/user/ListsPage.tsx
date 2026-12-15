@@ -9,7 +9,7 @@ import { Card, Disclaimer, Field, Notice, PageHead, Section, SourceBadge } from 
 import { toast } from '../../components/Toast'
 import { listFavorites, listLists, saveLists, type ShoppingList } from '../../lib/models'
 import { uid } from '../../lib/store'
-import { demoProducts, allProductById, foodReference } from '../../lib/seed'
+import { archiveProducts, allProductById, foodReference } from '../../lib/seed'
 import { detectAllergens } from '../../lib/engine'
 
 /**
@@ -81,7 +81,7 @@ export default function ListsPage() {
 
   const suggestions = useMemo(() => {
     const favs = listFavorites().map((id) => allProductById.get(id)).filter(Boolean)
-    const demo = demoProducts.slice(0, 6)
+    const demo = archiveProducts.slice(0, 6)
     const foods = foodReference.slice(0, 8).map((f) => f.name)
     return { favs: favs.slice(0, 4), demo, foods }
   }, [])
@@ -262,11 +262,11 @@ export default function ListsPage() {
             </Card>
           ) : null}
           <Card className="card--flat stack stack--sm">
-            <strong className="tiny">档案库示例</strong>
+            <strong className="tiny">社区上传档案</strong>
             <div className="u1-chiprow">
               {suggestions.demo.map((p) => (
-                <button key={p.id} type="button" className="filter" onClick={() => addItem(p.name.replace('示例·', ''), p.id)}>
-                  {p.name.replace('示例·', '')}
+                <button key={p.id} type="button" className="filter" onClick={() => addItem(p.name, p.id)}>
+                  {p.name}
                 </button>
               ))}
             </div>

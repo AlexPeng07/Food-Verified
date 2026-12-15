@@ -7,8 +7,7 @@ import { EmptyState, ErrorState } from '../../components/States'
 import { ArchiveCard } from '../../components/domain'
 import { Card, Disclaimer, Field, Notice, PageHead, Section, Segmented, SourceBadge, Steps } from '../../components/ui'
 import { toast } from '../../components/Toast'
-import { COPY } from '../../lib/copy'
-import { allProductById, allProducts, claims, demoProducts, foodCategories } from '../../lib/seed'
+import { allProductById, allProducts, archiveProducts, claims, foodCategories } from '../../lib/seed'
 import { addContribution, getBusiness, getHistory, getProduct, listContributions, productToData } from '../../lib/models'
 import { downloadJson, storageAvailable, uid } from '../../lib/store'
 import type { Basis, Nutrition, ProductClaim, ProductData } from '../../lib/types'
@@ -446,12 +445,12 @@ export default function ContributePage() {
               />
             </Card>
             <div className="stack stack--sm" style={{ marginTop: 12 }}>
-              <span className="tiny">下面是示例商品，非真实商品，仅用于说明贡献包结构。</span>
-              {demoProducts.slice(0, 3).map((p, i) => (
-                <ArchiveCard key={p.id} product={p} no={`A-${1023 + i}`} to={`/result/${p.id}`} claimCount={p.claims.length} />
+              <span className="tiny">下面是社区用户上传的真实档案，可参考它的标签字段结构。</span>
+              {archiveProducts.slice(0, 3).map((p) => (
+                <ArchiveCard key={p.id} product={p} no={p.no} to={`/products/${p.id}`} claimCount={p.claims.length} />
               ))}
               <p className="tiny">
-                {COPY.demoNote} <SourceBadge kind="demo" />
+                档案按图转录 <SourceBadge kind="provided" />
               </p>
             </div>
           </>

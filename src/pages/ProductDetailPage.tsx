@@ -123,9 +123,14 @@ export default function ProductDetailPage() {
             </span>
           </div>
           {photo ? (
-            <div className="photo">
+            <div className="photo photo--fit">
               <img src={photo} alt={photoAlt} />
-              <div className="photo__cap">{photoCaption}</div>
+              <div className="photo__cap">
+                <span>{photoCaption}</span>
+                <a className="link-btn" href={photo} target="_blank" rel="noreferrer">
+                  查看原图
+                </a>
+              </div>
             </div>
           ) : (
             <div className="skeleton" style={{ height: 260 }} />

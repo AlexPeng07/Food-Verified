@@ -189,8 +189,7 @@ export function FunctionCard({
         // 首次进入由 ToolGuideHost 弹出使用引导；已看过引导时用轻提示说明即将打开的功能
         try {
           const seen = window.localStorage.getItem(`food-verified:guide:tool:v1:${to}`) === 'true'
-          const off = window.localStorage.getItem('food-verified:guide:tool:off') === 'true'
-          if (seen || off) {
+          if (seen) {
             toast(`正在打开「${title}」${hint ? ` · ${hint}` : ''}`, { tone: 'sand', duration: 1800 })
           }
         } catch {

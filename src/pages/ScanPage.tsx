@@ -14,7 +14,7 @@ import {
   type DraftImage,
   type ImageSlot,
 } from '../lib/models'
-import { demoProducts, labelFixtures, loadLabelImage } from '../lib/seed'
+import { archiveProducts, demoProducts, labelFixtures, loadLabelImage } from '../lib/seed'
 
 const SLOTS: { slot: ImageSlot; label: string; hint: string }[] = [
   { slot: 'front', label: '正面', hint: '有宣传语的那一面' },
@@ -71,6 +71,29 @@ export default function ScanPage() {
   }
 
   const startExample = async (productId: string) => {
+    const real = archiveProducts.find((x) => x.id === productId)
+    if (real) {
+      const d = newDraft('archive')
+      d.exampleId = real.id
+      d.name = real.name
+      d.spec = real.spec ?? ''
+      d.category = real.category ?? ''
+      d.basis = real.basis
+      d.nutrition = { ...real.nutrition }
+      d.ingredientsText = real.ingredientsText
+      d.claims = real.claims.map((c) => ({ ...c }))
+      const list: DraftImage[] = []
+      if (real.images?.front) {
+        list.push({ slot: 'front', key: `example-${real.id}-front`, name: real.images.front, width: 800, height: 800, kb: 0, brightness: 128, warnings: [] })
+      }
+      if (real.images?.back) {
+        list.push({ slot: 'nutrition', key: `example-${real.id}-nutrition`, name: real.images.back, width: 899, height: 2000, kb: 0, brightness: 128, warnings: [] })
+      }
+      d.images = list
+      saveDraft(d)
+      navigate('/scan/review')
+      return
+    }
     const p = demoProducts.find((x) => x.id === productId)
     if (!p) return
     const fixture = labelFixtures.find((f) => f.productId === p.id)
@@ -204,14 +227,14 @@ export default function ScanPage() {
 
       <Card className="stack stack--sm">
         <div className="row row--between">
-          <h2 className="card__title">用示例包装体验</h2>
-          <SourceBadge kind="demo" />
+          <h2 className="card__title">用社区上传档案体验</h2>
+          <SourceBadge kind="provided" />
         </div>
-        <p className="card__sub">示例商品是合成数据，用于对照查看。选一件会自动填好标签字段并附上示例图。</p>
+        <p className="card__sub">选一件社区用户上传的真实包装，会自动带入标签字段并附上商品图与标签图，核对后直接看结论。</p>
         <div className="chiprow">
-          {demoProducts.slice(0, 6).map((p) => (
+          {archiveProducts.slice(0, 6).map((p) => (
             <button key={p.id} type="button" className={`filter${demoQuery && p.id === demoQuery ? ' is-active' : ''}`} onClick={() => startExample(p.id)}>
-              {p.name.replace('示例·', '')}
+              {p.name}
             </button>
           ))}
         </div>

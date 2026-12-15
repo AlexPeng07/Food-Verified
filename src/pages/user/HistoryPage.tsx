@@ -8,7 +8,7 @@ import { ArchiveCard } from '../../components/domain'
 import { Card, Disclaimer, Filters, Notice, PageHead, SearchBar, Section, SourceBadge, type SourceKind } from '../../components/ui'
 import { toast } from '../../components/Toast'
 import { COPY } from '../../lib/copy'
-import { demoProducts } from '../../lib/seed'
+import { archiveProducts } from '../../lib/seed'
 import { clearHistory, listHistory, newDraft, saveDraft, type HistoryRecord } from '../../lib/models'
 import { storageAvailable } from '../../lib/store'
 import type { ProductData } from '../../lib/types'
@@ -308,13 +308,13 @@ export default function HistoryPage() {
             />
           </Card>
 
-          <Section title="先看看示例" sub="示例商品，非真实商品，仅作结构示例">
+          <Section title="先看看社区上传档案" sub="来自社区用户的真实商品图与标签图">
             <div className="stack stack--sm">
-              {demoProducts.slice(0, 3).map((p, i) => (
-                <ArchiveCard key={p.id} product={p} no={`A-${1023 + i}`} to={`/result/${p.id}`} claimCount={p.claims.length} />
+              {archiveProducts.slice(0, 3).map((p) => (
+                <ArchiveCard key={p.id} product={p} no={p.no} to={`/products/${p.id}`} claimCount={p.claims.length} />
               ))}
               <p className="tiny">
-                {COPY.demoNote} <SourceBadge kind="demo" />
+                档案按图转录 <SourceBadge kind="provided" />
               </p>
             </div>
           </Section>

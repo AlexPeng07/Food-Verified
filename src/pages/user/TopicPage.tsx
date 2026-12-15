@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import '../../styles/u1.css'
 import { Icon } from '../../components/Icons'
@@ -6,62 +6,85 @@ import { MascotNote } from '../../components/Mascot'
 import { EmptyState } from '../../components/States'
 import { ArchiveCard, ClauseCite } from '../../components/domain'
 import { Card, Disclaimer, Notice, Section, SourceBadge } from '../../components/ui'
-import { COPY } from '../../lib/copy'
 import { buildCitation } from '../../lib/engine'
 import { listHistory } from '../../lib/models'
-import { claimById, clauseById, demoProductById, demoProducts, allProducts, labelFixtures, loadLabelImage, topics } from '../../lib/seed'
+import { claimById, clauseById, archiveProducts, topics } from '../../lib/seed'
 
-const FALLBACK_EXAMPLE: Record<string, { id: string; angle: string }> = {
-  't-transfat': { id: 'demo-noodle-fried', angle: '它的配料里没有氢化油脂，可以对照条款看什么情况下才需要标反式脂肪。' },
-  't-nrv': { id: 'demo-cracker-classic', angle: '看它的营养成分表：每一项后面都跟着 NRV%。' },
-  't-allergen': { id: 'demo-noodle-fried', angle: '它的配料表里有小麦粉，属于含麸质的谷物及其制品。' },
-  't-order': { id: 'demo-sauce-lowsalt', angle: '看它的配料表排序：靠前的是加入量多的，加入量不超过 2% 的配料可以例外。' },
-  't-digital-label': { id: 'demo-soda-classic', angle: '数字标签展示的内容要与包装一致，先把这件示例的标签内容看一遍。' },
-  't-mineral': { id: 'demo-milk-highprotein-ok', angle: '看它的营养成分表里各项的 NRV%，而不是只看毫克数。' },
-  't-comparison': { id: 'demo-soda-classic', angle: '比较声称要有参考食品，单看这一件没法比。' },
-  't-may-contain': { id: 'demo-noodle-fried', angle: '看它的配料表与致敏提示：配料里用了的，和可能带入的，不是一回事。' },
+/** 每个专题挑一件社区用户上传的真实商品，图片与字段都来自上传档案 */
+const TOPIC_EXAMPLES: Record<string, { id: string; angle: string }> = {
+  't-0sugar': {
+    id: 'arch-02',
+    angle: '包装上写着「无糖」，配料里用甜味剂提供甜味；对照它的配料表与营养成分表，能看清“0 蔗糖”和“无糖”各自在说什么。',
+  },
+  't-nrv': {
+    id: 'arch-09',
+    angle: '看它的营养成分表：能量、蛋白质、脂肪、碳水、钠后面都跟着 NRV%，表示占每日参考值的比例。',
+  },
+  't-transfat': {
+    id: 'arch-13',
+    angle: '包装上写着「0反式脂肪酸」，配料里没有氢化油脂；可以对照条款看什么情况下才需要标反式脂肪。',
+  },
+  't-1plus6': {
+    id: 'arch-20',
+    angle: '看它的营养成分表：除了能量和蛋白质，还标示了饱和脂肪、糖等；2025 版将这些纳入强制标示项。',
+  },
+  't-allergen': {
+    id: 'arch-01',
+    angle: '它的配料表里有小麦粉、酱油、大豆等，属于含麸质谷物与大豆，用作配料时要在配料表或临近位置提示。',
+  },
+  't-order': {
+    id: 'arch-08',
+    angle: '看它的配料表排序：水、果葡糖浆、白砂糖排在前列，加入量越多的配料通常越靠前，≤2% 的配料可以例外。',
+  },
+  't-low-sodium': {
+    id: 'arch-14',
+    angle: '看营养成分表里的钠，先折算到每 100 g(mL) 再看是否 ≤120 mg；按份标示的不能只看一份的数字。',
+  },
+  't-digital-label': {
+    id: 'arch-31',
+    angle: '把它的档案与标签图对照看：商品名、配料表、营养成分表与包装保持一致，扫码后也应直接展示标签信息。',
+  },
+  't-sweeteners': {
+    id: 'arch-02',
+    angle: '它的甜味来自配料表里的甜味剂，能量标示为 0；可以对照配料表看无糖饮料的甜味从哪里来。',
+  },
+  't-mineral': {
+    id: 'arch-09',
+    angle: '看营养成分表里的 NRV%：判断“高钙、富铁”要看占参考值的比例；如果包装没有标出该矿物质，则显示未标示。',
+  },
+  't-comparison': {
+    id: 'arch-43',
+    angle: '比较声称需要明确参考食品，例如与同类产品相比减少 25%；单看这一件商品本身无法构成比较。',
+  },
+  't-may-contain': {
+    id: 'arch-07',
+    angle: '看它的配料表与致敏提示：配料中用了的坚果、乳、小麦等，与“可能含”的交叉污染提示不是一回事。',
+  },
 }
 
 /**
  * 科普专题 `/topics/:slug`（09 §2.15）
- * 一个问题式标题 → 一段解释 → 一个包装例子（合成示例）→ 条款出处 → 相关档案
+ * 一个问题式标题 → 一段解释 → 一个社区上传的真实商品例子 → 条款出处 → 相关档案
  */
 export default function TopicPage() {
   const { slug } = useParams()
   const index = topics.findIndex((t) => t.id === slug)
   const topic = index >= 0 ? topics[index] : undefined
-  const [photo, setPhoto] = useState<string | null>(null)
-  const [loadingPhoto, setLoadingPhoto] = useState(false)
 
   const example = useMemo(() => {
     if (!topic) return undefined
-    for (const p of demoProducts) {
+    const fixed = TOPIC_EXAMPLES[topic.id]
+    const fixedProduct = fixed ? archiveProducts.find((p) => p.id === fixed.id) : undefined
+    if (fixed && fixedProduct) return { product: fixedProduct, angle: fixed.angle }
+    for (const p of archiveProducts) {
       const hit = p.claims.find((c) => c.id && topic.relatedClaims.includes(c.id))
       if (hit) return { product: p, angle: `它的包装上写着「${hit.text}」，可以对照条款看条件。` }
     }
-    const fb = FALLBACK_EXAMPLE[topic.id]
-    const product = fb ? demoProductById.get(fb.id) : undefined
-    return product && fb ? { product, angle: fb.angle } : undefined
+    const first = archiveProducts.find((p) => p.images?.front) ?? archiveProducts[0]
+    return first ? { product: first, angle: '结合它的配料表与营养成分表，可以对照标准条款理解这个知识点。' } : undefined
   }, [topic])
 
-  useEffect(() => {
-    let alive = true
-    setPhoto(null)
-    setLoadingPhoto(false)
-    if (!example) return
-    const fixture = labelFixtures.find((f) => f.productId === example.product.id)
-    if (!fixture) return
-    setLoadingPhoto(true)
-    loadLabelImage(fixture.front).then((url) => {
-      if (!alive) return
-      setPhoto(url)
-      setLoadingPhoto(false)
-    })
-    return () => {
-      alive = false
-    }
-  }, [example])
-
+  const examplePhoto = example?.product.images?.front ? `/archive/${example.product.images.front}` : null
   const history = useMemo(() => listHistory(), [])
 
   if (!topic) {
@@ -95,7 +118,7 @@ export default function TopicPage() {
   })
   const missing = topic.standards.filter((id) => !clauseById.has(id))
   const relatedClaims = topic.relatedClaims.map((id) => claimById.get(id)).filter((c): c is NonNullable<typeof c> => Boolean(c))
-  const relatedDemo = allProducts.filter((p) => p.claims.some((c) => c.id && topic.relatedClaims.includes(c.id))).slice(0, 4)
+  const relatedDemo = archiveProducts.filter((p) => p.claims.some((c) => c.id && topic.relatedClaims.includes(c.id))).slice(0, 4)
   const relatedHistory = history.filter((h) => h.product.claims.some((c) => c.id && topic.relatedClaims.includes(c.id))).slice(0, 4)
   const prev = index > 0 ? topics[index - 1] : undefined
   const next = index < topics.length - 1 ? topics[index + 1] : undefined
@@ -129,18 +152,22 @@ export default function TopicPage() {
       </Section>
 
       {example ? (
-        <Section title="一个包装例子" sub="合成示例，非真实商品">
+        <Section title="一个包装例子" sub="社区用户上传的真实商品档案">
           <Card fold className="stack stack--sm">
             <div className="row row--between">
               <strong className="card__title">{example.product.name}</strong>
-              <SourceBadge kind="demo" label="合成示例" />
+              <SourceBadge kind="provided" label="社区上传" />
             </div>
             <p className="muted">{example.angle}</p>
-            {loadingPhoto ? <div className="skeleton" style={{ height: 220 }} aria-busy="true" aria-live="polite" /> : null}
-            {!loadingPhoto && photo ? (
-              <div className="photo">
-                <img src={photo} alt={`${example.product.name}正面合成标签图`} />
-                <div className="photo__cap">合成标签图，仅作结构示例，不是实拍。</div>
+            {examplePhoto ? (
+              <div className="photo photo--fit">
+                <img src={examplePhoto} alt={`${example.product.name} 商品图`} loading="lazy" />
+                <div className="photo__cap">
+                  <span>社区用户 {example.product.uploaderName ?? '我爱吃吃'} 上传的商品图（实拍）</span>
+                  <a className="link-btn" href={examplePhoto} target="_blank" rel="noreferrer">
+                    查看原图
+                  </a>
+                </div>
               </div>
             ) : null}
             <dl className="kv">
@@ -153,10 +180,10 @@ export default function TopicPage() {
               <dt>配料表</dt>
               <dd className="u1-break">{example.product.ingredientsText || '未标示'}</dd>
             </dl>
-            <Notice tone="sand">{COPY.demoNote}</Notice>
+            <Notice tone="sand">档案来自社区用户上传的商品图与标签图，字段按图转录，点击可核对完整标签。</Notice>
             <div className="btn-row">
               <Link className="btn btn--soft btn--sm" to={`/products/${example.product.id}`}>
-                看这件示例的档案
+                看这件商品的档案
                 <Icon name="arrow-right" size={16} />
               </Link>
               <Link className="btn btn--ghost btn--sm" to={`/result/${example.product.id}`}>
@@ -204,12 +231,12 @@ export default function TopicPage() {
         {relatedDemo.length || relatedHistory.length ? (
           <div className="stack stack--sm">
             {relatedDemo.map((p) => (
-              <ArchiveCard key={p.id} product={p} no={p.no ?? `A-${1023 + demoProducts.indexOf(p)}`} to={`/products/${p.id}`} claimCount={p.claims.length} />
+              <ArchiveCard key={p.id} product={p} no={p.no ?? `A-${1024 + archiveProducts.indexOf(p)}`} to={`/products/${p.id}`} claimCount={p.claims.length} />
             ))}
             {relatedHistory.map((h) => (
               <ArchiveCard key={h.id} product={h.product} to={`/result/${h.id}`} claimCount={h.claimCount} summary="我的核验记录" />
             ))}
-            <p className="tiny">社区上传档案按图转录；示例档案为合成数据；个人记录保存在你的个人空间。</p>
+            <p className="tiny">社区上传档案按图转录；个人核验记录保存在你的个人空间。</p>
           </div>
         ) : (
           <Card className="card--flat stack stack--sm">

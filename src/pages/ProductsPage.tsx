@@ -180,11 +180,11 @@ export default function ProductsPage() {
           </Card>
           <div className="stack stack--sm" style={{ marginTop: 'var(--sp-3)' }}>
             <div className="row row--between">
-              <span className="tiny">先看这三件示例</span>
-              <SourceBadge kind="demo" />
+              <span className="tiny">先看这三件社区上传档案</span>
+              <SourceBadge kind="provided" />
             </div>
-            {demoProducts.slice(0, 3).map((p, i) => (
-              <ArchiveCard key={p.id} product={p} no={`A-${1023 + i}`} to={`/products/${p.id}`} claimCount={p.claims.length} />
+            {archiveProducts.slice(0, 3).map((p) => (
+              <ArchiveCard key={p.id} product={p} no={p.no} to={`/products/${p.id}`} claimCount={p.claims.length} />
             ))}
           </div>
         </>
