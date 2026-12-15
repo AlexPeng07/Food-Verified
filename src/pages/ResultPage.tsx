@@ -8,6 +8,7 @@ import { evaluateProduct } from '../lib/engine'
 import { decodePayload } from '../lib/payload'
 import { allProductById } from '../lib/seed'
 import { getHistory, getProduct, productToData, getBusiness } from '../lib/models'
+import { withDemoMerchantImage } from '../lib/demoData'
 import type { ProductData } from '../lib/types'
 
 function resolveProduct(id?: string, d?: string): { product?: ProductData; faq?: { q: string; a: string }[]; hashOk?: boolean; error?: 'broken' | 'version' | 'alias' | 'missing' } {
@@ -22,7 +23,7 @@ function resolveProduct(id?: string, d?: string): { product?: ProductData; faq?:
   const known = allProductById.get(id)
   if (known) return { product: known }
   const mp = getProduct(id)
-  if (mp) return { product: productToData(mp, getBusiness()) }
+  if (mp) return { product: productToData(withDemoMerchantImage(mp), getBusiness()) }
   return { error: 'missing' }
 }
 

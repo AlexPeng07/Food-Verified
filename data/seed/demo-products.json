@@ -50,9 +50,12 @@
    },
    "note": "用于说明“同一句话、两个标准版本”的双层结论",
    "energyCheck": {
-    "calculatedKcal": 18.0,
-    "deviation": 0.0,
+    "calculatedKcal": 18,
+    "deviation": 0,
     "exempt": null
+   },
+   "images": {
+    "front": "/demo/demo-soda-0sugar.jpg"
    }
   },
   {
@@ -106,6 +109,9 @@
     "calculatedKcal": 439,
     "deviation": 0.024,
     "exempt": null
+   },
+   "images": {
+    "front": "/demo/demo-cracker-low-sodium.jpg"
    }
   },
   {
@@ -147,9 +153,12 @@
    },
    "note": "用于说明“标准体系外表述 → 证据不足”，并展示高钠提示",
    "energyCheck": {
-    "calculatedKcal": 448.0,
+    "calculatedKcal": 448,
     "deviation": 0.026,
     "exempt": null
+   },
+   "images": {
+    "front": "/demo/demo-noodle-nonfried.jpg"
    }
   },
   {
@@ -193,6 +202,9 @@
     "calculatedKcal": 396,
     "deviation": 0.65,
     "exempt": "sugar_alcohol"
+   },
+   "images": {
+    "front": "/demo/demo-candy-sugarfree.jpg"
    }
   },
   {
@@ -247,6 +259,9 @@
     "calculatedKcal": 130,
     "deviation": 0.083,
     "exempt": null
+   },
+   "images": {
+    "front": "/demo/demo-sauce-lowsalt.jpg"
    }
   },
   {
@@ -291,6 +306,9 @@
     "calculatedKcal": 62.5,
     "deviation": 0.042,
     "exempt": null
+   },
+   "images": {
+    "front": "/demo/demo-milk-highprotein.jpg"
    }
   },
   {
@@ -330,9 +348,12 @@
    },
    "note": "与高糖气泡水组成同类对比",
    "energyCheck": {
-    "calculatedKcal": 2.0,
-    "deviation": 0.0,
+    "calculatedKcal": 2,
+    "deviation": 0,
     "exempt": null
+   },
+   "images": {
+    "front": "/demo/demo-soda-sugarfree.jpg"
    }
   },
   {
@@ -375,6 +396,9 @@
     "calculatedKcal": 44,
     "deviation": 0.022,
     "exempt": null
+   },
+   "images": {
+    "front": "/demo/demo-soda-classic.jpg"
    }
   },
   {
@@ -419,6 +443,9 @@
     "calculatedKcal": 472,
     "deviation": 0.017,
     "exempt": null
+   },
+   "images": {
+    "front": "/demo/demo-cracker-classic.jpg"
    }
   },
   {
@@ -452,6 +479,9 @@
     "calculatedKcal": 474,
     "deviation": 0.009,
     "exempt": null
+   },
+   "images": {
+    "front": "/demo/demo-noodle-fried.jpg"
    }
   },
   {
@@ -494,6 +524,9 @@
     "calculatedKcal": 392,
     "deviation": 0.02,
     "exempt": null
+   },
+   "images": {
+    "front": "/demo/demo-candy-classic.jpg"
    }
   },
   {
@@ -538,6 +571,9 @@
     "calculatedKcal": 66.8,
     "deviation": 0.028,
     "exempt": null
+   },
+   "images": {
+    "front": "/demo/demo-milk-highprotein-ok.jpg"
    }
   }
  ],

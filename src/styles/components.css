@@ -1020,6 +1020,38 @@ button.ing:hover { background: var(--moss-soft); }
 .list__title { font-size: var(--fs-body); font-weight: 600; line-height: 1.5; }
 .list__sub { font-size: var(--fs-sm); color: var(--ink-2); }
 
+/* 商品缩略图：仓库、工作台与商家公示共用 */
+.prod-thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: var(--stroke-1) solid var(--ink-10);
+  background: var(--paper-sunken);
+  display: block;
+}
+
+.prod-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.prod-thumb--lg {
+  width: 132px;
+  height: 132px;
+  border-radius: 14px;
+}
+
+@media (max-width: 560px) {
+  .prod-thumb--lg {
+    width: 104px;
+    height: 104px;
+  }
+}
+
 /* ============ 进度 ============ */
 .bar {
   position: relative;

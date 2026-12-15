@@ -6,6 +6,7 @@ import { EmptyState } from '../../components/States'
 import { ProductRow } from '../../components/merchant'
 import { Card } from '../../components/ui'
 import { getBusiness, listProducts } from '../../lib/models'
+import { withDemoMerchantImage } from '../../lib/demoData'
 import { runSelfCheck } from '../../lib/selfcheck'
 
 /**
@@ -13,7 +14,7 @@ import { runSelfCheck } from '../../lib/selfcheck'
  */
 export default function MerchantProductsPage() {
   const business = getBusiness()
-  const products = useMemo(() => listProducts(), [])
+  const products = useMemo(() => listProducts().map(withDemoMerchantImage), [])
 
   return (
     <div className="stack stack--lg">

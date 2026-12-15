@@ -356,6 +356,8 @@ export interface MerchantProduct {
   /** 从示例商品载入的体验档案（合成数据） */
   sample?: boolean
   note?: string
+  /** 商品图 / 标签图（本地路径或 public 下的绝对路径） */
+  images?: { front?: string; back?: string }
 }
 
 const BUSINESS_KEY = 'merchant:business'
@@ -419,6 +421,7 @@ export function productToData(p: MerchantProduct, business?: MerchantBusiness | 
     reviewed: false,
     shopName: business?.shopName,
     scCode: p.scCode || undefined,
+    images: p.images ? { ...p.images } : undefined,
   }
 }
 

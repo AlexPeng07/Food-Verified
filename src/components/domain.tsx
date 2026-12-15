@@ -463,7 +463,8 @@ export function ArchiveCard({
   showMedia?: boolean
 }) {
   const source: SourceKind = product.source === 'demo' ? 'demo' : product.source === 'provided' ? 'provided' : product.source === 'merchant' ? 'merchant' : product.source === 'off' ? 'off' : product.source === 'crowd' ? 'crowd' : 'photo'
-  const thumb = showMedia && product.images?.front ? `/archive/${product.images.front}` : null
+  const front = product.images?.front
+  const thumb = showMedia && front ? (front.startsWith('/') ? front : `/archive/${front}`) : null
   return (
     <Link to={to} className={`archive${thumb ? ' archive--media' : ''}`}>
       {thumb ? (

@@ -8,7 +8,7 @@ import { allergenClasses } from '../../lib/seed'
 import { splitClaimsByRule } from '../../lib/engine'
 import { buildPublicPayload, getProduct, type MerchantProduct } from '../../lib/models'
 import { runSelfCheck } from '../../lib/selfcheck'
-import { DEMO_MERCHANT_BUSINESS, DEMO_MERCHANT_PRODUCT_SEEDS, DEMO_USER } from '../../lib/demoData'
+import { DEMO_MERCHANT_BUSINESS, DEMO_MERCHANT_PRODUCT_SEEDS, DEMO_USER, withDemoMerchantImage } from '../../lib/demoData'
 import { BUSINESS_TYPES } from '../../lib/models'
 
 function fmtNum(v: number | null | undefined, unit = ''): string {
@@ -19,7 +19,7 @@ function fmtNum(v: number | null | undefined, unit = ''): string {
 function merchantProducts(): MerchantProduct[] {
   return DEMO_MERCHANT_PRODUCT_SEEDS.map((seed, idx) => {
     const local = getProduct(seed.id)
-    if (local) return { ...local, sample: true }
+    if (local) return withDemoMerchantImage({ ...local, sample: true })
     const createdAt = new Date().toISOString()
     const base: MerchantProduct = {
       ...seed,
@@ -178,30 +178,37 @@ export default function ShopsPage() {
             const insufficient = claimCount('insufficient_evidence')
             return (
               <Card key={p.id} id={p.id} className="shops-product stack stack--sm">
-                <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
-                  <div className="stack stack--sm" style={{ minWidth: 0, flex: 1 }}>
-                    <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                      <span className="tag tag--ink num">v{p.version}</span>
-                      <span className="tag tag--plain">{p.category}</span>
-                      {p.public ? <span className="tag tag--moss">已公示</span> : <span className="tag tag--stone">待生成公示码</span>}
-                      {p.sample ? <SourceBadge kind="demo" label="演示样品" /> : null}
+                <div className="shops-product__head">
+                  {p.images?.front ? (
+                    <span className="prod-thumb prod-thumb--lg">
+                      <img src={p.images.front} alt={`${p.name} 商品图`} loading="lazy" />
+                    </span>
+                  ) : null}
+                  <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap', flex: 1, minWidth: 0 }}>
+                    <div className="stack stack--sm" style={{ minWidth: 0, flex: 1 }}>
+                      <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                        <span className="tag tag--ink num">v{p.version}</span>
+                        <span className="tag tag--plain">{p.category}</span>
+                        {p.public ? <span className="tag tag--moss">已公示</span> : <span className="tag tag--stone">待生成公示码</span>}
+                        {p.sample ? <SourceBadge kind="demo" label="演示样品" /> : null}
+                      </div>
+                      <h3 className="card__title">{p.name}</h3>
+                      <p className="tiny">
+                        {p.spec ? `${p.spec} · ` : ''}标示基准 {p.basis.type === '100ml' ? '每 100 mL' : p.basis.type === '100g' ? '每 100 g' : '每份'} · 更新于{' '}
+                        {new Date(p.updatedAt).toLocaleDateString('zh-CN')}
+                      </p>
                     </div>
-                    <h3 className="card__title">{p.name}</h3>
-                    <p className="tiny">
-                      {p.spec ? `${p.spec} · ` : ''}标示基准 {p.basis.type === '100ml' ? '每 100 mL' : p.basis.type === '100g' ? '每 100 g' : '每份'} · 更新于{' '}
-                      {new Date(p.updatedAt).toLocaleDateString('zh-CN')}
-                    </p>
-                  </div>
-                  <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                    {publicLink ? (
-                      <Link className="btn btn--primary btn--sm" to={publicLink}>
-                        <FeatureIcon name="qr" size={15} />
-                        看公示页
+                    <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                      {publicLink ? (
+                        <Link className="btn btn--primary btn--sm" to={publicLink}>
+                          <FeatureIcon name="qr" size={15} />
+                          看公示页
+                        </Link>
+                      ) : null}
+                      <Link className="btn btn--soft btn--sm" to={`/result/${p.id}`}>
+                        看核验结果
                       </Link>
-                    ) : null}
-                    <Link className="btn btn--soft btn--sm" to={`/result/${p.id}`}>
-                      看核验结果
-                    </Link>
+                    </div>
                   </div>
                 </div>
 

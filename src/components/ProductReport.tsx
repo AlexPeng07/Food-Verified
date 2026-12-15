@@ -99,19 +99,26 @@ export function ProductReport({
   const inCompare = allProductById.has(product.id)
   const askQuery = product.claims[0]?.text?.trim() ?? ''
   const demoPhoto = showBack ? photos.back : photos.front
+  const mediaUrl = (file?: string) => (file ? (file.startsWith('/') ? file : `/archive/${file}`) : undefined)
   const archivePhoto = product.images
-    ? `/archive/${showBack ? product.images.back ?? product.images.front : product.images.front}`
+    ? mediaUrl(showBack ? product.images.back ?? product.images.front : product.images.front)
     : undefined
   const photo = isDemo ? demoPhoto : archivePhoto
   const hasMedia = isDemo || Boolean(product.images?.front || product.images?.back)
   const hasBack = isDemo ? Boolean(photos.back) : Boolean(product.images?.back)
   const toggleLabel = isDemo ? (showBack ? '看正面' : '看背面') : showBack ? '看食品图' : '看标签图'
   const photoCaption = isDemo
-    ? '合成标签图，用于对照查看。'
-    : showBack
-      ? `社区用户 ${product.uploaderName ?? '我爱吃吃'} 上传的标签图（按图转录）。`
-      : `社区用户 ${product.uploaderName ?? '我爱吃吃'} 上传的商品图（按图转录）。`
-  const photoAlt = isDemo ? `${product.name}${showBack ? '背面' : '正面'}合成标签图` : `${product.name}${showBack ? '标签图' : '商品图'}`
+    ? showBack
+      ? '标签图，用于对照查看。'
+      : '商品包装图，用于对照查看。'
+    : product.source === 'provided'
+      ? showBack
+        ? `社区用户 ${product.uploaderName ?? '我爱吃吃'} 上传的标签图（按图转录）。`
+        : `社区用户 ${product.uploaderName ?? '我爱吃吃'} 上传的商品图（按图转录）。`
+      : showBack
+        ? '标签图。'
+        : '商品图。'
+  const photoAlt = isDemo ? `${product.name}${showBack ? '背面' : '正面'}包装图` : `${product.name}${showBack ? '标签图' : '商品图'}`
   const related = topics.filter((t) => t.relatedClaims.some((c) => product.claims.some((pc) => pc.id === c))).slice(0, 3)
   const productNotes = useMemo(() => {
     const seen = new Set<string>()
@@ -221,9 +228,16 @@ export function ProductReport({
         {hasMedia ? (
           <Card fold className="stack stack--sm">
             <div className="row row--between">
-              <h2 className="card__title">{isDemo ? '包装图' : '商品图与标签图'}</h2>
+              <h2 className="card__title">
+                {isDemo ? '包装图' : product.source === 'provided' ? '商品图与标签图' : product.source === 'merchant' ? '商品图' : '包装图'}
+              </h2>
               <span className="row" style={{ gap: 6 }}>
-                {isDemo ? <SourceBadge kind="synthetic" label="合成图" /> : <SourceBadge kind="provided" label="社区上传图" />}
+                <SourceBadge
+                  kind={isDemo ? 'synthetic' : product.source === 'provided' ? 'provided' : product.source === 'merchant' ? 'merchant' : 'photo'}
+                  label={
+                    isDemo ? '合成图' : product.source === 'provided' ? '社区上传图' : product.source === 'merchant' ? '商家商品图' : '核验图'
+                  }
+                />
                 {hasBack ? (
                   <button type="button" className="link-btn" onClick={() => setShowBack((v) => !v)}>
                     {toggleLabel}

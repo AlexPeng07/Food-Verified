@@ -38,6 +38,7 @@ export const DEMO_MERCHANT_PRODUCT_SEEDS: DemoMerchantProductSeed[] = [
   {
     id: 'shop-oat-crisp',
     name: '良心小铺 原味燕麦脆',
+    images: { front: '/demo/shop-oat-crisp.jpg' },
     spec: '180g',
     category: '休闲食品',
     basis: { type: '100g' },
@@ -70,6 +71,7 @@ export const DEMO_MERCHANT_PRODUCT_SEEDS: DemoMerchantProductSeed[] = [
   {
     id: 'shop-oat-milk',
     name: '良心小铺 低糖燕麦牛奶',
+    images: { front: '/demo/shop-oat-milk.jpg' },
     spec: '250mL',
     category: '含乳饮料',
     basis: { type: '100ml' },
@@ -102,6 +104,7 @@ export const DEMO_MERCHANT_PRODUCT_SEEDS: DemoMerchantProductSeed[] = [
   {
     id: 'shop-cracker',
     name: '良心小铺 全麦苏打饼干',
+    images: { front: '/demo/shop-cracker.jpg' },
     spec: '240g',
     category: '小吃、甜饼',
     basis: { type: '100g' },
@@ -134,6 +137,7 @@ export const DEMO_MERCHANT_PRODUCT_SEEDS: DemoMerchantProductSeed[] = [
   {
     id: 'shop-sauce',
     name: '良心小铺 香菇拌饭酱',
+    images: { front: '/demo/shop-sauce.jpg' },
     spec: '200g',
     category: '复合调味酱',
     basis: { type: '100g' },
@@ -166,6 +170,7 @@ export const DEMO_MERCHANT_PRODUCT_SEEDS: DemoMerchantProductSeed[] = [
   {
     id: 'shop-cake',
     name: '良心小铺 红枣核桃糕',
+    images: { front: '/demo/shop-cake.jpg' },
     spec: '散装称重',
     category: '小吃、甜饼',
     basis: { type: '100g' },
@@ -193,6 +198,13 @@ export const DEMO_MERCHANT_PRODUCT_SEEDS: DemoMerchantProductSeed[] = [
     note: '手工切块，每块约 45g；正在调整配方降低甜度。',
   },
 ]
+
+/** 老版本示例商家产品本地数据没有图片字段时，按示例 ID 补上商品图 */
+export function withDemoMerchantImage(p: MerchantProduct): MerchantProduct {
+  if (p.images?.front) return p
+  const seed = DEMO_MERCHANT_PRODUCT_SEEDS.find((s) => s.id === p.id)
+  return seed?.images ? { ...p, images: { ...seed.images } } : p
+}
 
 export interface DemoFeedbackEntry {
   id: string

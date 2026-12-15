@@ -4,7 +4,7 @@ import { FeatureIcon, Icon } from '../../components/Icons'
 import { Mascot } from '../../components/Mascot'
 import { Card, Disclaimer, Section } from '../../components/ui'
 import { demoProducts } from '../../lib/seed'
-import type { DemoFeedbackEntry } from '../../lib/demoData'
+import { withDemoMerchantImage, type DemoFeedbackEntry } from '../../lib/demoData'
 import { getBusiness, listClaimKeeps, listProducts, listVersions, upsertProduct } from '../../lib/models'
 import { runSelfCheck } from '../../lib/selfcheck'
 import { splitClaimsByRule } from '../../lib/engine'
@@ -18,7 +18,7 @@ export default function WorkbenchPage() {
   const navigate = useNavigate()
   const business = getBusiness()
   const [tick, setTick] = useState(0)
-  const products = useMemo(() => listProducts(), [tick])
+  const products = useMemo(() => listProducts().map(withDemoMerchantImage), [tick])
   const keeps = useMemo(() => listClaimKeeps(), [tick])
   const versions = useMemo(() => listVersions(), [tick])
   const feedback = useMemo<DemoFeedbackEntry[]>(() => readKV<DemoFeedbackEntry[]>('merchant:feedback', []), [tick])
@@ -81,6 +81,7 @@ export default function WorkbenchPage() {
       claims: d.claims.map((c) => ({ ...c })),
       allergenDeclared: d.allergens ?? [],
       faq: [],
+      images: d.images ? { ...d.images } : undefined,
       sample: true,
       note: '示例产品：合成数据，非真实商品，仅用于体验三项自查与公示流程。',
     })
@@ -176,39 +177,48 @@ export default function WorkbenchPage() {
           <div className="stack stack--sm">
             {checks.map(({ p, c }) => (
               <Card key={p.id} className="stack stack--sm">
-                <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
-                  <strong>{p.name}</strong>
-                  <span className="tag tag--moss">v{p.version}</span>
-                </div>
-                <p className="tiny" style={{ margin: 0 }}>
-                  {[p.spec, p.category].filter(Boolean).join(' · ') || '规格与品类未填'}
-                  {p.ingredientsText ? ` · 配料：${p.ingredientsText.slice(0, 42)}${p.ingredientsText.length > 42 ? '…' : ''}` : ''}
-                </p>
-                <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                  {p.public ? <span className="tag tag--moss">已公示</span> : <span className="tag tag--stone">未公示</span>}
-                  {c.counts.must > 0 ? <span className="tag tag--ochre">必改 {c.counts.must}</span> : null}
-                  {c.counts.should > 0 ? <span className="tag tag--stone">建议改 {c.counts.should}</span> : null}
-                  {(() => {
-                    const { ruled, unruled } = splitClaimsByRule(c.evaluation.claims)
-                    return (
-                      <>
-                        <span className="tag tag--plain">可核对声称 {ruled.length} 条</span>
-                        {unruled.length ? <span className="tag tag--plain">{unruled.length} 条未收录规则</span> : null}
-                      </>
-                    )
-                  })()}
-                  <span className="tag tag--plain">配料 {c.evaluation.ingredients.length} 项</span>
-                </div>
-                <div className="btn-row">
-                  <Link className="btn btn--soft btn--sm" to={`/merchant/check/claim?id=${p.id}`}>
-                    看声称自查
-                  </Link>
-                  <Link className="btn btn--ghost btn--sm" to={`/merchant/products/new?id=${p.id}`}>
-                    编辑档案
-                  </Link>
-                  <Link className="btn btn--ghost btn--sm" to="/merchant/public">
-                    公示页
-                  </Link>
+                <div className="row" style={{ gap: 12, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                  {p.images?.front ? (
+                    <span className="prod-thumb">
+                      <img src={p.images.front} alt={`${p.name} 商品图`} loading="lazy" />
+                    </span>
+                  ) : null}
+                  <div className="stack stack--sm" style={{ flex: 1, minWidth: 0 }}>
+                    <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
+                      <strong>{p.name}</strong>
+                      <span className="tag tag--moss">v{p.version}</span>
+                    </div>
+                    <p className="tiny" style={{ margin: 0 }}>
+                      {[p.spec, p.category].filter(Boolean).join(' · ') || '规格与品类未填'}
+                      {p.ingredientsText ? ` · 配料：${p.ingredientsText.slice(0, 42)}${p.ingredientsText.length > 42 ? '…' : ''}` : ''}
+                    </p>
+                    <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                      {p.public ? <span className="tag tag--moss">已公示</span> : <span className="tag tag--stone">未公示</span>}
+                      {c.counts.must > 0 ? <span className="tag tag--ochre">必改 {c.counts.must}</span> : null}
+                      {c.counts.should > 0 ? <span className="tag tag--stone">建议改 {c.counts.should}</span> : null}
+                      {(() => {
+                        const { ruled, unruled } = splitClaimsByRule(c.evaluation.claims)
+                        return (
+                          <>
+                            <span className="tag tag--plain">可核对声称 {ruled.length} 条</span>
+                            {unruled.length ? <span className="tag tag--plain">{unruled.length} 条未收录规则</span> : null}
+                          </>
+                        )
+                      })()}
+                      <span className="tag tag--plain">配料 {c.evaluation.ingredients.length} 项</span>
+                    </div>
+                    <div className="btn-row">
+                      <Link className="btn btn--soft btn--sm" to={`/merchant/check/claim?id=${p.id}`}>
+                        看声称自查
+                      </Link>
+                      <Link className="btn btn--ghost btn--sm" to={`/merchant/products/new?id=${p.id}`}>
+                        编辑档案
+                      </Link>
+                      <Link className="btn btn--ghost btn--sm" to="/merchant/public">
+                        公示页
+                      </Link>
+                    </div>
+                  </div>
                 </div>
               </Card>
             ))}

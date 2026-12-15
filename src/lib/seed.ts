@@ -235,6 +235,7 @@ export const labelFixtures = fixturesJson.items as {
 const labelImages = import.meta.glob('../../data/fixtures/synthetic-labels/*.png')
 
 export async function loadLabelImage(file: string): Promise<string | null> {
+  if (file.startsWith('/')) return file
   const loader = labelImages[`../../data/fixtures/synthetic-labels/${file}`]
   if (!loader) return null
   const mod = (await loader()) as { default: string }

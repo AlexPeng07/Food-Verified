@@ -93,6 +93,11 @@ export function LevelCounts({ fixes, label }: { fixes: FixItem[]; label?: string
 export function ProductRow({ product, summary }: { product: MerchantProduct; summary?: string }) {
   return (
     <Link to={`/merchant/products/new?id=${product.id}`} className="list__item">
+      {product.images?.front ? (
+        <span className="prod-thumb">
+          <img src={product.images.front} alt={`${product.name} 商品图`} loading="lazy" />
+        </span>
+      ) : null}
       <span className="list__main">
         <span className="list__title">
           {product.name}

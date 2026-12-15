@@ -80,6 +80,13 @@
   scroll-margin-top: 80px;
 }
 
+.shops-product__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
 .shops-product__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
