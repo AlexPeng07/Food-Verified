@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { FeatureIcon, Icon } from '../components/Icons'
+import { FeatureIcon, Icon, type FeatureIconName } from '../components/Icons'
 import { HeroMascot } from '../components/HeroMascot'
 import { ArchiveCard } from '../components/domain'
 import { ToolDirectory } from '../components/ToolDirectory'
@@ -8,7 +8,15 @@ import { Card, SourceBadge } from '../components/ui'
 import { mascotReact } from '../lib/mascotBus'
 import { archiveProducts, glossary, topics } from '../lib/seed'
 import { DATA_COUNTS } from '../lib/dataStats'
-import { countTools, ENTRY_TOOL_GROUPS } from '../lib/toolDirectory'
+import { countTools, ENTRY_TOOL_GROUPS, type ToolEntry, type ToolGroup } from '../lib/toolDirectory'
+import {
+  HOT_SEARCHES,
+  listRecentTools,
+  readResumeItems,
+  rememberRecentTool,
+  type RecentTool,
+  type ResumeItem,
+} from '../lib/homeExtras'
 import '../styles/entry.css'
 
 const HERO_STATS = [
@@ -18,9 +26,18 @@ const HERO_STATS = [
   { value: DATA_COUNTS.claims, label: '条声称规则' },
 ]
 
+const HOME_SCENES: { to: string; icon: FeatureIconName; title: string; hint: string }[] = [
+  { to: '/scan', icon: 'camera', title: '想核对一件包装', hint: '拍正面、配料表、营养表' },
+  { to: '/claims', icon: 'tag', title: '想弄懂一个说法', hint: '0 蔗糖、无糖、低钠逐条看条件' },
+  { to: '/diary', icon: 'notepad', title: '想记下今天吃了什么', hint: '三餐记录与能量、营养汇总' },
+  { to: '/merchant/check/claim', icon: 'checklist', title: '想给产品做自查', hint: '声称、标签、配料与致敏自查' },
+]
+
+const ASK_SUGGESTIONS = ['0 蔗糖能说成无糖吗？', '反式脂肪 0 就是完全没有吗？', '低钠的阈值是多少？']
+
 /**
- * 入口页 `/` —— 艺术标题 + 识别档案卡 Hero + 双角色入口 + 分组功能台 + 内容条
- * 保持原有结构与路由：主视觉、两张主卡、功能台、今日内容、小据时刻。
+ * 入口页 `/` —— 艺术标题 + 识别档案卡 Hero + 双角色入口 + 场景推荐/分组功能台 + 内容条
+ * 保持原有结构与路由：主视觉、接着上次、两张主卡、功能台、今日内容、小据时刻。
  */
 export default function EntryPage() {
   const navigate = useNavigate()
@@ -29,6 +46,12 @@ export default function EntryPage() {
   const [mascotPoke, setMascotPoke] = useState(0)
   const [titlePoked, setTitlePoked] = useState(false)
   const titlePokeTimerRef = useRef<number | null>(null)
+  const [wordIdx, setWordIdx] = useState(() => {
+    const day = Math.floor(Date.now() / 86400000)
+    return day % glossary.length
+  })
+  const [recentTools, setRecentTools] = useState<RecentTool[]>(() => listRecentTools())
+  const resumeItems = useMemo<ResumeItem[]>(() => readResumeItems(), [])
 
   useEffect(() => {
     return () => {
@@ -36,10 +59,7 @@ export default function EntryPage() {
     }
   }, [])
 
-  const word = useMemo(() => {
-    const day = Math.floor(Date.now() / 86400000)
-    return glossary[day % glossary.length]
-  }, [])
+  const word = glossary[wordIdx % glossary.length]
 
   const topic = useMemo(() => {
     const day = Math.floor(Date.now() / 86400000)
@@ -65,6 +85,21 @@ export default function EntryPage() {
     setTitlePoked(true)
     if (titlePokeTimerRef.current !== null) window.clearTimeout(titlePokeTimerRef.current)
     titlePokeTimerRef.current = window.setTimeout(() => setTitlePoked(false), 720)
+  }
+
+  const swapWord = () => {
+    setWordIdx((i) => (i + 1) % glossary.length)
+  }
+
+  const handleToolOpen = (entry: ToolEntry, group: ToolGroup) => {
+    setRecentTools(
+      rememberRecentTool({
+        to: entry.to,
+        title: entry.title,
+        icon: entry.icon,
+        group: group.title,
+      }),
+    )
   }
 
   return (
@@ -128,6 +163,15 @@ export default function EntryPage() {
             </button>
           </form>
 
+          <div className="hero-hot" aria-label="热门搜索">
+            <span className="hero-hot__label">试试搜</span>
+            {HOT_SEARCHES.map((term) => (
+              <Link key={term} className="hero-hot__item" to={`/search?q=${encodeURIComponent(term)}`}>
+                {term}
+              </Link>
+            ))}
+          </div>
+
           <div className="hero-quick">
             <Link className="hero-quick__pill" to="/search">
               <Icon name="search" size={15} />
@@ -156,6 +200,38 @@ export default function EntryPage() {
         <HeroMascot query={q} searchFocused={searchFocused} pokeSignal={mascotPoke} />
       </section>
 
+      {/* 接着上次：来自这台设备的本机记录 */}
+      {resumeItems.length > 0 ? (
+        <section className="entry-resume" aria-label="接着上次">
+          <div className="entry-resume__head">
+            <span className="entry-resume__kicker">接着上次</span>
+            <span className="entry-resume__hint">本机记录 · 随时可继续</span>
+          </div>
+          <div className="entry-resume__grid">
+            {resumeItems.map((item) => (
+              <Link
+                key={item.kicker}
+                className="entry-resume__card"
+                to={item.to}
+                onClick={() =>
+                  mascotReact({ pose: 'point', face: 'happy', message: `继续看「${item.kicker}」，我陪你接着来。`, tone: 'info' })
+                }
+              >
+                <span className="entry-resume__icon" aria-hidden="true">
+                  <FeatureIcon name={item.icon} size={20} />
+                </span>
+                <span className="entry-resume__text">
+                  <em>{item.kicker}</em>
+                  <strong>{item.title}</strong>
+                  <span>{item.meta}</span>
+                </span>
+                <Icon name="chevron-right" size={15} />
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {/* 两张主卡 */}
       <section className="entry-duo" aria-label="选择入口">
         <Link
@@ -168,9 +244,14 @@ export default function EntryPage() {
             <span className="entry-role__icon">
               <FeatureIcon name="camera" size={32} />
             </span>
-            <span className="entry-role__kind">消费者端</span>
+            <span className="entry-role__heading">
+              <span className="entry-role__title">我是消费者</span>
+              <span className="entry-role__kind">消费者端</span>
+            </span>
+            <span className="entry-role__art" aria-hidden="true">
+              <img src="/mascot/xiaoju-read.png" alt="" width={190} height={259} loading="lazy" decoding="async" />
+            </span>
           </span>
-          <span className="entry-role__title">我是消费者</span>
           <span className="entry-role__text">看商品档案与配料、拍包装自动识别，还有食物查询和身体工具。</span>
           <span className="entry-role__tags">
             <span>拍照识别</span>
@@ -196,9 +277,14 @@ export default function EntryPage() {
             <span className="entry-role__icon">
               <FeatureIcon name="shop" size={32} />
             </span>
-            <span className="entry-role__kind">商家端</span>
+            <span className="entry-role__heading">
+              <span className="entry-role__title">我是商家</span>
+              <span className="entry-role__kind">商家端</span>
+            </span>
+            <span className="entry-role__art" aria-hidden="true">
+              <img src="/mascot/xiaoju-stamp.png" alt="" width={190} height={232} loading="lazy" decoding="async" />
+            </span>
           </span>
-          <span className="entry-role__title">我是商家</span>
           <span className="entry-role__text">印之前先照一照：标签声称自查、营养标签生成与公示二维码，一站整理。</span>
           <span className="entry-role__tags">
             <span>声称自查</span>
@@ -215,7 +301,7 @@ export default function EntryPage() {
         </Link>
       </section>
 
-      {/* 功能台：分组目录，全部用户端能力 + 商家自查快捷入口 */}
+      {/* 功能台：场景推荐 + 最近用过 + 分组目录 */}
       <section className="entry-bench" aria-label="功能台">
         <div className="entry-bench__head">
           <div>
@@ -230,22 +316,58 @@ export default function EntryPage() {
             <Icon name="arrow-right" size={16} />
           </Link>
         </div>
-        <ToolDirectory groups={ENTRY_TOOL_GROUPS} />
+
+        <div className="entry-bench__scenes" aria-label="按场景找工具">
+          {HOME_SCENES.map((s) => (
+            <Link key={s.to} className="entry-bench__scene" to={s.to}>
+              <span className="entry-bench__sceneic" aria-hidden="true">
+                <FeatureIcon name={s.icon} size={20} />
+              </span>
+              <strong>{s.title}</strong>
+              <span>{s.hint}</span>
+              <Icon className="entry-bench__scenearrow" name="arrow-right" size={15} />
+            </Link>
+          ))}
+        </div>
+
+        {recentTools.length > 0 ? (
+          <div className="entry-bench__recent" aria-label="最近使用的工具">
+            <span className="entry-bench__recentlabel">最近用过</span>
+            {recentTools.map((t) => (
+              <Link key={t.to} className="entry-bench__recentitem" to={t.to} title={`${t.group} · ${t.title}`}>
+                <FeatureIcon name={t.icon} size={16} />
+                {t.title}
+              </Link>
+            ))}
+          </div>
+        ) : null}
+
+        <ToolDirectory groups={ENTRY_TOOL_GROUPS} collapsible onToolClick={handleToolOpen} />
       </section>
 
       {/* 内容条：今日一条标签知识 + 最近档案 */}
       <section className="strip entry-strip" aria-label="今日内容">
-        <Card className="wordcard" tape="center">
+        <Card className="wordcard entry-wordcard" tape="center">
           <div className="row row--between">
             <span className="tag tag--moss">今天认识一个标签词</span>
-            <span className="tiny">术语词典</span>
+            <button type="button" className="entry-wordcard__swap" onClick={swapWord} aria-label="换一个标签词" title="换一个标签词">
+              <Icon name="refresh" size={13} />
+              换个词
+            </button>
           </div>
-          <div className="wordcard__term">{word.term}</div>
+          <Link className="wordcard__term" to={`/translate?text=${encodeURIComponent(word.term)}`} title="去标签翻译查看这个词">
+            {word.term}
+          </Link>
           <p className="muted">{word.plain}</p>
           <p className="tiny">{word.watch}</p>
-          <Link className="section__more" to="/topics">
-            看专题：{topic.title}
-          </Link>
+          <div className="entry-wordcard__foot">
+            <Link className="section__more" to={`/ask?q=${encodeURIComponent(`${word.term}是什么意思`)}`}>
+              问小据这个词
+            </Link>
+            <Link className="section__more" to={`/topics/${topic.id}`}>
+              看专题：{topic.title}
+            </Link>
+          </div>
         </Card>
 
         <Card className="stack stack--sm">
@@ -290,6 +412,14 @@ export default function EntryPage() {
             >
               直接问小据
             </Link>
+          </div>
+          <div className="entry-moment__asks">
+            <span>试着问小据：</span>
+            {ASK_SUGGESTIONS.map((question) => (
+              <Link key={question} className="entry-moment__ask" to={`/ask?q=${encodeURIComponent(question)}`}>
+                {question}
+              </Link>
+            ))}
           </div>
         </div>
       </Card>

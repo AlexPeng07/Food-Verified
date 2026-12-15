@@ -43,10 +43,17 @@ const MODES: HeroMode[] = [
   },
 ]
 
-const SCAN_ROWS: { id: string; title: string; desc: string; icon: 'camera' | 'tag' | 'chart'; tone: 'g' | 'o' | 's' }[] = [
-  { id: 'front', title: '包装正面', desc: '商品名、品牌与净含量', icon: 'camera', tone: 'g' },
-  { id: 'ingredients', title: '配料表', desc: '配料顺序与致敏提示', icon: 'tag', tone: 'o' },
-  { id: 'nutrition', title: '营养成分表', desc: 'NRV% 与糖、钠、能量', icon: 'chart', tone: 's' },
+const SCAN_ROWS: {
+  id: string
+  title: string
+  desc: string
+  icon: 'camera' | 'tag' | 'chart'
+  tone: 'g' | 'o' | 's'
+  to: string
+}[] = [
+  { id: 'front', title: '包装正面', desc: '商品名、品牌与净含量', icon: 'camera', tone: 'g', to: '/scan' },
+  { id: 'ingredients', title: '配料表', desc: '配料顺序与致敏提示', icon: 'tag', tone: 'o', to: '/ingredients' },
+  { id: 'nutrition', title: '营养成分表', desc: 'NRV% 与糖、钠、能量', icon: 'chart', tone: 's', to: '/tools?tool=nrv' },
 ]
 
 const SCAN_TAGS = ['配料翻译', 'NRV%', '过敏原', '含量声称']
@@ -194,11 +201,18 @@ export function HeroMascot({
           </div>
 
           <div className="hero-mascot__scan">
+            <div className="hero-mascot__flow" aria-label="识别流程">
+              <span>拍三张</span>
+              <Icon name="arrow-right" size={11} />
+              <span>自动填入</span>
+              <Icon name="arrow-right" size={11} />
+              <span>逐条对照</span>
+            </div>
             <div className="hero-mascot__rows">
               {SCAN_ROWS.map((row) => {
                 const focused = focusRow === 'all' || focusRow === row.id
                 return (
-                  <div key={row.id} className={`hero-mascot__row${focused ? ' is-focus' : ''}`}>
+                  <Link key={row.id} to={row.to} className={`hero-mascot__row${focused ? ' is-focus' : ''}`}>
                     <span className={`hero-mascot__rowic hero-mascot__rowic--${row.tone}`} aria-hidden="true">
                       <FeatureIcon name={row.icon} size={19} />
                     </span>
@@ -209,7 +223,7 @@ export function HeroMascot({
                     <span className="hero-mascot__rowok" aria-hidden="true">
                       <Icon name="check" size={11} />
                     </span>
-                  </div>
+                  </Link>
                 )
               })}
             </div>

@@ -44,6 +44,7 @@ const USER_TABS: { to: string; label: string; icon: FeatureIconName }[] = [
 
 export function UserLayout() {
   const { pathname } = useLocation()
+  const homeActive = pathname === '/' || pathname === '/home'
   const [offline, setOffline] = useState(!navigator.onLine)
   const [storageOk, setStorageOk] = useState(true)
 
@@ -75,11 +76,17 @@ export function UserLayout() {
         <div className="wrap topbar__inner">
           <Brand sub="把包装上的一句话，拆成可以核对的条件" />
           <nav className="topbar__nav" aria-label="主导航">
-            {USER_TABS.map((t) => (
-              <NavLink key={t.to} to={t.to}>
-                {t.label}
-              </NavLink>
-            ))}
+            {USER_TABS.map((t) =>
+              t.to === '/home' ? (
+                <Link key={t.to} to={t.to} aria-current={homeActive ? 'page' : undefined}>
+                  {t.label}
+                </Link>
+              ) : (
+                <NavLink key={t.to} to={t.to}>
+                  {t.label}
+                </NavLink>
+              ),
+            )}
             <NavLink to="/about">关于</NavLink>
           </nav>
           <Link to="/scan" className="btn btn--primary btn--sm topbar__cta">
@@ -141,12 +148,23 @@ export function UserLayout() {
       </footer>
 
       <nav className="tabbar" aria-label="底部导航">
-        {USER_TABS.map((t) => (
-          <NavLink key={t.to} to={t.to} className="tabbar__item">
-            <FeatureIcon name={t.icon} size={26} />
-            <span>{t.label}</span>
-          </NavLink>
-        ))}
+        {USER_TABS.map((t) => {
+          const content = (
+            <>
+              <FeatureIcon name={t.icon} size={26} />
+              <span>{t.label}</span>
+            </>
+          )
+          return t.to === '/home' ? (
+            <Link key={t.to} to={t.to} className="tabbar__item" aria-current={homeActive ? 'page' : undefined}>
+              {content}
+            </Link>
+          ) : (
+            <NavLink key={t.to} to={t.to} className="tabbar__item">
+              {content}
+            </NavLink>
+          )
+        })}
       </nav>
       <FloatingMascot role="user" />
       <ToolGuideHost />

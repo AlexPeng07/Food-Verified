@@ -175,17 +175,20 @@ export function FunctionCard({
   icon,
   title,
   hint,
+  onNavigate,
 }: {
   to: string
   icon: FeatureIconName
   title: string
   hint?: string
+  onNavigate?: () => void
 }) {
   return (
     <Link
       to={to}
       className="fcard"
       onClick={() => {
+        onNavigate?.()
         // 首次进入由 ToolGuideHost 弹出使用引导；已看过引导时用轻提示说明即将打开的功能
         try {
           const seen = window.localStorage.getItem(`food-verified:guide:tool:v1:${to}`) === 'true'
