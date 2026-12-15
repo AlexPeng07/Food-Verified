@@ -77,7 +77,7 @@ export const CONSUMER_TOOL_GROUPS: ToolGroup[] = [
     items: [
       { to: '/scan', icon: 'camera', title: '拍商品 / 拍商家码', hint: '包装识别与商家公示' },
       { to: '/products', icon: 'box', title: '商品档案', hint: '57 件可看配料与标签' },
-      { to: '/shops', icon: 'shop', title: '商家公示', hint: '看良心食品小作坊全部信息' },
+      { to: '/shops', icon: 'shop', title: '商家公示', hint: '看演示商家全部信息' },
       { to: '/scan/barcode', icon: 'qr', title: '拍商家码 / 扫条码', hint: '商家公示与商品身份' },
       { to: '/favorites', icon: 'folder', title: '我的收藏', hint: '想再看的商品存这里' },
       { to: '/history', icon: 'history', title: '核验历史', hint: '每一次核验记录' },

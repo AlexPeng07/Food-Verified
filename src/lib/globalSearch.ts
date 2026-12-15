@@ -22,7 +22,7 @@ import {
 import { unifiedFoodSearch } from './foodSearch'
 import { CONSUMER_TOOL_GROUPS, MERCHANT_TOOL_GROUPS } from './toolDirectory'
 import { DEMO_COMMUNITY_NOTES, DEMO_MERCHANT_BUSINESS, DEMO_MERCHANT_PRODUCT_SEEDS } from './demoData'
-import { listHistory, listNotes, listProducts, withLiveHistory } from './models'
+import { getBusiness, listHistory, listNotes, listProducts, withLiveHistory } from './models'
 
 export type SearchKind =
   | 'product'
@@ -336,14 +336,14 @@ function buildStaticIndex(): SearchHit[] {
     })
   }
 
-  // 商家公示（模拟商家共享档案）
+  // 演示商家公示（合成演示档案，明确标注演示）
   push({
     id: `shop-${DEMO_MERCHANT_BUSINESS.shopName}`,
     kind: 'shop',
     title: DEMO_MERCHANT_BUSINESS.shopName,
-    snippet: trimSnippet(`${DEMO_MERCHANT_BUSINESS.intro ?? ''} 经营地址：${DEMO_MERCHANT_BUSINESS.address ?? ''}。`),
+    snippet: trimSnippet(`演示商家（合成数据）：${DEMO_MERCHANT_BUSINESS.intro ?? ''} 经营地址：${DEMO_MERCHANT_BUSINESS.address ?? ''}。`),
     to: '/shops',
-    meta: '商家公示 · 用户端透明档案',
+    meta: '演示商家公示 · 用户端透明档案',
     keywords: [
       DEMO_MERCHANT_BUSINESS.nickname,
       DEMO_MERCHANT_BUSINESS.owner ?? '',
@@ -351,21 +351,18 @@ function buildStaticIndex(): SearchHit[] {
       DEMO_MERCHANT_BUSINESS.scCode ?? '',
       DEMO_MERCHANT_BUSINESS.contact ?? '',
       DEMO_MERCHANT_BUSINESS.promise ?? '',
+      '演示商家 合成示例 示例数据',
     ].join(' '),
   })
-  const seenMerchantProducts = new Set<string>()
-  const localMerchant = typeof window !== 'undefined' ? listProducts() : []
-  const allMerchantProducts = [...DEMO_MERCHANT_PRODUCT_SEEDS, ...localMerchant]
-  for (const p of allMerchantProducts) {
-    if (seenMerchantProducts.has(p.id)) continue
-    seenMerchantProducts.add(p.id)
+  // 演示商家产品（合成示例）
+  for (const p of DEMO_MERCHANT_PRODUCT_SEEDS) {
     push({
       id: `mprod-${p.id}`,
       kind: 'merchant',
       title: p.name,
       snippet: trimSnippet(`配料：${p.ingredientsText}`),
       to: `/shops#${p.id}`,
-      meta: `商家产品 · ${p.category}${p.spec ? ` · ${p.spec}` : ''}`,
+      meta: `演示商家产品 · ${p.category}${p.spec ? ` · ${p.spec}` : ''}`,
       keywords: [
         p.name,
         p.category,
@@ -376,21 +373,22 @@ function buildStaticIndex(): SearchHit[] {
         ...p.claims.map((c) => c.text),
         ...(p.faq ?? []).flatMap((f) => [f.q, f.a]),
         DEMO_MERCHANT_BUSINESS.shopName,
+        '演示商家 合成示例 示例数据',
       ].join(' '),
     })
   }
 
-  // 共享社区笔记
+  // 共享社区笔记（合成示例内容，不是真实用户评价）
   for (const n of DEMO_COMMUNITY_NOTES) {
     const body = n.text || n.tags.join('、')
     push({
       id: `note-${n.id}`,
       kind: 'note',
-      title: `${n.productName} · 社区笔记`,
-      snippet: trimSnippet(`${n.author ?? '社区用户'}：${body}`),
+      title: `${n.productName} · 示例社区笔记`,
+      snippet: trimSnippet(`${n.author ?? '示例用户'}：${body}`),
       to: '/community',
-      meta: `笔记 · ${n.author ?? '社区用户'}`,
-      keywords: `${n.productName} ${body} ${n.tags.join(' ')} ${n.author ?? ''}`,
+      meta: `示例社区笔记 · ${n.author ?? '示例用户'}`,
+      keywords: `${n.productName} ${body} ${n.tags.join(' ')} ${n.author ?? ''} 示例笔记 合成示例`,
     })
   }
 
@@ -452,16 +450,18 @@ function localHits(): SearchHit[] {
       keywords: `${h.product.brand ?? ''} ${h.product.category ?? ''} ${h.product.ingredientsText}`,
     })
   }
-  // 商家本机自定义产品与业态信息
-  const biz = typeof window !== 'undefined' ? DEMO_MERCHANT_BUSINESS : null
+  // 商家本机自定义产品：只挂当前商家自己的店名，并跳转到自己的产品档案
+  const biz = getBusiness()
+  const demoProductIds = new Set(DEMO_MERCHANT_PRODUCT_SEEDS.map((p) => p.id))
   for (const p of listProducts()) {
+    if (demoProductIds.has(p.id)) continue
     out.push({
       id: `local-mprod-${p.id}`,
       kind: 'merchant',
       title: p.name,
       snippet: trimSnippet(`配料：${p.ingredientsText}`),
-      to: `/shops#${p.id}`,
-      meta: `商家产品 · ${p.category}${biz ? ` · ${biz.shopName}` : ''}`,
+      to: `/merchant/products/new?id=${encodeURIComponent(p.id)}`,
+      meta: `我的商家产品${biz?.shopName ? ` · ${biz.shopName}` : ''} · ${p.category}${p.spec ? ` · ${p.spec}` : ''}`,
       keywords: `${p.category} ${p.spec} ${p.ingredientsText} ${p.claims.map((c) => c.text).join(' ')}`,
     })
   }

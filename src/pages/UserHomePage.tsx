@@ -449,7 +449,7 @@ export default function UserHomePage() {
           to="/shops"
           icon="shop"
           title="商家公示"
-          text="看良心食品小作坊的全部公开信息、5 件产品的配料营养表与自查结论。"
+          text="看演示商家「良心食品小作坊」的公开信息、5 件合成示例产品的配料营养表与自查结论。"
           action="看公示"
         />
         <BigCard

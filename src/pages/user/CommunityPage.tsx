@@ -22,7 +22,7 @@ import {
 } from '../../lib/models'
 import { DEMO_COMMUNITY_NOTES } from '../../lib/demoData'
 import { mascotReact } from '../../lib/mascotBus'
-import { storageAvailable } from '../../lib/store'
+import { getIdentity, storageAvailable } from '../../lib/store'
 
 /**
  * 商品笔记 `/community`
@@ -95,7 +95,7 @@ export default function CommunityPage() {
 
   const mine = useMemo(() => (storageOk ? listNotes() : []), [storageOk, tick])
   const likedIds = useMemo(() => (storageOk ? listLikedNotes() : []), [storageOk, tick])
-  const myName = useMemo(() => getProfile().nickname || '我爱吃吃', [tick])
+  const myName = useMemo(() => getProfile().nickname || getIdentity('user').nickname || '我', [tick])
 
   const productOptions = useMemo(() => {
     const map = new Map<string, string>()
@@ -126,7 +126,7 @@ export default function CommunityPage() {
   const filterOptions = useMemo(
     () => [
       { value: 'all' as const, label: `全部 ${SHARED_NOTES.length + mine.length}` },
-      { value: 'shared' as const, label: `社区动态 ${SHARED_NOTES.length}` },
+      { value: 'shared' as const, label: `示例动态 ${SHARED_NOTES.length}` },
       { value: 'mine' as const, label: `我的笔记 ${mine.length}` },
     ],
     [mine.length],
@@ -188,7 +188,9 @@ export default function CommunityPage() {
         lead="把吃过的真实感受写在商品下面：好吃、踩雷、配料变化，都能帮到下一位挑选的人。"
       />
 
-      <Notice tone="sand">写下的一条会挂在对应商品下面，路过的朋友都能看到；也可以给有共鸣的笔记点「有帮助」。</Notice>
+      <Notice tone="sand">
+        社区动态里带「示例笔记」角标的是合成演示内容，用于展示笔记与「有帮助」互动；你写的笔记只保存在本机，会挂在对应商品下面并在「我的笔记」里找到。
+      </Notice>
 
       <Card className="card--sunken">
         <MascotNote
@@ -286,7 +288,7 @@ export default function CommunityPage() {
         </Card>
       </Section>
 
-      <Section title="笔记" sub={`共 ${SHARED_NOTES.length + mine.length} 条 · 社区动态 ${SHARED_NOTES.length} 条 · 我的 ${mine.length} 条`}>
+      <Section title="笔记" sub={`共 ${SHARED_NOTES.length + mine.length} 条 · 示例动态 ${SHARED_NOTES.length} 条 · 我的 ${mine.length} 条`}>
         <div className="stack">
           <Filters value={filter} options={filterOptions} onChange={setFilter} ariaLabel="筛选笔记来源" />
 
@@ -324,7 +326,7 @@ export default function CommunityPage() {
                       )}
                       <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
                         <SourceBadge kind={src.kind} label={src.label} />
-                        {isMineNote ? <span className="tag tag--moss">我的笔记</span> : null}
+                        {isMineNote ? <span className="tag tag--moss">我的笔记</span> : <SourceBadge kind="demo" label="示例笔记" />}
                       </div>
                     </div>
                     {n.text ? <p className="u3-notecard__text">{n.text}</p> : null}

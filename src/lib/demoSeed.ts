@@ -1,17 +1,16 @@
 /**
- * 首次进入时补齐演示数据：
- * - 社区用户「我爱吃吃」的档案 / 日记 / 摄入 / 历史 / 收藏 / 清单 / 挑战 / 笔记 / 纠错 / 贡献 / 对话；
- * - 商家「良心食品小作坊」的店铺资料、5 件完整产品、历史版本、公示码、留痕、文案草稿、营养声明与消费者反馈；
- * - `ensureDemoSeed` 在对应 key 缺失或为空时写入，不覆盖已有数据；
- * - `applyDemoUser` / `applyDemoMerchant` 供引导页的「示例账号」入口一键装载完整示例数据。
+ * 示例账号数据装载（仅在引导中明确选择「示例用户 / 示例商家」时调用）：
+ * - `applyDemoUser`：装载社区用户「我爱吃吃」的档案 / 日记 / 摄入 / 历史 / 收藏 / 清单 / 挑战 / 笔记 / 纠错 / 贡献 / 对话；
+ * - `applyDemoMerchant`：装载商家「良心食品小作坊」的店铺资料、5 件完整产品、历史版本、公示码、留痕、文案草稿、营养声明与消费者反馈；
+ * - 新用户首次进入不会自动写入任何演示记录或预置数据。
  */
 import { evaluateProduct } from './engine'
-import { buildPublicPayload, type HistoryRecord, type MerchantProduct, type ProductVersion } from './models'
+import { buildPublicPayload, type HistoryRecord, type MerchantProduct, type ProductVersion, type ProfileMember } from './models'
 import { archiveProducts, challenges, foodReference, ingredients } from './seed'
-import { listKVKeys, readKV, writeKV } from './store'
+import { listKVKeys, readKV, removeKV, writeKV } from './store'
+import { isOnboardingDone } from './onboarding'
 import type { ProductData } from './types'
 import {
-  DEMO_COMMUNITY_NOTES,
   DEMO_MERCHANT_BUSINESS,
   DEMO_MERCHANT_FEEDBACK,
   DEMO_MERCHANT_PRODUCT_SEEDS,
@@ -21,9 +20,8 @@ import {
 import type { Note } from './models'
 
 const SEED_VERSION = 'demo:seed:v12'
-/** 供「清空个人数据」保留当前种子版本标记，避免刷新后示例数据又被写回 */
+/** 供「清空个人数据」保留示例装载标记 */
 export const DEMO_SEED_KEY = SEED_VERSION
-const SHOP_ID = 'shop-liangxin'
 
 function pad(n: number) {
   return String(n).padStart(2, '0')
@@ -61,35 +59,45 @@ function foodItem(name: string, grams: number) {
   return { name: ref ? ref.name : name, grams, kcal }
 }
 
-function seedUserDiary(force: boolean): void {
-  const dayMenus: { slot: '早餐' | '午餐' | '晚餐' | '加餐'; items: { name: string; grams: number }[] }[][] = [
-    [
-      { slot: '早餐', items: [{ name: '燕麦片', grams: 50 }, { name: '纯牛奶（代表值，全脂）', grams: 200 }, { name: '鸡蛋（代表值）', grams: 50 }] },
-      { slot: '午餐', items: [{ name: '米饭（蒸，代表值）', grams: 180 }, { name: '鸡胸脯肉', grams: 120 }, { name: '菠菜（鲜）[赤根菜]', grams: 150 }] },
-      { slot: '晚餐', items: [{ name: '豆腐（代表值）', grams: 150 }, { name: '番茄[西红柿]', grams: 150 }, { name: '面条（生，代表值）', grams: 80 }] },
-      { slot: '加餐', items: [{ name: '苹果（代表值）', grams: 150 }] },
-    ],
-    [
-      { slot: '早餐', items: [{ name: '馒头（代表值）', grams: 100 }, { name: '豆浆', grams: 250 }, { name: '鸡蛋（代表值）', grams: 50 }] },
-      { slot: '午餐', items: [{ name: '米饭（蒸，代表值）', grams: 200 }, { name: '草鱼[白鲩，草包鱼]', grams: 120 }, { name: '大白菜（代表值）', grams: 180 }] },
-      { slot: '晚餐', items: [{ name: '甘薯（红心）[山芋，红薯]', grams: 160 }, { name: '鸡蛋（代表值）', grams: 50 }, { name: '黄瓜（鲜）[胡瓜]', grams: 150 }] },
-      { slot: '加餐', items: [{ name: '酸奶（代表值）', grams: 150 }] },
-    ],
-    [
-      { slot: '早餐', items: [{ name: '饼干（均值）', grams: 40 }, { name: '纯牛奶（代表值，全脂）', grams: 200 }] },
-      { slot: '午餐', items: [{ name: '面条（生，代表值）', grams: 120 }, { name: '牛肉（代表值）', grams: 100 }, { name: '番茄[西红柿]', grams: 150 }] },
-      { slot: '晚餐', items: [{ name: '米饭（蒸，代表值）', grams: 150 }, { name: '豆腐（代表值）', grams: 160 }, { name: '菠菜（鲜）[赤根菜]', grams: 150 }] },
-      { slot: '加餐', items: [{ name: '香蕉[甘蕉]', grams: 100 }] },
-    ],
-  ]
+const DEMO_DAY_MENUS: { slot: '早餐' | '午餐' | '晚餐' | '加餐'; items: { name: string; grams: number }[] }[][] = [
+  [
+    { slot: '早餐', items: [{ name: '燕麦片', grams: 50 }, { name: '纯牛奶（代表值，全脂）', grams: 200 }, { name: '鸡蛋（代表值）', grams: 50 }] },
+    { slot: '午餐', items: [{ name: '米饭（蒸，代表值）', grams: 180 }, { name: '鸡胸脯肉', grams: 120 }, { name: '菠菜（鲜）[赤根菜]', grams: 150 }] },
+    { slot: '晚餐', items: [{ name: '豆腐（代表值）', grams: 150 }, { name: '番茄[西红柿]', grams: 150 }, { name: '面条（生，代表值）', grams: 80 }] },
+    { slot: '加餐', items: [{ name: '苹果（代表值）', grams: 150 }] },
+  ],
+  [
+    { slot: '早餐', items: [{ name: '馒头（代表值）', grams: 100 }, { name: '豆浆', grams: 250 }, { name: '鸡蛋（代表值）', grams: 50 }] },
+    { slot: '午餐', items: [{ name: '米饭（蒸，代表值）', grams: 200 }, { name: '草鱼[白鲩，草包鱼]', grams: 120 }, { name: '大白菜（代表值）', grams: 180 }] },
+    { slot: '晚餐', items: [{ name: '甘薯（红心）[山芋，红薯]', grams: 160 }, { name: '鸡蛋（代表值）', grams: 50 }, { name: '黄瓜（鲜）[胡瓜]', grams: 150 }] },
+    { slot: '加餐', items: [{ name: '酸奶（代表值）', grams: 150 }] },
+  ],
+  [
+    { slot: '早餐', items: [{ name: '饼干（均值）', grams: 40 }, { name: '纯牛奶（代表值，全脂）', grams: 200 }] },
+    { slot: '午餐', items: [{ name: '面条（生，代表值）', grams: 120 }, { name: '牛肉（代表值）', grams: 100 }, { name: '番茄[西红柿]', grams: 150 }] },
+    { slot: '晚餐', items: [{ name: '米饭（蒸，代表值）', grams: 150 }, { name: '豆腐（代表值）', grams: 160 }, { name: '菠菜（鲜）[赤根菜]', grams: 150 }] },
+    { slot: '加餐', items: [{ name: '香蕉[甘蕉]', grams: 100 }] },
+  ],
+]
 
+const DEMO_INTAKE_ROWS = [
+  { waterMl: 1650, fruitG: 260, vegG: 420, saltG: 5.2, oilG: 24 },
+  { waterMl: 1500, fruitG: 300, vegG: 380, saltG: 4.8, oilG: 26 },
+  { waterMl: 1800, fruitG: 220, vegG: 450, saltG: 5.6, oilG: 22 },
+  { waterMl: 1700, fruitG: 280, vegG: 410, saltG: 5.0, oilG: 25 },
+  { waterMl: 1550, fruitG: 240, vegG: 390, saltG: 5.4, oilG: 23 },
+  { waterMl: 1750, fruitG: 250, vegG: 430, saltG: 5.1, oilG: 24 },
+  { waterMl: 1620, fruitG: 230, vegG: 400, saltG: 5.3, oilG: 25 },
+]
+
+function seedUserDiary(force: boolean): void {
   const dates: string[] = []
   for (let i = 0; i < 7; i += 1) {
     const date = dateStr(i)
     dates.push(date)
     const key = `diary:${date}`
     if (!force && hasNonEmpty(key)) continue
-    const template = dayMenus[i % dayMenus.length]
+    const template = DEMO_DAY_MENUS[i % DEMO_DAY_MENUS.length]
     const meals = template.map((m) => ({
       slot: m.slot,
       items: m.items.map((it) => foodItem(it.name, it.grams)),
@@ -101,19 +109,10 @@ function seedUserDiary(force: boolean): void {
 
 function seedUserIntake(force: boolean): void {
   const dates: string[] = []
-  const rows = [
-    { waterMl: 1650, fruitG: 260, vegG: 420, saltG: 5.2, oilG: 24 },
-    { waterMl: 1500, fruitG: 300, vegG: 380, saltG: 4.8, oilG: 26 },
-    { waterMl: 1800, fruitG: 220, vegG: 450, saltG: 5.6, oilG: 22 },
-    { waterMl: 1700, fruitG: 280, vegG: 410, saltG: 5.0, oilG: 25 },
-    { waterMl: 1550, fruitG: 240, vegG: 390, saltG: 5.4, oilG: 23 },
-    { waterMl: 1750, fruitG: 250, vegG: 430, saltG: 5.1, oilG: 24 },
-    { waterMl: 1620, fruitG: 230, vegG: 400, saltG: 5.3, oilG: 25 },
-  ]
-  for (let i = 0; i < rows.length; i += 1) {
+  for (let i = 0; i < DEMO_INTAKE_ROWS.length; i += 1) {
     const date = dateStr(i)
     dates.push(date)
-    seedIfEmpty(`intake:${date}`, { date, ...rows[i] }, force)
+    seedIfEmpty(`intake:${date}`, { date, ...DEMO_INTAKE_ROWS[i] }, force)
   }
   seedIfEmpty('intake:dates', dates, force)
 }
@@ -873,21 +872,25 @@ function seedUser(force: boolean): void {
   )
 }
 
-/**
- * 共享演示内容初始化（幂等）：在应用启动时调用一次。
- * 新用户的个人记录（日记、历史、收藏、笔记）与商家产品不再在启动时自动塞入，
- * 只有用户在引导中明确选择「以示例用户/商家进入查看」时才由 applyDemoUser / applyDemoMerchant 装载。
- */
-export function ensureDemoSeed(): void {
-  if (typeof window === 'undefined') return
-  try {
-    if (localStorage.getItem(`food-verified:${SEED_VERSION}`) === '1') return
-    seedIfEmpty('demo:community-notes', DEMO_COMMUNITY_NOTES)
-    seedIfEmpty('demo:shared-shop', { id: SHOP_ID, shopName: DEMO_MERCHANT_BUSINESS.shopName })
-    localStorage.setItem(`food-verified:${SEED_VERSION}`, '1')
-  } catch {
-    /* 存储不可用时静默跳过 */
-  }
+const EXPLICIT_USER_FLAG = 'food-verified:demo:explicit:user'
+const EXPLICIT_MERCHANT_FLAG = 'food-verified:demo:explicit:merchant'
+const DEMO_MEMBER_IDS = new Set(['me-demo', 'family-demo', 'family-b', 'family-c', 'family-d'])
+const DEMO_HISTORY_IDS = new Set(['arch-02', 'arch-13', 'arch-34', 'arch-31', 'arch-43', 'arch-40', 'arch-45', 'arch-01', 'arch-43-v1', 'arch-01-v1'])
+const DEMO_FAVORITE_IDS = new Set(['arch-34', 'arch-43', 'arch-31', 'arch-40', 'arch-45'])
+const DEMO_LIST_IDS = new Set(['list-weekly-demo', 'list-snack-demo', 'list-light-demo'])
+const DEMO_PRODUCT_IDS = new Set(DEMO_MERCHANT_PRODUCT_SEEDS.map((p) => p.id))
+const DEMO_FEEDBACK_IDS = new Set(DEMO_MERCHANT_FEEDBACK.map((f) => f.id))
+
+function writeOrRemoveList(key: string, list: unknown[]): void {
+  if (list.length) writeKV(key, list)
+  else removeKV(key)
+}
+
+function filterStoredList<T>(key: string, keep: (item: T) => boolean): void {
+  const raw = readKV<T[]>(key, [])
+  if (!Array.isArray(raw)) return
+  const next = raw.filter(keep)
+  if (next.length !== raw.length) writeOrRemoveList(key, next)
 }
 
 /** 一键进入示例用户「我爱吃吃」：装载完整的用户侧示例数据（覆盖用户侧示例 key） */
@@ -896,6 +899,7 @@ export function applyDemoUser(): void {
   try {
     seedUser(true)
     localStorage.setItem(`food-verified:${SEED_VERSION}`, '1')
+    localStorage.setItem(EXPLICIT_USER_FLAG, '1')
   } catch {
     /* 存储不可用时静默跳过 */
   }
@@ -906,8 +910,213 @@ export function applyDemoMerchant(): void {
   if (typeof window === 'undefined') return
   try {
     seedMerchant(true)
-    seedIfEmpty('demo:shared-shop', { id: SHOP_ID, shopName: DEMO_MERCHANT_BUSINESS.shopName })
     localStorage.setItem(`food-verified:${SEED_VERSION}`, '1')
+    localStorage.setItem(EXPLICIT_MERCHANT_FLAG, '1')
+  } catch {
+    /* 存储不可用时静默跳过 */
+  }
+}
+
+function isLegacyExplicitDemoUser(): boolean {
+  if (!isOnboardingDone('user')) return false
+  const profile = readKV<{ nickname?: string; members?: { id?: string }[] }>('profile', {})
+  const members = Array.isArray(profile.members) ? profile.members : []
+  return members.some((m) => m?.id === 'me-demo') && profile.nickname === DEMO_USER.nickname
+}
+
+function isLegacyExplicitDemoMerchant(): boolean {
+  if (!isOnboardingDone('merchant')) return false
+  const business = readKV<{ shopName?: string } | null>('merchant:business', null)
+  return Boolean(business && business.shopName === DEMO_MERCHANT_BUSINESS.shopName)
+}
+
+function cleanupLegacyUserSeed(): void {
+  const profile = readKV<{ nickname?: string; members?: ProfileMember[] }>('profile', {})
+  const members = Array.isArray(profile.members) ? profile.members : []
+  const identity = readKV<{ visitorId?: string; nickname?: string } | null>('identity:user', null)
+  const history = readKV<{ id?: string }[]>('history', [])
+  const notes = readKV<{ id?: string }[]>('notes', [])
+  const hasSeed =
+    members.some((m) => DEMO_MEMBER_IDS.has(String(m?.id ?? ''))) ||
+    identity?.visitorId === 'demo-user-ichichi' ||
+    (Array.isArray(history) && history.some((h) => DEMO_HISTORY_IDS.has(String(h?.id ?? '')))) ||
+    (Array.isArray(notes) && notes.some((n) => String(n?.id ?? '').startsWith('note-mine-')))
+  if (!hasSeed) return
+
+  const ownNickname = Boolean(profile.nickname && profile.nickname !== DEMO_USER.nickname)
+  const keptMembers: ProfileMember[] = members.filter((m) => !DEMO_MEMBER_IDS.has(String(m?.id ?? ''))).map((m) => ({ ...m }))
+  const demoMain = members.find((m) => m?.id === 'me-demo')
+  if (demoMain && ownNickname) {
+    const keepHeight = demoMain.heightCm !== null && demoMain.heightCm !== undefined && demoMain.heightCm !== 165
+    const keepWeight = demoMain.weightKg !== null && demoMain.weightKg !== undefined && demoMain.weightKg !== 55
+    const keepAge = demoMain.age !== null && demoMain.age !== undefined && demoMain.age !== 26
+    const keepSex = demoMain.sex === 'male' ? 'male' : null
+    const keepActivity = demoMain.activity === 'moderate' || demoMain.activity === 'active' ? demoMain.activity : 'light'
+    const hasOwnAllergens =
+      Array.isArray(demoMain.allergens) && JSON.stringify(demoMain.allergens) !== JSON.stringify(['milk'])
+    if (keepHeight || keepWeight || keepAge || keepSex || hasOwnAllergens) {
+      keptMembers.unshift({
+        id: 'member-self',
+        label: '我自己',
+        age: keepAge ? demoMain.age : null,
+        sex: keepSex,
+        heightCm: keepHeight ? demoMain.heightCm : null,
+        weightKg: keepWeight ? demoMain.weightKg : null,
+        activity: keepActivity,
+        allergens: hasOwnAllergens ? [...demoMain.allergens] : [],
+      })
+    }
+  }
+  writeKV('profile', { ...profile, nickname: ownNickname ? profile.nickname : '', members: keptMembers })
+  const extra = readKV<Record<string, unknown>>('profile:extra', {})
+  if (extra && typeof extra === 'object' && !Array.isArray(extra)) {
+    let changed = false
+    for (const id of DEMO_MEMBER_IDS) {
+      if (id in extra) {
+        delete extra[id]
+        changed = true
+      }
+    }
+    if (changed) {
+      if (Object.keys(extra).length) writeKV('profile:extra', extra)
+      else removeKV('profile:extra')
+    }
+  }
+  const currentId = readKV<string>('profile:current', '')
+  if (!currentId || !keptMembers.some((m) => m.id === currentId)) {
+    if (keptMembers[0]) writeKV('profile:current', keptMembers[0].id)
+    else removeKV('profile:current')
+  }
+  if (identity && identity.visitorId === 'demo-user-ichichi' && !ownNickname) removeKV('identity:user')
+
+  filterStoredList<{ id?: string }>('history', (h) => !DEMO_HISTORY_IDS.has(String(h?.id ?? '')))
+  filterStoredList<{ id?: string }>('notes', (n) => !String(n?.id ?? '').startsWith('note-mine-'))
+  filterStoredList<{ id?: string }>('contributions', (c) => !String(c?.id ?? '').startsWith('contrib-demo-'))
+  filterStoredList<string>('favorites', (id) => !DEMO_FAVORITE_IDS.has(String(id)))
+  filterStoredList<{ id?: string }>('lists', (l) => !DEMO_LIST_IDS.has(String(l?.id ?? '')))
+  filterStoredList<{ id?: string }>('quiz', (q) => !String(q?.id ?? '').startsWith('quiz-demo-'))
+  filterStoredList<{ id?: string }>('mascot:chat:user', (m) => !String(m?.id ?? '').startsWith('chat-demo-'))
+  filterStoredList<{ id?: string }>('ai:hub:user', (m) => !String(m?.id ?? '').startsWith('aihub-demo-'))
+
+  const goals = readKV<{ goalId?: string; startedAt?: string }[]>('goals', [])
+  if (Array.isArray(goals) && goals.length === challenges.length) {
+    const goalIds = new Set(challenges.map((c) => c.id))
+    const started = goals[0]?.startedAt
+    if (goals.every((g) => goalIds.has(String(g?.goalId ?? '')) && g?.startedAt === started)) removeKV('goals')
+  }
+
+  const demoRecent = new Set(ingredients.slice(0, 8).map((x) => x.name))
+  filterStoredList<string>('recent:ingredients', (name) => !demoRecent.has(String(name)))
+  const demoTerms = new Set(ingredients.slice(0, 12).map((x) => x.name))
+  filterStoredList<string>('progress:terms', (name) => !demoTerms.has(String(name)))
+  const labelViews = Number(readKV<number>('progress:labelViews', 0))
+  if (Number.isFinite(labelViews) && labelViews >= 24) {
+    if (labelViews - 24 > 0) writeKV('progress:labelViews', labelViews - 24)
+    else removeKV('progress:labelViews')
+  }
+  const shareCards = Number(readKV<number>('progress:shareCards', 0))
+  if (Number.isFinite(shareCards) && shareCards >= 2) {
+    if (shareCards - 2 > 0) writeKV('progress:shareCards', shareCards - 2)
+    else removeKV('progress:shareCards')
+  }
+
+  const demoMeals = new Set(
+    DEMO_DAY_MENUS.map((template) =>
+      JSON.stringify(
+        template.map((m) => ({
+          slot: m.slot,
+          items: m.items.map((it) => foodItem(it.name, it.grams)),
+        })),
+      ),
+    ),
+  )
+  const diaryDates = readKV<string[]>('diary:dates', [])
+  if (Array.isArray(diaryDates)) {
+    const keptDates = diaryDates.filter((date) => {
+      const entry = readKV<{ meals?: unknown } | null>(`diary:${date}`, null)
+      if (!entry || typeof entry !== 'object') return true
+      const isDemo = demoMeals.has(JSON.stringify(entry.meals ?? []))
+      if (isDemo) removeKV(`diary:${date}`)
+      return !isDemo
+    })
+    if (keptDates.length !== diaryDates.length) {
+      if (keptDates.length) writeKV('diary:dates', keptDates)
+      else removeKV('diary:dates')
+    }
+  }
+
+  const demoIntake = new Set(DEMO_INTAKE_ROWS.map((r) => JSON.stringify(r)))
+  const intakeDates = readKV<string[]>('intake:dates', [])
+  if (Array.isArray(intakeDates)) {
+    const keptDates = intakeDates.filter((date) => {
+      const entry = readKV<Record<string, unknown> | null>(`intake:${date}`, null)
+      if (!entry || typeof entry !== 'object') return true
+      const rest = { ...entry }
+      delete rest.date
+      const isDemo = demoIntake.has(JSON.stringify(rest))
+      if (isDemo) removeKV(`intake:${date}`)
+      return !isDemo
+    })
+    if (keptDates.length !== intakeDates.length) {
+      if (keptDates.length) writeKV('intake:dates', keptDates)
+      else removeKV('intake:dates')
+    }
+  }
+}
+
+function cleanupLegacyMerchantSeed(): void {
+  const business = readKV<{ shopName?: string; nickname?: string } | null>('merchant:business', null)
+  const identity = readKV<{ visitorId?: string; nickname?: string } | null>('identity:merchant', null)
+  const products = readKV<{ id?: string }[]>('merchant:products', [])
+  const keeps = readKV<{ id?: string }[]>('merchant:claim-keeps', [])
+  const drafts = readKV<{ id?: string }[]>('merchant:studio-drafts', [])
+  const feedback = readKV<{ id?: string }[]>('merchant:feedback', [])
+  const hasSeed =
+    Boolean(business && business.shopName === DEMO_MERCHANT_BUSINESS.shopName) ||
+    identity?.visitorId === 'demo-merchant-liangxin' ||
+    (Array.isArray(products) && products.some((p) => DEMO_PRODUCT_IDS.has(String(p?.id ?? '')))) ||
+    (Array.isArray(keeps) && keeps.some((k) => String(k?.id ?? '').startsWith('keep-demo-'))) ||
+    (Array.isArray(drafts) && drafts.some((d) => String(d?.id ?? '').startsWith('studio-demo-'))) ||
+    (Array.isArray(feedback) && feedback.some((f) => DEMO_FEEDBACK_IDS.has(String(f?.id ?? ''))))
+  if (!hasSeed) return
+
+  filterStoredList<{ id?: string }>('merchant:products', (p) => !DEMO_PRODUCT_IDS.has(String(p?.id ?? '')))
+  filterStoredList<{ id?: string; productId?: string }>(
+    'merchant:versions',
+    (v) => !String(v?.id ?? '').startsWith('demo-ver-') && !DEMO_PRODUCT_IDS.has(String(v?.productId ?? '')),
+  )
+  filterStoredList<{ id?: string }>('merchant:claim-keeps', (k) => !String(k?.id ?? '').startsWith('keep-demo-'))
+  filterStoredList<{ id?: string }>('merchant:studio-drafts', (d) => !String(d?.id ?? '').startsWith('studio-demo-'))
+  filterStoredList<{ id?: string }>('merchant:feedback', (f) => !DEMO_FEEDBACK_IDS.has(String(f?.id ?? '')))
+  filterStoredList<{ id?: string }>('mascot:chat:merchant', (m) => !String(m?.id ?? '').startsWith('chat-demo-m'))
+  for (const id of DEMO_PRODUCT_IDS) removeKV(`merchant:nrv:${id}`)
+  const draft = readKV<{ id?: string } | null>('merchant:draft', null)
+  if (draft && draft.id === 'shop-sesame-ball-draft') removeKV('merchant:draft')
+  if (business && business.shopName === DEMO_MERCHANT_BUSINESS.shopName) removeKV('merchant:business')
+  if (identity && identity.visitorId === 'demo-merchant-liangxin' && identity.nickname === DEMO_MERCHANT_BUSINESS.nickname) {
+    removeKV('identity:merchant')
+  }
+}
+
+/**
+ * 兼容清理旧版本启动时自动写入的演示数据：
+ * - 浏览器若在旧版本里自动装满过示例用户 / 示例商家记录，首次加载时只移除示例成员、示例产品、示例反馈、示例日记等示例痕迹，
+ *   保留用户自己添加的内容；若用户当时明确点过「以示例用户 / 商家进入查看」，则只打上标记，不清除示例数据。
+ * - 新访客没有旧种子标记，不会触发任何写入。
+ */
+export function cleanupLegacyDemoSeed(): void {
+  if (typeof window === 'undefined') return
+  try {
+    if (localStorage.getItem(`food-verified:${SEED_VERSION}`) !== '1') return
+    const userExplicit = localStorage.getItem(EXPLICIT_USER_FLAG) === '1' || isLegacyExplicitDemoUser()
+    const merchantExplicit = localStorage.getItem(EXPLICIT_MERCHANT_FLAG) === '1' || isLegacyExplicitDemoMerchant()
+    if (userExplicit) localStorage.setItem(EXPLICIT_USER_FLAG, '1')
+    else cleanupLegacyUserSeed()
+    if (merchantExplicit) localStorage.setItem(EXPLICIT_MERCHANT_FLAG, '1')
+    else cleanupLegacyMerchantSeed()
+    removeKV('demo:community-notes')
+    removeKV('demo:shared-shop')
+    localStorage.removeItem(`food-verified:${SEED_VERSION}`)
   } catch {
     /* 存储不可用时静默跳过 */
   }
