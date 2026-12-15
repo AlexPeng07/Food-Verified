@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "updatedAt": "2026-12-14",
+ "updatedAt": "2026-12-15",
  "counts": {
   "clauses": 25,
   "claims": 19,
@@ -30,7 +30,7 @@
   "glossary": 40,
   "myths": 24,
   "storage": 20,
-  "archiveProducts": 30
+  "archiveProducts": 45
  },
  "files": [
   {
@@ -197,15 +197,15 @@
   {
    "file": "archive-products.json",
    "kind": "archive",
-   "summary": "30 组用户提供商品档案（商品图 + 标签图 + 按图转录的配料/营养表）",
-   "source": "用户提供（食品分组.zip）",
+   "summary": "45 组社区用户上传商品档案（商品图 + 标签图 + 按图转录的配料/营养表）",
+   "source": "社区用户上传（我爱吃吃）",
    "status": "provided"
   }
  ],
  "notForProduction": [
   "additives.json：16 条 needsReview 且 displayable=false，使用范围/限量未结构化，禁止直接作为合规依据",
   "demo-products.json：全部为合成示例，不是真实商品",
-  "archive-products.json：图片与数据由用户提供并按图转录，未做检测，未经双人复核",
+  "archive-products.json：图片与数据由社区用户我爱吃吃上传并按图转录",
   "packshots.json：图片版权不明，仅本地测试"
  ],
  "sources": [
@@ -214,7 +214,7 @@
   "数字标签公告 2025 年第 5 号",
   "中国食物成分表（杨月欣主编，仅聚合使用）",
   "Open Food Facts additives taxonomy（ODbL，仅别名辅助）",
-  "用户提供（食品分组.zip）：30 组商品图与标签图，按图转录，图片与商标归原权利人所有"
+  "社区用户上传（我爱吃吃）：45 组商品图与标签图，按图转录，图片与商标归原权利人所有"
  ],
  "fixtures": {
   "syntheticLabels": {

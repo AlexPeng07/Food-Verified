@@ -23,7 +23,7 @@ const SOURCE_OF_KIND: Record<Kind, SourceKind> = {
 
 const KINDS: { id: Kind; label: string; desc: string; available: boolean }[] = [
   { id: 'fixture', label: '合成标签图 + 真值字段', desc: `${labelFixtures.length} 张合成示例，含真实字段与预期结论`, available: true },
-  { id: 'archive', label: '用户提供商品档案', desc: `${archiveProducts.length} 组商品图与标签图（按图转录）`, available: true },
+  { id: 'archive', label: '社区上传商品档案', desc: `${archiveProducts.length} 组商品图与标签图（按图转录）`, available: true },
   { id: 'off', label: 'Open Food Facts 单条条码', desc: '输入条码单条查询 OFF（ODbL），不批量抓取', available: true },
   { id: 'additive', label: 'GB 2760 解析结果', desc: `${additives.length} 条添加剂词条（含待复核）`, available: true },
   { id: 'ingredient', label: '配料词条', desc: `${ingredients.length} 条常见配料解释`, available: true },
@@ -230,7 +230,7 @@ export default function AdminImportPage() {
       <PageHead
         eyebrow="数据导入"
         title="导入向导"
-        lead={`支持导入种子里的合成示例、用户提供的 ${archiveProducts.length} 组商品档案（按图转录）、配料/添加剂词条，以及 Open Food Facts 单条条码查询（ODbL）。GB 2760 使用本地解析结果，无公开在线接口，不伪造在线抓取；导入只写本机日志（条码查询同时记入本机历史），不改种子。`}
+        lead={`支持导入种子里的合成示例、社区上传的 ${archiveProducts.length} 组商品档案（按图转录）、配料/添加剂词条，以及 Open Food Facts 单条条码查询（ODbL）。GB 2760 使用本地解析结果，无公开在线接口，不伪造在线抓取；导入只写本机日志（条码查询同时记入本机历史），不改种子。`}
         right={<span className="ad-badge ad-badge--draft">只写本机</span>}
       />
 
@@ -244,7 +244,7 @@ export default function AdminImportPage() {
             <div className="row" style={{ gap: 8 }}>
               <span className="tag tag--moss">标准 {standards.length} 份</span>
               <span className="tag tag--plain">合成图 {labelFixtures.length} 张</span>
-              <span className="tag tag--plain">用户提供档案 {archiveProducts.length} 组</span>
+              <span className="tag tag--plain">社区上传档案 {archiveProducts.length} 组</span>
               <span className="tag tag--plain">档案合计 {archiveProducts.length + demoProducts.length} 件</span>
               <span className="tag tag--plain">添加剂 {additives.length} 条</span>
             </div>

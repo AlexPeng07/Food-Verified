@@ -522,7 +522,7 @@ export default function CookPage() {
       ) : null}
 
       <Card className="card--sunken">
-        <MascotNote pose="magnifier" text="缺成分数据的食材我不会硬凑一个数，宁可写「暂无数据」。" />
+        <MascotNote pose="magnifier" text="食材的热量按食物成分表参考值估算；克数改一下，估算会跟着变。" />
       </Card>
 
       <Disclaimer kind="user" />

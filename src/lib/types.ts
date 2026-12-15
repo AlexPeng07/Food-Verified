@@ -157,14 +157,16 @@ export interface ProductData {
   note?: string
   expected?: Record<string, { current: string; new: string; reason: string }>
   images?: { front?: string; back?: string }
-  /** 标签上其他原文信息（用户提供档案保留） */
+  /** 标签上其他原文信息（社区上传档案保留） */
   labelNotes?: string
   /** 标签原始营养表（全部表） */
   nutritionTables?: RawNutritionTable[]
   /** 商品条码（如有） */
   barcode?: string
-  /** 档案编号（用户提供档案使用 A-01…） */
+  /** 档案编号（社区上传档案使用 A-01…） */
   no?: string
+  /** 上传者昵称（社区上传档案） */
+  uploaderName?: string
   /** 商家自述字段 */
   shopName?: string
   shopAddress?: string

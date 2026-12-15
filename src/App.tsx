@@ -51,6 +51,9 @@ const DiaryPage = lazy(() => import('./pages/user/DiaryPage'))
 const GoalsPage = lazy(() => import('./pages/user/GoalsPage'))
 const CookPage = lazy(() => import('./pages/user/CookPage'))
 const QuizPage = lazy(() => import('./pages/user/QuizPage'))
+const SearchPage = lazy(() => import('./pages/user/SearchPage'))
+const ShopsPage = lazy(() => import('./pages/user/ShopsPage'))
+const AiHubPage = lazy(() => import('./pages/user/AiHubPage'))
 
 /* 商家端 */
 const OnboardPage = lazy(() => import('./pages/merchant/OnboardPage'))
@@ -142,6 +145,9 @@ export default function App() {
             <Route path="/goals" element={<GoalsPage />} />
             <Route path="/cook" element={<CookPage />} />
             <Route path="/quiz" element={<QuizPage />} />
+            <Route path="/search" element={<SearchPage />} />
+            <Route path="/shops" element={<ShopsPage />} />
+            <Route path="/ai" element={<AiHubPage />} />
 
             <Route path="*" element={<NotFoundPage />} />
           </Route>

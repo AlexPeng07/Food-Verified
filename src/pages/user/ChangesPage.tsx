@@ -136,10 +136,10 @@ export default function ChangesPage() {
     const ca = oldV.product.claims.map((c) => c.text)
     const cb = newV.product.claims.map((c) => c.text)
     return {
-      ingAdded: b.filter((x) => !a.includes(x)),
-      ingRemoved: a.filter((x) => !b.includes(x)),
-      claimAdded: cb.filter((x) => !ca.includes(x)),
-      claimRemoved: ca.filter((x) => !cb.includes(x)),
+      ingAdded: [...new Set(b.filter((x) => !a.includes(x)))],
+      ingRemoved: [...new Set(a.filter((x) => !b.includes(x)))],
+      claimAdded: [...new Set(cb.filter((x) => !ca.includes(x)))],
+      claimRemoved: [...new Set(ca.filter((x) => !cb.includes(x)))],
     }
   }, [oldV, newV, ready])
 
@@ -403,7 +403,7 @@ export default function ChangesPage() {
                   ))
                 ) : (
                   <Card>
-                    <EmptyState art="board" title="两次都没有可核验的声称" text="没有声称时，结论是“不适用”，差异只看上面的字段。" />
+                    <EmptyState art="board" title="两次都未标示含量声称" text="未标示含量声称时，结果页会按配料表与营养成分表生成逐条解读，差异只看上面的字段。" />
                   </Card>
                 )}
               </div>

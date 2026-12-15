@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import '../styles/home.css'
 import { FeatureIcon, Icon, OUTCOME_CLASS, OUTCOME_LABEL, StateBadge } from '../components/Icons'
 import { Mascot } from '../components/Mascot'
+import { OnboardingGuide } from '../components/OnboardingGuide'
 import { EmptyState } from '../components/States'
 import { ToolDirectory } from '../components/ToolDirectory'
 import { BigCard, Card, Section, SourceBadge } from '../components/ui'
@@ -53,6 +54,41 @@ function FoodQuickSearch() {
           </Link>
         ))}
       </div>
+    </Card>
+  )
+}
+
+function GlobalSearchBar() {
+  const navigate = useNavigate()
+  const [q, setQ] = useState('')
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    navigate(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : '/search')
+  }
+  return (
+    <Card className="home-foodsearch stack stack--sm">
+      <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <div>
+          <h2 className="card__title">全站搜索</h2>
+          <p className="tiny">商品档案、全部食物数据、声称、标准、商家公示、社区笔记与功能入口，一次搜完。</p>
+        </div>
+        <Link className="section__more" to="/search">
+          打开搜索页
+        </Link>
+      </div>
+      <form className="search" role="search" onSubmit={submit}>
+        <Icon name="search" size={18} />
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="搜商品、食物、标准、商家、笔记或功能…"
+          aria-label="全站搜索"
+        />
+        <button type="submit" className="btn btn--sm btn--soft">
+          搜一下
+        </button>
+      </form>
     </Card>
   )
 }
@@ -147,6 +183,7 @@ export default function UserHomePage() {
 
   return (
     <div className="stack stack--lg">
+      <OnboardingGuide role="user" />
       <section className="selfhead">
         <span className="tag tag--moss selfhead__tag">消费者端</span>
         <h1 className="selfhead__title">今天想核对什么？</h1>
@@ -155,6 +192,8 @@ export default function UserHomePage() {
         </div>
         <p className="lead selfhead__lead">看商品档案、拍照自动识别、查食物与身体工具，都在这一页。</p>
       </section>
+
+      <GlobalSearchBar />
 
       {/* 身体信息指引：只有身高体重必填 */}
       {hasHealth && !editHealth ? (
@@ -327,16 +366,30 @@ export default function UserHomePage() {
           to="/products"
           icon="box"
           title="商品档案"
-          text="看 30 组用户提供商品与配料、营养表和原始标签图。"
+          text={`看 ${archiveProducts.length} 组社区上传商品与配料、营养表和原始标签图。`}
           action="看档案"
           tone="moss"
+        />
+        <BigCard
+          to="/shops"
+          icon="shop"
+          title="商家公示"
+          text="看良心食品小作坊的全部公开信息、5 件产品的配料营养表与自查结论。"
+          action="看公示"
+        />
+        <BigCard
+          to="/ai"
+          icon="spark"
+          title="小据 AI 工作台"
+          text="整页自由对话：查食物、读标签、问标准、聊今天怎么搭配。"
+          action="开始对话"
         />
         <BigCard to="/foods" icon="apple" title="食物速查" text="成分表、GI 分级与嘌呤，一次搜索就能查到。" action="去搜索" />
         <BigCard to="/translate" icon="translate" title="文字 / 配料翻译" text="把一句宣传语或配料表，拆成能核对的说法。" action="去翻译" />
         <BigCard to="/scan/barcode" icon="qr" title="扫条码 / 公示码" text="扫一下看商品身份，或看商家公示与同源结论。" action="去扫码" />
       </section>
 
-      <Section title="商品档案" sub={`共 ${archiveProducts.length} 件用户提供商品 · 先看 6 件，全部档案可查看全部`} more="全部档案" moreTo="/products">
+      <Section title="商品档案" sub={`共 ${archiveProducts.length} 件社区上传商品 · 先看 6 件，全部档案可查看全部`} more="全部档案" moreTo="/products">
         <div className="home-products">
           {showcase.map((p) => (
             <Link key={p.id} to={`/products/${p.id}`} className="home-product">
@@ -365,7 +418,7 @@ export default function UserHomePage() {
           <div>
             <h2 className="section__title">身体与实用工具</h2>
             <p className="section__sub">
-              共 {countTools(CONSUMER_TOOL_GROUPS)} 项：身体与饮食、食物与营养、实用小工具、核验与档案、学习与社区
+              共 {countTools(CONSUMER_TOOL_GROUPS)} 项：小据 AI、身体与饮食、食物与营养、实用小工具、核验与档案（含商家公示）、学习与社区
             </p>
           </div>
           <Link className="section__more" to="/tools">

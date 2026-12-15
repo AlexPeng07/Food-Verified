@@ -1,6 +1,6 @@
 /**
- * 校验用户提供档案与种子清单的一致性：
- *   - archive-products.json 30 条、字段、品类、声称规则、图片文件、图片体积
+ * 校验社区上传档案与种子清单的一致性：
+ *   - archive-products.json 45 条、字段、品类、声称规则、图片文件、图片体积
  *   - data/seed 下 JSON 与 manifest.files 一一对应
  * 用法：node scripts/verify-archive-data.mjs
  */
@@ -25,8 +25,8 @@ const claimIds = new Set(JSON.parse(fs.readFileSync(path.join(SEED, 'claims.json
 const allergenIds = new Set(JSON.parse(fs.readFileSync(path.join(SEED, 'allergens.json'), 'utf8')).classes.map((c) => c.id))
 
 console.log('[档案数量]')
-if (archive.count !== 30 || archive.products.length !== 30) bad(`count=${archive.count}, products=${archive.products.length}，期望 30`)
-else console.log('  30 条')
+if (archive.count !== 45 || archive.products.length !== 45) bad(`count=${archive.count}, products=${archive.products.length}，期望 45`)
+else console.log('  45 条')
 
 const ids = new Set()
 const nos = new Set()
@@ -41,6 +41,7 @@ for (const p of archive.products) {
   if (!/^arch-\d{2}$/.test(p.id)) bad(`${p.id} 命名不符合 arch-NN`)
   if (!categories.has(p.category)) bad(`${p.id} 品类不在 food-categories：${p.category}`)
   if (p.source !== 'provided' || p.synthetic !== false || p.reviewed !== false) bad(`${p.id} source/synthetic/reviewed 不正确`)
+  if (p.uploaderName !== '我爱吃吃') bad(`${p.id} uploaderName 期望为我爱吃吃`)
   if (!p.name || !p.ingredientsText) bad(`${p.id} 缺少 name 或 ingredientsText`)
   if (!['100g', '100ml', 'serving'].includes(p.basis?.type)) bad(`${p.id} basis 不合法`)
   if (p.basis?.type === 'serving' && !(p.basis.servingSize > 0)) bad(`${p.id} 每份基准缺 servingSize`)
@@ -75,7 +76,7 @@ for (const p of archive.products) {
 
 console.log('[图片]')
 console.log(`  ${imgCount} 张，总量 ${(totalImg / 1024 / 1024).toFixed(2)} MB（目标 ≤ 12 MB）`)
-if (imgCount !== 60) bad(`图片数量 ${imgCount}，期望 60`)
+if (imgCount !== 90) bad(`图片数量 ${imgCount}，期望 90`)
 if (totalImg > 12 * 1024 * 1024) bad('图片总量超过 12 MB')
 
 console.log('[声称提取]')
@@ -90,11 +91,11 @@ const actualFiles = fs
 const listedFiles = (manifest.files || []).map((f) => f.file).sort()
 for (const f of actualFiles) if (!listedFiles.includes(f)) bad(`manifest 漏登记：${f}`)
 for (const f of listedFiles) if (!actualFiles.includes(f)) bad(`manifest 幽灵条目：${f}`)
-if (manifest.counts?.archiveProducts !== 30) bad(`manifest.counts.archiveProducts=${manifest.counts?.archiveProducts}，期望 30`)
+if (manifest.counts?.archiveProducts !== 45) bad(`manifest.counts.archiveProducts=${manifest.counts?.archiveProducts}，期望 45`)
 console.log(`  种子 JSON ${actualFiles.length + 1} 个（含 manifest）；数据文件 ${actualFiles.length} 个；manifest 登记 ${listedFiles.length} 个`)
 
 if (problems) {
   console.log(`\n共 ${problems} 个问题`)
   process.exit(1)
 }
-console.log('\n用户提供档案校验通过')
+console.log('\n社区上传档案校验通过')

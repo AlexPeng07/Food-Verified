@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../../styles/m.css'
 import { Icon } from '../../components/Icons'
@@ -181,6 +181,7 @@ function drawLabelPng(title: string, basisLabel: string, rows: { label: string; 
 export default function NutritionLabelPage() {
   const { id, setId, product, refresh } = useMerchantProduct()
   const [rows, setRows] = useState<Row[]>([])
+  const autoSampleRef = useRef(false)
   const [comp, setComp] = useState<CompositionItem[]>([])
   const [loading, setLoading] = useState(true)
   const [loadErr, setLoadErr] = useState('')
@@ -266,6 +267,14 @@ export default function NutritionLabelPage() {
     )
     setNotice('已填入示例配方：柠檬汁 15 g、白砂糖 10 g、水 500 mL。成分表里没有的词条会标“需手填”。')
   }
+
+  /* 首次打开时自动填入一份示例配方，页面直接展示折算结果；清空后本次会话不再自动填入 */
+  useEffect(() => {
+    if (loading || loadErr || autoSampleRef.current || rows.length) return
+    autoSampleRef.current = true
+    fillExample()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, loadErr])
 
   const result = useMemo(() => {
     const active = rows.filter((r) => r.name.trim() && num(r.amount) !== null && (num(r.amount) as number) > 0)

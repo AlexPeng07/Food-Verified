@@ -1,5 +1,5 @@
 /**
- * /api/barcode —— 条码查询（本地用户提供档案优先，再查 Open Food Facts 单条）
+ * /api/barcode —— 条码查询（本地社区用户上传的档案优先，再查 Open Food Facts 单条）
  * 遵守边界：只回答“这是谁”，不做判定；不批量抓取、不写文件、不需要 DeepSeek key；
  * OFF 数据由志愿者贡献，可能缺失或过时（ODbL 许可，页面需署名），字段缺失不补 0。
  */
@@ -37,7 +37,7 @@ export function normalizeBarcode(input) {
   return CODE_RE.test(code) ? code : null
 }
 
-/** 本地用户提供档案里匹配 barcode 字段（当前 30 组无可用条码，字段存在时才命中） */
+/** 本地社区用户上传的档案里匹配 barcode 字段（当前 30 组无可用条码，字段存在时才命中） */
 export function matchLocalProduct(products, code) {
   if (!Array.isArray(products)) return null
   const hit = products.find((p) => p && typeof p.barcode === 'string' && p.barcode.trim() === code)

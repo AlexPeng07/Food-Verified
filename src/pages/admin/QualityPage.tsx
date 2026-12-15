@@ -66,7 +66,7 @@ export default function QualityPage() {
       <PageHead
         eyebrow="质量看板"
         title="数据口径与一致性"
-        lead={`这一页不放行业数字，只放由种子数据现算出来的指标，每项都写清口径与算法。档案共 ${archiveProducts.length + demoProducts.length} 件（用户提供 ${archiveProducts.length} + 示例 ${demoProducts.length}）。`}
+        lead={`这一页不放行业数字，只放由种子数据现算出来的指标，每项都写清口径与算法。档案共 ${archiveProducts.length + demoProducts.length} 件（社区上传 ${archiveProducts.length} + 示例 ${demoProducts.length}）。`}
         right={
           <span className={`ad-badge ${draftRules === 0 ? 'ad-badge--active' : 'ad-badge--draft'}`}>
             规则 active {reviewedRules} / {claims.length}

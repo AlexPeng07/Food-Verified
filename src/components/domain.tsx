@@ -372,8 +372,8 @@ export function ArchiveCard({
         <span className="archive__meta">
           {product.spec ? `${product.spec} · ` : ''}
           {product.category ? `${product.category} · ` : ''}
-          {typeof claimCount === 'number' ? `${claimCount} 条声称` : '无声称'}
-          {summary ? ` · ${summary}` : ''}
+          {typeof claimCount === 'number' ? (claimCount > 0 ? `${claimCount} 条声称` : '未标示含量声称') : '未标示含量声称'}
+          {summary && (claimCount === undefined || claimCount > 0) ? ` · ${summary}` : ''}
         </span>
         {showMedia && product.ingredientsText ? (
           <span className="archive__ing">
@@ -394,16 +394,18 @@ export function ArchiveCard({
 export function SummaryCard({ evaluation }: { evaluation: ProductEvaluation }) {
   const status = evaluation.summary.status
   const cls = OUTCOME_CLASS[status]
+  const noClaims = evaluation.claims.length === 0
+  const stateLabel = noClaims ? '配料与营养逐条解读' : OUTCOME_LABEL[status]
   return (
     <div className={`verdict verdict--${cls}`} style={{ padding: '18px 18px 18px 22px' }}>
       <div className="verdict__head">
         <span className="verdict__icon">
-          <StateBadge outcome={status} size={40} />
+          <StateBadge outcome={status} size={40} label={stateLabel} />
         </span>
         <div className="verdict__main">
           <h2 className="summary__title">{evaluation.product.name}</h2>
           <div className="summary__state-row">
-            <span className="verdict__state">{OUTCOME_LABEL[status]}</span>
+            <span className="verdict__state">{stateLabel}</span>
           </div>
           <p className="verdict__text">{evaluation.summary.sentence}</p>
           <JudgeMeta evaluation={evaluation} className="summary__meta" />

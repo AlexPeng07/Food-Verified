@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { Icon } from '../components/Icons'
 import { MascotNote } from '../components/Mascot'
 import { EmptyState } from '../components/States'
-import { AllergenCard, IngredientFlow, JudgeMeta, NutritionTable, SummaryCard, VerdictBar, type NutritionMode } from '../components/domain'
+import { AllergenCard, IngredientFlow, JudgeMeta, NutritionTable, SummaryCard, type NutritionMode } from '../components/domain'
+import { ProductConclusions } from '../components/AiProductConclusions'
 import { Card, Disclaimer, Notice, Section, Segmented, SourceBadge } from '../components/ui'
 import { COPY } from '../lib/copy'
 import { basisText, evaluateProduct, netContentOf, per100Text } from '../lib/engine'
@@ -12,7 +13,7 @@ import { listFavorites, toggleFavorite } from '../lib/models'
 
 /**
  * 档案详情 `/products/:id` —— 折角照片卡、逐条结论、配料流、营养表、来源与许可（15 §3.7）
- * 支持两类档案：用户提供（arch-*，商品图 + 标签图）与合成示例（demo-*，合成标签图）。
+ * 支持两类档案：社区上传（arch-*，商品图 + 标签图）与合成示例（demo-*，合成标签图）。
  */
 export default function ProductDetailPage() {
   const { id } = useParams()
@@ -70,8 +71,8 @@ export default function ProductDetailPage() {
   const photoCaption = isDemo
     ? '合成标签图，用于演示。'
     : showBack
-      ? '用户提供的标签图（按图转录）。'
-      : '用户提供的商品图（按图转录）。'
+      ? `社区用户 ${product.uploaderName ?? '我爱吃吃'} 上传的标签图（按图转录）。`
+      : `社区用户 ${product.uploaderName ?? '我爱吃吃'} 上传的商品图（按图转录）。`
   const photoAlt = isDemo ? `${product.name}${showBack ? '背面' : '正面'}合成标签图` : `${product.name}${showBack ? '标签图' : '商品图'}`
   const related = topics.filter((t) => t.relatedClaims.some((c) => product.claims.some((pc) => pc.id === c))).slice(0, 3)
   const rawTables = product.nutritionTables ?? []
@@ -84,7 +85,7 @@ export default function ProductDetailPage() {
         </Notice>
       ) : (
         <Notice tone="sand">
-          基于用户提供的商品图与标签图按图转录，结论依据标签标示值与公开标准文本。 <SourceBadge kind="provided" />
+          由社区用户 {product.uploaderName ?? '我爱吃吃'} 上传的商品图与标签图，平台按图转录；结论依据标签标示值与公开标准文本。 <SourceBadge kind="provided" />
         </Notice>
       )}
 
@@ -92,7 +93,7 @@ export default function ProductDetailPage() {
         <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
           <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
             <span className="tag tag--ink num">{no}</span>
-            <SourceBadge kind={isDemo ? 'demo' : 'provided'} label={isDemo ? '示例档案' : '用户提供'} />
+            <SourceBadge kind={isDemo ? 'demo' : 'provided'} label={isDemo ? '示例档案' : '社区上传'} />
             {product.category ? <span className="tag tag--plain">{product.category}</span> : null}
             {product.reviewed ? <span className="tag tag--moss">已复核</span> : <span className="tag tag--stone">按图转录</span>}
           </div>
@@ -112,7 +113,7 @@ export default function ProductDetailPage() {
           <div className="row row--between">
             <h2 className="card__title">{isDemo ? '包装图' : '商品图与标签图'}</h2>
             <span className="row" style={{ gap: 6 }}>
-              {isDemo ? <SourceBadge kind="synthetic" label="合成图" /> : <SourceBadge kind="provided" label="用户提供图" />}
+              {isDemo ? <SourceBadge kind="synthetic" label="合成图" /> : <SourceBadge kind="provided" label="社区上传图" />}
               {hasBack ? (
                 <button type="button" className="link-btn" onClick={() => setShowBack((v) => !v)}>
                   {toggleLabel}
@@ -143,6 +144,12 @@ export default function ProductDetailPage() {
                   <dd>{product.brand}</dd>
                 </>
               ) : null}
+              {!isDemo ? (
+                <>
+                  <dt>上传者</dt>
+                  <dd>{product.uploaderName ?? '我爱吃吃'}</dd>
+                </>
+              ) : null}
               <dt>品类</dt>
               <dd>{product.category ?? '未填'}</dd>
               <dt>规格</dt>
@@ -159,7 +166,7 @@ export default function ProductDetailPage() {
               ) : null}
               <dt>来源与版本</dt>
               <dd>
-                {ev.dataSource} <SourceBadge kind={isDemo ? 'demo' : 'provided'} /> · {isDemo ? '示例档案 v1' : '用户提供档案 v1'}
+                {ev.dataSource} <SourceBadge kind={isDemo ? 'demo' : 'provided'} /> · {isDemo ? '示例档案 v1' : `社区上传（${product.uploaderName ?? '我爱吃吃'}）v1`}
               </dd>
               <dt>复核状态</dt>
               <dd>{product.reviewed ? `已复核（${product.reviewedAt ?? '—'}）` : isDemo ? '合成示例档案' : '按图转录'}</dd>
@@ -186,38 +193,17 @@ export default function ProductDetailPage() {
           text={
             ev.claims.length
               ? `这份档案共 ${ev.claims.length} 条声称，逐条都能展开条款；配料点一下就有解释。`
-              : '这件档案没有可核对的含量声称；配料表、营养表与原始标签图仍然可以看。'
+              : '这份标签未标示含量声称，已按配料表与营养成分表生成逐条解读；配料点一下也有解释。'
           }
           size={88}
         />
       </Card>
 
-      <Section title="逐条结论" sub="每条都能展开条款原文与官方检索渠道">
-        {ev.claims.length ? (
-          <div className="stack">
-            {ev.claims.map((c) => (
-              <VerdictBar key={c.claimText} ev={c} />
-            ))}
-          </div>
-        ) : (
-          <Card>
-            <EmptyState
-              art="card"
-              title={COPY.noClaims}
-              text="这件商品的标签上没有可核对的含量声称。配料表与营养表仍然可以看。"
-              actions={
-                <>
-                  <Link className="btn btn--primary btn--sm" to={`/products/${product.id}/nutrition`}>
-                    看营养解读
-                  </Link>
-                  <Link className="btn btn--ghost btn--sm" to={`/result/${product.id}`}>
-                    看完整核验结果
-                  </Link>
-                </>
-              }
-            />
-          </Card>
-        )}
+      <Section
+        title="逐条结论"
+        sub={ev.claims.length ? '每条都能展开条款原文与官方检索渠道' : '按配料表与营养成分表生成的逐条解读 · 对照包装原文阅读'}
+      >
+        <ProductConclusions product={product} evaluation={ev} />
       </Section>
 
       <Section title="配料表" sub="点词条看解释">
@@ -295,13 +281,19 @@ export default function ProductDetailPage() {
         </Section>
       ) : null}
 
-      <Section title="依据的标准" sub="条款与生效日期见标准库">
+      <Section
+        title="依据的标准"
+        sub={ev.claims.length ? '条款与生效日期见标准库' : '标签配料表与营养成分表对应的公开标准'}
+      >
         <div className="grid grid--2">
-          {Array.from(new Set(ev.claims.flatMap((c) => [...c.current.citations, ...c.next.citations].map((x) => x.standardCode)))).map((code) => {
-            const std = standards.find((s) => s.code === code)
-            if (!std) return null
-            return (
-              <Card key={code} className="card--flat stack stack--sm">
+          {(ev.claims.length
+            ? Array.from(new Set(ev.claims.flatMap((c) => [...c.current.citations, ...c.next.citations].map((x) => x.standardCode))))
+            : ['GB 7718—2011', 'GB 28050—2011']
+          )
+            .map((code) => standards.find((s) => s.code === code))
+            .filter((s): s is (typeof standards)[number] => Boolean(s))
+            .map((std) => (
+              <Card key={std.code} className="card--flat stack stack--sm">
                 <div className="row row--between">
                   <strong className="cite__code">{std.code}</strong>
                   <span className={`tag ${std.status === 'current' ? 'tag--moss' : 'tag--stone'}`}>{std.status === 'current' ? '现行' : `${std.effective} 实施`}</span>
@@ -309,8 +301,7 @@ export default function ProductDetailPage() {
                 <p className="muted">{std.name}</p>
                 <p className="tiny">发布：{std.published} · 来源：{std.source}</p>
               </Card>
-            )
-          })}
+            ))}
         </div>
       </Section>
 

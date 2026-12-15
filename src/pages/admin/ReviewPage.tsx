@@ -134,7 +134,7 @@ export default function ReviewPage() {
                 ))
               ) : (
                 <Card>
-                  <p className="muted">这件商品没有可核验的声称。</p>
+                  <p className="muted">这件商品未标示含量声称，结果页会按配料表与营养成分表生成逐条解读。</p>
                 </Card>
               )}
             </div>

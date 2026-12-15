@@ -220,7 +220,7 @@ export default function AboutPage() {
             </li>
             <li>无需注册账号：草稿、历史、产品与版本保存在这台设备的浏览器里。</li>
             <li>
-              档案库包含 {archiveProducts.length} 组用户提供的商品图与标签图（按图转录）和 {demoProducts.length} 组合成示例，通过来源角标清晰区分。
+              档案库包含 {archiveProducts.length} 组社区用户 我爱吃吃 上传的商品图与标签图（按图转录）和 {demoProducts.length} 组合成示例，通过来源角标清晰区分。
             </li>
           </ul>
           <div className="btn-row">

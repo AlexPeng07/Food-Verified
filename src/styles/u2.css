@@ -13,7 +13,9 @@
 
 .u2-band__text { min-width: 0; }
 
-.u2-band__mascot { width: 84px; flex: none; }
+.u2-band__mascot { width: 84px; flex: none; line-height: 0; }
+
+.u2-band__mascot svg { width: 100%; height: auto; display: block; }
 
 @media (max-width: 420px) {
   .u2-band__mascot { width: 68px; }

@@ -1,8 +1,9 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { Icon } from '../components/Icons'
 import { Mascot } from '../components/Mascot'
-import { EmptyState, ErrorState } from '../components/States'
-import { AllergenCard, IngredientFlow, JudgeMeta, NutritionTable, VerdictBar } from '../components/domain'
+import { ErrorState } from '../components/States'
+import { AllergenCard, IngredientFlow, JudgeMeta, NutritionTable } from '../components/domain'
+import { ProductConclusions } from '../components/AiProductConclusions'
 import { Card, Disclaimer, Notice, Section, SourceBadge } from '../components/ui'
 import { COPY } from '../lib/copy'
 import { basisText, evaluateProduct, netContentOf } from '../lib/engine'
@@ -125,32 +126,11 @@ export default function PublicPage() {
           <p className="change">{COPY.packFirst}。二维码是生成时的数据快照，商家改版后需要重新生成并重新印刷。</p>
         </Card>
 
-        <Section title="逐条状态" sub="由同一套规则在扫码端重新判定">
-          {ev.claims.length ? (
-            <div className="stack">
-              {ev.claims.map((c) => (
-                <VerdictBar key={c.claimText} ev={c} showNext={false} />
-              ))}
-            </div>
-          ) : (
-            <Card>
-              <EmptyState
-                art="card"
-                title={COPY.noClaims}
-                text="这件商品的公示信息里没有可核对的含量声称，可以直接看配料表与营养成分表。"
-                actions={
-                  <>
-                    <Link className="btn btn--primary btn--sm" to={`/result?d=${d}`}>
-                      看完整核验结果
-                    </Link>
-                    <a className="btn btn--ghost btn--sm" href="#ingredients">
-                      看配料表
-                    </a>
-                  </>
-                }
-              />
-            </Card>
-          )}
+        <Section
+          title={ev.claims.length ? '逐条状态' : '逐条解读'}
+          sub={ev.claims.length ? '由同一套规则在扫码端重新判定' : '按配料表与营养成分表生成 · 对照包装原文阅读'}
+        >
+          <ProductConclusions product={product} evaluation={ev} showNext={false} />
         </Section>
 
         <Section title="配料表" id="ingredients">

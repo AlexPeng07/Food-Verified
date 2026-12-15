@@ -288,7 +288,7 @@ export default function IngredientDetailPage() {
             {inHistory.map((h) => (
               <ArchiveCard key={h.id} product={h.product} to={`/result/${h.id}`} claimCount={h.claimCount} summary="本机核验记录" />
             ))}
-            <p className="tiny">用户提供档案按图转录；示例档案为合成数据；本机记录保存在这台设备上。</p>
+            <p className="tiny">社区上传档案按图转录；示例档案为合成数据；本机记录保存在这台设备上。</p>
           </div>
         ) : (
           <Card className="card--flat stack stack--sm">

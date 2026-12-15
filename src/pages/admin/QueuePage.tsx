@@ -67,7 +67,7 @@ export default function QueuePage() {
         <div className="ad-stat">
           <span className="ad-stat__k">队列总数</span>
           <span className="ad-stat__v">{counts.all}</span>
-          <span className="ad-stat__n">档案 {archiveProducts.length + demoProducts.length} 件（用户提供 {archiveProducts.length} + 示例 {demoProducts.length}）· 队列基于示例 {demoProducts.length}</span>
+          <span className="ad-stat__n">档案 {archiveProducts.length + demoProducts.length} 件（社区上传 {archiveProducts.length} + 示例 {demoProducts.length}）· 队列基于示例 {demoProducts.length}</span>
         </div>
         <div className="ad-stat ad-stat--ochre">
           <span className="ad-stat__k">待复核</span>

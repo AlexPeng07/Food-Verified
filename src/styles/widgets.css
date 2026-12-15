@@ -451,6 +451,7 @@
 .pub-band__mascot svg {
   width: 100%;
   height: auto;
+  display: block;
 }
 
 @media (max-width: 420px) {
@@ -513,7 +514,9 @@
   max-width: none;
 }
 
-.todo__mascot { flex: none; width: 104px; }
+.todo__mascot { flex: none; width: 104px; line-height: 0; }
+
+.todo__mascot svg { width: 100%; height: auto; display: block; }
 
 @media (min-width: 720px) {
   .todo__aside {
@@ -644,7 +647,10 @@
   justify-self: end;
   align-self: end;
   width: 88px;
+  line-height: 0;
 }
+
+.selfhead__mascot svg { width: 100%; height: auto; display: block; }
 
 @media (min-width: 720px) {
   .selfhead {

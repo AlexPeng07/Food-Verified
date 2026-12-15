@@ -18,7 +18,7 @@
 
 @media (min-width: 720px) {
   .u1-hero__top {
-    grid-template-columns: 1fr 220px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
   }
 }
 
@@ -39,6 +39,18 @@
 .u1-hero__aside {
   display: flex;
   justify-content: center;
+  align-items: flex-end;
+  min-width: 0;
+}
+
+.u1-hero__aside .mascot-slot {
+  width: 100%;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.u1-hero__aside .mascot-slot .bubble {
+  flex: 1 1 140px;
 }
 
 /* ============ 统计小票 ============ */

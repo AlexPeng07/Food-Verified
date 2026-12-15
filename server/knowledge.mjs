@@ -1,6 +1,6 @@
 /**
  * 知识库检索（服务端，纯 JS + 本地种子 JSON，无第三方依赖）。
- * 读取 data/seed/ 下的声称、标准条款、常见问答、术语、配料、话术与用户提供档案；
+ * 读取 data/seed/ 下的声称、标准条款、常见问答、术语、配料、话术与社区用户上传的档案；
  * 既供 /api/ask 的检索增强使用，也可离线单测。项目根与部署布局（dist/server/ → dist/data/seed）都成立。
  */
 import fs from 'node:fs'
@@ -100,7 +100,7 @@ const truncate = (s, max) => {
 
 /**
  * 确定性检索：返回按相关度排序的前 8 条来源。
- * 每条 { id, kind, title, snippet, ref, to }；kind 含 'product'（用户提供档案）。
+ * 每条 { id, kind, title, snippet, ref, to }；kind 含 'product'（社区用户上传的档案）。
  */
 export function searchKnowledge(query, limit = 8) {
   const tokens = queryTokens(query)
@@ -239,7 +239,7 @@ export function searchKnowledge(query, limit = 8) {
         kind: 'product',
         title: `档案：${p.name}`,
         snippet: snippet || `档案 ${p.no || p.id}`,
-        ref: `档案 ${p.no || p.id} · 用户提供 · 按图转录`,
+        ref: `档案 ${p.no || p.id} · 社区用户上传的 · 按图转录`,
         to: `/products/${p.id}`,
       },
       [p.name, p.brand, p.category, ...claimTexts, p.ingredientsText].join(' '),

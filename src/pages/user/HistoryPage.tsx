@@ -31,7 +31,7 @@ const FILTER_OPTIONS: { value: FilterKey; label: string }[] = [
 
 const SOURCE: Record<ProductData['source'], { kind: SourceKind; label: string }> = {
   demo: { kind: 'demo', label: '示例数据' },
-  provided: { kind: 'provided', label: '用户提供档案' },
+  provided: { kind: 'provided', label: '社区上传档案' },
   photo: { kind: 'photo', label: '本次核验' },
   merchant: { kind: 'merchant', label: '扫码载荷' },
   off: { kind: 'off', label: 'Open Food Facts' },
@@ -86,16 +86,23 @@ export default function HistoryPage() {
 
   const visible = useMemo(() => {
     const key = q.trim().toLowerCase()
-    return records.filter((r) => (filter === 'all' || r.status === filter) && (!key || r.name.toLowerCase().includes(key)))
+    return records
+      .filter((r) => (filter === 'all' || r.status === filter) && (!key || r.name.toLowerCase().includes(key)))
+      .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
   }, [records, filter, q])
 
   const groups = useMemo(() => {
     const out: { key: string; label: string; items: HistoryRecord[] }[] = []
+    const byKey = new Map<string, { key: string; label: string; items: HistoryRecord[] }>()
     for (const r of visible) {
       const key = dayKey(r.at)
-      const last = out[out.length - 1]
-      if (last && last.key === key) last.items.push(r)
-      else out.push({ key, label: dayLabel(r.at), items: [r] })
+      let g = byKey.get(key)
+      if (!g) {
+        g = { key, label: dayLabel(r.at), items: [] }
+        byKey.set(key, g)
+        out.push(g)
+      }
+      g.items.push(r)
     }
     return out
   }, [visible])
@@ -200,7 +207,7 @@ export default function HistoryPage() {
                                 </div>
                                 <p className="muted u3-wrap-text">{r.sentence}</p>
                                 <div className="row" style={{ gap: 6 }}>
-                                  <span className="tag tag--plain">{OUTCOME_LABEL[r.status]}</span>
+                                  <span className="tag tag--plain">{r.claimCount ? OUTCOME_LABEL[r.status] : '配料与营养逐条解读'}</span>
                                   <SourceBadge kind={SOURCE[r.source].kind} label={SOURCE[r.source].label} />
                                   <span className="tag tag--plain">{r.claimCount} 条声称</span>
                                   {r.category ? <span className="tag tag--plain">{r.category}</span> : null}

@@ -9,11 +9,11 @@ import { COPY } from '../lib/copy'
 import { evaluateProduct } from '../lib/engine'
 import { allProducts, archiveProducts, archiveProductsNote, demoProducts, demoProductsNote } from '../lib/seed'
 
-type SourceFilter = '全部来源' | '用户提供' | '示例'
+type SourceFilter = '全部来源' | '社区上传' | '示例'
 
 /**
  * 商品档案库 `/products` —— 搜索、品类/来源/声称筛选、来源角标（15 §3.6）
- * 档案 = 30 件用户提供（按图转录）+ 12 件合成示例（示例模式用）。
+ * 档案 = 30 件社区上传（按图转录）+ 12 件合成示例（示例模式用）。
  */
 export default function ProductsPage() {
   const [params, setParams] = useSearchParams()
@@ -21,7 +21,7 @@ export default function ProductsPage() {
   const [cat, setCat] = useState('全部')
   const [source, setSource] = useState<SourceFilter>(() => {
     const s = params.get('source')
-    if (s === 'provided') return '用户提供'
+    if (s === 'provided') return '社区上传'
     if (s === 'demo') return '示例'
     return '全部来源'
   })
@@ -34,7 +34,7 @@ export default function ProductsPage() {
   const list = useMemo(() => {
     const key = q.trim().toLowerCase()
     return allProducts.filter((p) => {
-      if (source === '用户提供' && p.source !== 'provided') return false
+      if (source === '社区上传' && p.source !== 'provided') return false
       if (source === '示例' && p.source !== 'demo') return false
       if (cat !== '全部' && p.category !== cat) return false
       if (claimFilter !== '全部声称' && !p.claims.some((c) => c.text === claimFilter)) return false
@@ -53,7 +53,7 @@ export default function ProductsPage() {
     const next = new URLSearchParams(params)
     if (q.trim()) next.set('q', q.trim())
     else next.delete('q')
-    if (source === '用户提供') next.set('source', 'provided')
+    if (source === '社区上传') next.set('source', 'provided')
     else if (source === '示例') next.set('source', 'demo')
     else next.delete('source')
     setParams(next, { replace: true })
@@ -67,12 +67,12 @@ export default function ProductsPage() {
       <header className="stack stack--sm">
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           <span className="tag tag--moss">档案库</span>
-          <SourceBadge kind="provided" label={`用户提供 ${archiveProducts.length}`} />
+          <SourceBadge kind="provided" label={`社区上传 ${archiveProducts.length}`} />
           <SourceBadge kind="demo" label={`示例 ${demoProducts.length}`} />
         </div>
         <h1>商品档案</h1>
         <p className="lead">
-          {archiveProducts.length} 件用户提供档案（商品图与标签图按图转录）和 {demoProducts.length} 件合成示例。可按商品名、品类、来源、声称或配料搜索。
+          {archiveProducts.length} 件社区上传档案（商品图与标签图按图转录）和 {demoProducts.length} 件合成示例。可按商品名、品类、来源、声称或配料搜索。
         </p>
         <div className="btn-row">
           <Link className="btn btn--primary btn--sm" to="/scan">
@@ -98,7 +98,7 @@ export default function ProductsPage() {
       <Card className="card--sunken">
         <MascotNote
           pose="magnifier"
-          text={`共 ${allProducts.length} 件档案：${archiveProducts.length} 件用户提供、${demoProducts.length} 件示例。点进档案能看到逐条结论、条款与标签图；也可以点上方“拍照录入”识别新包装。`}
+          text={`共 ${allProducts.length} 件档案：${archiveProducts.length} 件社区上传、${demoProducts.length} 件示例。点进档案能看到逐条结论、条款与标签图；也可以点上方“拍照录入”识别新包装。`}
           size={84}
         />
       </Card>
@@ -107,7 +107,7 @@ export default function ProductsPage() {
         value={source}
         options={[
           { value: '全部来源', label: `全部来源 ${allProducts.length}` },
-          { value: '用户提供', label: `用户提供 ${archiveProducts.length}` },
+          { value: '社区上传', label: `社区上传 ${archiveProducts.length}` },
           { value: '示例', label: `示例 ${demoProducts.length}` },
         ]}
         onChange={(v) => setSource(v as SourceFilter)}
@@ -141,7 +141,7 @@ export default function ProductsPage() {
                 no={noOf(p, i)}
                 to={`/products/${p.id}`}
                 claimCount={p.claims.length}
-                summary={ev.summary.sentence}
+                summary={p.claims.length ? ev.summary.sentence : undefined}
                 showMedia
               />
             )
@@ -191,7 +191,7 @@ export default function ProductsPage() {
         <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
           <span className="tiny">来源角标：</span>
           <span className="row" style={{ gap: 4 }}>
-            <SourceBadge kind="provided" /> <span className="tiny">商品图与标签图由用户提供，按图转录</span>
+            <SourceBadge kind="provided" /> <span className="tiny">商品图与标签图由社区上传，按图转录</span>
           </span>
           <span className="row" style={{ gap: 4 }}>
             <SourceBadge kind="demo" /> <span className="tiny">合成示例，用于演示</span>

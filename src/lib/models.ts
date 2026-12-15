@@ -296,6 +296,15 @@ export interface MerchantBusiness {
   shopName: string
   type: BusinessType
   createdAt: string
+  /** 以下为可选公示信息（商家自述，用户端透明公示展示） */
+  address?: string
+  owner?: string
+  contact?: string
+  scCode?: string
+  standardCodes?: string[]
+  intro?: string
+  promise?: string
+  updatedAt?: string
 }
 
 export interface MerchantProduct {
@@ -445,6 +454,8 @@ export interface Note {
   productName: string
   tags: string[]
   at: string
+  /** 社区共享笔记的作者昵称（本机笔记可留空） */
+  author?: string
 }
 
 export interface Contribution {

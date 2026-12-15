@@ -20,6 +20,15 @@ export interface ToolGroup {
 
 export const CONSUMER_TOOL_GROUPS: ToolGroup[] = [
   {
+    id: 'ai',
+    title: '小据 AI',
+    sub: '独立 AI 工作台、自由对话与带来源的答疑',
+    items: [
+      { to: '/ai', icon: 'spark', title: '小据 AI 工作台', hint: '整页自由对话与标签解读' },
+      { to: '/ask', icon: 'chat', title: 'AI 答疑', hint: '检索增强，带来源引用' },
+    ],
+  },
+  {
     id: 'body',
     title: '身体与饮食',
     sub: '身体参考、饮食记录与一餐搭配',
@@ -67,7 +76,8 @@ export const CONSUMER_TOOL_GROUPS: ToolGroup[] = [
     sub: '拍照、查档、对比与留痕，都在这台设备',
     items: [
       { to: '/scan', icon: 'camera', title: '拍照核验', hint: '包装自动识别填入' },
-      { to: '/products', icon: 'box', title: '商品档案', hint: '42 件可看配料与标签' },
+      { to: '/products', icon: 'box', title: '商品档案', hint: '57 件可看配料与标签' },
+      { to: '/shops', icon: 'shop', title: '商家公示', hint: '看良心食品小作坊全部信息' },
       { to: '/scan/barcode', icon: 'qr', title: '扫条码 / 公示码', hint: '商品身份与商家公示' },
       { to: '/favorites', icon: 'folder', title: '我的收藏', hint: '想再看的商品存这里' },
       { to: '/history', icon: 'history', title: '核验历史', hint: '本机每一次核验' },
@@ -80,7 +90,7 @@ export const CONSUMER_TOOL_GROUPS: ToolGroup[] = [
     title: '学习与社区',
     sub: '查词、看条款、做小题、逛笔记',
     items: [
-      { to: '/ask', icon: 'chat', title: 'AI 答疑', hint: '检索增强，带来源引用' },
+      { to: '/search', icon: 'booklet', title: '全站搜索', hint: '商品、食物、标准、商家打通' },
       { to: '/ingredients', icon: 'booklet', title: '成分词典', hint: '配料表里的词查这里' },
       { to: '/additives', icon: 'molecule', title: '添加剂查询', hint: '按功能类别查 CNS 号' },
       { to: '/claims', icon: 'tag', title: '声称词典', hint: '19 条声称条件与四态' },

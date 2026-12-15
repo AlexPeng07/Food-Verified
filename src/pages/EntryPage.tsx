@@ -31,7 +31,7 @@ export default function EntryPage() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
-    navigate(q.trim() ? `/products?q=${encodeURIComponent(q.trim())}` : '/products')
+    navigate(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : '/search')
   }
 
   return (
@@ -54,13 +54,24 @@ export default function EntryPage() {
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="搜商品、食物或声称"
-            aria-label="全局搜索"
+            placeholder="搜商品、食物、声称、标准、商家与功能"
+            aria-label="全站搜索"
           />
           <button type="submit" className="btn btn--sm btn--soft">
             搜索
           </button>
         </form>
+        <div className="row hero__quick" style={{ gap: 8, flexWrap: 'wrap' }}>
+          <Link className="btn btn--ghost btn--sm" to="/search">
+            全站搜索
+          </Link>
+          <Link className="btn btn--ghost btn--sm" to="/shops">
+            商家公示
+          </Link>
+          <Link className="btn btn--ghost btn--sm" to="/ai">
+            小据 AI
+          </Link>
+        </div>
         <div className="hero__meta">
           <span className="tag tag--moss">四态结论</span>
           <span className="tag tag--plain">条款可查</span>
@@ -97,7 +108,7 @@ export default function EntryPage() {
           <div>
             <h2 className="section__title">功能台</h2>
             <p className="section__sub">
-              共 {countTools(ENTRY_TOOL_GROUPS)} 项能力：核验、食物、身体与饮食、小工具、学习与社区、商家自查
+              共 {countTools(ENTRY_TOOL_GROUPS)} 项能力：小据 AI、身体与饮食、食物与营养、实用小工具、核验与档案（含商家公示）、学习与社区、商家自查
             </p>
           </div>
           <Link className="section__more" to="/home">
@@ -133,7 +144,7 @@ export default function EntryPage() {
             <ArchiveCard key={p.id} product={p} no={p.no} to={`/products/${p.id}`} claimCount={p.claims.length} />
           ))}
           <p className="tiny">
-            最新入库：用户提供的商品档案 <SourceBadge kind="provided" />（按图转录）；合成示例 <SourceBadge kind="demo" /> 用于演示。
+            社区用户 我爱吃吃 已上传 {archiveProducts.length} 组商品档案 <SourceBadge kind="provided" />（按图转录）；合成示例 <SourceBadge kind="demo" /> 用于演示。
           </p>
         </Card>
       </section>

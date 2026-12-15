@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { FeatureIcon, Icon } from '../../components/Icons'
 import { Mascot } from '../../components/Mascot'
+import { OnboardingGuide } from '../../components/OnboardingGuide'
 import { Card, Disclaimer } from '../../components/ui'
 import { demoProducts } from '../../lib/seed'
 import { getBusiness, listProducts, upsertProduct } from '../../lib/models'
@@ -84,6 +85,7 @@ export default function WorkbenchPage() {
 
   return (
     <div className="stack stack--lg">
+      <OnboardingGuide role="merchant" />
       <header className="row row--between">
         <div>
           <span className="tag tag--ochre">商家端</span>
@@ -92,6 +94,10 @@ export default function WorkbenchPage() {
             {business.nickname} · <Link to="/merchant/onboard">改业态</Link>
           </p>
         </div>
+        <Link className="btn btn--soft btn--sm" to="/shops">
+          查看用户端公示页
+          <Icon name="arrow-right" size={16} />
+        </Link>
       </header>
 
       <section className="todo">

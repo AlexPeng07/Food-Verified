@@ -88,7 +88,7 @@ describe('服务端 /api/ask 基础契约', () => {
 })
 
 describe('服务端知识检索与来源约束', () => {
-  it('能检索到声称规则、用户提供档案与相关条款，无关问题返回空', () => {
+  it('能检索到声称规则、社区用户上传档案与相关条款，无关问题返回空', () => {
     const claimHits = __test__.searchKnowledge('“0 蔗糖”能说成“无糖”吗？')
     expect(claimHits.some((s) => s.id === 'claim-sugar.free')).toBe(true)
     expect(claimHits.length).toBeGreaterThan(0)
@@ -99,7 +99,7 @@ describe('服务端知识检索与来源约束', () => {
     expect(product).toBeTruthy()
     expect(product?.kind).toBe('product')
     expect(product?.to).toBe('/products/arch-02')
-    expect(product?.ref).toContain('用户提供')
+    expect(product?.ref).toContain('社区用户上传')
 
     expect(__test__.searchKnowledge('火星殖民天气')).toEqual([])
   })

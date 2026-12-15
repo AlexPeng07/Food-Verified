@@ -916,7 +916,7 @@ export function evaluateProduct(product: ProductData): ProductEvaluation {
 
   const statuses = claimsOut.map((c) => c.current.status)
   const summaryStatus = claimsOut.length ? worstOutcome(statuses) : 'not_applicable'
-  let summarySentence = '这件商品没有可核验的声称。'
+  let summarySentence = '未标示含量声称；已按配料表与营养成分表生成逐条解读。'
   if (claimsOut.length) {
     const parts = PRIORITY.filter((p) => counts[p] > 0).map((p) => `${counts[p]} 条${OUTCOME_WORD[p]}`)
     summarySentence = `共 ${claimsOut.length} 条声称：${parts.join('、')}。`
@@ -953,7 +953,7 @@ export function evaluateProduct(product: ProductData): ProductEvaluation {
 
   const sourceMap: Record<string, string> = {
     demo: '示例数据（合成，非真实商品）',
-    provided: '用户提供的商品图与标签图（按图转录）',
+    provided: '社区上传的商品图与标签图（按图转录）',
     photo: '本次拍照或手动录入',
     off: 'Open Food Facts',
     crowd: '众包上传，尚未复核',

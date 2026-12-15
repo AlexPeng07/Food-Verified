@@ -733,7 +733,7 @@ export default function ScanReviewPage() {
                 ))}
               </ul>
             ) : (
-              <p className="tiny">还没有加声称。也可以确认查看结论，结果页会标注“这件商品没有可核验的声称”。</p>
+              <p className="tiny">还没有加声称。也可以直接确认，结果页会按配料表与营养成分表生成逐条解读。</p>
             )}
           </Card>
             </div>

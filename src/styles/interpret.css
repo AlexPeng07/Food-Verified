@@ -1,0 +1,47 @@
+/* 小据逐条解读（无含量声称商品的 AI / 本机解读） */
+.ai-concl {
+  gap: var(--sp-3);
+}
+
+.ai-concl__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ai-concl__overview {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--moss);
+  border-radius: 0 10px 10px 0;
+  background: var(--moss-soft);
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.ai-concl__item {
+  padding: 12px 14px;
+}
+
+.ai-concl__title {
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.ai-concl__title .num {
+  color: var(--moss);
+  margin-right: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.ai-concl__text {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  color: var(--ink-2);
+  word-break: break-word;
+}

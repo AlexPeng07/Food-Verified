@@ -94,12 +94,13 @@ describe('食品分组导入解析', () => {
   })
 })
 
-describe('归档种子数据（30 组用户提供商品）', () => {
+describe('归档种子数据（45 组社区上传商品）', () => {
   it('数量、来源、分类、图片与评估全部合法', () => {
-    expect(archiveProducts).toHaveLength(30)
-    expect(archiveProductsNote).toContain('用户提供')
+    expect(archiveProducts).toHaveLength(45)
+    expect(archiveProductsNote).toContain('社区用户')
+    expect(archiveProducts.every((p) => p.uploaderName === '我爱吃吃')).toBe(true)
     const ids = new Set(archiveProducts.map((p) => p.id))
-    expect(ids.size).toBe(30)
+    expect(ids.size).toBe(45)
     expect(Object.keys(GROUP_CATEGORIES)).toHaveLength(30)
     const root = path.resolve(process.cwd(), 'public', 'archive')
     for (const p of archiveProducts) {
@@ -111,7 +112,7 @@ describe('归档种子数据（30 组用户提供商品）', () => {
       expect(fs.existsSync(path.join(root, p.images!.back!))).toBe(true)
       expect(() => evaluateProduct(p)).not.toThrow()
     }
-    expect(fs.readdirSync(root).filter((f) => f.endsWith('.jpg'))).toHaveLength(60)
+    expect(fs.readdirSync(root).filter((f) => f.endsWith('.jpg'))).toHaveLength(90)
   })
 
   it('自动提取的 4 条声称按规则引擎判定结果符合实际数据', () => {
@@ -130,9 +131,9 @@ describe('归档种子数据（30 组用户提供商品）', () => {
     expect(cev.claims[0].current.status).toBe('meets')
   })
 
-  it('allProducts = 30 用户提供 + 12 示例；对比分组含同品类组', () => {
-    expect(allProducts).toHaveLength(42)
-    expect(allProducts.filter((p) => p.source === 'provided')).toHaveLength(30)
+  it('allProducts = 45 社区上传 + 12 示例；对比分组含同品类组', () => {
+    expect(allProducts).toHaveLength(57)
+    expect(allProducts.filter((p) => p.source === 'provided')).toHaveLength(45)
     expect(allProducts.filter((p) => p.source === 'demo')).toHaveLength(12)
     expect(archiveComparisonGroups.length).toBeGreaterThan(0)
     expect(archiveComparisonGroups.every((g) => g.productIds.length >= 2)).toBe(true)

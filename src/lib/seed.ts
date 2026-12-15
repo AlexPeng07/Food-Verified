@@ -67,7 +67,7 @@ export const demoProducts: ProductData[] = (demoProductsJson.products as unknown
   reviewed: false,
 }))
 
-/** 用户提供的真实商品档案（食品分组.zip → scripts/import-food-groups.mjs，按图转录） */
+/** 社区用户上传的商品档案（食品分组.zip → scripts/import-food-groups.mjs，按图转录） */
 export const archiveProducts = (archiveProductsJson.products as unknown as ProductData[]).map((p) => ({
   ...p,
   source: 'provided' as const,
@@ -80,7 +80,7 @@ export const allProducts: ProductData[] = [...archiveProducts, ...demoProducts]
 export const archiveProductById = new Map(archiveProducts.map((p) => [p.id, p]))
 export const allProductById = new Map(allProducts.map((p) => [p.id, p]))
 
-/** 用户提供档案的同品类对比组（同品类 ≥2 件才生成） */
+/** 社区上传档案的同品类对比组（同品类 ≥2 件才生成） */
 const archiveGroupsMap = new Map<string, string[]>()
 for (const p of archiveProducts) {
   if (!p.category) continue

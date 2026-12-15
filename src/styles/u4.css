@@ -88,7 +88,12 @@
   flex: none;
   width: 96px;
   margin: 0 auto;
+  display: grid;
+  place-items: center;
+  line-height: 0;
 }
+
+.u4-figure__art svg { width: 100%; height: auto; display: block; }
 
 .u4-figure__main {
   flex: 1 1 200px;

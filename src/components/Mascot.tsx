@@ -313,6 +313,28 @@ function QuestionMark({ x = 150, y = 40 }: { x?: number; y?: number }) {
   )
 }
 
+/**
+ * 各姿态绘制包围盒 → 画布中心的视觉校正量（viewBox 200×220，目标中心 100,110）。
+ * 让角色本体在不同姿态、不同容器尺寸中都保持视觉居中，不因抬手/道具偏移。
+ */
+const POSE_CENTER: Record<MascotPose, { dx: number; dy: number }> = {
+  stand: { dx: 0, dy: 5.8 },
+  card: { dx: 0, dy: 5.5 },
+  milk: { dx: 0, dy: 5.5 },
+  ring: { dx: 0, dy: 5.5 },
+  wave: { dx: -10.7, dy: 5.8 },
+  alert: { dx: -11.7, dy: 5.8 },
+  magnifier: { dx: -9.2, dy: 5.8 },
+  thumb: { dx: -6.7, dy: 5.8 },
+  question: { dx: -2.8, dy: 5.9 },
+  think: { dx: 2.8, dy: 5.8 },
+  write: { dx: 9.3, dy: 1.6 },
+  sleep: { dx: 0, dy: -1 },
+  hang: { dx: 0.5, dy: 8.3 },
+  sit: { dx: 0, dy: 8.8 },
+  tea: { dx: -1.2, dy: 5.8 },
+}
+
 export function Mascot({
   pose = 'stand',
   face,
@@ -342,7 +364,7 @@ export function Mascot({
 
   const blink = !still && resolvedFace !== 'sleep' && resolvedFace !== 'happy'
   const tilt = pose === 'question' ? -6 : 0
-  const bodyShift = peek ? 30 : pose === 'sleep' ? 34 : 0
+  const bodyShift = peek ? 30 : 0
 
   let arms: React.ReactNode
   let props: React.ReactNode = null
@@ -563,7 +585,7 @@ export function Mascot({
           <Limb d="M 156 122 L 172 138" />
         </>
       )
-      extras = <path d="M 100 68 L 100 0" stroke={INK} strokeWidth={2.2} strokeLinecap="round" />
+      extras = <path d="M 100 68 L 100 8" stroke={INK} strokeWidth={2.2} strokeLinecap="round" />
       break
     default:
       arms = (
@@ -575,6 +597,7 @@ export function Mascot({
   }
 
   const viewBox = peek ? '0 0 200 172' : '0 0 200 220'
+  const center = POSE_CENTER[pose]
 
   return (
     <svg
@@ -584,11 +607,11 @@ export function Mascot({
       height={peek ? Math.round((size * 172) / 200) : Math.round((size * 220) / 200)}
       role="img"
       aria-label={title}
-      style={{ maxWidth: '100%', height: 'auto' }}
+      style={{ display: 'block', flex: 'none', maxWidth: '100%', height: 'auto', overflow: 'visible' }}
     >
       {sticker ? (
         <defs>
-          <filter id={`sticker-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
+          <filter id={`sticker-${uid}`} x="-30%" y="-30%" width="160%" height="160%">
             <feMorphology in="SourceAlpha" operator="dilate" radius="4.2" result="dilated" />
             <feFlood floodColor={PAPER} result="cream" />
             <feComposite in="cream" in2="dilated" operator="in" result="outline" />
@@ -599,16 +622,18 @@ export function Mascot({
           </filter>
         </defs>
       ) : null}
-      <g filter={sticker ? `url(#sticker-${uid})` : undefined}>
-        <g transform={`translate(0 ${bodyShift}) rotate(${tilt} 100 120)`}>
-          <Legs sit={pose === 'sit'} />
-          {arms}
-          <Body />
-          <Satchel />
-          <Face face={resolvedFace} blink={blink} />
-          <Bow />
-          {props}
-          {extras}
+      <g transform={`translate(${center.dx} ${peek ? 0 : center.dy})`}>
+        <g filter={sticker ? `url(#sticker-${uid})` : undefined}>
+          <g transform={`translate(0 ${bodyShift}) rotate(${tilt} 100 120)`}>
+            <Legs sit={pose === 'sit'} />
+            {arms}
+            <Body />
+            <Satchel />
+            <Face face={resolvedFace} blink={blink} />
+            <Bow />
+            {props}
+            {extras}
+          </g>
         </g>
       </g>
     </svg>
@@ -636,7 +661,7 @@ export function MascotNote({
       <div style={{ flex: 'none', width: size }}>
         <Mascot pose={pose} face={face} size={size} sticker={sticker} />
       </div>
-      <div className={`bubble${align === 'right' ? ' bubble--right' : ''}`} style={{ marginBottom: 10 }}>
+      <div className={`bubble${align === 'right' ? ' bubble--right' : ''}`} style={{ marginBottom: Math.round(size * 0.055) }}>
         {text}
       </div>
     </div>

@@ -94,7 +94,7 @@ export type SourceKind = 'photo' | 'provided' | 'off' | 'demo' | 'synthetic' | '
 
 const SOURCE_META: Record<SourceKind, { label: string; tip: string }> = {
   photo: { label: '实拍', tip: '由用户或平台拍摄的包装照片' },
-  provided: { label: '用户提供', tip: '商品图与标签图由用户提供，平台按图转录' },
+  provided: { label: '社区上传', tip: '商品图与标签图由社区用户 我爱吃吃 上传，平台按图转录' },
   off: { label: 'OFF', tip: '来自 Open Food Facts（ODbL 署名）' },
   demo: { label: '示例', tip: COPY.demoNote },
   synthetic: { label: '合成', tip: '合成标签图，用于演示' },

@@ -14,7 +14,7 @@ import { demoProducts } from '../../lib/seed'
 
 /**
  * 条码查询 `/scan/barcode`（09 §2.18）
- * 扫条码或输入条码：先匹配本地用户提供档案，再查 Open Food Facts 单条；条码回答“这是谁”，营养与声称仍按包装核对。
+ * 扫条码或输入条码：先匹配本地社区上传档案，再查 Open Food Facts 单条；条码回答“这是谁”，营养与声称仍按包装核对。
  * 摄像头识别使用浏览器原生 BarcodeDetector，用户点击后才申请权限；不支持或不授权时保留手动输入。
  */
 
@@ -230,7 +230,7 @@ export default function BarcodePage() {
       />
 
       <Notice tone="sand">
-        本地用户提供档案里暂未收录可用条码，未命中时会查询 Open Food Facts 单条数据（ODbL 许可）。条码查询不保存、不批量抓取。
+        本地社区上传档案里暂未收录可用条码，未命中时会查询 Open Food Facts 单条数据（ODbL 许可）。条码查询不保存、不批量抓取。
       </Notice>
 
       <Card className="card--sunken">
@@ -451,7 +451,7 @@ export default function BarcodePage() {
 
       <Section title="条码查询说明" sub="拍照、手动录入、查条码都能到同一个结果页">
         <Card className="stack stack--sm">
-          <p className="muted">本地档案优先：当前用户提供的 30 组档案暂未收录可用条码，命中时直接使用本地数据。</p>
+          <p className="muted">本地档案优先：当前社区上传的 45 组档案暂未收录可用条码，命中时直接使用本地数据。</p>
           <p className="muted">
             Open Food Facts 单条查询：按当前条码查询一次，不批量抓取；数据 ODbL 许可、志愿者贡献，可能缺失或过时，字段缺失不补 0。
           </p>

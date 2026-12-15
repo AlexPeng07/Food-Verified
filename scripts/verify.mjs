@@ -108,7 +108,7 @@ if (dead.length) {
 try {
   const { execSync } = await import('node:child_process')
   const tracked = execSync('git ls-files', { cwd: ROOT }).toString().split('\n').filter(Boolean)
-  const forbiddenTracked = tracked.filter((f) => /^\.env\.local$|^食品分组\.zip$|^data\/raw\/|^data\/samples\/|^node_modules\/|^dist\//.test(f))
+  const forbiddenTracked = tracked.filter((f) => /^\.env\.local$|^食品分组\.zip$|^图片分组2\.zip$|^data\/raw\/|^data\/samples\/|^node_modules\/|^dist\//.test(f))
   if (forbiddenTracked.length) {
     problems += forbiddenTracked.length
     console.log(`\n[秘密/大文件] 不应被跟踪却出现在 git：\n  - ${forbiddenTracked.slice(0, 8).join('\n  - ')}`)

@@ -70,14 +70,16 @@
 
 .float-mascot__orb-art {
   width: 56px;
-  height: 56px;
+  height: auto;
+  aspect-ratio: 200 / 220;
   display: grid;
   place-items: center;
+  line-height: 0;
   pointer-events: none;
 }
 
 .float-mascot__orb-art svg {
-  width: 54px;
+  width: 100%;
   height: auto;
   display: block;
 }
@@ -158,6 +160,20 @@
   background: var(--moss-soft);
   border: var(--stroke-1) solid var(--rule-strong);
   overflow: hidden;
+  line-height: 0;
+}
+
+.float-mascot__avatar svg,
+.mascot-panel__avatar svg,
+.mascot-msg__avatar svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.mascot-panel__avatar,
+.mascot-msg__avatar {
+  line-height: 0;
 }
 
 .float-mascot__brandtext {

@@ -204,7 +204,7 @@ function buildNote(tables, dataNote) {
   if (!tables.length) parts.push('标签图中未见完整营养成分表；未标示的营养项目不做补充，不按 0 计。')
   else if (tables.length > 1) parts.push(`营养表按原图拆分为 ${tables.length} 张，主表：${tables[0]['表名'] || '表 1'}；其余表见「标签原始营养表」。`)
   if (dataNote) parts.push(dataNote)
-  parts.push('按用户提供的商品图与标签图转录，结论依据标签标示值与公开标准文本。')
+  parts.push('按社区用户上传的商品图与标签图转录，结论依据标签标示值与公开标准文本。')
   return parts.join(' ')
 }
 
@@ -301,8 +301,8 @@ async function main() {
 
   const out = {
     updatedAt: '2026-12-14',
-    source: '用户提供（食品分组.zip）',
-    sourceNote: '商品图与标签图由用户提供；平台按图转录配料与营养表；图片与商标归原权利人所有',
+    source: '社区用户上传的（食品分组.zip）',
+    sourceNote: '商品图与标签图由社区用户上传的；平台按图转录配料与营养表；图片与商标归原权利人所有',
     count: products.length,
     products,
   }

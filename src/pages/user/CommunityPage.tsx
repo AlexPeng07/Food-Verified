@@ -8,6 +8,7 @@ import { Card, Disclaimer, Field, Filters, Notice, PageHead, Section, SourceBadg
 import { COPY } from '../../lib/copy'
 import { allProductById, allProducts, demoProducts } from '../../lib/seed'
 import { NOTE_TAGS, addNote, getHistory, getProduct, listHistory, listNotes, listProducts, type Note } from '../../lib/models'
+import { DEMO_COMMUNITY_NOTES } from '../../lib/demoData'
 import { storageAvailable } from '../../lib/store'
 
 /**
@@ -16,13 +17,17 @@ import { storageAvailable } from '../../lib/store'
  * 笔记只保存在当前浏览器；示例内容不可编辑。无本机内容时显示示例笔记。
  */
 
-type FilterKey = 'all' | 'example' | 'mine'
+type FilterKey = 'all' | 'shared' | 'example' | 'mine'
 
 const FILTER_OPTIONS: { value: FilterKey; label: string }[] = [
   { value: 'all', label: '全部' },
-  { value: 'example', label: '示例' },
+  { value: 'shared', label: `社区 ${DEMO_COMMUNITY_NOTES.length}` },
   { value: 'mine', label: '我的' },
+  { value: 'example', label: '示例' },
 ]
+
+/** 社区共享笔记：由模拟用户「我爱吃吃」发布，所有访客可见 */
+const SHARED_NOTES: Note[] = DEMO_COMMUNITY_NOTES.map((n) => ({ ...n }))
 
 /** 示例笔记：由示例商品 + 预设关联项拼出，只读，仅用于演示页面结构，不是真实用户内容 */
 const EXAMPLE_NOTES: (Note & { example: true })[] = demoProducts.slice(0, 4).map((p, i) => ({
@@ -38,7 +43,7 @@ function sourceOf(productId: string): { kind: SourceKind; label: string } {
   if (getHistory(productId)) return { kind: 'photo', label: '本机核验' }
   const known = allProductById.get(productId)
   if (known?.source === 'demo') return { kind: 'demo', label: '示例商品' }
-  if (known?.source === 'provided') return { kind: 'provided', label: '用户提供档案' }
+  if (known?.source === 'provided') return { kind: 'provided', label: '社区上传档案' }
   if (getProduct(productId)) return { kind: 'merchant', label: '商家产品' }
   return { kind: 'crowd', label: '来源不明' }
 }
@@ -75,7 +80,8 @@ export default function CommunityPage() {
   const visible = useMemo(() => {
     if (filter === 'mine') return mine
     if (filter === 'example') return EXAMPLE_NOTES
-    return [...mine, ...EXAMPLE_NOTES]
+    if (filter === 'shared') return SHARED_NOTES
+    return [...SHARED_NOTES, ...mine, ...EXAMPLE_NOTES]
   }, [filter, mine])
 
   const groups = useMemo(() => {
@@ -183,7 +189,7 @@ export default function CommunityPage() {
         </Card>
       </Section>
 
-      <Section title="笔记" sub={`本机 ${mine.length} 条 · 示例 ${EXAMPLE_NOTES.length} 条`}>
+      <Section title="笔记" sub={`社区 ${SHARED_NOTES.length} 条 · 本机 ${mine.length} 条 · 示例 ${EXAMPLE_NOTES.length} 条`}>
         <div className="stack">
           <Filters value={filter} options={FILTER_OPTIONS} onChange={setFilter} ariaLabel="筛选笔记来源" />
 
@@ -209,7 +215,14 @@ export default function CommunityPage() {
                                 </span>
                               ))}
                             </div>
-                            {'example' in n && n.example ? <span className="tag tag--stone">示例</span> : <span className="tiny num">{fmtAt(n.at)}</span>}
+                            {'example' in n && n.example ? (
+                              <span className="tag tag--stone">示例</span>
+                            ) : (
+                              <span className="row" style={{ gap: 6 }}>
+                                {n.author ? <span className="tag tag--moss">{n.author}</span> : null}
+                                <span className="tiny num">{fmtAt(n.at)}</span>
+                              </span>
+                            )}
                           </div>
                           {'example' in n && n.example ? <p className="tiny">示例笔记，用于演示页面结构。</p> : null}
                         </div>

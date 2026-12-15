@@ -1,0 +1,151 @@
+/* 商家透明公示 /shops */
+.shops-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.shops-head__mascot {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 420px;
+}
+
+@media (max-width: 640px) {
+  .shops-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .shops-head__mascot {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+.shops-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--sp-3);
+}
+
+.shops-stat {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: var(--stroke-1) solid var(--rule-strong);
+  border-radius: 14px;
+  background: var(--paper-raised);
+}
+
+.shops-stat b {
+  font-size: 24px;
+  line-height: 1.15;
+  color: var(--moss);
+}
+
+.shops-stat span {
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+
+.shops-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+.shops-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.shops-userline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px dashed var(--rule-strong);
+}
+
+.shops-product {
+  scroll-margin-top: 80px;
+}
+
+.shops-product__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--sp-3);
+}
+
+.shops-block h4,
+.shops-claims h4 {
+  margin: 0 0 6px;
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.shops-nut {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--ink);
+}
+
+.shops-nut span {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--paper-sunken);
+}
+
+.shops-claims {
+  padding-top: 8px;
+  border-top: 1px dashed var(--rule-strong);
+}
+
+.shops-claim-list {
+  display: grid;
+  gap: 8px;
+}
+
+.shops-claim {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.shops-claim strong {
+  font-size: var(--fs-sm);
+  margin-right: 6px;
+}
+
+.shops-claim p {
+  margin: 4px 0 0;
+}
+
+.shops-faq {
+  border-top: 1px dashed var(--rule-strong);
+  padding-top: 6px;
+}
+
+.shops-faq summary {
+  cursor: pointer;
+  min-height: 32px;
+}
+
+.shops-public {
+  color: var(--ink-3);
+}

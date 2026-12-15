@@ -98,7 +98,7 @@ export default function ComparePage() {
             )
           })}
           <p className="tiny">
-            档案包含用户提供 <SourceBadge kind="provided" />（按图转录）与合成示例 <SourceBadge kind="demo" />；按每 100 g(mL) 的标示值并排对照。
+            档案包含社区上传 <SourceBadge kind="provided" />（按图转录）与合成示例 <SourceBadge kind="demo" />；按每 100 g(mL) 的标示值并排对照。
           </p>
         </div>
       </Section>
@@ -198,7 +198,7 @@ export default function ComparePage() {
                         </div>
                       ))
                     ) : (
-                      <p className="tiny">没有可核验的声称。</p>
+                      <p className="tiny">未标示含量声称，可对比配料表与营养成分表。</p>
                     )}
                   </Card>
                 ))}

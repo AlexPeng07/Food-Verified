@@ -15,7 +15,7 @@ export const COPY = {
   offline: '网络不可用，显示的是上次内容',
   qrDamaged: '这个码校验未通过，请以包装信息为准',
   qrNoData: '这个二维码里没有可识别的商品信息。可以手动录入标签信息继续核验。',
-  noClaims: '这件商品没有可核验的声称',
+  noClaims: '这件商品未标示含量声称',
   packFirst: '以包装实物为准',
 } as const
 

@@ -82,15 +82,26 @@ export default function TrendsPage() {
     const perVersion = new Map<string, Point>()
     for (const v of filtered) {
       const c = runSelfCheck(v.snapshot, business)
-      // 同一天多版只保留最后一版，避免横轴出现重复日期
+      // 同一天多版只保留最后状态，避免横轴出现重复日期；全部产品时按天汇总
       const key = new Date(v.at).toISOString().slice(0, 10)
-      perVersion.set(key, {
-        version: v.version,
-        at: v.at,
-        must: c.counts.must,
-        should: c.counts.should,
-        tip: c.counts.tip,
-      })
+      const existing = perVersion.get(key)
+      if (scope === 'all' && existing) {
+        existing.must += c.counts.must
+        existing.should += c.counts.should
+        existing.tip += c.counts.tip
+        if (v.at > existing.at) {
+          existing.at = v.at
+          existing.version = v.version
+        }
+      } else {
+        perVersion.set(key, {
+          version: v.version,
+          at: v.at,
+          must: c.counts.must,
+          should: c.counts.should,
+          tip: c.counts.tip,
+        })
+      }
     }
     return [...perVersion.entries()]
       .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))

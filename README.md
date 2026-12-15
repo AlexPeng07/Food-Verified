@@ -2,9 +2,9 @@
 
 > 把包装上的一句话，拆成可以核对的条件。商家印之前先自查，消费者买之后能查证，两端用同一把尺子。
 
-- **项目状态**：前端 P0/P1 全链路（消费者核验 + 商家自查 + 公示码扫码同源重判）、30 组用户提供商品档案、DeepSeek 检索增强 AI 答疑与带图提问、Open Food Facts 单条条码查询、19 条声称规则核对转正均已完成；2026-12-14 产品体验优化：消费者入口直达用户页、30 组商品档案带图与配料展示、拍照自动识别填入（手动修改默认收起）、身高体重两项身体信息指引、食物成分/GI/嘌呤统一速查与同义名搜索、右下角常驻小据 AI 实时气泡（DeepSeek 关闭思考）、对外文案正向参考平台口径；2026-12-14 二次优化：`/analysis` 新增小据 AI 个性化实时解读与追问（`/api/analyze`，DeepSeek 关闭思考）、膳食纤维汇总、餐次分布与主要能量/钠来源、本周小结，用户页新增今日饮食摘要与「AI 个性化分析」入口，悬浮小据接入今日饮食状态，关于页补充 AI 能力说明；功能台与「身体与实用工具」扩充为分组目录（入口页 6 组 46 项、用户页 5 组 40 项，支持分组筛选与用途提示）、新增「我的收藏」页（`/favorites`）、工具台新增能量换算并支持 `?tool=` 直达；2026-12-14 小据 AI 助手全面升级：圆形悬浮球、主动建议气泡、自由对话面板（多轮上下文、数据问答、来源条目与追问建议）、`/api/chat`（食物成分/GI/嘌呤 + 知识库 + 本机汇总数据，DeepSeek 关闭思考、输出校验与本地回退）；点击悬浮球快捷菜单、气泡视觉层级优化、`/api/chat` 流式输出与进出场动效；142 项测试通过；已通过 TRAE deployment 插件 FunctionWeb 上线（Site `Food-Verified`，公网 <https://food-verified.traesite.cn>）。
+- **项目状态**：前端 P0/P1 全链路（消费者核验 + 商家自查 + 公示码扫码同源重判）、45 组社区用户上传商品档案、DeepSeek 检索增强 AI 答疑与带图提问、Open Food Facts 单条条码查询、19 条声称规则核对转正均已完成；2026-12-14 产品体验优化：消费者入口直达用户页、45 组商品档案带图与配料展示、拍照自动识别填入（手动修改默认收起）、身高体重两项身体信息指引、食物成分/GI/嘌呤统一速查与同义名搜索、右下角常驻小据 AI 实时气泡（DeepSeek 关闭思考）、对外文案正向参考平台口径；2026-12-14 二次优化：`/analysis` 新增小据 AI 个性化实时解读与追问（`/api/analyze`，DeepSeek 关闭思考）、膳食纤维汇总、餐次分布与主要能量/钠来源、本周小结，用户页新增今日饮食摘要与「AI 个性化分析」入口，悬浮小据接入今日饮食状态，关于页补充 AI 能力说明；功能台与「身体与实用工具」扩充为分组目录（当前入口页 7 组 49 项、用户页 6 组 43 项，支持分组筛选与用途提示）、新增「我的收藏」页（`/favorites`）、工具台新增能量换算并支持 `?tool=` 直达；2026-12-14 小据 AI 助手全面升级：圆形悬浮球、主动建议气泡、自由对话面板（多轮上下文、数据问答、来源条目与追问建议）、`/api/chat`（食物成分/GI/嘌呤 + 知识库 + 本机汇总数据，DeepSeek 关闭思考、输出校验与本地回退）；点击悬浮球快捷菜单、气泡视觉层级优化、`/api/chat` 流式输出与进出场动效；2026-12-15 再次升级：导入 `图片分组2.zip`（档案库共 57 件 = 45 组社区用户「我爱吃吃」上传 + 12 组示例，90 张社区上传图 7.93 MB），社区上传内容统一归到用户「我爱吃吃」名下、不再出现预先提供措辞；用户端与商家端首次进入引导（默认昵称「访客」/ 商家「良心食品小作坊」，可跳过）与全量本机演示数据；全站搜索 `/search` 打通商品档案、全部食物数据（含 3477 条全量成分表）、声称、标准、商家公示、社区笔记与功能入口；用户端商家透明公示页 `/shops`；独立小据 AI 工作台 `/ai`；无含量声称商品自动生成逐条解读（`/api/interpret`，AI 优先 + 本机确定性回退，不再出现空白结论）；小据插画居中与空态排版修复；154 项测试通过；已通过 TRAE deployment 插件 FunctionWeb 上线（Site `Food-Verified`，公网 <https://food-verified.traesite.cn>）。
 - **参赛场景**：TRAE 大学生创造力大赛 · 社会公益方向（个人参赛，作品需在赛事期间由 TRAE 从 0 到 1 完成）。
-- **交付物**：`docs/` 下 16 份调研与设计文档；`data/` 下标准原文、25 个种子 JSON（含 manifest）、24 张合成标签图与 30 组用户提供档案（60 张图在 `public/archive/`）；`server/` 与 `server.mjs` 单进程 Node 20 服务（`/api/vision`、`/api/ask`、`/api/analyze`、`/api/chat`、`/api/barcode`、`/api/tip`）；`submission/` 比赛提交材料包（18 张公网手机视口截图、数据说明、使用说明、演示脚本、二维码海报）。
+- **交付物**：`docs/` 下 16 份调研与设计文档；`data/` 下标准原文、25 个种子 JSON（含 manifest）、24 张合成标签图与 45 组社区用户上传档案（90 张图在 `public/archive/`）；`server/` 与 `server.mjs` 单进程 Node 20 服务（`/api/vision`、`/api/ask`、`/api/analyze`、`/api/chat`、`/api/interpret`、`/api/barcode`、`/api/tip`）；`submission/` 比赛提交材料包（24 张公网手机视口截图、数据说明、使用说明、演示脚本、二维码海报）。
 - **先读**：`docs/product/14-master-plan.md`（总规划）；要派前端构建，直接给 `docs/product/15-frontend-brief.md`（前端指导书）；提交材料清单见 `submission/README.md`。
 - **云端 Agent 交接**：`handoff/CLOUD-AGENT-HANDOFF.md`（现状/输入/红线）、`handoff/EXECUTION-PLAN.md`（Phase 0–6 执行规划）、`handoff/CLOUD-AGENT-PROMPT.md`（可复制启动指令）。
 
@@ -69,11 +69,11 @@
 |---|---|---|
 | 前端 | React 19 + TypeScript 5.9 strict + Vite 8，自写 CSS 变量与组件 | 不引 UI 框架，保证视觉可控、体积可控 |
 | 后端 | 单进程 Node.js 20 + 零第三方依赖（`server.mjs` + `server/*.mjs`） | 无原生模块与依赖解析风险；同时兼容项目根与部署布局（同目录 `index.html` 或 `STATIC_DIR`） |
-| 服务端接口 | `/api/vision` 标签转录、`/api/ask` 检索增强答疑（含带图提问）、`/api/analyze` 个性化分析实时解读与追问、`/api/chat` 小据悬浮助手多轮对话（食物成分/GI/嘌呤 + 知识库 + 本机汇总数据）、`/api/barcode` 条码查询（本地 + OFF 单条）、`/api/tip` 悬浮小据实时建议（DeepSeek 关闭思考、短缓存、白名单校验）、`/api/health` | DeepSeek key 只在服务端；未配置或失败自动降级手动录入 / 本机检索 / 本机即时解读 / 本地回答 / 本地提示 |
+| 服务端接口 | `/api/vision` 标签转录、`/api/ask` 检索增强答疑（含带图提问）、`/api/analyze` 个性化分析实时解读与追问、`/api/chat` 小据悬浮助手多轮对话（食物成分/GI/嘌呤 + 知识库 + 本机汇总数据）、`/api/interpret` 无含量声称商品的逐条解读（配料表与营养成分表，AI 优先 + 本机回退）、`/api/barcode` 条码查询（本地 + OFF 单条）、`/api/tip` 悬浮小据实时建议（DeepSeek 关闭思考、短缓存、白名单校验）、`/api/health` | DeepSeek key 只在服务端；未配置或失败自动降级手动录入 / 本机检索 / 本机即时解读 / 本地回答 / 本机逐条解读 / 本地提示 |
 | 打包与部署 | 部署临时目录 `build.sh`：`npm ci` → `npm run build` → 复制 `server.mjs`、`server/`、7 个种子 JSON 与 `run.sh` 到 `dist/`（脚本不回写项目） | 运行时只读取 `build.output_dir`，`run.sh` 前台 `exec node server.mjs`，端口 8000 |
-| 数据 | `data/seed/*.json`（25 个 JSON，含 manifest）+ `public/archive/` 60 张用户提供图片，只读；GI 116 条含 9 个品类/子类与别名，嘌呤 398 条含常用别名 | 部署运行时无可写持久盘；用户提供档案按图转录并标注来源；`scripts/enrich-food-data.mjs` 可重复增强数据 |
+| 数据 | `data/seed/*.json`（25 个 JSON，含 manifest）+ `public/archive/` 90 张社区上传图片，只读；GI 116 条含 9 个品类/子类与别名，嘌呤 398 条含常用别名 | 部署运行时无可写持久盘；社区上传档案按图转录并标注来源；`scripts/enrich-food-data.mjs` 可重复增强数据 |
 | 运行态 | 浏览器 IndexedDB（图片与大对象）+ localStorage（昵称、草稿、商家档案） | 部署无需数据库，重启不丢；数据在本机 |
-| 测试 | Vitest 14 个文件 142 项 + `scripts/verify.mjs` + `scripts/audit-pages.mjs` + `scripts/verify-archive-data.mjs` | 规则边界、引用校验、个性化分析计算、AI 接口契约、食物数据问答、功能目录、页面与密钥守卫可重复 |
+| 测试 | Vitest 16 个文件 154 项 + `scripts/verify.mjs` + `scripts/audit-pages.mjs` + `scripts/verify-archive-data.mjs` | 规则边界、引用校验、个性化分析计算、AI 接口契约、逐条解读、全站搜索、食物数据问答、功能目录、页面与密钥守卫可重复 |
 | 部署 | TRAE deployment 插件 `FunctionWeb`（Node 20，单端口 8000，绑定 `0.0.0.0`） | 插件唯一入口，无外挂；已上线 Site `Food-Verified` |
 
 落地实现与调研阶段方案的主要差异：未使用 Hono / Zod / esbuild / Playwright；服务端为零第三方依赖的 Node 原生 HTTP 服务，测试以 Vitest 与脚本门禁为主。明确排除：`node:sqlite`、任何原生模块、任何部署期数据库迁移、任何独立后台 worker、任何 ECS 外挂。
@@ -88,17 +88,17 @@ Food-Verified/
 ├── .env.example                               环境变量清单（.env.local 本地自建，不提交）
 ├── index.html / vite.config.ts / tsconfig.json / package.json / package-lock.json
 ├── server.mjs                                 单进程 Node 20 服务（静态 dist + SPA fallback + /api/*）
-├── server/                                    vision.mjs / ask.mjs / analyze.mjs / chat.mjs / fooddata.mjs / knowledge.mjs / deepseek.mjs / barcode.mjs / tip.mjs
-├── src/                                       React 前端源码（71 个懒加载页面 + 悬浮小据与分组功能目录组件）
-├── public/archive/                            30 组用户提供商品图 + 标签图（60 张，5.50 MB）
-├── tests/                                     14 个 Vitest 测试文件（142 项）
+├── server/                                    vision.mjs / ask.mjs / analyze.mjs / chat.mjs / interpret.mjs / fooddata.mjs / knowledge.mjs / deepseek.mjs / barcode.mjs / tip.mjs
+├── src/                                       React 前端源码（74 个懒加载页面 + 悬浮小据与分组功能目录组件）
+├── public/archive/                            45 组社区用户上传商品图 + 标签图（90 张，7.93 MB）
+├── tests/                                     16 个 Vitest 测试文件（154 项）
 ├── scripts/                                   导入、数据增强、校验、页面审计、提交二维码生成脚本
-├── submission/                                比赛提交材料包（18 张截图、DATA-NOTES、DISCLAIMER、DEMO-SCRIPT、qr-poster.png）
+├── submission/                                比赛提交材料包（24 张截图、DATA-NOTES、DISCLAIMER、DEMO-SCRIPT、qr-poster.png）
 ├── handoff/                                   云端 Agent 交接文档
 ├── data/
 │   ├── standards/                             9 份标准/规章 PDF + 提取文本
 │   ├── derived/                               解析草稿（283 条添加剂，全部 draft）
-│   ├── seed/                                  25 个 JSON（24 数据文件 + manifest）：条款/声称/词条/示例/30 组用户提供档案等
+│   ├── seed/                                  25 个 JSON（24 数据文件 + manifest）：条款/声称/词条/示例/45 组社区用户上传档案等
 │   ├── fixtures/synthetic-labels/             24 张合成标签图 + manifest（示例）
 │   ├── raw/                                   食物成分表与 OFF 词表（gitignore，不发布）
 │   └── samples/packshots/                     7 张正面图样本（gitignore，仅测试）
@@ -129,30 +129,32 @@ Food-Verified/
 - 身体与饮食工具依据公开公式与参考值展示，特殊人群可以结合医生或注册营养师建议参考。
 - 餐饮食品、现制现售食品、食用农产品、散装食品按 GB 7718 / GB 28050 适用范围区分展示：对这类业态提供配料公示、致敏物质提示与营养估算，预包装标签判定单独标注。
 - 商品档案涉及企业信息时提供更正通道，有争议的记录标注「存在异议」。
-- 数据来源清晰可见：用户提供（按图转录）、Open Food Facts（ODbL 署名）、示例（合成）、本次核验、商家自述、众包等来源角标区分展示；示例数据不计入已复核。
+- 数据来源清晰可见：社区上传（按图转录）、Open Food Facts（ODbL 署名）、示例（合成）、本次核验、商家自述、众包等来源角标区分展示；示例数据不计入已复核。
 
 ---
 
 ## 8. 数据与部署一句话
 
 - 规则与词条：9 份标准原文与 25 条可引用条款；19 条声称规则已逐条对照标准原文核对并标为 `active`（核对日期 `2026-12-14`，版本 `rules-2026.12.14`）；「非油炸」确认标准体系外，固定输出「证据不足」。
-- 商品与图片：30 组用户提供档案（60 张商品图/标签图，5.50 MB，按图转录）+ 12 组合成示例（24 张合成标签图）+ Open Food Facts 单条查询（ODbL，回答商品身份）。
+- 商品与图片：45 组社区用户上传档案（90 张商品图/标签图，7.93 MB，按图转录）+ 12 组合成示例（24 张合成标签图）+ Open Food Facts 单条查询（ODbL，回答商品身份）。
 - 食物数据：成分参考 53 条 + 全量成分表 1752/1725 条；GI 116 条（9 个品类、子类与常用别名）；嘌呤 398 条（常用别名）；`/foods` 统一速查一次搜索合并展示成分、GI 与嘌呤，支持番茄/西红柿、土豆/马铃薯等同义名。
-- 服务：单进程 Node 20 `server.mjs`，提供 `/api/vision`（DeepSeek 标签转录，用于自动填入）、`/api/ask`（检索增强答疑 + 带图提问，校验 `[S#]` 引用与结论词，0 来源/失败回落固定话术或本机检索）、`/api/analyze`（个性化分析实时解读 + 追问回答，DeepSeek 关闭思考、10 秒超时、90 秒缓存、输出结构与结论词/否定措辞/入口白名单校验、本地回退）、`/api/chat`（小据助手多轮对话：合并食物成分/GI/嘌呤检索与知识库，可带本机汇总数据与最近 6 条历史；校验引用编号、结论词、否定措辞与入口白名单，本地回退）、`/api/barcode`（本地档案 + OFF 单条）、`/api/tip`（悬浮小据实时建议，DeepSeek 关闭思考、8 秒超时、2 分钟缓存、白名单与本地降级）、`/api/health`。
-- 页面与部署：TRAE deployment 插件 `FunctionWeb` 已上线 Site `Food-Verified`，公网 <https://food-verified.traesite.cn>（部署 ID `dep_6b20087ea36be4413755e55e`）；不接 ECS、无数据库；密钥只在运行时环境变量。
+- 服务：单进程 Node 20 `server.mjs`，提供 `/api/vision`（DeepSeek 标签转录，用于自动填入）、`/api/ask`（检索增强答疑 + 带图提问，校验 `[S#]` 引用与结论词，0 来源/失败回落固定话术或本机检索）、`/api/analyze`（个性化分析实时解读 + 追问回答，DeepSeek 关闭思考、10 秒超时、90 秒缓存、输出结构与结论词/否定措辞/入口白名单校验、本地回退）、`/api/chat`（小据助手多轮对话：合并食物成分/GI/嘌呤检索与知识库，可带本机汇总数据与最近 6 条历史；校验引用编号、结论词、否定措辞与入口白名单，本地回退）、`/api/interpret`（无含量声称商品的逐条解读：配料表与营养成分表，DeepSeek 关闭思考、12 秒超时、10 分钟缓存、结构与禁用词校验、本机确定性回退）、`/api/barcode`（本地档案 + OFF 单条）、`/api/tip`（悬浮小据实时建议，DeepSeek 关闭思考、8 秒超时、2 分钟缓存、白名单与本地降级）、`/api/health`。
+- 页面与部署：TRAE deployment 插件 `FunctionWeb` 已上线 Site `Food-Verified`，公网 <https://food-verified.traesite.cn>（部署 ID `dep_6b2087c2ee7593828ea107e3`）；不接 ECS、无数据库；密钥只在运行时环境变量。
 - 数据：浏览器 IndexedDB + localStorage，公示页数据压缩进二维码 `/m?d=`，扫码端重新判定；换设备靠导出/导入备份。
+- 演示数据与首次引导：首次进入在空 key 上自动补充模拟用户「我爱吃吃」（档案、近 7 天饮食日记、摄入、10 条核验历史含旧版本、收藏、笔记、贡献、清单、挑战、闯关、小据与 AI 工作台对话）与模拟商家「良心食品小作坊」（店铺资料、5 件完整产品、3 个版本、公示码、留痕与文案草稿）；用户端 / 商家端首次进入展示简短引导（昵称默认「访客」/ 商家「良心食品小作坊」，可跳过）；社区笔记与搜索共享「我爱吃吃」的上传与笔记。
 
 ---
 
-## 9. 当前交付状态（2026-12-14）
+## 9. 当前交付状态（2026-12-15）
 
-- **公网验证**：首页、`/home`、`/analysis`、`/about`、`/favorites`、`/tools?tool=energy`、`/products`、`/products/arch-01`、`/result?d=demo-1`、`/m?d=demo-1`、`/foods?q=番茄`、`/archive/g01-food.jpg` 均 200；`/api/health` 200；`GET /api/vision`、`GET /api/ask`、`GET /api/analyze`、`GET /api/chat`、`GET /api/tip` 返回 `configured:true`；公网实测 `POST /api/vision` 转录字段、`POST /api/ask` 带 `[S#]` 回答与无结果固定话术、带图提问、`POST /api/tip` 约 0.8 秒返回 DeepSeek 建议、`POST /api/analyze` 约 1.6 秒返回 `source: ai` 解读与追问回答（空记录时引导记一餐）、`GET /api/barcode` 命中 / 未命中 / 非法条码均正常。入口页「我是消费者」进入 `/home`，30 组商品带图与配料预览、自动识别填入与手动折叠、小据气泡换一条均已浏览器实测。
+- **公网验证**：首页、`/home`、`/search`、`/shops`、`/ai`、`/analysis`、`/about`、`/favorites`、`/tools?tool=energy`、`/products`、`/products/arch-31`、`/result/arch-31`、`/result?d=demo-1`、`/m?d=demo-1`、`/foods?q=番茄`、`/archive/g45-food.jpg`、`/archive/g45-label.jpg` 均 200；`/api/health` 200；`GET /api/vision`、`GET /api/ask`、`GET /api/analyze`、`GET /api/chat`、`GET /api/interpret`、`GET /api/tip` 返回 `configured:true`；公网实测 `POST /api/interpret` 约 2.6 秒返回 `source: ai` 与 6 条逐条解读（含依据），`POST /api/vision` 转录字段、`POST /api/ask` 带 `[S#]` 回答与无结果固定话术、带图提问、`POST /api/tip` 约 0.8 秒返回 DeepSeek 建议、`POST /api/analyze` 约 1.6 秒返回 `source: ai` 解读与追问回答（空记录时引导记一餐）、`GET /api/barcode` 命中 / 未命中 / 非法条码均正常。入口页「我是消费者」进入 `/home` 首次引导（昵称默认「访客」、身体信息可跳过）与商家引导（默认「良心食品小作坊」）、45 组商品带图与配料预览、`/search` 全站搜索、`/shops` 用户端商家公示与 `/m?d=` 公示页、`/ai` 独立 AI 工作台流式对话、`/result/arch-31` 逐条解读、商家工作台 5 件演示产品均已公网 375×812×2 浏览器实测。
 - **个性化分析与 AI 强化（2026-12-14）**：`/analysis` 顶部「小据 AI 解读」先显示本机即时解读，再由 `/api/analyze` 用 DeepSeek 实时替换，支持「换一版」与「追问小据」（示例提问可直接点选）；新增膳食纤维对照、餐次分布、主要能量/钠来源、本周小结与纤维 100 g 份量建议。用户页新增今日饮食摘要（已记条数与能量 / 参考能量）与「AI 个性化分析」工具入口；悬浮小据状态接入今日饮食条数与能量；关于页新增「AI 小据」能力说明。本地浏览器实测有记录 / 空记录 / 追问 / 缺口语料中加入并自动刷新均通过。
-- **功能台与工具区扩展（2026-12-14）**：入口页「功能台」与用户页「身体与实用工具」改为共用分组目录（`src/lib/toolDirectory.ts` + `src/components/ToolDirectory.tsx`），入口页覆盖 6 组 46 项（含商家自查 6 项），用户页覆盖 5 组 40 项；顶部按分组筛选并显示数量，每张卡附带一句用途提示。新增「我的收藏」页（`/favorites`），集中查看收藏商品、回看结论与取消收藏；工具台新增第 5 个工具「能量换算」（kJ ↔ kcal 双向同步）并支持 `/tools?tool=unit|allergen|portion|nrv|energy` 直达；新路由使懒加载页面从 70 增至 71。公网浏览器实测：入口页功能台 6 组 46 项（7 个筛选标签）、用户页身体与实用工具 5 组 40 项、`/tools?tool=energy` 直达能量换算（1500 kJ ↔ 358.5 kcal）、`/favorites` 空状态正常；本地浏览器实测分组筛选切换、收藏商品展示与取消收藏、能量换算双向同步均通过。
-- **数据校验**：`node scripts/verify-archive-data.mjs` 通过（30 条、60 图 5.50 MB、4 条自动提取声称；种子 JSON 25 个 / manifest 登记 24 个）。
+- **功能台与工具区扩展（2026-12-14）**：入口页「功能台」与用户页「身体与实用工具」改为共用分组目录（`src/lib/toolDirectory.ts` + `src/components/ToolDirectory.tsx`），入口页覆盖 7 组 49 项（含商家自查 6 项与小据 AI 组），用户页覆盖 6 组 43 项；顶部按分组筛选并显示数量，每张卡附带一句用途提示。新增「我的收藏」页（`/favorites`），集中查看收藏商品、回看结论与取消收藏；工具台新增第 5 个工具「能量换算」（kJ ↔ kcal 双向同步）并支持 `/tools?tool=unit|allergen|portion|nrv|energy` 直达；新路由使懒加载页面增至 74。公网浏览器实测：入口页功能台 6 组 46 项（7 个筛选标签）、用户页身体与实用工具 5 组 40 项、`/tools?tool=energy` 直达能量换算（1500 kJ ↔ 358.5 kcal）、`/favorites` 空状态正常；本地浏览器实测分组筛选切换、收藏商品展示与取消收藏、能量换算双向同步均通过。
+- **数据校验**：`node scripts/verify-archive-data.mjs` 通过（45 条、90 图 7.93 MB、4 条自动提取声称；种子 JSON 25 个 / manifest 登记 24 个）。
 - **小据 AI 助手升级（2026-12-14）**：改为右下角圆形悬浮球（默认位于右下角，可按住自由拖到视口内任意位置，位置保存在本机 `mascot:pos`；拖动后气泡自动上下/左右避让，带小据轻浮动与未读点）；自动弹出当前页面的小据建议气泡（本地即时 + `/api/tip` 实时建议，支持换一条 / 收起 / 问小据）；点击悬浮球展开对话面板：顶部小据建议条、欢迎语与能力说明、多轮自由对话、页面与角色化常用问题、回答来源条目、行动按钮、追问建议、新对话与历史本机保存（最多 20 条）、Esc / 遮罩关闭。**主动建议与对话不依赖身体数据**：未填身高体重时也能直接用（常用问题自动切换为食物数据、标签条款与通用搭配，`/api/tip` 与 `/api/chat` 提示词均不把填身体档案作为前提，身体数据仅作为更贴合的可选补充）。`/api/chat` 在服务端合并食物数据（中国食物成分表精选 + 全量、GI、嘌呤，支持同义名与多食物对比）与知识库（声称、条款、FAQ、术语、配料、话术、档案），并按需附上本机汇总数据，统一关闭思考、校验引用与措辞、失败回落本地回答；本地浏览器实测悬浮球拖动与位置记忆、未填身体数据的主动建议与通用搭配回答、食物数据问答、条款问答、多轮追问（「它的热量呢？」继承上一轮番茄主题）与商家端入口均通过；公网实测 `/api/chat` 约 0.7–1.2 秒返回 `source: ai`，公网浏览器面板问答与截图 15/17 已验证。电脑端主动建议气泡放宽到 320px（内边距 14/16、正文 16px），手机端保持 268px；对话面板新增上下文状态条（显示已结合身高体重/今日记录，未填时显示通用模式提示）、消息级「复制 / 朗读 / 重答」、浏览器支持时的语音输入，以及底部快捷入口（用户端：拍照核验 / 今日分析 / 食物库 / 完整答疑；商家端：工作台 / 声称自查 / 公示页 / 完整答疑）。
 - **小据交互与流式输出升级（2026-12-14 三次）**：点击圆形悬浮球展开快捷菜单（AI 对话 / 换一条建议 / 拍照核验 / 食物库 / 今日分析；商家端为 AI 对话 / 换一条建议 / 工作台 / 声称自查 / 公示页；Esc / 遮罩 / 再次点击收起，菜单项依次入场，拖动不触发菜单）；主动建议气泡重做视觉层级（小据头像 + 「小据建议」标题与副标题、虚线分隔、正文强调、主行动按钮占主、次按钮弱化）；`/api/chat` 支持 `stream: true` 流式输出（`callDeepSeekStream` 解析上游 SSE，模型以「正文 + `@@META@@` + JSON」输出，服务端切分并逐片推送 NDJSON `delta`，结束校验后发送 `done`，前端逐字渲染 + 光标跟随并在 `done` 时以校验结果覆盖，失败回落本地回答）；面板 / 菜单 / 气泡 / 遮罩 / 悬浮球补齐进出场动效与 `prefers-reduced-motion` 降级。
-- **代码门禁**：`npm run check`、`npx vitest run`（14 个文件 142 项）、`node scripts/verify.mjs`、`node scripts/audit-pages.mjs`、`npm run build` 全部通过；源码与静态资源未发现密钥明文；`.env.local`、`食品分组.zip`、`data/raw/`、`data/samples/`、`dist/` 未被 Git 跟踪。
-- **提交材料**：见 `submission/README.md`（18 张公网 375×812×2 手机视口截图，含食物速查、圆形悬浮球小据气泡、小据快捷菜单、AI 个性化分析与小据对话面板、`DATA-NOTES.md`、`DISCLAIMER.md`、`DEMO-SCRIPT.md`、`qr-poster.png`、`public-url.txt`）。
+- **2026-12-15 用户反馈修复与增强**：① 45 组社区上传档案统一归属「我爱吃吃」，应用内不再声明预先提供；② 小据插画按姿态做视觉居中校正，统一容器比例与空态插画宽度（全路由实测内容包围盒偏移 ≤3.5%）；③ 用户端 / 商家端首次引导 + 演示用户「我爱吃吃」与演示商家「良心食品小作坊」及全量演示数据；④ 用户端透明公示页 `/shops`；⑤ 全站搜索 `/search` 覆盖 17 类内容（含异步全量成分表 3477 条）；⑥ 无含量声称商品调用 `/api/interpret` 生成逐条解读（AI 优先、本机回退、7 天缓存），不再出现空白结论；⑦ 独立小据 AI 工作台 `/ai` 与功能区「小据 AI」分组；⑧ 导入 `图片分组2.zip` 新增 15 组档案与 30 张图片；⑨ 食谱、工坊草稿、营养标签示例、标签变更、自查趋势等演示数据补齐。本地浏览器实测：首次引导保存/跳过、全站搜索、商家公示与 `/m?d=` 公示页、`/ai` 流式对话、`/result/arch-31` AI 逐条解读（6 条）、`/history` 与 `/changes` 无重复 key 报错、`/cook` 无缺失食材。
+- **代码门禁**：`npm run check`、`npx vitest run`（16 个文件 154 项）、`node scripts/verify.mjs`、`node scripts/audit-pages.mjs`、`npm run build` 全部通过；源码与静态资源未发现密钥明文；`.env.local`、`食品分组.zip`、`图片分组2.zip`、`data/raw/`、`data/samples/`、`dist/` 未被 Git 跟踪。
+- **提交材料**：见 `submission/README.md`（24 张手机视口截图，含首次引导、全站搜索、商家公示、小据 AI 工作台、AI 逐条解读、演示商家工作台、食物速查、圆形悬浮球小据气泡、小据快捷菜单、AI 个性化分析与小据对话面板、`DATA-NOTES.md`、`DISCLAIMER.md`、`DEMO-SCRIPT.md`、`qr-poster.png`、`public-url.txt`）。
 - **仍需本人完成**：3 个关键任务 Session ID、作品帖发布与上传、演示视频录制（本包提供脚本与截图，不伪造视频 / 帖子 / Session ID）。
 - **识别、答疑与气泡降级**：未配置 `DEEPSEEK_API_KEY` 或上游失败时，拍照识别退回手动填写，答疑退回本机确定性检索，小据提示退回本地建议；不把比赛成败绑在单一模型账号上。

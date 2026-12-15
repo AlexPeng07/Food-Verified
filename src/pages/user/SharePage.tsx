@@ -23,7 +23,7 @@ const FOUR: Outcome[] = ['meets', 'not_meets', 'insufficient_evidence', 'needs_c
 
 const SOURCE: Record<ProductData['source'], { kind: SourceKind; label: string }> = {
   demo: { kind: 'demo', label: '示例数据' },
-  provided: { kind: 'provided', label: '用户提供档案' },
+  provided: { kind: 'provided', label: '社区上传档案' },
   photo: { kind: 'photo', label: '本次核验' },
   merchant: { kind: 'merchant', label: '扫码载荷' },
   off: { kind: 'off', label: 'Open Food Facts' },
@@ -155,7 +155,7 @@ export default function SharePage() {
             </div>
           ) : (
             <p className="tiny" style={{ textAlign: 'center' }}>
-              {COPY.noClaims}
+              未标示含量声称，可对照配料表与营养成分表阅读。
             </p>
           )}
 

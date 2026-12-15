@@ -84,8 +84,8 @@ function BrokenGlass({ style }: { style: React.CSSProperties }) {
   )
 }
 
-export function EmptyArt({ kind, width = 240 }: { kind: EmptyKind; width?: number }) {
-  const base: React.CSSProperties = { position: 'relative', width, height: Math.round(width * 0.75), margin: '0 auto' }
+export function EmptyArt({ kind, width = 200 }: { kind: EmptyKind; width?: number }) {
+  const base: React.CSSProperties = { position: 'relative', width, height: Math.round(width * 0.75), margin: '0 auto', maxWidth: '100%' }
   const scale = width / 240
 
   const mascot = (pose: MascotPose, style: React.CSSProperties, size: number) => (

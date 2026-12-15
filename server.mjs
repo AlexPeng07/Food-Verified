@@ -12,6 +12,8 @@
  *   POST /api/analyze  → 按身体参考与日记汇总生成实时解读与追问回答（DeepSeek，关闭思考）
  *   GET  /api/chat     → 小据悬浮助手自由对话配置状态
  *   POST /api/chat     → 小据多轮对话（食物数据 + 知识库 + 汇总数据，DeepSeek 关闭思考）
+ *   GET  /api/interpret → 商品逐条解读配置状态
+ *   POST /api/interpret → 按配料表与营养成分表生成逐条解读（无含量声称商品，DeepSeek 关闭思考）
  *   GET  /api/health   → 健康检查
  * 启动：node server.mjs（本地可 node --env-file=.env.local server.mjs）
  */
@@ -25,6 +27,7 @@ import { handleBarcode } from './server/barcode.mjs'
 import { handleTip } from './server/tip.mjs'
 import { handleAnalyze } from './server/analyze.mjs'
 import { handleChat } from './server/chat.mjs'
+import { handleInterpret } from './server/interpret.mjs'
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
 // 项目根运行（含 src / vite.config.ts）：托管 dist/；
@@ -130,6 +133,10 @@ const server = http.createServer((req, res) => {
   }
   if (url.pathname === '/api/chat') {
     void handleChat(req, res, process.env)
+    return
+  }
+  if (url.pathname === '/api/interpret') {
+    void handleInterpret(req, res, process.env)
     return
   }
   if (url.pathname === '/api/health') {

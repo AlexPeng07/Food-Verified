@@ -31,7 +31,7 @@ export const OUTCOME_CLASS: Record<Outcome, string> = {
   not_applicable: 'na',
 }
 
-export function StateBadge({ outcome, size = 32 }: { outcome: Outcome; size?: number }) {
+export function StateBadge({ outcome, size = 32, label }: { outcome: Outcome; size?: number; label?: string }) {
   const common = { fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
   let fill = '#7C7468'
   let glyph: React.ReactNode
@@ -82,7 +82,7 @@ export function StateBadge({ outcome, size = 32 }: { outcome: Outcome; size?: nu
       height={size}
       viewBox="0 0 30 30"
       role="img"
-      aria-label={OUTCOME_LABEL[outcome]}
+      aria-label={label ?? OUTCOME_LABEL[outcome]}
       style={{ flex: 'none', display: 'block' }}
     >
       <circle cx={15} cy={15} r={14} fill={fill} stroke={stroke === PAPER ? INK : stroke} strokeWidth={1.6} />

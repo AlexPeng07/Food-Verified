@@ -1,5 +1,5 @@
 /**
- * 本机检索答疑 —— 没有大模型时的确定性降级：把问题里的词和种子知识（声称、标准、成分、术语、常见问答、话术、用户提供档案）做确定性匹配。
+ * 本机检索答疑 —— 没有大模型时的确定性降级：把问题里的词和种子知识（声称、标准、成分、术语、常见问答、话术、社区上传档案）做确定性匹配。
  * 与 server/knowledge.mjs 使用同一套评分规则：命中才回答，并逐条给出可点开的来源；未命中输出固定话术（15 §九）。
  * 在未配置 AI 或 AI 服务不可用时使用；提问内容不上传、不保存。
  */
@@ -218,7 +218,7 @@ export function searchKnowledge(query: string): AskSource[] {
         kind: 'product',
         title: `档案：${p.name}`,
         snippet: snippet || `档案 ${p.no ?? p.id}`,
-        ref: `档案 ${p.no ?? p.id} · 用户提供 · 按图转录`,
+        ref: `档案 ${p.no ?? p.id} · 社区上传 · 按图转录`,
         to: `/products/${p.id}`,
       },
       [p.name, p.brand ?? '', p.category ?? '', ...claimTexts, p.ingredientsText ?? ''].join(' '),

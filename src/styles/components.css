@@ -1051,7 +1051,9 @@ button.ing:hover { background: var(--moss-soft); }
 
 .state__art {
   width: 200px;
-  max-width: 70%;
+  max-width: 100%;
+  display: flex;
+  justify-content: center;
 }
 
 .state__actions {
@@ -1106,6 +1108,7 @@ button.ing:hover { background: var(--moss-soft); }
 /* ============ 小据落点 ============ */
 .mascot {
   display: block;
+  flex: none;
   max-width: 100%;
   height: auto;
 }
@@ -1114,6 +1117,22 @@ button.ing:hover { background: var(--moss-soft); }
   display: flex;
   align-items: flex-end;
   gap: var(--sp-3);
+  min-width: 0;
+}
+
+.mascot-slot > div:first-child {
+  flex: none;
+  line-height: 0;
+}
+
+.mascot-slot > div:first-child svg {
+  width: 100%;
+  height: auto;
+}
+
+.mascot-slot .bubble {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .mascot-slot--right { flex-direction: row-reverse; }

@@ -2,8 +2,9 @@ import { useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Icon, OUTCOME_LABEL } from '../components/Icons'
 import { Mascot, type MascotPose } from '../components/Mascot'
-import { EmptyState, ErrorState } from '../components/States'
-import { AllergenCard, IngredientFlow, JudgeMeta, NutritionTable, SummaryCard, VerdictBar, type NutritionMode } from '../components/domain'
+import { ErrorState } from '../components/States'
+import { ProductConclusions } from '../components/AiProductConclusions'
+import { AllergenCard, IngredientFlow, JudgeMeta, NutritionTable, SummaryCard, type NutritionMode } from '../components/domain'
 import { Card, Disclaimer, Notice, Section, Segmented, SourceBadge } from '../components/ui'
 import { COPY } from '../lib/copy'
 import { evaluateProduct, basisText, per100Text, netContentOf } from '../lib/engine'
@@ -33,12 +34,12 @@ const MASCOT_BY_STATUS: Record<string, { pose: MascotPose; line: string }> = {
   not_meets: { pose: 'alert', line: '有一条和标签信息对不上，我把条款和数值都摆出来了。' },
   insufficient_evidence: { pose: 'question', line: '缺几项信息，我没法判断。缺什么我都写清楚了。' },
   needs_check: { pose: 'think', line: '数值够了，但还有附加条件要核对。' },
-  not_applicable: { pose: 'stand', line: '这件商品没有可以核验的声称。' },
+  not_applicable: { pose: 'stand', line: '这件商品未标示含量声称，我已把配料表和营养表拆成逐条解读。' },
 }
 
 const SOURCE_LABEL: Record<ProductData['source'], { kind: 'demo' | 'provided' | 'photo' | 'merchant' | 'off' | 'crowd'; label: string }> = {
   demo: { kind: 'demo', label: '示例数据' },
-  provided: { kind: 'provided', label: '用户提供档案' },
+  provided: { kind: 'provided', label: '社区上传档案' },
   photo: { kind: 'photo', label: '本次核验' },
   merchant: { kind: 'merchant', label: '扫码载荷' },
   off: { kind: 'off', label: 'Open Food Facts' },
@@ -101,7 +102,7 @@ export default function ResultPage() {
       ) : null}
       {product.source === 'provided' ? (
         <Notice tone="sand">
-          基于用户提供的商品图与标签图按图转录，结论依据标签标示值与公开标准文本。 <SourceBadge kind="provided" />
+          基于社区上传的商品图与标签图按图转录，结论依据标签标示值与公开标准文本。 <SourceBadge kind="provided" />
         </Notice>
       ) : null}
       {product.source === 'merchant' ? (
@@ -148,32 +149,15 @@ export default function ResultPage() {
         </ul>
       </Card>
 
-      <Section title="逐条结论" sub={`${evaluation.claims.length} 条声称 · 每条都能展开依据`}>
-        {evaluation.claims.length ? (
-          <div className="stack">
-            {evaluation.claims.map((c) => (
-              <VerdictBar key={c.claimText} ev={c} />
-            ))}
-          </div>
-        ) : (
-          <Card>
-            <EmptyState
-              art="card"
-              title={COPY.noClaims}
-              text="包装正面没有可以核对的含量声称。可以直接看下面的营养成分表和配料表。"
-              actions={
-                <>
-                  <a className="btn btn--primary btn--sm" href="#nutrition">
-                    看营养解读
-                  </a>
-                  <a className="btn btn--ghost btn--sm" href="#ingredients">
-                    看配料表
-                  </a>
-                </>
-              }
-            />
-          </Card>
-        )}
+      <Section
+        title="逐条结论"
+        sub={
+          evaluation.claims.length
+            ? `${evaluation.claims.length} 条声称 · 每条都能展开依据`
+            : '按配料表与营养成分表生成的逐条解读 · 对照包装原文阅读'
+        }
+      >
+        <ProductConclusions product={product} evaluation={evaluation} />
       </Section>
 
       <Section title="配料表" sub="点词条看解释；只解释词义，不作评价" id="ingredients">
