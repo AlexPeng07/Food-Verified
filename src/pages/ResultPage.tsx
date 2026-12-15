@@ -1,17 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { Icon, OUTCOME_LABEL } from '../components/Icons'
-import { Mascot, type MascotPose } from '../components/Mascot'
+import { ProductReport } from '../components/ProductReport'
 import { ErrorState } from '../components/States'
-import { ProductConclusions } from '../components/AiProductConclusions'
-import { AllergenCard, IngredientFlow, JudgeMeta, NutritionTable, SummaryCard, type NutritionMode } from '../components/domain'
-import { Card, Disclaimer, Notice, Section, Segmented, SourceBadge } from '../components/ui'
-import { toast } from '../components/Toast'
+import { Card } from '../components/ui'
 import { COPY } from '../lib/copy'
-import { evaluateProduct, basisText, per100Text, netContentOf } from '../lib/engine'
+import { evaluateProduct } from '../lib/engine'
 import { decodePayload } from '../lib/payload'
-import { allProductById, hasDraftRules, RULE_VERSION } from '../lib/seed'
-import { getHistory, listFavorites, toggleFavorite, getProduct, productToData, getBusiness } from '../lib/models'
+import { allProductById } from '../lib/seed'
+import { getHistory, getProduct, productToData, getBusiness } from '../lib/models'
 import type { ProductData } from '../lib/types'
 
 function resolveProduct(id?: string, d?: string): { product?: ProductData; faq?: { q: string; a: string }[]; hashOk?: boolean; error?: 'broken' | 'version' | 'alias' | 'missing' } {
@@ -30,34 +26,14 @@ function resolveProduct(id?: string, d?: string): { product?: ProductData; faq?:
   return { error: 'missing' }
 }
 
-const MASCOT_BY_STATUS: Record<string, { pose: MascotPose; line: string }> = {
-  meets: { pose: 'wave', line: '按标签标示值，这几条都能对上条件。' },
-  not_meets: { pose: 'alert', line: '有一条和标签信息对不上，我把条款和数值都摆出来了。' },
-  insufficient_evidence: { pose: 'question', line: '缺几项信息，我没法判断。缺什么我都写清楚了。' },
-  needs_check: { pose: 'think', line: '数值够了，但还有附加条件要核对。' },
-  not_applicable: { pose: 'stand', line: '这件商品未标示含量声称，我已把配料表和营养表拆成逐条解读。' },
-}
-
-const SOURCE_LABEL: Record<ProductData['source'], { kind: 'demo' | 'provided' | 'photo' | 'merchant' | 'off' | 'crowd'; label: string }> = {
-  demo: { kind: 'demo', label: '示例数据' },
-  provided: { kind: 'provided', label: '社区上传档案' },
-  photo: { kind: 'photo', label: '本次核验' },
-  merchant: { kind: 'merchant', label: '扫码载荷' },
-  off: { kind: 'off', label: 'Open Food Facts' },
-  crowd: { kind: 'crowd', label: '众包上传' },
-  scan: { kind: 'merchant', label: '扫码载荷' },
-}
-
 /**
  * 核验结果 `/result/:id` 与 `/result?d=`（15 §3.5）
- * 结论条逐条可展开条款；配料流可点；营养表可切基准；未标示不补 0。
+ * 与商品档案共用完整的报告展示；顶部文案与操作入口略有差异。
  */
 export default function ResultPage() {
   const { id } = useParams()
   const [params] = useSearchParams()
   const d = params.get('d') ?? undefined
-  const [mode, setMode] = useState<NutritionMode>('per100')
-  const [favTick, setFavTick] = useState(0)
 
   const resolved = useMemo(() => resolveProduct(id, d), [id, d])
   const product = resolved.product
@@ -86,196 +62,14 @@ export default function ResultPage() {
     )
   }
 
-  const source = SOURCE_LABEL[product.source] ?? SOURCE_LABEL.photo
-  const mascot = MASCOT_BY_STATUS[evaluation.summary.status] ?? MASCOT_BY_STATUS.not_applicable
-  const favorites = listFavorites()
-  const isFav = favorites.includes(product.id)
-  const netOk = Boolean(netContentOf(product))
-  const inCompare = allProductById.has(product.id)
-  const askQuery = product.claims[0]?.text?.trim() ?? ''
-
   return (
-    <div className="stack stack--lg page-report">
-      {product.source === 'demo' ? (
-        <Notice tone="sand">
-          {COPY.demoNote} <SourceBadge kind="demo" />
-        </Notice>
-      ) : null}
-      {product.source === 'provided' ? (
-        <Notice tone="sand">
-          基于社区上传的商品图与标签图按图转录，结论依据标签标示值与公开标准文本。 <SourceBadge kind="provided" />
-        </Notice>
-      ) : null}
-      {product.source === 'merchant' ? (
-        <Notice tone="ochre">
-          {COPY.publicDisclaimer} {COPY.merchantSelf} {COPY.packFirst}。
-        </Notice>
-      ) : null}
-      {product.source !== 'demo' && product.source !== 'merchant' ? <Notice tone="sand">{COPY.userDisclaimer}</Notice> : null}
-      {resolved.hashOk === false ? (
-        <Notice tone="ochre">{COPY.qrDamaged}。</Notice>
-      ) : null}
-
-      <SummaryCard evaluation={evaluation} />
-
-      <div className="row" style={{ gap: 8 }}>
-        <SourceBadge kind={source.kind} label={source.label} />
-        {hasDraftRules ? (
-          <span className="tag tag--stone">规则核对中</span>
-        ) : (
-          <span className="tag tag--stone" title={`规则版本 ${RULE_VERSION} · 已按标准原文逐条核对`}>
-            规则已核对
-          </span>
-        )}
-      </div>
-      {product.category || product.spec ? (
-        <p className="tiny" style={{ marginTop: -4 }}>
-          {[product.category, product.spec].filter(Boolean).join(' · ')}
-        </p>
-      ) : null}
-
-      <Card className="card--sunken result-note">
-        <div className="mascot-slot">
-          <div style={{ flex: 'none', width: 96 }}>
-            <Mascot pose={mascot.pose} size={96} />
-          </div>
-          <div className="bubble" style={{ marginBottom: 10 }}>
-            {mascot.line}
-          </div>
-        </div>
-        <ul className="result-note__rules">
-          <li>结论只有四种：符合、不满足、证据不足、需核对其他条件。</li>
-          <li>每条结论都挂标准号、条款与生效日，可以逐条展开。</li>
-          <li>标签没写的项显示“未标示”，不补 0，也不猜。</li>
-        </ul>
-      </Card>
-
-      <Section
-        title="逐条结论"
-        sub={
-          evaluation.claims.length
-            ? `${evaluation.claims.length} 条声称 · 每条都能展开依据`
-            : '按配料表与营养成分表生成的逐条解读 · 对照包装原文阅读'
-        }
-      >
-        <ProductConclusions product={product} evaluation={evaluation} />
-      </Section>
-
-      <Section title="配料表" sub="点词条看解释；只解释词义，不作评价" id="ingredients">
-        <Card className="stack">
-          <IngredientFlow nodes={evaluation.ingredients} />
-        </Card>
-      </Section>
-
-      <Section title="致敏物质" sub="只在配料表文本内匹配，不从商品名推断">
-        <AllergenCard hits={evaluation.allergens} />
-      </Section>
-
-      <Section title="营养成分表" sub={`原始标示基准：${basisText(product)}`} id="nutrition">
-        <Card className="stack">
-          <Segmented
-            value={mode}
-            options={[
-              { value: 'per100', label: `每 ${per100Text(product)}` },
-              { value: 'label', label: '原始标示' },
-              { value: 'pack', label: netOk ? '整包' : '整包（缺净含量）' },
-            ]}
-            onChange={setMode}
-            ariaLabel="营养成分表基准"
-          />
-          <NutritionTable product={product} evaluation={evaluation} mode={mode} />
-          {evaluation.energyCheck?.tip ? <p className="change">{evaluation.energyCheck.tip}</p> : null}
-        </Card>
-      </Section>
-
-      {evaluation.tips.length ? (
-        <Section title="提示" sub="只提示，不作判定">
-          <ul className="stack stack--sm" style={{ margin: 0, paddingLeft: 18 }}>
-            {evaluation.tips.map((t) => (
-              <li key={t} className="muted">
-                {t}
-              </li>
-            ))}
-          </ul>
-        </Section>
-      ) : null}
-
-      {resolved.faq?.length ? (
-        <Section title="商家预设问答" sub="商家自行填写">
-          <div className="stack stack--sm">
-            {resolved.faq.map((f) => (
-              <Card key={f.q} className="card--flat stack stack--sm">
-                <strong>{f.q}</strong>
-                <p className="muted">{f.a}</p>
-              </Card>
-            ))}
-          </div>
-        </Section>
-      ) : null}
-
-      <Section title="接下来" sub="对比、提问、纠错、看档案，都可以，顺序随意">
-        <div className="stack stack--sm">
-          <div className="btn-row">
-            <Link className="btn btn--primary" to={`/compare${inCompare ? `?ids=${encodeURIComponent(product.id)}` : ''}`}>
-              <Icon name="compare" size={18} />
-              对比同类
-            </Link>
-            <Link className="btn btn--soft" to={`/ask${askQuery ? `?q=${encodeURIComponent(askQuery)}` : ''}`}>
-              <Icon name="chat" size={18} />
-              去提问
-            </Link>
-            <Link className="btn btn--soft" to={`/contribute?productId=${product.id}`}>
-              <Icon name="edit" size={18} />
-              纠错 / 补充
-            </Link>
-            <Link className="btn btn--soft" to={`/products/${product.id}`}>
-              <Icon name="book" size={18} />
-              看档案
-            </Link>
-          </div>
-          <div className="btn-row">
-            <button
-              type="button"
-              className="btn btn--soft"
-              onClick={() => {
-                toggleFavorite(product.id)
-                setFavTick((t) => t + 1)
-                toast(isFav ? `已取消收藏：${product.name}` : `已收藏：${product.name}`, { actionLabel: '去收藏夹', actionTo: '/favorites' })
-              }}
-              aria-pressed={isFav}
-              data-tick={favTick}
-            >
-              <Icon name="star" size={18} />
-              {isFav ? '已收藏' : '收藏'}
-            </button>
-            <Link className="btn btn--soft" to={`/lists?add=${encodeURIComponent(product.name)}&productId=${product.id}`}>
-              <Icon name="plus" size={18} />
-              加入购物清单
-            </Link>
-            <Link className="btn btn--soft" to={`/share?id=${product.id}${d ? `&d=${d}` : ''}`}>
-              <Icon name="share" size={18} />
-              生成分享卡
-            </Link>
-            <Link className="btn btn--ghost" to="/scan">
-              换一件
-            </Link>
-          </div>
-        </div>
-      </Section>
-
-      <Card className="stack stack--sm">
-        <JudgeMeta evaluation={evaluation} />
-        <Disclaimer kind="user" />
-        {product.source === 'merchant' ? (
-          <p className="tiny">
-            生成日期：{product.generatedAt ?? '未知'}。{COPY.packFirst}。
-          </p>
-        ) : null}
-      </Card>
-
-      <p className="sr-only" aria-live="polite">
-        核验完成：{OUTCOME_LABEL[evaluation.summary.status]}。{evaluation.summary.sentence}
-      </p>
-    </div>
+    <ProductReport
+      product={product}
+      evaluation={evaluation}
+      variant="result"
+      faq={resolved.faq}
+      hashOk={resolved.hashOk}
+      d={d}
+    />
   )
 }

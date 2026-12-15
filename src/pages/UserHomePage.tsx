@@ -1,15 +1,27 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import '../styles/home.css'
-import { FeatureIcon, Icon, OUTCOME_CLASS, OUTCOME_LABEL, StateBadge } from '../components/Icons'
+import { FeatureIcon, Icon, OUTCOME_CLASS, OUTCOME_LABEL, StateBadge, type FeatureIconName } from '../components/Icons'
 import { Mascot } from '../components/Mascot'
 import { OnboardingGuide } from '../components/OnboardingGuide'
 import { EmptyState } from '../components/States'
 import { ToolDirectory } from '../components/ToolDirectory'
 import { BigCard, Card, Section, SourceBadge } from '../components/ui'
-import { getDiary, getProfile, listHistory, saveProfile, todayStr, type ProfileMember } from '../lib/models'
+import {
+  getDiary,
+  getProfile,
+  listDiaryDates,
+  listFavorites,
+  listGoals,
+  listHistory,
+  listLists,
+  listNotes,
+  saveProfile,
+  todayStr,
+  type ProfileMember,
+} from '../lib/models'
 import { readKV, uid, writeKV } from '../lib/store'
-import { archiveProducts, topics } from '../lib/seed'
+import { allProductById, archiveProducts, topics } from '../lib/seed'
 import { CONSUMER_TOOL_GROUPS, countTools } from '../lib/toolDirectory'
 import { calcProfile, currentMember, fmt, readExtra } from './user/ProfilePage'
 
@@ -95,18 +107,35 @@ function GlobalSearchBar() {
 
 /** 用户端首页 `/home` —— 商品档案 + 拍照大入口 + 身体信息指引 + 全部身体与实用工具与最近核验 */
 export default function UserHomePage() {
-  const history = useMemo(() => listHistory().slice(0, 4), [])
+  const historyAll = useMemo(() => listHistory(), [])
+  const history = useMemo(() => historyAll.slice(0, 4), [historyAll])
   const picked = useMemo(() => topics.slice(0, 6), [])
   const [tick, setTick] = useState(0)
   const member = useMemo(() => currentMember(), [tick])
   const calc = useMemo(() => (member ? calcProfile(member, readExtra(member.id)) : null), [member, tick])
   const hasHealth = Boolean(member && member.heightCm && member.weightKg && calc && calc.bmi !== null)
   const today = todayStr()
-  const todayItems = useMemo(
-    () => getDiary(today).meals.flatMap((m) => m.items),
-    [today, tick],
-  )
+  const todayMeals = useMemo(() => getDiary(today).meals.filter((m) => m.items.length), [today, tick])
+  const todayItems = useMemo(() => todayMeals.flatMap((m) => m.items), [todayMeals])
   const todayKcal = useMemo(() => todayItems.reduce((sum, it) => sum + it.kcal, 0), [todayItems])
+  const diaryDays = useMemo(() => listDiaryDates(), [tick])
+  const favorites = useMemo(() => listFavorites(), [tick])
+  const lists = useMemo(() => listLists(), [tick])
+  const notes = useMemo(() => listNotes(), [tick])
+  const goals = useMemo(() => listGoals(), [tick])
+  const pendingCount = lists.reduce((sum, l) => sum + l.items.filter((i) => !i.done).length, 0)
+  const favNames = favorites
+    .map((id) => allProductById.get(id)?.name ?? historyAll.find((h) => h.id === id)?.name)
+    .filter((x): x is string => Boolean(x))
+    .slice(0, 2)
+  const recordCards: { to: string; icon: FeatureIconName; title: string; value: string; text: string }[] = [
+    { to: '/diary', icon: 'notepad', title: '饮食日记', value: `${diaryDays.length} 天`, text: `今天已记 ${todayItems.length} 条 · 约 ${todayKcal} kcal` },
+    { to: '/favorites', icon: 'folder', title: '我的收藏', value: `${favorites.length} 件`, text: favNames.length ? `最近收藏：${favNames.join('、')}` : '在结果页点收藏，商品会出现在这里' },
+    { to: '/lists', icon: 'list', title: '购物清单', value: `${lists.length} 份`, text: `待买 ${pendingCount} 项${lists[0] ? ` · ${lists[0].name}` : ''}` },
+    { to: '/community', icon: 'pen', title: '标签笔记', value: `${notes.length} 条`, text: notes[0] ? `${notes[0].productName} · ${notes[0].tags.join(' / ')}` : '写下第一条核对笔记' },
+    { to: '/goals', icon: 'ring', title: '目标挑战', value: `${goals.length} 个`, text: '7 天小挑战 · 有记录的日子自动点亮' },
+    { to: '/history', icon: 'history', title: '核验历史', value: `${historyAll.length} 条`, text: historyAll[0] ? `最近：${historyAll[0].name}` : '完成一次核验后自动记录' },
+  ]
 
   const [editHealth, setEditHealth] = useState(() => {
     const m = currentMember()
@@ -388,6 +417,52 @@ export default function UserHomePage() {
         <BigCard to="/translate" icon="translate" title="文字 / 配料翻译" text="把一句宣传语或配料表，拆成能核对的说法。" action="去翻译" />
         <BigCard to="/scan/barcode" icon="qr" title="扫条码 / 公示码" text="扫一下看商品身份，或看商家公示与同源结论。" action="去扫码" />
       </section>
+
+      <Section title="今天吃了什么" sub={`${today} · 共 ${todayItems.length} 条 · 约 ${todayKcal} kcal`} more="看今日分析" moreTo="/analysis">
+        {todayMeals.length ? (
+          <div className="grid grid--2">
+            {todayMeals.map((m) => (
+              <Card key={m.slot} className="card--flat stack stack--sm">
+                <div className="row row--between">
+                  <strong>{m.slot}</strong>
+                  <span className="tiny num">{m.items.reduce((sum, it) => sum + it.kcal, 0)} kcal</span>
+                </div>
+                <p className="tiny" style={{ margin: 0 }}>
+                  {m.items.map((it) => `${it.name} ${it.grams} g`).join('、')}
+                </p>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <Card className="stack stack--sm">
+            <p className="muted">今天还没有饮食记录。</p>
+            <div>
+              <Link className="btn btn--primary btn--sm" to="/diary">
+                去记一餐
+              </Link>
+            </div>
+          </Card>
+        )}
+      </Section>
+
+      <Section title="我的记录" sub="饮食、收藏、清单、笔记、挑战与核验一页看全" more="去我的档案" moreTo="/me">
+        <div className="grid grid--3">
+          {recordCards.map((r) => (
+            <Link key={r.title} to={r.to} className="card card--interactive stack stack--sm" style={{ textDecoration: 'none', color: 'inherit' }}>
+              <div className="row row--between" style={{ gap: 8 }}>
+                <span className="row" style={{ gap: 8 }}>
+                  <FeatureIcon name={r.icon} size={28} />
+                  <strong className="card__title">{r.title}</strong>
+                </span>
+                <b className="num">{r.value}</b>
+              </div>
+              <p className="tiny" style={{ margin: 0 }}>
+                {r.text}
+              </p>
+            </Link>
+          ))}
+        </div>
+      </Section>
 
       <Section title="商品档案" sub={`共 ${archiveProducts.length} 件社区上传商品 · 先看 6 件，全部档案可查看全部`} more="全部档案" moreTo="/products">
         <div className="home-products">

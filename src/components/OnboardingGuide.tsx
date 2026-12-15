@@ -121,7 +121,9 @@ function UserGuide({ onFinish, storageKey }: { onFinish: () => void; storageKey:
               onChange={(e) => setNick(e.target.value)}
               placeholder="输入昵称"
             />
-            <span className="field__hint">默认取当前档案昵称「{defaultNick || DEMO_USER.nickname}」，也可以换成自己的昵称。</span>
+            <span className="field__hint">
+              使用内置昵称「{DEMO_USER.nickname}」进入会展示已准备好的示例页；也可以换成自己的昵称。
+            </span>
           </label>
           <div className="guide-form__grid">
             <label className="field" htmlFor="guide-user-height">
@@ -281,7 +283,9 @@ function MerchantGuide({ onFinish, storageKey }: { onFinish: () => void; storage
             保存并进入
           </button>
         </div>
-        <p className="tiny">示例商家「{DEMO_MERCHANT_BUSINESS.shopName}」的产品、版本记录、公示码与自查留痕已准备好，保存后会保留这些资料。</p>
+        <p className="tiny">
+          使用内置商家昵称「{DEMO_MERCHANT_BUSINESS.nickname}」进入会展示已准备好的示例工作台，产品、版本记录、公示码与自查留痕都会保留。
+        </p>
       </div>
     </div>
   )

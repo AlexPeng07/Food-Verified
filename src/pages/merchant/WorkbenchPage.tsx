@@ -3,11 +3,12 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { FeatureIcon, Icon } from '../../components/Icons'
 import { Mascot } from '../../components/Mascot'
 import { OnboardingGuide } from '../../components/OnboardingGuide'
-import { Card, Disclaimer } from '../../components/ui'
+import { Card, Disclaimer, Section } from '../../components/ui'
 import { demoProducts } from '../../lib/seed'
-import { getBusiness, listProducts, upsertProduct } from '../../lib/models'
+import { DEMO_MERCHANT_FEEDBACK, type DemoFeedbackEntry } from '../../lib/demoData'
+import { getBusiness, listClaimKeeps, listProducts, listVersions, upsertProduct } from '../../lib/models'
 import { runSelfCheck } from '../../lib/selfcheck'
-import { uid } from '../../lib/store'
+import { readKV, uid } from '../../lib/store'
 
 /**
  * 商家工作台 `/merchant` —— 重点事项大卡 + 三张中卡 + 即时访问快捷区（15 §3.3 / §3.10）
@@ -18,10 +19,17 @@ export default function WorkbenchPage() {
   const business = getBusiness()
   const [tick, setTick] = useState(0)
   const products = useMemo(() => listProducts(), [tick])
+  const keeps = useMemo(() => listClaimKeeps(), [tick])
+  const versions = useMemo(() => listVersions(), [tick])
+  const feedback = useMemo<DemoFeedbackEntry[]>(() => {
+    const stored = readKV<DemoFeedbackEntry[]>('merchant:feedback', [])
+    return stored.length ? stored : DEMO_MERCHANT_FEEDBACK
+  }, [tick])
 
   if (!business) return <Navigate to="/merchant/onboard" replace />
 
   const checks = products.map((p) => ({ p, c: runSelfCheck(p, business) }))
+  const pendingFeedback = feedback.filter((f) => f.status === '待回复').length
   const mustTotal = checks.reduce((s, x) => s + x.c.counts.must, 0)
   const shouldTotal = checks.reduce((s, x) => s + x.c.counts.should, 0)
   const published = products.filter((p) => p.public).length
@@ -107,7 +115,7 @@ export default function WorkbenchPage() {
           <p className="muted">{todo.text}</p>
           <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
             <span className="tag tag--plain">待完善产品 {toComplete}</span>
-            <span className="tag tag--plain">待处理反馈 0</span>
+            <span className="tag tag--plain">待处理反馈 {pendingFeedback}</span>
             <span className="tag tag--plain">待生成公示 {toPublish}</span>
           </div>
           <div className="btn-row" style={{ marginTop: 8 }}>
@@ -161,6 +169,116 @@ export default function WorkbenchPage() {
           </span>
         </Link>
       </section>
+
+      {products.length ? (
+        <Section
+          title="我的产品"
+          sub={`${products.length} 件产品 · 已公示 ${published} 件 · 版本记录 ${versions.length} 条`}
+          more="产品列表"
+          moreTo="/merchant/products"
+        >
+          <div className="stack stack--sm">
+            {checks.map(({ p, c }) => (
+              <Card key={p.id} className="stack stack--sm">
+                <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
+                  <strong>{p.name}</strong>
+                  <span className="tag tag--moss">v{p.version}</span>
+                </div>
+                <p className="tiny" style={{ margin: 0 }}>
+                  {[p.spec, p.category].filter(Boolean).join(' · ') || '规格与品类未填'}
+                  {p.ingredientsText ? ` · 配料：${p.ingredientsText.slice(0, 42)}${p.ingredientsText.length > 42 ? '…' : ''}` : ''}
+                </p>
+                <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                  {p.public ? <span className="tag tag--moss">已公示</span> : <span className="tag tag--stone">未公示</span>}
+                  {c.counts.must > 0 ? <span className="tag tag--ochre">必改 {c.counts.must}</span> : null}
+                  {c.counts.should > 0 ? <span className="tag tag--stone">建议改 {c.counts.should}</span> : null}
+                  <span className="tag tag--plain">声称 {c.evaluation.claims.length} 条</span>
+                  <span className="tag tag--plain">配料 {c.evaluation.ingredients.length} 项</span>
+                </div>
+                <div className="btn-row">
+                  <Link className="btn btn--soft btn--sm" to={`/merchant/check/claim?id=${p.id}`}>
+                    看声称自查
+                  </Link>
+                  <Link className="btn btn--ghost btn--sm" to={`/merchant/products/new?id=${p.id}`}>
+                    编辑档案
+                  </Link>
+                  <Link className="btn btn--ghost btn--sm" to="/merchant/public">
+                    公示页
+                  </Link>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </Section>
+      ) : null}
+
+      {keeps.length || versions.length ? (
+        <div className="grid grid--2">
+          {keeps.length ? (
+            <Section title="最近声称留痕" sub={`共 ${keeps.length} 条 · 保留与撤回都有依据`} more="看声称自查" moreTo="/merchant/check/claim">
+              <div className="stack stack--sm">
+                {keeps.slice(0, 4).map((k) => (
+                  <Card key={k.id} className="stack stack--sm">
+                    <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
+                      <strong>{k.productName}</strong>
+                      <span className={`tag ${k.action === 'keep' ? 'tag--moss' : 'tag--ochre'}`}>{k.action === 'keep' ? '保留原表述' : '撤回并改写'}</span>
+                    </div>
+                    <p className="tiny" style={{ margin: 0 }}>
+                      「{k.claimText}」· {new Date(k.at).toLocaleDateString('zh-CN')}
+                    </p>
+                    <p className="muted" style={{ margin: 0 }}>
+                      {k.reason}
+                    </p>
+                  </Card>
+                ))}
+              </div>
+            </Section>
+          ) : null}
+          {versions.length ? (
+            <Section title="最近版本记录" sub={`共 ${versions.length} 条 · 改版与公示都留痕`} more="版本历史" moreTo="/merchant/history">
+              <div className="stack stack--sm">
+                {versions
+                  .slice()
+                  .sort((a, b) => b.at.localeCompare(a.at))
+                  .slice(0, 4)
+                  .map((v) => (
+                    <Card key={v.id} className="stack stack--sm">
+                      <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
+                        <strong>{v.snapshot.name}</strong>
+                        <span className="tag tag--plain num">v{v.version}</span>
+                      </div>
+                      <p className="tiny" style={{ margin: 0 }}>
+                        {new Date(v.at).toLocaleString('zh-CN')} · {v.snapshot.spec || '规格未填'} · {v.snapshot.claims.length} 条声称
+                      </p>
+                    </Card>
+                  ))}
+              </div>
+            </Section>
+          ) : null}
+        </div>
+      ) : null}
+
+      {feedback.length ? (
+        <Section title="最近消费者反馈" sub={`共 ${feedback.length} 条 · 待回复 ${pendingFeedback} 条`} more="全部反馈" moreTo="/merchant/feedback">
+          <div className="grid grid--2">
+            {feedback.slice(0, 4).map((f) => (
+              <Card key={f.id} className="stack stack--sm">
+                <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
+                  <span className="row" style={{ gap: 6 }}>
+                    <span className={`tag ${f.kind === '纠错' ? 'tag--ochre' : f.kind === '提问' ? 'tag--moss' : 'tag--plain'}`}>{f.kind}</span>
+                    <strong>{f.productName}</strong>
+                  </span>
+                  <span className={`tag ${f.status === '待回复' ? 'tag--ochre' : 'tag--stone'}`}>{f.status}</span>
+                </div>
+                <p className="muted" style={{ margin: 0 }}>
+                  {f.text}
+                </p>
+                {f.reply ? <p className="tiny" style={{ margin: 0 }}>商家回复：{f.reply}</p> : null}
+              </Card>
+            ))}
+          </div>
+        </Section>
+      ) : null}
 
       {!products.length ? (
         <Card className="stack stack--sm">

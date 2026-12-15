@@ -311,9 +311,6 @@ function FullDetail({ item }: { item: CompositionItem }) {
           </tbody>
         </table>
       </div>
-      <p className="tiny">
-        全量表不带品类字段，这一行没有同类中位数可对照。0 可能是真实零值，也可能是源表缺失。
-      </p>
     </div>
   )
 }
