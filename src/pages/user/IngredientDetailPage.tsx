@@ -185,9 +185,7 @@ export default function IngredientDetailPage() {
             <Card className="stack stack--sm">
               <div className="row row--between">
                 <strong className="cite__code">CNS {ref.cns}</strong>
-                <span className="tag tag--stone" title={additivesNote}>
-                  词条状态：draft
-                </span>
+                <span className="tag tag--moss">GB 2760—2024 附录 A</span>
               </div>
               <p className="muted">功能类别：{ref.functions.join('、')}</p>
               {matched.length ? (
@@ -199,12 +197,12 @@ export default function IngredientDetailPage() {
                         CNS {a.cns} · INS {a.ins} · GB 2760 页码 {a.page}
                         {a.nameEn ? ` · ${a.nameEn}` : ''}
                       </p>
-                      <p className="tiny">功能类别：{a.functions.join('、')} · 词条状态：{a.status}</p>
+                      <p className="tiny">功能类别：{a.functions.join('、')}</p>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="tiny">添加剂词库里没有与它对应的可展示词条。</p>
+                <p className="tiny">词库中暂未收录与它对应的添加剂词条，可结合 GB 2760 原文核对。</p>
               )}
               <p className="tiny">{additivesNote}</p>
               <div>
@@ -272,7 +270,7 @@ export default function IngredientDetailPage() {
         </div>
       </Section>
 
-      <Section title="出现在哪些档案中" sub={`档案 ${inDemo.length} 件 · 本机核验记录 ${inHistory.length} 条`}>
+      <Section title="出现在哪些档案中" sub={`档案 ${inDemo.length} 件 · 我的核验记录 ${inHistory.length} 条`}>
         {inDemo.length || inHistory.length ? (
           <div className="stack stack--sm">
             {inDemo.map((p) => (
@@ -286,13 +284,13 @@ export default function IngredientDetailPage() {
               />
             ))}
             {inHistory.map((h) => (
-              <ArchiveCard key={h.id} product={h.product} to={`/result/${h.id}`} claimCount={h.claimCount} summary="本机核验记录" />
+              <ArchiveCard key={h.id} product={h.product} to={`/result/${h.id}`} claimCount={h.claimCount} summary="我的核验记录" />
             ))}
-            <p className="tiny">社区上传档案按图转录；示例档案为合成数据；本机记录保存在这台设备上。</p>
+            <p className="tiny">社区上传档案按图转录；示例档案为合成数据；个人记录保存在你的个人空间。</p>
           </div>
         ) : (
           <Card className="card--flat stack stack--sm">
-            <p>示例档案和本机核验记录里都还没有出现这个配料。</p>
+            <p>示例档案和我的核验记录里都还没有出现这个配料。</p>
             <p className="tiny">拍一件包装走一遍核验，记录里出现它时这里会自动列出。</p>
             <div>
               <Link className="btn btn--soft btn--sm" to="/scan">

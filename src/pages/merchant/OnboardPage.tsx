@@ -18,7 +18,7 @@ const TYPE_ICON: Record<BusinessType, FeatureIconName> = {
 
 /**
  * 商家入驻 `/merchant/onboard` —— 填昵称、店名、选业态（15 §3.9）
- * 无需注册，点击即入；昵称与店名可跳过，默认“小店-XXXX”；不做资质审核。
+ * 完成昵称、店铺与业态设置后进入商家工作台，资料可随时修改。
  */
 export default function OnboardPage() {
   const navigate = useNavigate()
@@ -56,10 +56,10 @@ export default function OnboardPage() {
 
       <Card className="stack">
         <div className="grid grid--2">
-          <Field label="你的昵称" htmlFor="m-nick" hint="可跳过，只显示在本机，不做身份核验">
+          <Field label="你的昵称" htmlFor="m-nick" hint="显示在店铺与自查记录中，可稍后修改">
             <input id="m-nick" className="input" value={nickname} onChange={(e) => setNick(e.target.value)} />
           </Field>
-          <Field label="店名" htmlFor="m-shop" hint="可跳过，留空用默认店名；会出现在公示页顶部">
+          <Field label="店名" htmlFor="m-shop" hint="会出现在公示页顶部，留空默认使用昵称">
             <input id="m-shop" className="input" value={shopName} placeholder={identity.nickname} onChange={(e) => setShop(e.target.value)} />
           </Field>
         </div>
@@ -131,7 +131,7 @@ export default function OnboardPage() {
         ) : null}
       </div>
 
-      <p className="tiny">不需要账号、密码或资质审核。昵称与店名都可以跳过，数据只保存在这台设备上。</p>
+      <p className="tiny">填写昵称与店铺信息即可开通商家工作台，执照、SC 编号与地址可在店铺设置里随时补充。</p>
     </div>
   )
 }

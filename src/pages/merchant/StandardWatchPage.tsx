@@ -64,7 +64,7 @@ export default function StandardWatchPage() {
             <p className="muted">
               {d > 0 ? `从今天算起到 ${EFFECTIVE_2025}。改版排期建议留出打样与旧包装消化的时间。` : '新版已进入实施期，请按现行要求核对包装。'}
             </p>
-            <p className="tiny">倒计时按本机时区计算，仅作排期参考。</p>
+            <p className="tiny">倒计时按当前时区计算，仅作排期参考。</p>
           </div>
           <div className="row" style={{ justifyContent: 'flex-end' }}>
             <Mascot pose="think" size={104} />

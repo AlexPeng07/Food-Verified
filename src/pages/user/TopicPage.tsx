@@ -140,7 +140,7 @@ export default function TopicPage() {
             {!loadingPhoto && photo ? (
               <div className="photo">
                 <img src={photo} alt={`${example.product.name}正面合成标签图`} />
-                <div className="photo__cap">合成标签图，仅用于演示，不是实拍。</div>
+                <div className="photo__cap">合成标签图，仅作结构示例，不是实拍。</div>
               </div>
             ) : null}
             <dl className="kv">
@@ -200,16 +200,16 @@ export default function TopicPage() {
         </Section>
       ) : null}
 
-      <Section title="相关档案" sub={`关联档案 ${relatedDemo.length} 件 · 本机记录 ${relatedHistory.length} 条`}>
+      <Section title="相关档案" sub={`关联档案 ${relatedDemo.length} 件 · 我的核验记录 ${relatedHistory.length} 条`}>
         {relatedDemo.length || relatedHistory.length ? (
           <div className="stack stack--sm">
             {relatedDemo.map((p) => (
               <ArchiveCard key={p.id} product={p} no={p.no ?? `A-${1023 + demoProducts.indexOf(p)}`} to={`/products/${p.id}`} claimCount={p.claims.length} />
             ))}
             {relatedHistory.map((h) => (
-              <ArchiveCard key={h.id} product={h.product} to={`/result/${h.id}`} claimCount={h.claimCount} summary="本机核验记录" />
+              <ArchiveCard key={h.id} product={h.product} to={`/result/${h.id}`} claimCount={h.claimCount} summary="我的核验记录" />
             ))}
-            <p className="tiny">社区上传档案按图转录；示例档案为合成数据；本机记录保存在这台设备上。</p>
+            <p className="tiny">社区上传档案按图转录；示例档案为合成数据；个人记录保存在你的个人空间。</p>
           </div>
         ) : (
           <Card className="card--flat stack stack--sm">

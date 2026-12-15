@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import '../../styles/u4.css'
 import { Icon } from '../../components/Icons'
 import { MascotNote } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Disclaimer, Field, Notice, PageHead, Section, Segmented, SourceBadge } from '../../components/ui'
+import { toast } from '../../components/Toast'
 import { COPY } from '../../lib/copy'
 import { getDiary, listDiaryDates, saveDiary, todayStr, type DiaryEntry } from '../../lib/models'
 import { foodReference, foodReferenceSource, recipes } from '../../lib/seed'
@@ -75,6 +76,13 @@ export default function DiaryPage() {
   const [foodName, setFoodName] = useState<string>(foodReference[0]?.name ?? '')
   const [grams, setGrams] = useState<string>('100')
   const [message, setMessage] = useState<string>('')
+  const toastTimer = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (toastTimer.current) window.clearTimeout(toastTimer.current)
+    }
+  }, [])
 
   const entry = useMemo(() => normalize(getDiary(date)), [date, tick])
   const week = useMemo(() => Array.from({ length: 7 }, (_, i) => shiftDate(date, i - 6)), [date])
@@ -147,10 +155,16 @@ export default function DiaryPage() {
     const meals = entry.meals.map((m) => (m.slot === slot ? { ...m, items: [...m.items, item] } : m))
     persist({ date, meals })
     setMessage(`已记入${slot}：${foodName} ${Math.round(g)} g，约 ${kcal} kcal。`)
+    toast(`已记入 ${date === today ? '今天' : date}${slot}：${foodName} ${Math.round(g)} g · 约 ${kcal} kcal`, {
+      actionLabel: '看今日对照',
+      actionTo: `/analysis${date === today ? '' : `?date=${date}`}`,
+    })
   }
 
   const updateGrams = (target: Slot, index: number, nextGrams: number) => {
     if (!Number.isFinite(nextGrams) || nextGrams <= 0) return
+    const targetItem = entry.meals.find((m) => m.slot === target)?.items[index]
+    let nextKcal = 0
     const meals = entry.meals.map((m) => {
       if (m.slot !== target) return m
       const items = m.items.map((it, i) => {
@@ -158,16 +172,28 @@ export default function DiaryPage() {
         const gramsRounded = Math.round(nextGrams)
         const fromRef = kcalFor(it.name, gramsRounded)
         const scaled = it.grams > 0 ? Math.round((it.kcal * gramsRounded) / it.grams) : it.kcal
-        return { ...it, grams: gramsRounded, kcal: fromRef ?? scaled }
+        nextKcal = fromRef ?? scaled
+        return { ...it, grams: gramsRounded, kcal: nextKcal }
       })
       return { ...m, items }
     })
     persist({ date, meals })
+    if (targetItem) {
+      if (toastTimer.current) window.clearTimeout(toastTimer.current)
+      toastTimer.current = window.setTimeout(() => {
+        toast(`已更新「${targetItem.name}」为 ${Math.round(nextGrams)} g · 约 ${nextKcal} kcal`)
+      }, 600)
+    }
   }
 
   const removeItem = (target: Slot, index: number) => {
+    const targetItem = entry.meals.find((m) => m.slot === target)?.items[index]
     const meals = entry.meals.map((m) => (m.slot === target ? { ...m, items: m.items.filter((_, i) => i !== index) } : m))
     persist({ date, meals })
+    if (targetItem) {
+      setMessage(`已从${target}删除「${targetItem.name}」。`)
+      toast(`已删除「${targetItem.name}」，今日汇总已更新`)
+    }
   }
 
   const copyYesterday = () => {
@@ -179,6 +205,7 @@ export default function DiaryPage() {
     const meals = normalize(yesterday).meals.map((m) => ({ slot: m.slot, items: m.items.map((it) => ({ ...it })) }))
     persist({ date, meals })
     setMessage('已复制前一天的记录到这一天。')
+    toast(`已把前一天的记录复制到 ${date}`)
   }
 
   if (!storageOk) {
@@ -187,8 +214,8 @@ export default function DiaryPage() {
         <PageHead eyebrow="饮食日记" title="饮食日记" lead="把今天吃了什么变成可汇总的记录。" />
         <Card>
           <ErrorState
-            title="这台设备暂时读不到本机存储"
-            text="浏览器禁用了本地存储，日记内容只在本次会话有效。允许站点存储后可以重试。"
+            title="暂时读不到数据存储"
+            text="浏览器禁用了站点存储，日记内容只在本次会话有效。允许站点存储后可以重试。"
             onRetry={() => setStorageOk(storageAvailable())}
             detail="storageAvailable() 探测失败：localStorage 读写不可用。"
           />
@@ -213,9 +240,9 @@ export default function DiaryPage() {
         }
       />
 
-      <Notice tone="sand">{COPY.localOnly} 记录只在这台设备上，不会同步到别处。</Notice>
+      <Notice tone="sand">{COPY.localOnly} 记录仅你自己可见。</Notice>
 
-      <Section title="日期" sub={`这台设备累计记录 ${recordedDays} 天`}>
+      <Section title="日期" sub={`累计记录 ${recordedDays} 天`}>
         <Card className="stack stack--sm">
           <div className="row row--between ana-datenav">
             <button type="button" className="btn btn--ghost btn--sm" onClick={() => setDate(shiftDate(date, -1))} aria-label="前一天">

@@ -23,6 +23,9 @@ export type MascotPose =
   | 'hang'       // 挂牌（公示页顶带）
   | 'milk'       // 抱牛奶盒（保质期页）
   | 'ring'       // 举进度环（目标页）
+  | 'search'     // 举高放大镜寻找（搜索页）
+  | 'cheer'      // 双手举起欢呼（分享 / 完成态）
+  | 'star'       // 抱着星星收藏（收藏页）
 
 export type MascotFace = 'smile' | 'happy' | 'alert' | 'question' | 'think' | 'sleep' | 'wow'
 
@@ -85,7 +88,7 @@ function Magnifier({ cx, cy, r = 20, angle = 0 }: { cx: number; cy: number; r?: 
 
 function Satchel() {
   return (
-    <g>
+    <g className="mascot-satchel">
       {/* 背带：从右下斜挎到左下的小包（避开脸部） */}
       <path d="M 152 118 L 66 152" stroke={INK} strokeWidth={7} strokeLinecap="round" />
       <path d="M 152 118 L 66 152" stroke={BROWN} strokeWidth={4.2} strokeLinecap="round" />
@@ -108,7 +111,7 @@ function Satchel() {
 
 function Bow() {
   return (
-    <g>
+    <g className="mascot-bow">
       {/* 嫩芽 */}
       <path d="M 100 40 C 96 30, 90 20, 79 13 C 81 26, 89 36, 100 40 Z" fill={SPROUT} stroke={INK} strokeWidth={SW} strokeLinejoin="round" />
       <path d="M 100 40 C 104 30, 110 20, 121 13 C 119 26, 111 36, 100 40 Z" fill={SPROUT} stroke={INK} strokeWidth={SW} strokeLinejoin="round" />
@@ -254,7 +257,7 @@ function Face({ face, blink }: { face: MascotFace; blink: boolean }) {
   return (
     <g>
       {brows}
-      <g style={blink ? { transformOrigin: `100px ${eyeY}px`, animation: 'blink 2.4s ease-in-out infinite' } : undefined}>{eyes}</g>
+      <g className={blink ? 'mascot-eyes' : undefined}>{eyes}</g>
       <ellipse cx={62} cy={116} rx={9.5} ry={5.6} fill={OCHRE} opacity={0.3} />
       <ellipse cx={138} cy={116} rx={9.5} ry={5.6} fill={OCHRE} opacity={0.3} />
       {mouth}
@@ -333,6 +336,9 @@ const POSE_CENTER: Record<MascotPose, { dx: number; dy: number }> = {
   hang: { dx: 0.5, dy: 8.3 },
   sit: { dx: 0, dy: 8.8 },
   tea: { dx: -1.2, dy: 5.8 },
+  search: { dx: -2, dy: 5.8 },
+  cheer: { dx: 0, dy: 5.8 },
+  star: { dx: 0, dy: 5.8 },
 }
 
 export function Mascot({
@@ -346,6 +352,7 @@ export function Mascot({
   still = false,
 }: MascotProps) {
   const uid = useId().replace(/:/g, '')
+  const phase = uid.split('').reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 5
   const resolvedFace: MascotFace =
     face ??
     (pose === 'alert'
@@ -356,11 +363,9 @@ export function Mascot({
           ? 'think'
           : pose === 'sleep'
             ? 'sleep'
-            : pose === 'thumb'
+            : pose === 'thumb' || pose === 'card' || pose === 'cheer' || pose === 'star'
               ? 'happy'
-              : pose === 'card'
-                ? 'happy'
-                : 'smile')
+              : 'smile')
 
   const blink = !still && resolvedFace !== 'sleep' && resolvedFace !== 'happy'
   const tilt = pose === 'question' ? -6 : 0
@@ -375,8 +380,10 @@ export function Mascot({
       arms = (
         <>
           <Limb d="M 44 122 L 28 138" />
-          <Limb d="M 156 120 L 180 96" />
-          <Hand cx={181} cy={94} />
+          <g className="mascot-wave-hand">
+            <Limb d="M 156 120 L 180 96" />
+            <Hand cx={181} cy={94} />
+          </g>
         </>
       )
       extras = (
@@ -449,7 +456,7 @@ export function Mascot({
         </>
       )
       props = (
-        <g style={still ? undefined : { transformOrigin: '152px 134px', animation: 'magnifier-sway 1.2s ease-in-out infinite' }}>
+        <g>
           <Magnifier cx={172} cy={104} r={21} angle={-8} />
           <Hand cx={152} cy={134} />
         </g>
@@ -482,8 +489,10 @@ export function Mascot({
       arms = (
         <>
           <Limb d="M 44 122 L 30 138" />
-          <Limb d="M 156 118 L 182 100" />
-          <Hand cx={183} cy={98} r={8.5} />
+          <g className="mascot-alert-hand">
+            <Limb d="M 156 118 L 182 100" />
+            <Hand cx={183} cy={98} r={8.5} />
+          </g>
         </>
       )
       extras = (
@@ -587,6 +596,81 @@ export function Mascot({
       )
       extras = <path d="M 100 68 L 100 8" stroke={INK} strokeWidth={2.2} strokeLinecap="round" />
       break
+    case 'search':
+      arms = (
+        <>
+          <Limb d="M 44 122 L 28 138" />
+          <Limb d="M 156 122 L 168 102" />
+        </>
+      )
+      props = (
+        <g>
+          <Magnifier cx={168} cy={82} r={22} angle={10} />
+          <Hand cx={168} cy={102} />
+        </g>
+      )
+      extras = (
+        <g stroke={INK} strokeWidth={2} strokeLinecap="round" opacity={0.5}>
+          <path d="M 188 56 L 194 50" />
+          <path d="M 140 56 L 135 50" />
+          <path d="M 148 72 L 141 72" />
+        </g>
+      )
+      break
+    case 'cheer':
+      arms = (
+        <>
+          <g className="mascot-cheer-hand mascot-cheer-hand--l">
+            <Limb d="M 44 120 L 24 96" />
+            <Hand cx={22} cy={94} />
+          </g>
+          <g className="mascot-cheer-hand mascot-cheer-hand--r">
+            <Limb d="M 156 120 L 176 96" />
+            <Hand cx={178} cy={94} />
+          </g>
+        </>
+      )
+      extras = (
+        <g stroke={OCHRE} strokeWidth={2.2} strokeLinecap="round" opacity={0.75}>
+          <path d="M 14 78 L 8 72" />
+          <path d="M 186 78 L 192 72" />
+          <path d="M 100 26 L 100 18" />
+        </g>
+      )
+      break
+    case 'star':
+      arms = (
+        <>
+          <Limb d="M 44 126 L 68 146" />
+          <Limb d="M 156 126 L 132 146" />
+        </>
+      )
+      props = (
+        <g>
+          <path
+            d="M 100 126 L 106 141 L 122 143 L 110 154 L 113 170 L 100 162 L 87 170 L 90 154 L 78 143 L 94 141 Z"
+            fill={FOLD}
+            stroke={INK}
+            strokeWidth={SW}
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 100 140 L 103 147 L 111 148 L 105 153 L 107 161 L 100 157 L 93 161 L 95 153 L 89 148 L 97 147 Z"
+            fill={OCHRE}
+            opacity={0.78}
+          />
+          <Hand cx={70} cy={148} />
+          <Hand cx={130} cy={148} />
+        </g>
+      )
+      extras = (
+        <g stroke={MOSS} strokeWidth={2} strokeLinecap="round" opacity={0.65}>
+          <path d="M 74 122 L 69 117" />
+          <path d="M 126 122 L 131 117" />
+          <path d="M 100 108 L 100 101" />
+        </g>
+      )
+      break
     default:
       arms = (
         <>
@@ -601,7 +685,9 @@ export function Mascot({
 
   return (
     <svg
-      className={`mascot${className ? ` ${className}` : ''}`}
+      className={`mascot mascot--${pose} mascot--phase-${phase}${still ? ' mascot--still' : ''}${className ? ` ${className}` : ''}`}
+      data-pose={pose}
+      data-face={resolvedFace}
       viewBox={viewBox}
       width={size}
       height={peek ? Math.round((size * 172) / 200) : Math.round((size * 220) / 200)}
@@ -623,16 +709,18 @@ export function Mascot({
         </defs>
       ) : null}
       <g transform={`translate(${center.dx} ${peek ? 0 : center.dy})`}>
-        <g filter={sticker ? `url(#sticker-${uid})` : undefined}>
-          <g transform={`translate(0 ${bodyShift}) rotate(${tilt} 100 120)`}>
-            <Legs sit={pose === 'sit'} />
-            {arms}
-            <Body />
-            <Satchel />
-            <Face face={resolvedFace} blink={blink} />
-            <Bow />
-            {props}
-            {extras}
+        <g className="mascot-actor">
+          <g filter={sticker ? `url(#sticker-${uid})` : undefined}>
+            <g transform={`translate(0 ${bodyShift}) rotate(${tilt} 100 120)`}>
+              <Legs sit={pose === 'sit'} />
+              <g className="mascot-arms">{arms}</g>
+              <Body />
+              <Satchel />
+              <Face face={resolvedFace} blink={blink} />
+              <Bow />
+              {props ? <g className={`mascot-prop mascot-prop--${pose}`}>{props}</g> : null}
+              {extras ? <g className={`mascot-extras mascot-extras--${pose}`}>{extras}</g> : null}
+            </g>
           </g>
         </g>
       </g>

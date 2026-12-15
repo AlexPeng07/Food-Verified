@@ -740,7 +740,7 @@ export default function ScanReviewPage() {
           </details>
 
           <Card className="stack">
-            <p className="tiny">确认后会用同一套规则生成四态结论与条款依据；草稿自动保存在这台设备上。</p>
+            <p className="tiny">确认后会用同一套规则生成四态结论与条款依据；草稿自动保存到个人空间。</p>
             <div className="btn-row">
               <button type="button" className="btn btn--primary" onClick={submit} disabled={!canSubmit} aria-disabled={!canSubmit}>
                 确认并查看结论

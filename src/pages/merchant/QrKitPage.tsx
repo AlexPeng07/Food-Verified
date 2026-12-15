@@ -240,7 +240,7 @@ export default function QrKitPage() {
           <h1>二维码物料</h1>
         </header>
         <Card>
-          <ErrorState title="本机存储不可用" text="浏览器禁用了本地存储，读不到产品档案与公示码。" onRetry={() => window.location.reload()} retryLabel="重新加载" />
+          <ErrorState title="数据存储不可用" text="浏览器禁用了站点存储，读不到产品档案与公示码。" onRetry={() => window.location.reload()} retryLabel="重新加载" />
         </Card>
         <Disclaimer kind="merchant" />
       </div>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { FeatureIcon, Icon, type FeatureIconName } from './Icons'
+import { toast } from './Toast'
 import { COPY } from '../lib/copy'
 
 /* ============ 容器 ============ */
@@ -97,7 +98,7 @@ const SOURCE_META: Record<SourceKind, { label: string; tip: string }> = {
   provided: { label: '社区上传', tip: '商品图与标签图由社区用户 我爱吃吃 上传，平台按图转录' },
   off: { label: 'OFF', tip: '来自 Open Food Facts（ODbL 署名）' },
   demo: { label: '示例', tip: COPY.demoNote },
-  synthetic: { label: '合成', tip: '合成标签图，用于演示' },
+  synthetic: { label: '合成', tip: '合成标签图，用于对照查看' },
   crowd: { label: '众包', tip: '用户补充的标签信息' },
   ref: { label: '参考值', tip: '参考值，供日常对照' },
   merchant: { label: '商家自述', tip: COPY.merchantSelf },
@@ -148,7 +149,11 @@ export function BigCard({
   tone?: 'plain' | 'moss'
 }) {
   return (
-    <Link to={to} className={`bigcard${tone === 'moss' ? ' bigcard--moss' : ''}`}>
+    <Link
+      to={to}
+      className={`bigcard${tone === 'moss' ? ' bigcard--moss' : ''}`}
+      onClick={() => toast(`正在打开「${title}」`, { tone: 'sand', duration: 1800 })}
+    >
       <span className="bigcard__top">
         <span className="bigcard__icon">
           <FeatureIcon name={icon} size={tone === 'moss' ? 40 : 36} />
@@ -177,7 +182,22 @@ export function FunctionCard({
   hint?: string
 }) {
   return (
-    <Link to={to} className="fcard">
+    <Link
+      to={to}
+      className="fcard"
+      onClick={() => {
+        // 首次进入由 ToolGuideHost 弹出使用引导；已看过引导时用轻提示说明即将打开的功能
+        try {
+          const seen = window.localStorage.getItem(`food-verified:guide:tool:v1:${to}`) === 'true'
+          const off = window.localStorage.getItem('food-verified:guide:tool:off') === 'true'
+          if (seen || off) {
+            toast(`正在打开「${title}」${hint ? ` · ${hint}` : ''}`, { tone: 'sand', duration: 1800 })
+          }
+        } catch {
+          /* ignore */
+        }
+      }}
+    >
       <FeatureIcon name={icon} size={36} />
       <span className="fcard__title">{title}</span>
       {hint ? <span className="fcard__hint">{hint}</span> : null}

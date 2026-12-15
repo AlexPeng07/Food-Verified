@@ -2,15 +2,17 @@ import { useState } from 'react'
 import { FeatureIcon } from './Icons'
 import { Mascot } from './Mascot'
 import { BUSINESS_TYPES, getBusiness, getProfile, saveProfile, setBusiness, type BusinessType } from '../lib/models'
+import { applyDemoMerchant, applyDemoUser } from '../lib/demoSeed'
 import { readKV, setNickname, uid, writeKV } from '../lib/store'
+import { DEMO_MERCHANT_BUSINESS, DEMO_USER } from '../lib/demoData'
 
 const USER_KEY = 'onboarding:user:v1'
 const MERCHANT_KEY = 'onboarding:merchant:v1'
 
 /**
- * 首次进入用户端 / 商家端的简单引导：
- * - 用户端：昵称（默认访客）+ 可选身体信息（可跳过）
- * - 商家端：商家昵称与店铺名称（默认良心食品小作坊）+ 业态（可跳过）
+ * 首次进入用户端 / 商家端的引导：
+ * - 用户端：昵称 + 可选身体信息，或一键进入示例用户「我爱吃吃」查看完整记录
+ * - 商家端：商家昵称、店铺名称与业态，或一键进入示例商家「良心食品小作坊」
  */
 export function OnboardingGuide({ role }: { role: 'user' | 'merchant' }) {
   const storageKey = role === 'user' ? USER_KEY : MERCHANT_KEY
@@ -36,7 +38,9 @@ function UserGuide({ onFinish, storageKey }: { onFinish: () => void; storageKey:
   const profile = getProfile()
   const currentId = readKV<string>('profile:current', '')
   const current = profile.members.find((m) => m.id === currentId) ?? profile.members[0] ?? null
-  const [nick, setNick] = useState('访客')
+  const identityNick = readKV<{ nickname?: string }>('identity:user', {}).nickname ?? ''
+  const defaultNick = profile.nickname || identityNick || ''
+  const [nick, setNick] = useState(defaultNick)
   const [height, setHeight] = useState(current?.heightCm ? String(current.heightCm) : '')
   const [weight, setWeight] = useState(current?.weightKg ? String(current.weightKg) : '')
   const [error, setError] = useState('')
@@ -50,7 +54,7 @@ function UserGuide({ onFinish, storageKey }: { onFinish: () => void; storageKey:
       setError('身高请填 80–250 cm，体重请填 15–300 kg；也可以留空跳过。')
       return
     }
-    const finalNick = nick.trim() || '访客'
+    const finalNick = nick.trim() || defaultNick || '我'
     setNickname('user', finalNick)
     const nextProfile = { ...profile, nickname: finalNick }
     if (hasH || hasW) {
@@ -85,6 +89,13 @@ function UserGuide({ onFinish, storageKey }: { onFinish: () => void; storageKey:
     onFinish()
   }
 
+  const enterDemoUser = () => {
+    applyDemoUser()
+    finishGuide(storageKey)
+    onFinish()
+    window.location.reload()
+  }
+
   return (
     <div className="guide-mask" role="dialog" aria-modal="true" aria-label="首次使用引导">
       <div className="guide-card stack stack--sm">
@@ -95,7 +106,7 @@ function UserGuide({ onFinish, storageKey }: { onFinish: () => void; storageKey:
           <div className="stack stack--sm">
             <span className="tag tag--moss">欢迎来到食安有据</span>
             <h2 className="guide-card__title">先认识一下，30 秒就能开始</h2>
-            <p className="muted">昵称会显示在本机记录里，身体信息只用来算参考区间，可以跳过，之后也能在身体档案里补。</p>
+            <p className="muted">昵称会显示在你的个人记录里，身体信息只用来算参考区间，可以跳过，之后也能在身体档案里补。</p>
           </div>
         </div>
 
@@ -108,9 +119,9 @@ function UserGuide({ onFinish, storageKey }: { onFinish: () => void; storageKey:
               value={nick}
               maxLength={16}
               onChange={(e) => setNick(e.target.value)}
-              placeholder="访客"
+              placeholder="输入昵称"
             />
-            <span className="field__hint">默认填「访客」，也可以换成自己的昵称。</span>
+            <span className="field__hint">默认取当前档案昵称「{defaultNick || DEMO_USER.nickname}」，也可以换成自己的昵称。</span>
           </label>
           <div className="guide-form__grid">
             <label className="field" htmlFor="guide-user-height">
@@ -146,6 +157,18 @@ function UserGuide({ onFinish, storageKey }: { onFinish: () => void; storageKey:
           </p>
         ) : null}
 
+        <div className="guide-sample">
+          <div className="guide-sample__text">
+            <strong>想先看完整的使用记录？</strong>
+            <span className="tiny">
+              示例用户「{DEMO_USER.nickname}」已准备好 7 天饮食日记、核验历史、收藏、购物清单、笔记与纠错贡献，可直接进入查看。
+            </span>
+          </div>
+          <button type="button" className="btn btn--soft btn--sm" onClick={enterDemoUser}>
+            以示例用户进入查看
+          </button>
+        </div>
+
         <div className="guide-card__actions">
           <button type="button" className="btn btn--ghost btn--sm" onClick={skip}>
             跳过，先逛逛
@@ -154,7 +177,7 @@ function UserGuide({ onFinish, storageKey }: { onFinish: () => void; storageKey:
             保存并进入
           </button>
         </div>
-        <p className="tiny">当前浏览器已准备一组演示记录（饮食日记、核验历史、收藏等），可直接查看完整功能。</p>
+        <p className="tiny">保存后可在「我的」里随时修改昵称与身体信息；示例用户也可从首页的功能台进入。</p>
       </div>
     </div>
   )
@@ -162,12 +185,12 @@ function UserGuide({ onFinish, storageKey }: { onFinish: () => void; storageKey:
 
 function MerchantGuide({ onFinish, storageKey }: { onFinish: () => void; storageKey: string }) {
   const existing = getBusiness()
-  const [nick, setNick] = useState(existing?.nickname || '良心食品小作坊')
-  const [shopName, setShopName] = useState(existing?.shopName || '良心食品小作坊')
+  const [nick, setNick] = useState(existing?.nickname || DEMO_MERCHANT_BUSINESS.nickname)
+  const [shopName, setShopName] = useState(existing?.shopName || DEMO_MERCHANT_BUSINESS.shopName)
   const [type, setType] = useState<BusinessType>(existing?.type || 'prepackaged')
 
   const save = () => {
-    const finalNick = nick.trim() || '良心食品小作坊'
+    const finalNick = nick.trim() || DEMO_MERCHANT_BUSINESS.nickname
     const finalShop = shopName.trim() || finalNick
     setNickname('merchant', finalNick)
     setBusiness({
@@ -193,6 +216,13 @@ function MerchantGuide({ onFinish, storageKey }: { onFinish: () => void; storage
     onFinish()
   }
 
+  const enterDemoMerchant = () => {
+    applyDemoMerchant()
+    finishGuide(storageKey)
+    onFinish()
+    window.location.reload()
+  }
+
   return (
     <div className="guide-mask" role="dialog" aria-modal="true" aria-label="商家首次使用引导">
       <div className="guide-card stack stack--sm">
@@ -203,7 +233,7 @@ function MerchantGuide({ onFinish, storageKey }: { onFinish: () => void; storage
           <div className="stack stack--sm">
             <span className="tag tag--ochre">商家工作台引导</span>
             <h2 className="guide-card__title">先照一照自己的标签，再决定怎么改</h2>
-            <p className="muted">填一个商家昵称就能开始。工作台已经放好演示店铺和 5 件示例产品，可以跳过直接体验三项自查与公示。</p>
+            <p className="muted">填一个商家昵称就能开始。工作台已经准备好 5 件示例产品，可以跳过直接体验三项自查与公示。</p>
           </div>
         </div>
 
@@ -230,6 +260,18 @@ function MerchantGuide({ onFinish, storageKey }: { onFinish: () => void; storage
           </label>
         </div>
 
+        <div className="guide-sample">
+          <div className="guide-sample__text">
+            <strong>想先看完整的自查记录？</strong>
+            <span className="tiny">
+              示例商家「{DEMO_MERCHANT_BUSINESS.shopName}」已准备好 5 件产品、版本记录、公示码、声称留痕、文案草稿与消费者反馈，可直接进入查看。
+            </span>
+          </div>
+          <button type="button" className="btn btn--soft btn--sm" onClick={enterDemoMerchant}>
+            以示例商家进入查看
+          </button>
+        </div>
+
         <div className="guide-card__actions">
           <button type="button" className="btn btn--ghost btn--sm" onClick={skip}>
             跳过，先看工作台
@@ -239,7 +281,7 @@ function MerchantGuide({ onFinish, storageKey }: { onFinish: () => void; storage
             保存并进入
           </button>
         </div>
-        <p className="tiny">演示商家「良心食品小作坊」的产品、版本记录、公示码与自查留痕已准备好，保存后会保留这些资料。</p>
+        <p className="tiny">示例商家「{DEMO_MERCHANT_BUSINESS.shopName}」的产品、版本记录、公示码与自查留痕已准备好，保存后会保留这些资料。</p>
       </div>
     </div>
   )

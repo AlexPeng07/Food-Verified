@@ -170,7 +170,7 @@
 
 .maincard--merchant .maincard__icon { background: var(--ochre-soft); }
 
-/* 四张大卡（用户端首页） */
+/* 首页常用入口大卡：6 张卡在 1 / 2 / 3 列下都能排满 */
 .bigcards {
   display: grid;
   gap: var(--sp-3);
@@ -184,7 +184,7 @@
 @media (min-width: 900px) {
   .bigcards {
     gap: var(--sp-4);
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -285,25 +285,29 @@
   .bigcard__icon { width: 60px; height: 60px; border-radius: 16px; }
 }
 
-/* 功能台 */
+/* 功能台：弹性换行，最后一行自动撑满整行，不留下空缺 */
 .desk {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--sp-3);
-  grid-template-columns: repeat(3, 1fr);
+}
+
+.desk > * {
+  flex: 1 1 calc(33.333% - var(--sp-3));
+  min-width: 0;
 }
 
 @media (min-width: 640px) {
-  .desk { grid-template-columns: repeat(5, 1fr); }
-}
-
-@media (min-width: 1024px) {
-  .desk { grid-template-columns: repeat(5, 1fr); }
+  .desk > * {
+    flex: 1 1 calc(20% - var(--sp-3));
+  }
 }
 
 .fcard {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   gap: 6px;
   padding: 14px 8px 12px;
   min-height: 104px;
@@ -500,43 +504,53 @@
   justify-self: start;
 }
 
-/* 小据和它的对白放一起：气泡尾巴指向小据，不再悬空 */
+/* 小据和它的对白放一起：小据在左、气泡在右上角，尾巴指向小据 */
 .todo__aside {
   display: flex;
   flex-direction: row;
-  align-items: flex-end;
+  align-items: flex-start;
+  justify-content: flex-end;
   gap: 10px;
 }
 
+.todo__mascot { flex: none; width: 104px; line-height: 0; order: 0; }
+
 .todo__bubble {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
   max-width: none;
+  order: 1;
+  align-self: flex-start;
 }
-
-.todo__mascot { flex: none; width: 104px; line-height: 0; }
 
 .todo__mascot svg { width: 100%; height: auto; display: block; }
 
 @media (min-width: 720px) {
+  .todo { grid-template-columns: minmax(0, 1fr) minmax(250px, 320px); }
   .todo__aside {
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 10px;
   }
   .todo__bubble {
-    flex: none;
-    width: 100%;
-    max-width: 200px;
+    flex: 1 1 0;
+    width: auto;
+    max-width: none;
     font-size: var(--fs-xs);
   }
-  .todo__mascot { width: 150px; }
+  .todo__mascot { width: 144px; }
 }
 
 .midcards {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--sp-4);
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: stretch;
+}
+
+.midcards > * {
+  flex: 1 1 190px;
+  min-width: 0;
 }
 
 .midcard {
@@ -558,9 +572,14 @@
 .midcard__title { font-family: var(--font-serif); font-size: var(--fs-h3); font-weight: 600; }
 
 .quick {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--sp-3);
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.quick > * {
+  flex: 1 1 150px;
+  min-width: 0;
 }
 
 .quick__item {

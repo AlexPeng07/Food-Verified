@@ -121,7 +121,7 @@ export default function TrendsPage() {
       <PageHead
         eyebrow="自查趋势"
         title="改了多少，一眼看出来"
-        lead="只统计这台设备上的版本记录。没有服务端，也没有同行动态可以对照。"
+        lead="只统计你的产品版本记录，改版留痕按时间汇总。"
       />
 
       <Card className="card--sunken">
@@ -220,7 +220,7 @@ export default function TrendsPage() {
         )}
       </Section>
 
-      <Section title="逐项对照" sub="只列本机有记录的版本">
+      <Section title="逐项对照" sub="只列有版本记录的条目">
         {points.length ? (
           <div className="m-scroll">
             <table className="gridtable">

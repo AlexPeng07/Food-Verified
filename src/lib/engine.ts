@@ -105,19 +105,29 @@ const ADDITIVE_OBJECT_MAP: Record<string, string[]> = {
   增味剂: ['增味剂'],
 }
 
-/** 添加剂词条的多种写法：主名、括号内别名、“及其X盐”的主成分 */
+/** 添加剂词条的多种写法：主名、括号内别名、“及其X盐”的主成分（仅公开可展示词条） */
 const ADDITIVE_TERMS: { term: string; additive: Additive }[] = (() => {
   const out: { term: string; additive: Additive }[] = []
   for (const a of additives) {
+    if (a.displayable === false || a.needsReview || a.status === 'draft') continue
     const terms = new Set<string>()
-    const main = a.name.replace(/[（(].*$/, '').trim()
+    /* 只剥离末尾的别名括号（如“焦糖色(普通法)”），保留 L(+)-酒石酸 这类名称里的化学记号 */
+    const mainMatch = a.name.match(/^(.+?)[（(][^()（）]*[）)]\s*$/)
+    const main = (mainMatch ? mainMatch[1] : a.name).trim()
     if (main.length >= 2) terms.add(main)
-    const base = main.replace(/及其.*$/, '').trim()
-    if (base.length >= 2) terms.add(base)
+    /* 同一词条可能用逗号并列多个名称（如“L(+)-酒石酸,dl-酒石酸”“山梨糖醇,山梨糖醇液”），逐个拆成可匹配名称 */
+    for (const rawPart of main.split(/[,，、]/)) {
+      const part = rawPart.replace(/^(又名|包括)/, '').trim()
+      if (part.length >= 2) terms.add(part)
+      /* 标签里常见 β/B 混写（如 B-胡萝卜素），补一个等价写法 */
+      if (part.includes('β-')) terms.add(part.replace(/β-/g, 'B-'))
+      const base = part.replace(/及其.*$/, '').trim()
+      if (base.length >= 2) terms.add(base)
+    }
     const inner = a.name.match(/[（(](.*)[)）]/)
     if (inner) {
       for (const raw of inner[1].split(/[,，、]/)) {
-        const clean = raw.replace(/^又名/, '').trim()
+        const clean = raw.replace(/^(又名|包括)/, '').trim()
         if (clean.length >= 2) terms.add(clean)
       }
     }
@@ -126,6 +136,30 @@ const ADDITIVE_TERMS: { term: string; additive: Additive }[] = (() => {
   return out.sort((x, y) => y.term.length - x.term.length)
 })()
 
+/** 名称里自带逗号的添加剂（如“单,双甘油脂肪酸酯”）在切分时保护起来，避免被误切成两段 */
+const COMMA_PROTECTED_TERMS: string[] = (() => {
+  const set = new Set<string>()
+  for (const a of additives) {
+    if (a.displayable === false || a.needsReview || a.status === 'draft') continue
+    if (/[,，]/.test(a.name)) set.add(a.name)
+  }
+  return [...set].sort((x, y) => y.length - x.length)
+})()
+
+function protectCommas(text: string): string {
+  let out = text
+  for (const term of COMMA_PROTECTED_TERMS) {
+    if (!out.includes(term)) continue
+    const safe = term.replace(/,/g, '\u0001').replace(/，/g, '\u0002')
+    out = out.split(term).join(safe)
+  }
+  return out
+}
+
+function restoreCommas(text: string): string {
+  return text.replace(/\u0001/g, ',').replace(/\u0002/g, '，')
+}
+
 export function findAdditiveInText(text: string): Additive | undefined {
   for (const t of ADDITIVE_TERMS) {
     if (text.includes(t.term)) return t.additive
@@ -133,38 +167,104 @@ export function findAdditiveInText(text: string): Additive | undefined {
   return undefined
 }
 
-export function parseIngredients(text: string): IngredientNode[] {
-  const src = (text || '').trim()
-  if (!src) return []
+const OPEN_BRACKETS = '（(【['
+const CLOSE_BRACKETS = '）)】]'
+const SEPARATOR_CHARS = '、,，;；/／。'
+/** 标签里用于统领子项的分组名：拆开后每个子项独立成节点 */
+const ADDITIVE_GROUP_RE =
+  /^(食品添加剂|复配.{0,20}|营养强化剂|乳化剂|增稠剂|着色剂|防腐剂|甜味剂|酸度调节剂|稳定剂|凝固剂|膨松剂|抗氧化剂|水分保持剂|被膜剂|抗结剂|消泡剂|护色剂|漂白剂|增味剂)$/
+
+function splitTopLevel(text: string): string[] {
+  const src = protectCommas(text || '')
   const parts: string[] = []
   let buf = ''
   let depth = 0
   for (const ch of src) {
-    if ('（(【['.includes(ch)) depth += 1
-    if ('）)】]'.includes(ch)) depth = Math.max(0, depth - 1)
-    if (depth === 0 && '、,，;；'.includes(ch)) {
-      if (buf.trim()) parts.push(buf.trim())
+    if (OPEN_BRACKETS.includes(ch)) depth += 1
+    else if (CLOSE_BRACKETS.includes(ch)) depth = Math.max(0, depth - 1)
+    const isSeparator = depth === 0 && SEPARATOR_CHARS.includes(ch)
+    if (isSeparator) {
+      if (buf.trim()) parts.push(restoreCommas(buf.trim()))
       buf = ''
     } else {
       buf += ch
     }
   }
-  if (buf.trim()) parts.push(buf.trim())
+  if (buf.trim()) parts.push(restoreCommas(buf.trim()))
+  return parts.map((s) => s.replace(/^[\s、,，;；。]+|[\s、,，;；。]+$/g, '').trim()).filter(Boolean)
+}
 
-  return parts.map((raw, index) => {
-    const name = raw.replace(/[（(【[].*$/, '').trim() || raw
-    const additive = findAdditiveInText(name) ?? findAdditiveInText(raw)
-    const ingredient = ingredientByName.get(name) ?? ingredientByName.get(raw)
-    return {
-      index,
-      raw,
-      name,
-      kind: additive ? 'additive' : ingredient ? 'ingredient' : 'unknown',
-      additive,
-      ingredient,
-      allergenHits: detectAllergens(raw),
+function wrapperGroup(raw: string): { base: string; inner: string } | null {
+  const m = raw.match(/^(.+?)[（(【[](.+)[）)】\]]$/)
+  if (!m) return null
+  const base = m[1].replace(/\s+/g, '').trim()
+  const inner = m[2].trim()
+  if (!inner || !ADDITIVE_GROUP_RE.test(base)) return null
+  return { base, inner }
+}
+
+function baseIngredientName(raw: string): string {
+  const m = raw.match(/^(.+?)[（(【[](.+)[）)】\]]$/)
+  if (m && m[1].trim().length >= 2) return m[1].trim()
+  return raw.replace(/[。.\s]+$/g, '').trim() || raw
+}
+
+/**
+ * 配料解析：
+ * - 顶层按顿号/逗号/分号/斜杠/句号切分，括号整体保留；
+ * - “食品添加剂（…）”“复配…（…）”等分组标签会展开为逐个添加剂节点，各自带功能类别；
+ * - 其他配料里的括号（如“植物油（棕榈油、大豆油）”）继续保持父节点归并，只对主名称做匹配，避免把括号里的“柠檬酸”误判成父配料。
+ */
+/** 标签转录偶有漏写右括号：按句号切段后补齐未闭合括号，避免后面的内容被误当成括号内子项 */
+function balanceBrackets(text: string): string {
+  let depth = 0
+  for (const ch of text) {
+    if (OPEN_BRACKETS.includes(ch)) depth += 1
+    else if (CLOSE_BRACKETS.includes(ch)) depth = Math.max(0, depth - 1)
+  }
+  return depth > 0 ? `${text}${'）'.repeat(depth)}` : text
+}
+
+export function parseIngredients(text: string): IngredientNode[] {
+  const src = (text || '').trim()
+  if (!src) return []
+  const out: IngredientNode[] = []
+  const append = (parts: string[], group?: string, depth = 0) => {
+    if (depth > 4) return
+    for (const raw of parts) {
+      const wrapper = wrapperGroup(raw)
+      if (wrapper) {
+        append(splitTopLevel(wrapper.inner), group ?? wrapper.base, depth + 1)
+        continue
+      }
+      const name = baseIngredientName(raw)
+      const additive = findAdditiveInText(name)
+      const ingredient = ingredientByName.get(name) ?? ingredientByName.get(raw)
+      /* 个别标签漏写右括号会把普通配料卷进“食品添加剂(…)”里：只给真正识别为添加剂/添加剂类配料的节点保留分组 */
+      const effectiveGroup = group && (additive || (ingredient && ingredient.category === '食品添加剂')) ? group : undefined
+      out.push({
+        index: out.length,
+        raw,
+        name,
+        kind: additive ? 'additive' : ingredient ? 'ingredient' : 'unknown',
+        additive,
+        ingredient,
+        allergenHits: detectAllergens(raw),
+        ...(effectiveGroup ? { group: effectiveGroup } : {}),
+      })
     }
-  })
+  }
+  const roots: string[] = []
+  for (const sentence of src.split('。')) {
+    const balanced = balanceBrackets(sentence.trim())
+    if (!balanced) continue
+    for (const part of splitTopLevel(balanced)) {
+      const cleaned = part.replace(/^(配料表?|配料)\s*[:：]\s*/, '').replace(/^[；;、,，\s]+/, '')
+      if (cleaned) roots.push(cleaned)
+    }
+  }
+  append(roots)
+  return out
 }
 
 export function detectAllergens(text: string): AllergenHit[] {

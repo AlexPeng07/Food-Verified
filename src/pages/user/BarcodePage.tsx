@@ -438,7 +438,7 @@ export default function BarcodePage() {
         </Card>
       ) : null}
 
-      <Section title="示例入口" sub="示例商品没有条码字段，只用来演示结果页长什么样">
+      <Section title="示例入口" sub="示例商品没有条码字段，只用于查看结果页结构">
         <div className="stack stack--sm">
           {demoProducts.slice(0, 3).map((p, i) => (
             <ArchiveCard key={p.id} product={p} no={`A-${1023 + i}`} to={`/result/${p.id}`} claimCount={p.claims.length} />

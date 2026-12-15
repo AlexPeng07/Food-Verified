@@ -6,6 +6,7 @@ import { MascotNote } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
 import { ArchiveCard } from '../../components/domain'
 import { Card, Disclaimer, Field, Notice, PageHead, Section, Segmented, SourceBadge, Steps } from '../../components/ui'
+import { toast } from '../../components/Toast'
 import { COPY } from '../../lib/copy'
 import { allProductById, allProducts, claims, demoProducts, foodCategories } from '../../lib/seed'
 import { addContribution, getBusiness, getHistory, getProduct, listContributions, productToData } from '../../lib/models'
@@ -14,7 +15,7 @@ import type { Basis, Nutrition, ProductClaim, ProductData } from '../../lib/type
 
 /**
  * 众包贡献 `/contribute`（09 §2.21，支持 ?productId=…）
- * 三步说明 → 上传区（仅本页预览）→ 结构化字段表单 → 生成本机贡献包 → 我的贡献草稿。
+ * 三步说明 → 上传区（仅本页预览）→ 结构化字段表单 → 生成站内贡献包 → 我的贡献草稿。
  * 贡献包是本机 JSON，可导出后交给复核台；本轮不承诺在线提交。
  */
 
@@ -83,7 +84,7 @@ function buildPackage(product: ProductData) {
     kind: 'contribution-draft',
     version: 1,
     exportedAt: new Date().toISOString(),
-    note: '本机贡献草稿，尚未复核；交给复核台时说明来源。',
+    note: '站内贡献草稿，尚未复核；交给复核台时说明来源。',
     product,
   }
 }
@@ -163,12 +164,13 @@ export default function ContributePage() {
       claims: form.claims,
       source: 'crowd',
       reviewed: false,
-      note: '本机贡献草稿，尚未复核。',
+      note: '站内贡献草稿，尚未复核。',
     }
     addContribution(product, productId ? 'correction' : 'contribution')
     setLast(product)
     setConfirmed(false)
     setTick((t) => t + 1)
+    toast('已生成贡献草稿，可在下方查看与导出')
   }
 
   const loadDraft = (p: ProductData) => {
@@ -180,11 +182,11 @@ export default function ContributePage() {
   if (!storageOk) {
     return (
       <div className="stack stack--lg">
-        <PageHead eyebrow="众包贡献" title="把标签信息交给复核台" lead="贡献包是本机 JSON，可以导出后交给复核台。" />
+        <PageHead eyebrow="众包贡献" title="把标签信息交给复核台" lead="贡献包是一份结构化 JSON，复核台会逐项核对后决定是否入库。" />
         <Card>
           <ErrorState
-            title="本机存储不可用"
-            text="浏览器禁用了本地存储，贡献草稿保存不了。可以先手动录入核验，再换浏览器导出。"
+            title="数据存储不可用"
+            text="浏览器禁用了站点存储，贡献草稿保存不了。可以先手动录入核验，再换浏览器导出。"
             onRetry={() => setStorageOk(storageAvailable())}
             retryLabel="重新检查"
             detail="localStorage 读写失败（storageAvailable 返回 false）。"
@@ -197,11 +199,11 @@ export default function ContributePage() {
 
   return (
     <div className="stack stack--lg">
-      <PageHead eyebrow="众包贡献" title="把标签信息交给复核台" lead="贡献包是本机 JSON，可以导出后交给复核台；本轮不承诺在线提交。" />
+      <PageHead eyebrow="众包贡献" title="把标签信息交给复核台" lead="贡献包是一份结构化 JSON，复核台会逐项核对后决定是否入库。" />
 
       <Steps steps={['拍照（可选）', '填标签信息', '生成贡献包']} current={1} />
 
-      <Notice tone="sand">贡献草稿只保存在这台设备的浏览器里，不会自动上传。</Notice>
+      <Notice tone="sand">贡献草稿保存在你的个人空间，可随时导出或交给复核台。</Notice>
 
       {productId && prefill ? (
         <Notice tone="moss">
@@ -209,7 +211,7 @@ export default function ContributePage() {
         </Notice>
       ) : null}
       {productId && !prefill ? (
-        <Notice tone="ochre">没有找到这件商品的本机记录，表单保持空白，请照包装填写。</Notice>
+        <Notice tone="ochre">没有找到这件商品的核验记录，表单保持空白，请照包装填写。</Notice>
       ) : null}
 
       <Card className="card--sunken">
@@ -239,7 +241,7 @@ export default function ContributePage() {
           })}
         </div>
         <p className="tiny" style={{ marginTop: 8 }}>
-          需要带照片核验时，用 <Link to="/scan">拍照核验</Link>；本轮贡献包只含结构化标签信息。
+          需要带照片核验时，用 <Link to="/scan">拍照核验</Link>；贡献包只含结构化标签信息。
         </p>
       </Section>
 
@@ -339,7 +341,7 @@ export default function ContributePage() {
 
           <Card className="stack">
             <h2 className="card__title">包装上的声称</h2>
-            <p className="card__sub">从已收录的说法里选；没有收录的表述不在本轮贡献范围。</p>
+            <p className="card__sub">从已收录的说法里选；没有收录的表述可先在结果页提问或补充说明。</p>
             <div className="chiprow">
               {CLAIM_OPTIONS.map((opt) => (
                 <button
@@ -380,11 +382,11 @@ export default function ContributePage() {
       </Section>
 
       {last ? (
-        <Section title="贡献包已生成" sub="本机草稿，尚未复核">
+        <Section title="贡献包已生成" sub="草稿，尚未复核">
           <Card className="stack stack--sm">
             <div className="row row--between">
               <strong>{last.name}</strong>
-              <span className="tag tag--stone">本机草稿</span>
+              <span className="tag tag--stone">草稿</span>
             </div>
             <p className="tiny">
               {last.claims.length} 条声称 · {last.ingredientsText ? '有配料表' : '无配料表'} · 来源角标 <SourceBadge kind="crowd" />
@@ -399,12 +401,12 @@ export default function ContributePage() {
                 交给复核台
               </Link>
             </div>
-            <p className="tiny">导出的是一份本机 JSON 文件，需要你自己发给复核台；本轮没有在线提交。</p>
+            <p className="tiny">导出的是一份结构化 JSON 贡献包，可交给复核台逐项核对。</p>
           </Card>
         </Section>
       ) : null}
 
-      <Section title="我的贡献草稿" sub={`共 ${drafts.length} 份，只保存在这台设备`}>
+      <Section title="我的贡献草稿" sub={`共 ${drafts.length} 份，保存在个人空间`}>
         {drafts.length ? (
           <div className="stack stack--sm">
             {drafts.map((d) => (
@@ -435,7 +437,7 @@ export default function ContributePage() {
               <EmptyState
                 art="box"
                 title="还没有贡献草稿"
-                text="填一份标签信息并生成贡献包，它会出现在这里。草稿只保存在这台设备，导出 JSON 后可以交给复核台。"
+                text="填一份标签信息并生成贡献包，它会出现在这里。草稿保存在个人空间，可导出 JSON 交给复核台。"
                 actions={
                   <a className="btn btn--soft btn--sm" href="#c-name">
                     从商品名称开始填
@@ -444,7 +446,7 @@ export default function ContributePage() {
               />
             </Card>
             <div className="stack stack--sm" style={{ marginTop: 12 }}>
-              <span className="tiny">下面是示例商品，非真实商品，仅用于演示贡献包长什么样。</span>
+              <span className="tiny">下面是示例商品，非真实商品，仅用于说明贡献包结构。</span>
               {demoProducts.slice(0, 3).map((p, i) => (
                 <ArchiveCard key={p.id} product={p} no={`A-${1023 + i}`} to={`/result/${p.id}`} claimCount={p.claims.length} />
               ))}

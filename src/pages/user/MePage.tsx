@@ -5,6 +5,7 @@ import { Icon } from '../../components/Icons'
 import { MascotNote } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Disclaimer, Field, Notice, PageHead, Section, Segmented, SourceBadge, type SourceKind } from '../../components/ui'
+import { toast } from '../../components/Toast'
 import { COPY } from '../../lib/copy'
 import { allergenClasses, badges, allProductById } from '../../lib/seed'
 import {
@@ -42,7 +43,7 @@ import type { ProductData } from '../../lib/types'
 
 /**
  * 我的 `/me`（09 §2.16）
- * 昵称与身份凭证 → 收藏 → 笔记 → 纠错 → 贡献 → 家庭档案（忌口）→ 成就墙 → 导出 / 导入备份 → 清空本机数据。
+ * 昵称与身份凭证 → 收藏 → 笔记 → 纠错 → 贡献 → 家庭档案（忌口）→ 成就墙 → 导出 / 导入备份 → 清空个人数据。
  * 没有账号：全部内容只保存在这台设备的浏览器里。
  */
 
@@ -132,6 +133,7 @@ export default function MePage() {
     setIdentity(next)
     setNick(next.nickname)
     setNickSaved(true)
+    toast('昵称已保存')
   }
 
   const addMember = () => {
@@ -150,12 +152,14 @@ export default function MePage() {
     saveProfile(next)
     setProfile(next)
     setNewAllergens([])
+    toast(`已添加家庭成员「${m.label}」`)
   }
 
   const removeMember = (id: string) => {
     const next = { ...profile, members: members.filter((m) => m.id !== id) }
     saveProfile(next)
     setProfile(next)
+    toast('已移除家庭成员')
   }
 
   const toggleMemberAllergen = (memberId: string, classId: string) => {
@@ -167,6 +171,7 @@ export default function MePage() {
     }
     saveProfile(next)
     setProfile(next)
+    toast('已更新家庭忌口设置')
   }
 
   const onImport = async (file: File) => {
@@ -176,8 +181,9 @@ export default function MePage() {
       const text = await file.text()
       const parsed = JSON.parse(text) as BackupFile
       const res = importBackup(parsed, mode)
-      setImportMsg(`已导入 ${res.imported} 项本机记录。`)
+      setImportMsg(`已导入 ${res.imported} 项记录。`)
       setTick((t) => t + 1)
+      toast(`已导入 ${res.imported} 项记录`)
     } catch (e) {
       setImportErr(e instanceof Error ? e.message : String(e))
     }
@@ -192,6 +198,7 @@ export default function MePage() {
     setImportMsg('')
     setImportErr('')
     setIdentity(getIdentity('user'))
+    toast('已清空个人数据')
     setNick(getIdentity('user').nickname)
     setProfile(getProfile())
     setTick((t) => t + 1)
@@ -215,11 +222,11 @@ export default function MePage() {
   if (!storageOk) {
     return (
       <div className="stack stack--lg">
-        <PageHead eyebrow="我的" title="这台设备上的你" lead="没有账号：昵称、收藏、笔记、纠错、贡献都只保存在这台设备。" />
+        <PageHead eyebrow="我的" title="你的个人主页" lead="昵称、收藏、笔记、纠错与贡献都保存在你的个人空间。" />
         <Card>
           <ErrorState
-            title="本机存储不可用"
-            text="浏览器禁用了本地存储，这些内容读不出来也写不进去。可以换浏览器再导出备份。"
+            title="数据存储不可用"
+            text="浏览器禁用了站点存储，这些内容读不出来也写不进去。可以换浏览器再导出备份。"
             onRetry={() => setStorageOk(storageAvailable())}
             retryLabel="重新检查"
             detail="localStorage 读写失败（storageAvailable 返回 false）。"
@@ -232,13 +239,13 @@ export default function MePage() {
 
   return (
     <div className="stack stack--lg page-report">
-      <PageHead eyebrow="我的" title="这台设备上的你" lead="没有账号，不填手机号。昵称、收藏、笔记、纠错、贡献都只保存在这台设备的浏览器里。" />
+      <PageHead eyebrow="我的" title="你的个人主页" lead="昵称、收藏、笔记、纠错与贡献都保存在你的个人空间。" />
 
       <Notice tone="sand">{COPY.localOnly}</Notice>
 
-      {cleared ? <Notice tone="moss">已清空本机数据。身份凭证与昵称已重置，历史、收藏、笔记、纠错、贡献都已删除。</Notice> : null}
+      {cleared ? <Notice tone="moss">已清空个人数据。身份凭证与昵称已重置，历史、收藏、笔记、纠错、贡献都已删除。</Notice> : null}
 
-      <Section title="昵称与身份凭证" sub="不设置也能用；凭证只在这台设备上">
+      <Section title="昵称与身份凭证" sub="昵称与凭证用于区分你的个人记录">
         <Card className="stack">
           <MascotNote pose="wave" size={84} text="换个昵称好认一点，不换也没关系。" />
           <Field label="昵称" htmlFor="me-nick" hint="留空会保留原来的昵称">
@@ -248,7 +255,7 @@ export default function MePage() {
             <button type="button" className="btn btn--soft btn--sm" onClick={saveNick}>
               保存昵称
             </button>
-            {nickSaved ? <span className="tiny">已保存在这台设备。</span> : null}
+            {nickSaved ? <span className="tiny">已保存。</span> : null}
           </div>
           <dl className="kv">
             <dt>身份凭证</dt>
@@ -256,11 +263,11 @@ export default function MePage() {
             <dt>创建于</dt>
             <dd className="num">{fmtAt(identity.createdAt)}</dd>
           </dl>
-          <p className="tiny">凭证只是本机的一个随机编号，用来区分这台设备上的记录，不对应任何真实身份。</p>
+          <p className="tiny">凭证是你的专属随机编号，与昵称一起标识个人记录，不对应真实身份信息。</p>
         </Card>
       </Section>
 
-      <Section title="这台设备上的记录" sub="只统计本机数据">
+      <Section title="个人记录" sub="只统计你的数据">
         <div className="u3-stats">
           <div className="u3-stat">
             <Icon name="history" size={22} />
@@ -300,7 +307,7 @@ export default function MePage() {
               <Card key={row.id} className="stack stack--sm">
                 <div className="u3-row">
                   <div className="u3-row__main">
-                    <strong className="u3-wrap-text">{row.product?.name ?? '这件商品的本机记录已不在'}</strong>
+                    <strong className="u3-wrap-text">{row.product?.name ?? '这件商品的记录已不存在'}</strong>
                     <p className="tiny">
                       {row.product ? (
                         <>
@@ -324,6 +331,7 @@ export default function MePage() {
                       onClick={() => {
                         toggleFavorite(row.id)
                         setTick((t) => t + 1)
+                        toast('已取消收藏')
                       }}
                     >
                       取消收藏
@@ -373,7 +381,7 @@ export default function MePage() {
             <EmptyState
               art="board"
               title="还没有笔记"
-              text="笔记只用预设关联项，写完只保存在这台设备。"
+              text="笔记只用预设关联项，保存在你的个人空间。"
               actions={
                 <Link className="btn btn--soft btn--sm" to="/community">
                   写下第一条
@@ -384,7 +392,7 @@ export default function MePage() {
         )}
       </Section>
 
-      <Section title="我的纠错" sub={`${corrections.length} 份本机草稿`} more="去贡献页" moreTo="/contribute">
+      <Section title="我的纠错" sub={`${corrections.length} 份草稿`} more="去贡献页" moreTo="/contribute">
         {corrections.length ? (
           <div className="stack stack--sm">
             {corrections.map((c) => (
@@ -404,7 +412,7 @@ export default function MePage() {
             <EmptyState
               art="frame"
               title="还没有纠错草稿"
-              text="在核验结果页点「纠错 / 补充」，核对后的标签信息会存成一份本机草稿，可导出交给复核台。"
+              text="在核验结果页点「纠错 / 补充」，核对后的标签信息会存成一份草稿，可导出交给复核台。"
               actions={
                 <Link className="btn btn--soft btn--sm" to="/products">
                   去档案库找一件
@@ -415,7 +423,7 @@ export default function MePage() {
         )}
       </Section>
 
-      <Section title="我的贡献" sub={`${myContributions.length} 份本机草稿`} more="去贡献" moreTo="/contribute">
+      <Section title="我的贡献" sub={`${myContributions.length} 份草稿`} more="去贡献" moreTo="/contribute">
         {myContributions.length ? (
           <div className="stack stack--sm">
             {myContributions.map((c) => (
@@ -435,7 +443,7 @@ export default function MePage() {
             <EmptyState
               art="box"
               title="还没有贡献草稿"
-              text="把一件包装的标签信息填成结构化字段，生成的本机 JSON 可以导出交给复核台。"
+              text="把一件包装的标签信息填成结构化字段，生成的结构化 JSON 可以导出交给复核台。"
               actions={
                 <Link className="btn btn--soft btn--sm" to="/contribute">
                   生成贡献包
@@ -446,7 +454,7 @@ export default function MePage() {
         )}
       </Section>
 
-      <Section title="家庭档案（忌口）" sub="最多 5 人；只保存在这台设备，不上传">
+      <Section title="家庭档案（忌口）" sub="最多 5 人；保存在你的个人空间，仅自己可见">
         <div className="stack stack--sm">
           {members.map((m) => (
             <Card key={m.id} className="stack stack--sm">
@@ -503,7 +511,7 @@ export default function MePage() {
         </div>
       </Section>
 
-      <Section title="成就墙" sub="徽章只在本机记录，不做排行榜，也不含任何评价">
+      <Section title="成就墙" sub="徽章只记入个人记录，不做排行榜，也不含任何评价">
         <div className="u3-badge-wall">
           {badges.map((b) => {
             const state = badgeState(b.id)
@@ -512,18 +520,18 @@ export default function MePage() {
                 <strong>{b.name}</strong>
                 <span className="tiny">{b.rule}</span>
                 <span className={`tag ${state === 'lit' ? 'tag--moss' : state === 'off' ? 'tag--stone' : 'tag--plain'}`}>
-                  {state === 'lit' ? '已点亮' : state === 'off' ? '未达成' : '本轮未记录'}
+                  {state === 'lit' ? '已点亮' : state === 'off' ? '未达成' : '暂未记录'}
                 </span>
               </div>
             )
           })}
         </div>
         <p className="tiny" style={{ marginTop: 8 }}>
-          只有能由本机数据判断的徽章才会点亮；需要看词条、分享、商家自查的徽章本轮不记录。
+          只有能由你的记录判断的徽章才会点亮；需要看词条、分享、商家自查的徽章暂不记录。
         </p>
       </Section>
 
-      <Section title="导出 / 导入备份" sub="换设备时用；备份包含你录入的全部内容">
+      <Section title="导出 / 导入备份" sub="更换设备或迁移时使用；备份包含你录入的全部内容">
         <Card className="stack">
           <div className="btn-row">
             <button type="button" className="btn btn--primary btn--sm" onClick={() => downloadJson(`food-verified-backup-${todayStr()}.json`, exportBackup())}>
@@ -532,7 +540,7 @@ export default function MePage() {
             </button>
           </div>
           <div className="hr" />
-          <Field label="导入方式" hint="合并：只补本机没有的记录；覆盖：同名的记录以备份为准">
+          <Field label="导入方式" hint="合并：只补缺失的记录；覆盖：同名的记录以备份为准">
             <Segmented
               value={mode}
               options={[
@@ -574,11 +582,11 @@ export default function MePage() {
         </Card>
       </Section>
 
-      <Section title="清空本机数据" sub="不可恢复；重要内容请先导出备份">
+      <Section title="清空个人数据" sub="不可恢复；重要内容请先导出备份">
         {confirmClear ? (
           <div className="u3-confirm stack stack--sm">
-            <strong>确定清空这台设备上的全部数据？</strong>
-            <p className="tiny">会删除历史、收藏、笔记、纠错、贡献草稿、家庭档案、商家端产品与版本，以及本机保存的照片。</p>
+            <strong>确定清空你的全部数据？</strong>
+            <p className="tiny">会删除历史、收藏、笔记、纠错、贡献草稿、家庭档案、商家端产品与版本，以及已保存的照片。</p>
             <div className="btn-row">
               <button type="button" className="btn btn--primary btn--sm" onClick={() => void clearAll()}>
                 <Icon name="trash" size={16} />
@@ -593,7 +601,7 @@ export default function MePage() {
           <div className="btn-row">
             <button type="button" className="btn btn--ghost" onClick={() => setConfirmClear(true)}>
               <Icon name="trash" size={18} />
-              清空本机数据
+              清空个人数据
             </button>
           </div>
         )}

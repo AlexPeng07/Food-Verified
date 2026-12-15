@@ -115,6 +115,23 @@ describe('归档种子数据（45 组社区上传商品）', () => {
     expect(fs.readdirSync(root).filter((f) => f.endsWith('.jpg'))).toHaveLength(90)
   })
 
+  it('食品添加剂按成分逐项拆分并识别功能类别（如雪碧 7 项添加剂）', () => {
+    const sprite = archiveProducts.find((p) => p.id === 'arch-02')!
+    const adds = parseIngredients(sprite.ingredientsText).filter((n) => n.group === '食品添加剂')
+    expect(adds.map((n) => n.name)).toEqual(['二氧化碳', '柠檬酸', '柠檬酸钠', 'L(+)-酒石酸', '阿斯巴甜', '安赛蜜', '苯甲酸钠'])
+    expect(adds.every((n) => n.kind === 'additive' && (n.additive?.functions.length ?? 0) > 0)).toBe(true)
+    const coke = archiveProducts.find((p) => p.id === 'arch-08')!
+    const cokeAdds = parseIngredients(coke.ingredientsText).filter((n) => n.group === '食品添加剂')
+    expect(cokeAdds.map((n) => n.name)).toEqual(['二氧化碳', '焦糖色', '磷酸', '咖啡因'])
+    expect(cokeAdds.find((n) => n.name === '焦糖色')?.additive?.functions).toContain('着色剂')
+    /* 所有导入商品里只要被归入添加剂分组，都必须能识别为添加剂，不能把普通配料混进添加剂 */
+    for (const p of archiveProducts) {
+      for (const n of parseIngredients(p.ingredientsText)) {
+        if (n.group) expect(n.kind === 'additive' || n.ingredient?.category === '食品添加剂').toBe(true)
+      }
+    }
+  })
+
   it('自动提取的 4 条声称按规则引擎判定结果符合实际数据', () => {
     const sprite = archiveProducts.find((p) => p.id === 'arch-02')!
     const ev = evaluateProduct(sprite)

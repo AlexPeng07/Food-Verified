@@ -131,7 +131,7 @@ export default function IngredientsPage() {
                 </button>
               </div>
             ) : (
-              <p className="tiny">还没有查询记录。搜过的词会留在这台设备上，方便回头再查。</p>
+              <p className="tiny">还没有查询记录。搜过的词会留在你的查询记录里，方便回头再查。</p>
             )}
           </div>
           <div className="u1-hero__aside">

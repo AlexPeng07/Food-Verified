@@ -6,6 +6,7 @@ import { Icon } from '../../components/Icons'
 import { Mascot } from '../../components/Mascot'
 import { EmptyState } from '../../components/States'
 import { Card, Disclaimer, Field, Notice, PageHead, Section, SourceBadge } from '../../components/ui'
+import { toast } from '../../components/Toast'
 import { listFavorites, listLists, saveLists, type ShoppingList } from '../../lib/models'
 import { uid } from '../../lib/store'
 import { demoProducts, allProductById, foodReference } from '../../lib/seed'
@@ -37,7 +38,10 @@ export default function ListsPage() {
   const addItem = (name: string, productId?: string) => {
     const clean = name.trim()
     if (!clean || !active) return
-    if (active.items.some((i) => i.name === clean)) return
+    if (active.items.some((i) => i.name === clean)) {
+      toast(`「${clean}」已在清单「${active.name}」里`, { tone: 'sand' })
+      return
+    }
     const next = lists.map((l) =>
       l.id === active.id ? { ...l, items: [...l.items, { id: uid(), name: clean, productId, done: false }] } : l,
     )
@@ -47,16 +51,21 @@ export default function ListsPage() {
     sp.delete('add')
     sp.delete('productId')
     setParams(sp, { replace: true })
+    toast(`已加入清单「${active.name}」：${clean}`, { actionLabel: '去记一餐', actionTo: '/diary' })
   }
 
   const toggleItem = (itemId: string) => {
     if (!active) return
+    const target = active.items.find((i) => i.id === itemId)
     persist(lists.map((l) => (l.id === active.id ? { ...l, items: l.items.map((i) => (i.id === itemId ? { ...i, done: !i.done } : i)) } : l)))
+    if (target) toast(target.done ? `已标记未买：${target.name}` : `已标记已买：${target.name}`)
   }
 
   const removeItem = (itemId: string) => {
     if (!active) return
+    const target = active.items.find((i) => i.id === itemId)
     persist(lists.map((l) => (l.id === active.id ? { ...l, items: l.items.filter((i) => i.id !== itemId) } : l)))
+    if (target) toast(`已从清单移除：${target.name}`)
   }
 
   const createList = () => {
@@ -65,6 +74,7 @@ export default function ListsPage() {
     persist(next)
     setActiveId(next[next.length - 1].id)
     setNewName('')
+    toast(`已新建清单「${name}」`)
   }
 
   const fromQuery = params.get('add')
@@ -80,7 +90,7 @@ export default function ListsPage() {
 
   return (
     <div className="stack stack--lg">
-      <PageHead eyebrow="购物清单" title="要买的东西，先记下来" lead="清单只保存在这台设备，不上传、不共享。勾选状态也是本机的。" />
+      <PageHead eyebrow="购物清单" title="要买的东西，先记下来" lead="清单保存在你的个人空间，仅自己可见，勾选状态实时保存。" />
 
       <Card className="card--sunken">
         <div className="u2-band">
@@ -152,7 +162,14 @@ export default function ListsPage() {
                   <span className="count">
                     已买 {done} / {active.items.length}
                   </span>
-                  <button type="button" className="link-btn" onClick={() => persist(lists.map((l) => (l.id === active.id ? { ...l, items: [] } : l)))}>
+                  <button
+                    type="button"
+                    className="link-btn"
+                    onClick={() => {
+                      persist(lists.map((l) => (l.id === active.id ? { ...l, items: [] } : l)))
+                      toast(`已清空清单「${active.name}」`)
+                    }}
+                  >
                     清空这一份
                   </button>
                 </div>
@@ -225,7 +242,7 @@ export default function ListsPage() {
                 添加
               </button>
             </div>
-            <p className="tiny">条目名只在这台设备上使用，不会公开，也不进入任何社区内容。</p>
+            <p className="tiny">条目名仅在个人清单中使用，不会公开，也不进入任何社区内容。</p>
           </Card>
         </div>
       </Section>

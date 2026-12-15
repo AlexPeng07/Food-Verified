@@ -204,7 +204,7 @@ export default function MerchantPublicPage() {
       </Section>
 
       <Card className="stack stack--sm">
-        <p className="tiny">没有服务端状态机：公示一旦生成无法远程失效。改版必须重新生成二维码并重印。</p>
+        <p className="tiny">公示页是生成时的快照：改版后需要重新生成二维码并重新印刷，旧码仍可解码并显示旧版本。</p>
         <p className="tiny">{COPY.merchantSelf}</p>
         <Disclaimer kind="merchant" />
       </Card>

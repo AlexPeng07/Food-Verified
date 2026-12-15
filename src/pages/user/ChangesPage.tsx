@@ -165,8 +165,8 @@ export default function ChangesPage() {
         <PageHead eyebrow="标签变更" title="两次核验差在哪" lead="同一件商品两次核验的字段差异，逐条摆出来。" />
         <Card>
           <ErrorState
-            title="本机存储不可用"
-            text="浏览器禁用了本地存储，读不到这台设备上的核验记录与商家端版本。"
+            title="数据存储不可用"
+            text="浏览器禁用了站点存储，读不到核验记录与商家端版本。"
             onRetry={() => setStorageOk(storageAvailable())}
             retryLabel="重新检查"
             detail="localStorage 读写失败（storageAvailable 返回 false）。"
@@ -187,7 +187,7 @@ export default function ChangesPage() {
         <MascotNote pose="think" text="差异只说明标签变了，不说明哪一版更好。结论要回到各自的核验记录里看。" />
       </Card>
 
-      <Section title="对比来源" sub="两处数据都只在这台设备上">
+      <Section title="对比来源" sub="两处数据都来自你的个人记录">
         <Segmented
           value={source}
           options={[
@@ -417,7 +417,7 @@ export default function ChangesPage() {
             title="还没有可对比的历史版本"
             text={
               source === 'history'
-                ? '同一件商品在这台设备上核验两次以上，这里才会出现差异。重新核验时沿用同一个商品名即可。'
+                ? '同一件商品核验两次以上，这里才会出现差异。重新核验时沿用同一个商品名即可。'
                 : '商家端同一件产品保存两个以上版本后，这里才会出现差异。'
             }
             actions={
@@ -435,7 +435,7 @@ export default function ChangesPage() {
       )}
 
       <p className="tiny">
-        差异由本机两次记录逐字段比对得到 <SourceBadge kind="ref" label="本机比对" />，用于回看标签字段变化。
+        差异由两次记录逐字段比对得到 <SourceBadge kind="ref" label="记录比对" />，用于回看标签字段变化。
       </p>
       <Disclaimer kind="user" />
     </div>

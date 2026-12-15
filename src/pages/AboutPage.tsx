@@ -43,7 +43,7 @@ const AI_CAPS = [
   },
   {
     title: '检索增强答疑',
-    text: '先检索本机知识库，再由 DeepSeek 依据来源作答并校验 [S#] 引用，支持带图提问。',
+    text: '先检索平台知识库，再由 DeepSeek 依据来源作答并校验 [S#] 引用，支持带图提问。',
   },
   {
     title: 'AI 个性化分析',
@@ -52,6 +52,14 @@ const AI_CAPS = [
   {
     title: '悬浮实时提示',
     text: '右下角常驻小据，按商家端与用户端的当前页面自动生成下一步建议，并支持换一条。',
+  },
+  {
+    title: '流式输出',
+    text: '答疑、个性化分析、商品逐条解读与小据对话都采用流式输出，回答内容边生成边显示。',
+  },
+  {
+    title: '全站搜索',
+    text: '一次搜索覆盖商品档案、全部食物数据、声称规则、标准条款、词条、商家公示、社区笔记与功能入口。',
   },
 ]
 
@@ -197,10 +205,10 @@ export default function AboutPage() {
         </div>
       </Section>
 
-      <Section title="本机数据" sub="无需账号，数据保存在本机">
+      <Section title="我的数据" sub="昵称即身份，记录随个人空间保存">
         <Card className="stack stack--sm">
           <p className="muted">{COPY.localOnly}</p>
-          <p className="muted">草稿、核验历史、清单、日记、商家产品与版本记录都存在浏览器里，可以在“我的”里导出备份。</p>
+          <p className="muted">草稿、核验历史、清单、日记、商家产品与版本记录都保存在你的个人空间，可以在“我的”里导出备份。</p>
           <div>
             <Link className="btn btn--soft btn--sm" to="/me">
               去导出 / 导入
@@ -212,13 +220,13 @@ export default function AboutPage() {
       <Section title="功能说明与反馈" sub="照片自动填、AI 答疑与数据来源">
         <Card className="stack stack--sm">
           <ul className="stack stack--sm" style={{ margin: 0, paddingLeft: 18 }}>
-            <li>拍照识别：上传包装照片后，进入下一步会自动识别并填入名称、配料、营养成分表与声称，需要修改时展开手动修改即可。答疑由 DeepSeek 依据本机知识库来源作答并校验引用编号；个性化分析只发送身体参考与当天汇总数字，不包含姓名等个人信息。</li>
+            <li>拍照识别：上传包装照片后，进入下一步会自动识别并填入名称、配料、营养成分表与声称，需要修改时展开手动修改即可。答疑由 DeepSeek 依据平台知识库来源作答并校验引用编号；个性化分析只发送身体参考与当天汇总数字，不包含姓名等个人信息。</li>
             <li>
               {hasDraftRules
                 ? '规则库持续核对中，核对通过的规则会即时用于判定。'
                 : `规则库共 ${claims.length} 条，已按标准原文逐条核对（核对日期 ${claimsUpdatedAt}），每次判定附规则版本与核对日期。`}
             </li>
-            <li>无需注册账号：草稿、历史、产品与版本保存在这台设备的浏览器里。</li>
+            <li>昵称即身份：草稿、历史、产品与版本随你的个人空间保存，可随时导出备份。</li>
             <li>
               档案库包含 {archiveProducts.length} 组社区用户 我爱吃吃 上传的商品图与标签图（按图转录）和 {demoProducts.length} 组合成示例，通过来源角标清晰区分。
             </li>

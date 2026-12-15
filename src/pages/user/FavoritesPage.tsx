@@ -2,8 +2,10 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../../styles/favorites.css'
 import { Icon } from '../../components/Icons'
+import { MascotNote } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Notice, PageHead, Section, SourceBadge, type SourceKind } from '../../components/ui'
+import { toast } from '../../components/Toast'
 import { COPY } from '../../lib/copy'
 import { getBusiness, getHistory, getProduct, listFavorites, productToData, toggleFavorite } from '../../lib/models'
 import { allProductById } from '../../lib/seed'
@@ -13,7 +15,7 @@ import type { ProductData } from '../../lib/types'
 /**
  * 我的收藏 `/favorites`
  * 把在结果页 / 商品详情页点过「收藏」的商品集中在这里，支持直接看结论与取消收藏；
- * 收藏只保存在这台设备的浏览器里。
+ * 收藏保存在你的个人空间，可随备份一起导出。
  */
 
 const SOURCE_KIND: Record<ProductData['source'], SourceKind> = {
@@ -50,11 +52,11 @@ export default function FavoritesPage() {
   if (!storageOk) {
     return (
       <div className="stack stack--lg">
-        <PageHead eyebrow="我的收藏" title="我的收藏" lead="把想再看的商品集中在这里，只保存在这台设备上。" />
+        <PageHead eyebrow="我的收藏" title="我的收藏" lead="把想再看的商品集中在这里，保存在你的个人空间。" />
         <Card>
           <ErrorState
-            title="这台设备暂时读不到本机存储"
-            text="浏览器禁用了本地存储，收藏记录只在本次会话有效。允许站点存储后可以重试。"
+            title="暂时读不到数据存储"
+            text="浏览器禁用了站点存储，收藏记录只在本次会话有效。允许站点存储后可以重试。"
             onRetry={() => setStorageOk(storageAvailable())}
             detail="storageAvailable() 探测失败：localStorage 读写不可用。"
           />
@@ -76,7 +78,11 @@ export default function FavoritesPage() {
         }
       />
 
-      <Notice tone="sand">{COPY.localOnly} 收藏只保存在这台设备上，可在「我的档案」里随备份一起导出。</Notice>
+      <Notice tone="sand">{COPY.localOnly} 收藏可随备份一起导出。</Notice>
+
+      <Card className="card--sunken">
+        <MascotNote pose="star" text="想再回看的商品都收在这里；点「看结论」回到四态结果，点「取消收藏」就移出。" />
+      </Card>
 
       <Section
         title="收藏的商品"
@@ -98,7 +104,7 @@ export default function FavoritesPage() {
                     </span>
                     <div className="fav-row__body">
                       <strong className="fav-row__title">
-                        {p?.name ?? '本机记录已不在'}
+                        {p?.name ?? '商品记录已不存在'}
                         {p ? <SourceBadge kind={SOURCE_KIND[p.source]} /> : null}
                       </strong>
                       {p ? (
@@ -108,7 +114,7 @@ export default function FavoritesPage() {
                           {p.claims.length} 条声称
                         </p>
                       ) : (
-                        <p className="tiny">这件商品的本机记录已不在，可以取消收藏后重新核验。</p>
+                        <p className="tiny">这件商品的核验记录已不存在，可以取消收藏后重新核验。</p>
                       )}
                     </div>
                   </div>
@@ -129,6 +135,7 @@ export default function FavoritesPage() {
                       onClick={() => {
                         toggleFavorite(row.id)
                         setTick((t) => t + 1)
+                        toast(`已取消收藏：${row.product?.name ?? row.id}`)
                       }}
                     >
                       <Icon name="star" size={16} />

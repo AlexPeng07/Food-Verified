@@ -3,7 +3,7 @@ import '../styles/interpret.css'
 import { VerdictBar } from './domain'
 import { Card } from './ui'
 import { interpretCacheKey, makeLocalResult, type InterpretResult } from '../lib/interpret'
-import { readCachedInterpret, requestInterpret } from '../lib/interpretService'
+import { readCachedInterpret, requestInterpretStream } from '../lib/interpretService'
 import type { ProductData, ProductEvaluation } from '../lib/types'
 
 /**
@@ -39,6 +39,7 @@ function InterpretedConclusions({ product }: { product: ProductData }) {
   productRef.current = product
   const [result, setResult] = useState<InterpretResult>(() => readCachedInterpret(product) ?? makeLocalResult(product))
   const [busy, setBusy] = useState(false)
+  const [streamText, setStreamText] = useState('')
   const aliveRef = useRef(true)
 
   useEffect(() => {
@@ -54,7 +55,12 @@ function InterpretedConclusions({ product }: { product: ProductData }) {
     const local = makeLocalResult(p)
     setResult(local)
     setBusy(true)
-    requestInterpret(p)
+    setStreamText('')
+    requestInterpretStream(p, {
+      onDelta: (full) => {
+        if (aliveRef.current) setStreamText(full)
+      },
+    })
       .then((res) => {
         if (aliveRef.current) setResult(res)
       })
@@ -62,7 +68,10 @@ function InterpretedConclusions({ product }: { product: ProductData }) {
         if (aliveRef.current) setResult(local)
       })
       .finally(() => {
-        if (aliveRef.current) setBusy(false)
+        if (aliveRef.current) {
+          setBusy(false)
+          setStreamText('')
+        }
       })
     return () => {
       aliveRef.current = false
@@ -71,11 +80,20 @@ function InterpretedConclusions({ product }: { product: ProductData }) {
 
   const regen = async () => {
     setBusy(true)
+    setStreamText('')
     try {
-      const res = await requestInterpret(productRef.current, { refresh: true })
+      const res = await requestInterpretStream(productRef.current, {
+        refresh: true,
+        onDelta: (full) => {
+          if (aliveRef.current) setStreamText(full)
+        },
+      })
       if (aliveRef.current) setResult(res)
     } finally {
-      if (aliveRef.current) setBusy(false)
+      if (aliveRef.current) {
+        setBusy(false)
+        setStreamText('')
+      }
     }
   }
 
@@ -84,7 +102,7 @@ function InterpretedConclusions({ product }: { product: ProductData }) {
       <div className="ai-concl__head">
         <div className="row" style={{ gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
           <span className="tag tag--moss">小据逐条解读</span>
-          <span className="tag tag--plain">{result.source === 'ai' ? 'AI 生成' : '本机解读'}</span>
+          <span className="tag tag--plain">{result.source === 'ai' ? 'AI 生成' : '即时解读'}</span>
           {busy ? <span className="tiny">正在结合标签信息生成更细致的解读…</span> : null}
         </div>
         {!busy ? (
@@ -93,6 +111,14 @@ function InterpretedConclusions({ product }: { product: ProductData }) {
           </button>
         ) : null}
       </div>
+      {busy && streamText ? (
+        <div className="ai-concl__stream" role="status" aria-live="polite">
+          <p>
+            {streamText}
+            <span className="stream-cursor" aria-hidden="true" />
+          </p>
+        </div>
+      ) : null}
       <p className="ai-concl__overview">{result.overview}</p>
       <div className="stack stack--sm">
         {result.items.map((it, i) => (

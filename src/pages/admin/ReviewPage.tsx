@@ -35,7 +35,7 @@ export default function ReviewPage() {
         <EmptyState
           art="frame"
           title="队列里没有这一条"
-          text="可能是链接里的编号不对，或者这条记录已经不在本机。"
+          text="可能是链接里的编号不对，或者这条记录已经不存在。"
           actions={
             <Link className="btn btn--primary btn--sm" to="/admin">
               回队列
@@ -49,7 +49,7 @@ export default function ReviewPage() {
   const decide = (next: ReviewStatus) => {
     saveDecision({ targetId: product.id, targetName: product.name, status: next, checks })
     setStatus(next)
-    setSaved(`已记为「${STATUS_LABEL[next]}」，只保存在这台设备。`)
+    setSaved(`已记为「${STATUS_LABEL[next]}」，已记入复核记录。`)
   }
 
   const boundRules = ev.claims.map((c) => ({
@@ -206,7 +206,7 @@ export default function ReviewPage() {
               ))}
             </div>
             <p className="ad-note">
-              四项都勾选才建议通过。通过表示这条记录在本机已完成核对。
+              四项都勾选才建议通过。通过表示这条记录已完成核对。
             </p>
             <div className="ad-actions">
               <button type="button" className="btn btn--primary btn--sm" onClick={() => decide('approved')} disabled={checks.length < CHECK_ITEMS.length}>
@@ -246,17 +246,17 @@ export default function ReviewPage() {
             </div>
           </Card>
 
-          {item.kind === '本机贡献' && local ? (
+          {item.kind === '站内贡献' && local ? (
             <Card className="card--flat stack stack--sm">
-              <strong>本机贡献</strong>
+              <strong>站内贡献</strong>
               <p className="ad-note">
-                提交于 {new Date(local.at).toLocaleString('zh-CN')}，状态「{local.status}」。贡献数据只在本机，没有上传。
+                提交于 {new Date(local.at).toLocaleString('zh-CN')}，状态「{local.status}」。贡献数据保存在个人记录中。
               </p>
             </Card>
           ) : null}
 
           <Card className="card--flat stack stack--sm">
-            <p className="ad-note">复核决定只写在本机，不修改种子数据，也不对外发布。</p>
+            <p className="ad-note">复核决定记入个人记录，不修改种子数据，也不对外发布。</p>
             <Disclaimer kind="user" />
           </Card>
         </div>

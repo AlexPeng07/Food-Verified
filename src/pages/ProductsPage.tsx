@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { EmptyState } from '../components/States'
 import { Icon } from '../components/Icons'
@@ -17,16 +17,19 @@ type SourceFilter = '全部来源' | '社区上传' | '示例'
  */
 export default function ProductsPage() {
   const [params, setParams] = useSearchParams()
-  const [q, setQ] = useState(params.get('q') ?? '')
+  const qParam = params.get('q') ?? ''
+  const sourceParam = params.get('source') ?? ''
+  const sourceFromParam = (s: string): SourceFilter => (s === 'provided' ? '社区上传' : s === 'demo' ? '示例' : '全部来源')
+  const [q, setQ] = useState(qParam)
   const [cat, setCat] = useState('全部')
-  const [source, setSource] = useState<SourceFilter>(() => {
-    const s = params.get('source')
-    if (s === 'provided') return '社区上传'
-    if (s === 'demo') return '示例'
-    return '全部来源'
-  })
+  const [source, setSource] = useState<SourceFilter>(() => sourceFromParam(sourceParam))
   const [claimFilter, setClaimFilter] = useState('全部声称')
   const [claimMore, setClaimMore] = useState(false)
+
+  useEffect(() => {
+    setQ(qParam)
+    setSource(sourceFromParam(sourceParam))
+  }, [qParam, sourceParam])
 
   const categories = useMemo(() => ['全部', ...Array.from(new Set(allProducts.map((p) => p.category).filter(Boolean) as string[]))], [])
   const claimOptions = useMemo(() => Array.from(new Set(allProducts.flatMap((p) => p.claims.map((c) => c.text)))), [])
@@ -194,13 +197,13 @@ export default function ProductsPage() {
             <SourceBadge kind="provided" /> <span className="tiny">商品图与标签图由社区上传，按图转录</span>
           </span>
           <span className="row" style={{ gap: 4 }}>
-            <SourceBadge kind="demo" /> <span className="tiny">合成示例，用于演示</span>
+            <SourceBadge kind="demo" /> <span className="tiny">合成示例，用于对照查看</span>
           </span>
           <span className="row" style={{ gap: 4 }}>
             <SourceBadge kind="photo" /> <span className="tiny">包装照片</span>
           </span>
           <span className="row" style={{ gap: 4 }}>
-            <SourceBadge kind="synthetic" /> <span className="tiny">合成标签图，用于演示</span>
+            <SourceBadge kind="synthetic" /> <span className="tiny">合成标签图，用于对照查看</span>
           </span>
           <span className="row" style={{ gap: 4 }}>
             <SourceBadge kind="ref" /> <span className="tiny">参考值，供日常对照</span>

@@ -36,7 +36,7 @@ export function saveDecision(d: Omit<ReviewDecision, 'id' | 'at'>): ReviewDecisi
 export interface QueueItem {
   id: string
   name: string
-  kind: '示例档案' | '本机贡献'
+  kind: '示例档案' | '站内贡献'
   note: string
   claims: number
 }
@@ -52,7 +52,7 @@ export function buildQueue(): QueueItem[] {
   const fromLocal: QueueItem[] = listContributions().map((c) => ({
     id: c.id,
     name: c.product.name,
-    kind: '本机贡献',
+    kind: '站内贡献',
     note: `${new Date(c.at).toLocaleString('zh-CN')} · ${c.status}`,
     claims: c.product.claims.length,
   }))

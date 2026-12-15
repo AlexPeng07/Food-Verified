@@ -51,7 +51,7 @@ export default function PublicPage() {
               </Link>
             ))}
           </div>
-          <p className="tiny">示例码指向合成示例商品，用于演示公示页展示效果。</p>
+          <p className="tiny">示例码指向合成示例商品，用于展示公示页效果。</p>
         </Card>
       </div>
     )

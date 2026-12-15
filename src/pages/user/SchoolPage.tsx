@@ -173,8 +173,8 @@ export default function SchoolPage() {
         <PageHead eyebrow="校园与食堂" title="学校应当公开什么" lead="把配料、致敏提示和带量食谱摆出来，家长才核得动。" />
         <Card>
           <ErrorState
-            title="本机存储不可用"
-            text="浏览器禁用了本地存储，读不到商家端业态设置。模板仍可浏览，但无法判断是否已选择食堂档口。"
+            title="数据存储不可用"
+            text="浏览器禁用了站点存储，读不到商家端业态设置。模板仍可浏览，但无法判断是否已选择食堂档口。"
             onRetry={() => setStorageOk(storageAvailable())}
             retryLabel="重新检查"
             detail="localStorage 读写失败（storageAvailable 返回 false）。"
@@ -210,7 +210,7 @@ export default function SchoolPage() {
           <ClauseCite cite={buildCitation('GB 7718—2025', '4.1')} />
           <ClauseCite cite={buildCitation('GB 7718—2025', '4.12.1')} />
           <ClauseCite cite={buildCitation('GB 7718—2025', '9.2')} />
-          <p className="tiny">以上条款来自本机标准库；学校食堂的专门规定未入库，本页不引用，也不作解读。</p>
+          <p className="tiny">以上条款来自标准条款库；学校食堂的专门规定未入库，本页不引用，也不作解读。</p>
         </Card>
       </Section>
 
@@ -435,7 +435,7 @@ export default function SchoolPage() {
               配合知识闯关
             </Link>
           </div>
-          <p className="tiny">题目与解析来自本机题库，条款引用来自标准库。</p>
+          <p className="tiny">题目与解析来自内置题库，条款引用来自标准库。</p>
         </Card>
       </Section>
 

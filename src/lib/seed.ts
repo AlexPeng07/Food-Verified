@@ -308,8 +308,8 @@ export const claimById = new Map(claims.map((c) => [c.id, c]))
 export const demoProductById = new Map(demoProducts.map((p) => [p.id, p]))
 export const clauseById = new Map(clauses.map((c) => [c.id, c]))
 
-/** 可展示的添加剂词条（16 条 needsReview 不得展示） */
-export const displayableAdditives = additives.filter((a) => a.displayable)
+/** 可展示的添加剂词条：消费者端只展示已核对公开词条，needsReview / draft 不展示 */
+export const displayableAdditives = additives.filter((a) => a.displayable !== false && !a.needsReview && a.status !== 'draft')
 export const ingredientByName = new Map(ingredients.map((i) => [i.name, i]))
 export const allergenById = new Map(allergenClasses.map((a) => [a.id, a]))
 

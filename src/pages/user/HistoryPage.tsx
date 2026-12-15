@@ -6,6 +6,7 @@ import { MascotNote } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
 import { ArchiveCard } from '../../components/domain'
 import { Card, Disclaimer, Filters, Notice, PageHead, SearchBar, Section, SourceBadge, type SourceKind } from '../../components/ui'
+import { toast } from '../../components/Toast'
 import { COPY } from '../../lib/copy'
 import { demoProducts } from '../../lib/seed'
 import { clearHistory, listHistory, newDraft, saveDraft, type HistoryRecord } from '../../lib/models'
@@ -129,16 +130,17 @@ export default function HistoryPage() {
     setFilter('all')
     setQ('')
     setTick((t) => t + 1)
+    toast('已清空全部核验历史')
   }
 
   if (!storageOk) {
     return (
       <div className="stack stack--lg">
-        <PageHead eyebrow="本机记录" title="核验历史" lead="这台设备上做过的每一次核验，按时间倒序。" />
+        <PageHead eyebrow="核验记录" title="核验历史" lead="你做过的每一次核验，按时间倒序。" />
         <Card>
           <ErrorState
-            title="本机存储不可用"
-            text="浏览器禁用了本地存储，历史记录读不出来，也写不进去。可能是隐私模式或站点数据被禁用。"
+            title="数据存储不可用"
+            text="浏览器禁用了站点存储，历史记录读不出来，也写不进去。可能是隐私模式或站点数据被禁用。"
             onRetry={() => setStorageOk(storageAvailable())}
             retryLabel="重新检查"
             detail="localStorage 读写失败（storageAvailable 返回 false）。"
@@ -157,21 +159,21 @@ export default function HistoryPage() {
   return (
     <div className="stack stack--lg">
       <PageHead
-        eyebrow="本机记录"
+        eyebrow="核验记录"
         title="核验历史"
-        lead="这台设备上做过的每一次核验，按时间倒序。点一条可以回到结论页，或带着上次的字段重新核验。"
+        lead="你做过的每一次核验，按时间倒序。点一条可以回到结论页，或带着上次的字段重新核验。"
         right={<span className="tag tag--plain num">{records.length} 条</span>}
       />
 
       <Notice tone="sand">{COPY.localOnly}</Notice>
 
       <Card className="card--sunken">
-        <MascotNote pose="magnifier" text="历史只在这台设备上。换浏览器或清掉站点数据就看不到了，重要的记录记得去“我的”导出备份。" />
+        <MascotNote pose="magnifier" text="历史记录保存在你的个人空间；重要的记录也可以去“我的”导出备份。" />
       </Card>
 
       {records.length ? (
         <>
-          <Section title="结论分布" sub="只统计这台设备上的记录，不做任何评价">
+          <Section title="结论分布" sub="只统计你的核验记录，不做任何评价">
             <div className="u3-stats">
               {STAT_ORDER.map((k) => (
                 <div className="u3-stat" key={k}>
@@ -261,7 +263,7 @@ export default function HistoryPage() {
           <Section title="清空" sub="清空后无法恢复，重要记录请先导出备份">
             {confirming ? (
               <div className="u3-confirm stack stack--sm">
-                <strong>确定清空这台设备上的全部核验历史？</strong>
+                <strong>确定清空全部核验历史？</strong>
                 <p className="tiny">会删掉 {records.length} 条记录，收藏、笔记、纠错与贡献草稿不受影响。</p>
                 <div className="btn-row">
                   <button type="button" className="btn btn--primary btn--sm" onClick={clear}>
@@ -291,7 +293,7 @@ export default function HistoryPage() {
           <Card>
             <EmptyState
               art="shelf"
-              title="这台设备上还没有核验记录"
+              title="还没有核验记录"
               text="核验一次之后，这里会按时间列出每次的结论摘要。拍照不是必经流程，手动录入标签信息同样可以。"
               actions={
                 <>
@@ -306,7 +308,7 @@ export default function HistoryPage() {
             />
           </Card>
 
-          <Section title="先看看示例" sub="示例商品，非真实商品，仅用于演示">
+          <Section title="先看看示例" sub="示例商品，非真实商品，仅作结构示例">
             <div className="stack stack--sm">
               {demoProducts.slice(0, 3).map((p, i) => (
                 <ArchiveCard key={p.id} product={p} no={`A-${1023 + i}`} to={`/result/${p.id}`} claimCount={p.claims.length} />

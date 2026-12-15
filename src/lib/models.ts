@@ -88,7 +88,7 @@ export function draftToProduct(draft: ScanDraft): ProductData {
     claims: draft.claims,
     source: draft.mode === 'example' ? 'demo' : 'photo',
     reviewed: false,
-    note: draft.mode === 'example' ? '由示例包装预填的字段，演示用。' : undefined,
+    note: draft.mode === 'example' ? '由示例包装预填的字段，用于示例对照。' : undefined,
   }
 }
 
@@ -461,7 +461,7 @@ export interface Note {
 export interface Contribution {
   id: string
   at: string
-  status: '本机草稿'
+  status: '草稿'
   /** correction：从结果页「纠错 / 补充」带入；contribution：直接去贡献页新建 */
   kind?: 'correction' | 'contribution'
   product: ProductData
@@ -523,7 +523,7 @@ export const addNote = (n: Omit<Note, 'id' | 'at'>) => {
 
 export const listContributions = () => readKV<Contribution[]>(K.contributions, [])
 export const addContribution = (product: ProductData, kind: 'correction' | 'contribution' = 'contribution') => {
-  const next: Contribution = { id: uid(), at: new Date().toISOString(), status: '本机草稿', kind, product }
+  const next: Contribution = { id: uid(), at: new Date().toISOString(), status: '草稿', kind, product }
   writeKV(K.contributions, [next, ...listContributions()])
   return next
 }

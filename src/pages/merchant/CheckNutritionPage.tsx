@@ -209,8 +209,8 @@ export default function CheckNutritionPage() {
         </header>
         <Card>
           <ErrorState
-            title="本机存储不可用"
-            text="浏览器禁用了本地存储，读不到产品档案。可以换浏览器或开启存储后重试。"
+            title="数据存储不可用"
+            text="浏览器禁用了站点存储，读不到产品档案。可以换浏览器或开启存储后重试。"
             onRetry={() => window.location.reload()}
             retryLabel="重新加载"
           />
@@ -422,7 +422,7 @@ export default function CheckNutritionPage() {
             </table>
           </div>
           <p className="tiny">
-            NRV% 按 GB 28050 附录 A 的参考值、以每 {built.per} 计算，结果四舍五入到整数。糖、反式脂肪没有 NRV 参考值，不算百分比。你填的数只留在这台设备上，不写进档案。
+            NRV% 按 GB 28050 附录 A 的参考值、以每 {built.per} 计算，结果四舍五入到整数。糖、反式脂肪没有 NRV 参考值，不算百分比。你填的数只用于本次计算，不写进档案。
           </p>
 
           <div className="m-split">

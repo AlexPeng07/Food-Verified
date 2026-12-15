@@ -345,7 +345,7 @@ export default function ToolsPage() {
 
   return (
     <div className="stack stack--lg">
-      <PageHead eyebrow="工具台" title="五个小工具" lead="都在本机算，结果用于单位换算与算术对照。" />
+      <PageHead eyebrow="工具台" title="五个小工具" lead="都在本页即时计算，结果用于单位换算与算术对照。" />
 
       <Card className="card--sunken">
         <div className="u2-band">

@@ -96,7 +96,7 @@ function GlobalSearchBar() {
 /** 用户端首页 `/home` —— 商品档案 + 拍照大入口 + 身体信息指引 + 全部身体与实用工具与最近核验 */
 export default function UserHomePage() {
   const history = useMemo(() => listHistory().slice(0, 4), [])
-  const picked = useMemo(() => topics.slice(0, 3), [])
+  const picked = useMemo(() => topics.slice(0, 6), [])
   const [tick, setTick] = useState(0)
   const member = useMemo(() => currentMember(), [tick])
   const calc = useMemo(() => (member ? calcProfile(member, readExtra(member.id)) : null), [member, tick])
@@ -428,7 +428,7 @@ export default function UserHomePage() {
         <ToolDirectory groups={CONSUMER_TOOL_GROUPS} />
       </section>
 
-      <Section title="最近核验" sub="只保存在这台设备" more="全部历史" moreTo="/history">
+      <Section title="最近核验" sub="你的核验记录" more="全部历史" moreTo="/history">
         {history.length ? (
           <div className="list">
             {history.map((h) => (
@@ -452,7 +452,7 @@ export default function UserHomePage() {
           <Card>
             <EmptyState
               art="card"
-              title="这台设备上还没有核验记录"
+              title="还没有核验记录"
               text="拍一件包装，或者从上面的商品档案里挑一件看看。"
               actions={
                 <>
@@ -488,7 +488,7 @@ export default function UserHomePage() {
             <Mascot pose="magnifier" size={88} />
           </div>
           <div className="bubble" style={{ marginBottom: 10 }}>
-            把包装上的话拆成可以核对的条件，再把条款摆给你看；{fmt(calc?.bmi ?? null, 1) === '—' ? '填上身高体重后，还能看到自己的参考区间。' : '身体参考与食物数据都在这台设备上现算。'}
+            把包装上的话拆成可以核对的条件，再把条款摆给你看；{fmt(calc?.bmi ?? null, 1) === '—' ? '填上身高体重后，还能看到自己的参考区间。' : '身体参考与食物数据都在本页现算。'}
           </div>
         </div>
       </Card>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import '../../styles/search.css'
 import { Icon } from '../../components/Icons'
+import { MascotNote } from '../../components/Mascot'
 import { EmptyState } from '../../components/States'
 import { Card, PageHead } from '../../components/ui'
 import {
@@ -16,7 +17,7 @@ import {
 } from '../../lib/globalSearch'
 import {
   loadComposition,
-  additives,
+  displayableAdditives,
   archiveProducts,
   claims,
   clauses,
@@ -48,7 +49,7 @@ function coverCounts() {
     { label: '声称规则', value: claims.length, unit: '条' },
     { label: '标准与条款', value: standards.length + clauses.length, unit: '条' },
     { label: '成分词条', value: ingredients.length, unit: '个' },
-    { label: '添加剂', value: additives.length, unit: '条' },
+    { label: '添加剂', value: displayableAdditives.length, unit: '条' },
     { label: '术语 / 话术', value: glossary.length + myths.length, unit: '条' },
     { label: '问答 / 专题 / 食谱', value: faqs.length + topics.length + recipes.length + storageGuide.length + quiz.length, unit: '条' },
   ]
@@ -175,6 +176,10 @@ export default function SearchPage() {
         title="搜一次，把站内信息都翻出来"
         lead="商品档案、全部食物数据、声称规则、标准条款、成分词、添加剂、商家公示、社区笔记和功能入口，都在同一个搜索里。"
       />
+
+      <Card className="card--sunken">
+        <MascotNote pose="search" text="输入关键词，我会把商品、食物、声称、条款、笔记和功能入口一起翻出来；全量成分表也会同步补全。" />
+      </Card>
 
       <Card className="searchpage__box stack stack--sm">
         <form

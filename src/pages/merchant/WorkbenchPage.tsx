@@ -128,7 +128,7 @@ export default function WorkbenchPage() {
           ) : null}
         </div>
         <div className="todo__aside">
-          <div className="bubble bubble--right todo__bubble">{todo.line}</div>
+          <div className="bubble todo__bubble">{todo.line}</div>
           <div className="todo__mascot">
             <Mascot pose={todo.pose} size={150} />
           </div>

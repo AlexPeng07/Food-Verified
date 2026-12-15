@@ -75,10 +75,15 @@ function relatedMyths(rule: ClaimRule) {
  */
 export default function ClaimsPage() {
   const [params] = useSearchParams()
-  const [q, setQ] = useState(params.get('q') ?? '')
+  const qParam = params.get('q') ?? ''
+  const [q, setQ] = useState(qParam)
   const { applied, busy } = usePending(q)
   const [cat, setCat] = useState('全部')
   const { copied, copy } = useCopy()
+
+  useEffect(() => {
+    setQ(qParam)
+  }, [qParam])
 
   const categories = useMemo(() => ['全部', ...Array.from(new Set(claims.map(categoryOf)))], [])
 

@@ -57,7 +57,7 @@ function archiveIssues(p: ProductData): string[] {
 }
 
 /**
- * 数据导入 /admin/import —— 选择类型 → 预览前 20 条 → 校验报告 → 确认写入本机
+ * 数据导入 /admin/import —— 选择类型 → 预览前 20 条 → 校验报告 → 确认写入
  */
 export default function AdminImportPage() {
   const [kind, setKind] = useState<Kind>('fixture')
@@ -216,8 +216,8 @@ export default function AdminImportPage() {
     setLogs(next)
     setDone(
       kind === 'off'
-        ? `已把条码 ${offSearched} 的查询结果记入本机导入日志与历史记录。种子本身不变。`
-        : `已把 ${check.pass} 条记入本机导入日志。种子本身不变。`,
+        ? `已把条码 ${offSearched} 的查询结果记入导入日志与历史记录。种子数据不变。`
+        : `已把 ${check.pass} 条记入导入日志。种子数据不变。`,
     )
     setStep(0)
   }
@@ -230,8 +230,8 @@ export default function AdminImportPage() {
       <PageHead
         eyebrow="数据导入"
         title="导入向导"
-        lead={`支持导入种子里的合成示例、社区上传的 ${archiveProducts.length} 组商品档案（按图转录）、配料/添加剂词条，以及 Open Food Facts 单条条码查询（ODbL）。GB 2760 使用本地解析结果，无公开在线接口，不伪造在线抓取；导入只写本机日志（条码查询同时记入本机历史），不改种子。`}
-        right={<span className="ad-badge ad-badge--draft">只写本机</span>}
+        lead={`支持导入种子里的合成示例、社区上传的 ${archiveProducts.length} 组商品档案（按图转录）、配料/添加剂词条，以及 Open Food Facts 单条条码查询（ODbL）。GB 2760 使用本地解析结果，无公开在线接口，不伪造在线抓取；导入只写入导入日志（条码查询同时记入历史记录），不改动种子数据。`}
+        right={<span className="ad-badge ad-badge--draft">写入记录</span>}
       />
 
       <Card className="card--sunken">
@@ -405,7 +405,7 @@ export default function AdminImportPage() {
               <div className="ad-stat ad-stat--moss">
                 <span className="ad-stat__k">通过</span>
                 <span className="ad-stat__v">{check.pass}</span>
-                <span className="ad-stat__n">可写入本机日志</span>
+                <span className="ad-stat__n">可写入导入日志</span>
               </div>
               <div className="ad-stat ad-stat--ochre">
                 <span className="ad-stat__k">不通过</span>
@@ -436,18 +436,18 @@ export default function AdminImportPage() {
       ) : null}
 
       {step === 3 ? (
-        <Section title="第四步：确认写入" sub="只写本机，不改种子">
+        <Section title="第四步：确认写入" sub="写入记录，不改种子">
           <Card className="stack stack--sm">
             <p className="muted">
               将记录一次导入：类型「{current?.label}」，共 {preview.length} 条，通过 {check.pass} 条。
-              {kind === 'off' ? ' 条码查询结果同时写入本机历史记录。' : ''}
+              {kind === 'off' ? ' 条码查询结果同时写入历史记录。' : ''}
             </p>
             {kind === 'off' && !offProduct ? <Notice tone="ochre">还没有查询到条码商品，请返回预览步骤查询。</Notice> : null}
             <p className="tiny">{additivesNote}</p>
             <div className="row" style={{ gap: 8 }}>
               <button type="button" className="btn btn--primary btn--sm" disabled={kind === 'off' && !offProduct} onClick={commit}>
                 <Icon name="check" size={16} />
-                确认写入本机
+                确认写入
               </button>
               <button type="button" className="btn btn--ghost btn--sm" onClick={() => setStep(0)}>
                 取消
@@ -458,7 +458,7 @@ export default function AdminImportPage() {
         </Section>
       ) : null}
 
-      <Section title="导入日志" sub={`${logs.length} 条，只在本机`}>
+      <Section title="导入日志" sub={`${logs.length} 条记录`}>
         {logs.length ? (
           <div className="ad-scroll">
             <table className="ad-table">
@@ -489,7 +489,7 @@ export default function AdminImportPage() {
             <EmptyState
               art="board"
               title="还没有导入记录"
-              text="按上面的向导走一遍，每次导入都会在这里留一条本机日志。"
+              text="按上面的向导走一遍，每次导入都会在这里留一条导入日志。"
               actions={
                 <button type="button" className="btn btn--soft btn--sm" onClick={() => setStep(0)}>
                   开始导入

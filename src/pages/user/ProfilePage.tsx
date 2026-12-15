@@ -5,6 +5,7 @@ import { FeatureIcon, Icon } from '../../components/Icons'
 import { MascotNote } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Disclaimer, Field, Notice, PageHead, Section, Segmented, SourceBadge } from '../../components/ui'
+import { toast } from '../../components/Toast'
 import { COPY } from '../../lib/copy'
 import { getProfile, saveProfile, type ProfileMember } from '../../lib/models'
 import { allergenClasses, allergenStandard, growthBmi, growthBmiSource, profileTargets } from '../../lib/seed'
@@ -245,6 +246,7 @@ export default function ProfilePage() {
     setProfile(nextProfile)
     saveProfile(nextProfile)
     selectMember(next.id)
+    toast(`已添加「${label}」`)
   }
 
   const removeMember = () => {
@@ -259,6 +261,7 @@ export default function ProfilePage() {
     writeKV(EXTRA_KEY, nextExtras)
     setConfirmDelete(false)
     selectMember(nextMembers[0]?.id ?? '')
+    toast('已删除该成员')
   }
 
   if (!storageOk) {
@@ -267,8 +270,8 @@ export default function ProfilePage() {
         <PageHead eyebrow="身体档案" title="身体档案" lead="只做记录、单位换算与参考区间对照。" />
         <Card>
           <ErrorState
-            title="这台设备暂时读不到本机存储"
-            text="浏览器禁用了本地存储，档案内容只在本次会话有效。允许站点存储后可以重试。"
+            title="暂时读不到数据存储"
+            text="浏览器禁用了站点存储，档案内容只在本次会话有效。允许站点存储后可以重试。"
             onRetry={() => setStorageOk(storageAvailable())}
             detail="storageAvailable() 探测失败：localStorage 读写不可用。"
           />
@@ -292,7 +295,7 @@ export default function ProfilePage() {
       />
 
       <Notice tone="sand">
-        {COPY.localOnly} 以下数据不会上传，也不会生成账号。
+        {COPY.localOnly} 以下数据仅用于生成参考区间，不会对外公开。
       </Notice>
 
       {members.length === 0 || !member || !calc ? (

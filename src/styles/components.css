@@ -1115,7 +1115,7 @@ button.ing:hover { background: var(--moss-soft); }
 
 .mascot-slot {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--sp-3);
   min-width: 0;
 }
@@ -1130,9 +1130,12 @@ button.ing:hover { background: var(--moss-soft); }
   height: auto;
 }
 
+/* 对白在小据右上角：气泡与小据顶端对齐、尾巴指向小据 */
 .mascot-slot .bubble {
+  flex: 1 1 0;
   min-width: 0;
   max-width: 100%;
+  align-self: flex-start;
 }
 
 .mascot-slot--right { flex-direction: row-reverse; }
@@ -1778,3 +1781,485 @@ button.ing:hover { background: var(--moss-soft); }
 .steps__dot.is-on { color: var(--moss); font-weight: 700; }
 .steps__dot.is-on .steps__num { background: var(--moss); border-color: var(--ink); color: var(--paper-raised); }
 .steps__line { width: 18px; height: 1px; background: var(--rule-strong); }
+
+/* 流式回答光标与生成中正文 */
+.stream-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -2px;
+  background: var(--moss);
+  animation: stream-blink 0.85s steps(2, start) infinite;
+}
+
+@keyframes stream-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stream-cursor {
+    animation: none;
+  }
+}
+
+/* ============ 全局轻提示 ============ */
+.toast-host {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tabbar-h, 0px) + 88px);
+  z-index: 80;
+  width: min(460px, calc(100vw - 24px));
+  transform: translateX(-50%);
+  display: grid;
+  gap: 8px;
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .toast-host {
+    bottom: 28px;
+  }
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: var(--stroke-2) solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper-raised);
+  box-shadow: var(--shadow-float);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  animation: toast-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.toast--moss {
+  background: var(--moss);
+  color: var(--paper-raised);
+  border-color: var(--ink);
+}
+
+.toast--ochre {
+  background: var(--ochre-soft);
+  color: var(--ink);
+}
+
+.toast--sand {
+  background: var(--sand);
+  color: var(--ink);
+}
+
+.toast__text {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.toast__action {
+  flex: none;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.toast__close {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+.toast__close:hover {
+  opacity: 1;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+
+/* ============ 小据 Live2D 动效：每个姿态独立的呼吸、挥手、放大镜摇摆、道具浮动 ============ */
+.mascot {
+  --mascot-phase: 0;
+  --mascot-actor-dur: 4.2s;
+  --mascot-prop-dur: 3s;
+  --mascot-extra-dur: 2.2s;
+  --mascot-blink-dur: 3.6s;
+  --mascot-bow-dur: 3.4s;
+  overflow: visible;
+}
+
+.mascot--phase-1 { --mascot-phase: 1; }
+.mascot--phase-2 { --mascot-phase: 2; }
+.mascot--phase-3 { --mascot-phase: 3; }
+.mascot--phase-4 { --mascot-phase: 4; }
+
+.mascot--still *,
+.mascot--still {
+  animation: none !important;
+}
+
+/* 整体呼吸与姿态律动 */
+.mascot-actor {
+  transform-origin: 100px 168px;
+  animation: mascot-actor-breathe var(--mascot-actor-dur) ease-in-out infinite;
+  animation-delay: calc(var(--mascot-phase) * -0.41s);
+}
+
+@keyframes mascot-actor-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-1.8px) scale(1.008); }
+}
+
+@keyframes mascot-actor-hop {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  25% { transform: translateY(-2.4px) rotate(-0.8deg); }
+  50% { transform: translateY(0) rotate(0); }
+  75% { transform: translateY(-1.2px) rotate(0.8deg); }
+}
+
+@keyframes mascot-actor-ponder {
+  0%, 100% { transform: rotate(-1.4deg) translateY(0); }
+  50% { transform: rotate(1.8deg) translateY(-1.6px); }
+}
+
+@keyframes mascot-actor-alert {
+  0%, 100% { transform: rotate(0); }
+  10% { transform: rotate(-2.2deg); }
+  20% { transform: rotate(2.2deg); }
+  30% { transform: rotate(-1.4deg); }
+  40% { transform: rotate(1deg); }
+  50% { transform: rotate(0); }
+}
+
+@keyframes mascot-actor-think {
+  0%, 100% { transform: rotate(-1.2deg) translateY(0); }
+  50% { transform: rotate(1.4deg) translateY(-1.2px); }
+}
+
+@keyframes mascot-actor-sleep {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.986); }
+}
+
+@keyframes mascot-actor-hang {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+
+@keyframes mascot-actor-cheer {
+  0%, 100% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-4px) scale(1.01); }
+  70% { transform: translateY(0) scale(1); }
+}
+
+@keyframes mascot-actor-search {
+  0%, 100% { transform: rotate(-1.6deg) translateX(0); }
+  50% { transform: rotate(1.8deg) translateX(2px); }
+}
+
+.mascot--wave .mascot-actor { --mascot-actor-dur: 2.8s; animation-name: mascot-actor-hop; }
+.mascot--question .mascot-actor { --mascot-actor-dur: 3.8s; animation-name: mascot-actor-ponder; }
+.mascot--alert .mascot-actor { --mascot-actor-dur: 2.6s; animation-name: mascot-actor-alert; }
+.mascot--think .mascot-actor { --mascot-actor-dur: 4.6s; animation-name: mascot-actor-think; }
+.mascot--sleep .mascot-actor { --mascot-actor-dur: 4.8s; animation-name: mascot-actor-sleep; transform-origin: 100px 200px; }
+.mascot--hang .mascot-actor { --mascot-actor-dur: 4.4s; animation-name: mascot-actor-hang; transform-origin: 100px 8px; }
+.mascot--cheer .mascot-actor { --mascot-actor-dur: 1.9s; animation-name: mascot-actor-cheer; }
+.mascot--search .mascot-actor { --mascot-actor-dur: 3.6s; animation-name: mascot-actor-search; }
+.mascot--thumb .mascot-actor { --mascot-actor-dur: 2.4s; animation-name: mascot-actor-hop; }
+.mascot--sit .mascot-actor { --mascot-actor-dur: 4.8s; animation-name: mascot-actor-breathe; }
+.mascot--tea .mascot-actor { --mascot-actor-dur: 4s; animation-name: mascot-actor-breathe; }
+
+/* 眨眼：每个姿态节奏不同 */
+.mascot-eyes {
+  transform-origin: 100px 98px;
+  animation: mascot-blink var(--mascot-blink-dur) ease-in-out infinite;
+  animation-delay: calc(var(--mascot-phase) * -0.53s);
+}
+
+@keyframes mascot-blink {
+  0%, 88%, 100% { transform: scaleY(1); }
+  92% { transform: scaleY(0.1); }
+  95% { transform: scaleY(1); }
+  97% { transform: scaleY(0.16); }
+  99% { transform: scaleY(1); }
+}
+
+.mascot--stand .mascot-eyes { --mascot-blink-dur: 4.4s; }
+.mascot--wave .mascot-eyes { --mascot-blink-dur: 3.2s; }
+.mascot--card .mascot-eyes { --mascot-blink-dur: 3.8s; }
+.mascot--write .mascot-eyes { --mascot-blink-dur: 4.8s; }
+.mascot--tea .mascot-eyes { --mascot-blink-dur: 4.1s; }
+.mascot--magnifier .mascot-eyes { --mascot-blink-dur: 2.9s; }
+.mascot--search .mascot-eyes { --mascot-blink-dur: 2.6s; }
+.mascot--question .mascot-eyes { --mascot-blink-dur: 3.4s; }
+.mascot--alert .mascot-eyes { --mascot-blink-dur: 2.2s; }
+.mascot--think .mascot-eyes { --mascot-blink-dur: 3.9s; }
+.mascot--sit .mascot-eyes { --mascot-blink-dur: 4.6s; }
+.mascot--milk .mascot-eyes { --mascot-blink-dur: 3.6s; }
+.mascot--ring .mascot-eyes { --mascot-blink-dur: 3.1s; }
+.mascot--hang .mascot-eyes { --mascot-blink-dur: 4s; }
+
+/* 蝴蝶结和嫩芽轻摆 */
+.mascot-bow {
+  transform-origin: 100px 54px;
+  animation: mascot-bow-sway var(--mascot-bow-dur) ease-in-out infinite;
+  animation-delay: calc(var(--mascot-phase) * -0.37s);
+}
+
+@keyframes mascot-bow-sway {
+  0%, 100% { transform: rotate(-2.4deg); }
+  50% { transform: rotate(2.4deg); }
+}
+
+.mascot--wave .mascot-bow { --mascot-bow-dur: 2.2s; }
+.mascot--search .mascot-bow { --mascot-bow-dur: 2.8s; }
+.mascot--cheer .mascot-bow { --mascot-bow-dur: 1.2s; }
+.mascot--star .mascot-bow { --mascot-bow-dur: 2s; }
+.mascot--sleep .mascot-bow { --mascot-bow-dur: 5.2s; }
+.mascot--alert .mascot-bow { --mascot-bow-dur: 1.8s; }
+
+/* 小挎包随动作轻晃 */
+.mascot-satchel {
+  transform-origin: 152px 118px;
+  animation: mascot-satchel-swing 4.6s ease-in-out infinite;
+  animation-delay: calc(var(--mascot-phase) * -0.61s);
+}
+
+@keyframes mascot-satchel-swing {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.8deg); }
+}
+
+/* 手持道具动效 */
+.mascot-prop {
+  animation-duration: var(--mascot-prop-dur);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-delay: calc(var(--mascot-phase) * -0.47s);
+}
+
+.mascot-prop--card {
+  transform-origin: 100px 150px;
+  animation-name: mascot-card-float;
+}
+
+@keyframes mascot-card-float {
+  0%, 100% { transform: translateY(0) rotate(-1.2deg); }
+  50% { transform: translateY(-2.4px) rotate(1.2deg); }
+}
+
+.mascot-prop--write {
+  transform-origin: 120px 150px;
+  animation-name: mascot-write;
+  animation-duration: 1.3s;
+}
+
+@keyframes mascot-write {
+  0%, 100% { transform: rotate(-3deg) translate(0, 0); }
+  50% { transform: rotate(3deg) translate(-2px, 1px); }
+}
+
+.mascot-prop--tea {
+  transform-origin: 148px 140px;
+  animation-name: mascot-tea;
+  animation-duration: 2.8s;
+}
+
+@keyframes mascot-tea {
+  0%, 100% { transform: rotate(-2.2deg) translateY(0); }
+  50% { transform: rotate(2.2deg) translateY(-1.6px); }
+}
+
+.mascot-prop--magnifier {
+  transform-origin: 152px 134px;
+  animation-name: mascot-magnifier-sway;
+  animation-duration: 1.8s;
+}
+
+@keyframes mascot-magnifier-sway {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+
+.mascot-prop--search {
+  transform-origin: 168px 102px;
+  animation-name: mascot-search-scan;
+  animation-duration: 2.4s;
+}
+
+@keyframes mascot-search-scan {
+  0%, 100% { transform: rotate(-6deg) translate(-2px, 0); }
+  50% { transform: rotate(7deg) translate(2px, -2px); }
+}
+
+.mascot-prop--think {
+  transform-origin: 140px 132px;
+  animation-name: mascot-think-tilt;
+  animation-duration: 2.6s;
+}
+
+@keyframes mascot-think-tilt {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(4deg); }
+}
+
+.mascot-prop--thumb {
+  transform-origin: 172px 116px;
+  animation-name: mascot-thumb-pop;
+  animation-duration: 1.7s;
+}
+
+@keyframes mascot-thumb-pop {
+  0%, 100% { transform: scale(1) rotate(0); }
+  40% { transform: scale(1.1) rotate(-4deg); }
+  70% { transform: scale(1.03) rotate(2deg); }
+}
+
+.mascot-prop--milk {
+  transform-origin: 104px 170px;
+  animation-name: mascot-milk-bounce;
+  animation-duration: 2.8s;
+}
+
+@keyframes mascot-milk-bounce {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-2.4px) rotate(1.4deg); }
+}
+
+.mascot-prop--ring {
+  transform-origin: 132px 112px;
+  animation-name: mascot-ring-pulse;
+  animation-duration: 2.4s;
+}
+
+@keyframes mascot-ring-pulse {
+  0%, 100% { transform: scale(1) rotate(-2deg); }
+  50% { transform: scale(1.05) rotate(2deg); }
+}
+
+.mascot-prop--star {
+  transform-origin: 100px 150px;
+  animation-name: mascot-star-glow;
+  animation-duration: 2.1s;
+}
+
+@keyframes mascot-star-glow {
+  0%, 100% { transform: scale(1) rotate(-2deg); }
+  50% { transform: scale(1.08) rotate(2deg); }
+}
+
+/* 符号与装饰 */
+.mascot-extras {
+  animation-duration: var(--mascot-extra-dur);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-delay: calc(var(--mascot-phase) * -0.37s);
+}
+
+@keyframes mascot-twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.86); }
+  50% { opacity: 0.95; transform: scale(1.12); }
+}
+
+@keyframes mascot-question-bounce {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-4px) rotate(5deg); }
+}
+
+@keyframes mascot-alert-rays {
+  0%, 100% { opacity: 0.45; transform: scale(0.88); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+@keyframes mascot-zzz {
+  0% { transform: translate(0, 3px); opacity: 0.2; }
+  50% { transform: translate(3px, -2px); opacity: 0.75; }
+  100% { transform: translate(7px, -8px); opacity: 0; }
+}
+
+.mascot-extras--wave { transform-origin: 194px 90px; animation-name: mascot-twinkle; animation-duration: 1.4s; }
+.mascot-extras--cheer { transform-origin: 100px 80px; animation-name: mascot-twinkle; animation-duration: 1.6s; }
+.mascot-extras--question { transform-origin: 167px 44px; animation-name: mascot-question-bounce; animation-duration: 2.2s; }
+.mascot-extras--alert { transform-origin: 190px 98px; animation-name: mascot-alert-rays; animation-duration: 1.3s; }
+.mascot-extras--sleep { animation-name: mascot-zzz; animation-duration: 3s; }
+.mascot-extras--search { transform-origin: 165px 62px; animation-name: mascot-twinkle; animation-duration: 2s; }
+.mascot-extras--star { transform-origin: 100px 114px; animation-name: mascot-twinkle; animation-duration: 1.9s; }
+
+/* 挥手与提示手势 */
+.mascot-wave-hand {
+  transform-origin: 156px 120px;
+  animation: mascot-wave 1.5s ease-in-out infinite;
+  animation-delay: calc(var(--mascot-phase) * -0.27s);
+}
+
+@keyframes mascot-wave {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(14deg); }
+}
+
+.mascot-alert-hand {
+  transform-origin: 156px 118px;
+  animation: mascot-alert-hand 1.8s ease-in-out infinite;
+  animation-delay: calc(var(--mascot-phase) * -0.31s);
+}
+
+@keyframes mascot-alert-hand {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(-2px); }
+}
+
+.mascot-cheer-hand--l {
+  transform-origin: 44px 120px;
+  animation: mascot-cheer-l 1s ease-in-out infinite;
+  animation-delay: calc(var(--mascot-phase) * -0.21s);
+}
+
+.mascot-cheer-hand--r {
+  transform-origin: 156px 120px;
+  animation: mascot-cheer-r 1s ease-in-out infinite;
+  animation-delay: calc(var(--mascot-phase) * -0.21s);
+}
+
+@keyframes mascot-cheer-l {
+  0%, 100% { transform: rotate(4deg); }
+  50% { transform: rotate(-8deg); }
+}
+
+@keyframes mascot-cheer-r {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot *,
+  .mascot {
+    animation: none !important;
+  }
+}

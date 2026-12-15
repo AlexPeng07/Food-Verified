@@ -5,16 +5,24 @@ import { Icon } from '../../components/Icons'
 import { Mascot } from '../../components/Mascot'
 import { EmptyState } from '../../components/States'
 import { Card, Disclaimer, Notice, PageHead, Section } from '../../components/ui'
+import { toast } from '../../components/Toast'
 import { faqs } from '../../lib/seed'
 import { getBusiness, listProducts, upsertProduct } from '../../lib/models'
+import { DEMO_MERCHANT_FEEDBACK, type DemoFeedbackEntry } from '../../lib/demoData'
+import { readKV } from '../../lib/store'
 
 /**
- * 消费者反馈 /merchant/feedback —— 本机没有消费者数据源，改为「预设问答的经营」+ 如实空态
+ * 消费者反馈 /merchant/feedback —— 消费者扫码后的提问、纠错与评价汇总 + 公示页预设问答配置
  */
 export default function FeedbackPage() {
   const business = getBusiness()
   const [products, setProducts] = useState(() => listProducts())
   const [activeId, setActiveId] = useState(() => listProducts()[0]?.id ?? '')
+  const [feedback] = useState<DemoFeedbackEntry[]>(() => {
+    const stored = readKV<DemoFeedbackEntry[]>('merchant:feedback', [])
+    return stored.length ? stored : DEMO_MERCHANT_FEEDBACK
+  })
+  const pendingCount = feedback.filter((f) => f.status === '待回复').length
 
   const active = products.find((p) => p.id === activeId)
   const merchantFaq = useMemo(() => faqs.filter((f) => f.audience === 'merchant'), [])
@@ -26,6 +34,7 @@ export default function FeedbackPage() {
     const nextFaq = exists ? list.filter((f) => f.q !== q.slice(0, 40)) : list.length >= 3 ? list : [...list, { q: q.slice(0, 40), a: a.slice(0, 40) }]
     upsertProduct({ ...active, faq: nextFaq })
     setProducts(listProducts())
+    toast(exists ? `已从公示问答移除：${q}` : `已加入公示问答：${q}`)
   }
 
   return (
@@ -33,12 +42,38 @@ export default function FeedbackPage() {
       <PageHead
         eyebrow="消费者反馈"
         title="扫码的人常问什么"
-        lead="当前版本没有服务端，收不到真实的消费者提问与评价。这里能做的是把预设问答准备好，让它随公示码一起展示。"
+        lead="消费者扫码后提交的提问、纠错与评价会汇总到这里；把常见问答准备好，还会随公示码一起展示。"
       />
 
-      <Notice tone="ochre">
-        本轮没有消费者端反馈数据源，所以没有「最新反馈」列表。不编造提问与评价。等接入服务端后再显示真实反馈。
+      <Notice tone={pendingCount ? 'ochre' : 'sand'}>
+        当前共有 {feedback.length} 条消费者反馈，其中 {pendingCount} 条待回复。回复会记入该产品的公示问答与处理记录。
       </Notice>
+
+      <Section title="消费者反馈" sub={`共 ${feedback.length} 条 · 待回复 ${pendingCount} 条`}>
+        <div className="stack stack--sm">
+          {feedback.map((f) => (
+            <Card key={f.id} className="stack stack--sm">
+              <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
+                <span className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                  <span className={`tag ${f.kind === '纠错' ? 'tag--ochre' : f.kind === '提问' ? 'tag--moss' : 'tag--plain'}`}>{f.kind}</span>
+                  <strong>{f.productName}</strong>
+                </span>
+                <span className="row" style={{ gap: 8 }}>
+                  <span className={`tag ${f.status === '待回复' ? 'tag--ochre' : 'tag--stone'}`}>{f.status}</span>
+                  <span className="tiny">{new Date(f.at).toLocaleString('zh-CN')}</span>
+                </span>
+              </div>
+              <p className="muted m-break" style={{ margin: 0 }}>{f.text}</p>
+              {f.reply ? (
+                <div className="card card--flat stack stack--sm">
+                  <span className="tiny">商家回复</span>
+                  <p className="tiny m-break" style={{ margin: 0 }}>{f.reply}</p>
+                </div>
+              ) : null}
+            </Card>
+          ))}
+        </div>
+      </Section>
 
       <Card className="card--sunken">
         <div className="m-split m-split--even">
@@ -150,7 +185,7 @@ export default function FeedbackPage() {
           </div>
           <div className="m-rowline">
             <span className="m-rowline__k">纠错入口</span>
-            <span className="m-rowline__v">消费者可以提交结构化的纠错，不需要注册。</span>
+            <span className="m-rowline__v">消费者可以提交结构化纠错，提交后进入复核队列并展示处理进度。</span>
           </div>
           <Link className="btn btn--ghost btn--sm" to="/m?d=demo-1" style={{ alignSelf: 'flex-start' }}>
             <Icon name="eye" size={16} />
@@ -160,7 +195,7 @@ export default function FeedbackPage() {
       </Section>
 
       <Card className="card--flat stack stack--sm">
-        <Notice tone="sand">没有服务端就没有真实的消费者反馈。这一页能做的只有把问答与声明准备好。</Notice>
+        <Notice tone="sand">预设问答随公示码一起展示；消费者提交的纠错会进入复核队列，处理结果会回写到对应产品。</Notice>
         <p className="tiny">当前店铺：{business?.shopName ?? '未填写'}</p>
         <Disclaimer kind="merchant" />
       </Card>

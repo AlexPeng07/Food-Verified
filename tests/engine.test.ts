@@ -131,6 +131,29 @@ describe('配料解析与致敏映射（07 §七）', () => {
     expect(nodes[0].name).toBe('植物油')
   })
 
+  it('食品添加剂分组拆成逐个添加剂节点，各自带功能类别', () => {
+    const nodes = parseIngredients('水、食品添加剂(二氧化碳、焦糖色、磷酸、咖啡因)、食用香精')
+    const adds = nodes.filter((n) => n.kind === 'additive')
+    expect(adds.map((n) => n.name)).toEqual(['二氧化碳', '焦糖色', '磷酸', '咖啡因'])
+    expect(adds.every((n) => n.group === '食品添加剂')).toBe(true)
+    expect(adds.every((n) => (n.additive?.functions.length ?? 0) > 0)).toBe(true)
+    expect(adds.find((n) => n.name === '焦糖色')?.additive?.functions).toContain('着色剂')
+  })
+
+  it('括号里的柠檬酸不会把父配料误判成添加剂，句末句号会清理', () => {
+    const nodes = parseIngredients('白砂糖、浓缩果蔬汁(红萝卜浓缩汁、苹果浓缩汁、柠檬酸)、甜菜红。')
+    const parent = nodes.find((n) => n.name === '浓缩果蔬汁')
+    expect(parent?.kind).not.toBe('additive')
+    const beet = nodes.find((n) => n.name === '甜菜红')
+    expect(beet?.kind).toBe('additive')
+  })
+
+  it('带逗号的添加剂名称不会被误切', () => {
+    const nodes = parseIngredients('食品添加剂（单,双甘油脂肪酸酯、磷酸）')
+    expect(nodes.map((n) => n.name)).toEqual(['单,双甘油脂肪酸酯', '磷酸'])
+    expect(nodes.every((n) => n.kind === 'additive')).toBe(true)
+  })
+
   it('小麦粉 → 麸质谷物（高置信）', () => {
     const hits = parseIngredients('小麦粉、白砂糖')[0].allergenHits
     expect(hits.some((h) => h.classId === 'gluten' && h.confidence === 'high')).toBe(true)

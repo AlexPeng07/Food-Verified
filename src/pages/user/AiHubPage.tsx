@@ -100,14 +100,20 @@ function localFactLines(): string[] {
   const members = Array.isArray(profile.members) ? profile.members : []
   const hasBody = members.some((m) => m.heightCm !== null && m.heightCm !== undefined && m.weightKg !== null && m.weightKg !== undefined)
   const history = readKV<unknown[]>('history', [])
+  const favorites = readKV<unknown[]>('favorites', [])
+  const diaryDates = readKV<unknown[]>('diary:dates', [])
+  const recent = readKV<unknown[]>('recent:ingredients', [])
   const d = new Date()
   const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-  const diary = readKV<{ meals?: { items?: unknown[] }[] }>(`diary:${today}`, { meals: [] })
+  const diary = readKV<{ meals?: { items?: { kcal?: number }[] }[] }>(`diary:${today}`, { meals: [] })
   const items = (Array.isArray(diary.meals) ? diary.meals : []).flatMap((m) => (m && Array.isArray(m.items) ? m.items : []))
+  const kcal = Math.round(items.reduce((sum, it) => sum + (typeof it?.kcal === 'number' ? it.kcal : 0), 0))
   return [
     hasBody ? '已结合身高体重参考' : '未填身高体重，按通用模式回答',
-    `今日饮食记录 ${items.length} 条`,
-    `本机核验历史 ${Array.isArray(history) ? history.length : 0} 条`,
+    items.length ? `今日饮食记录 ${items.length} 条（约 ${kcal} kcal）` : '今日饮食记录 0 条',
+    `核验历史 ${Array.isArray(history) ? history.length : 0} 条`,
+    `我的收藏 ${Array.isArray(favorites) ? favorites.length : 0} 件`,
+    `饮食记录累计 ${Array.isArray(diaryDates) ? diaryDates.length : 0} 天 · 最近查过 ${Array.isArray(recent) ? recent.length : 0} 个词条`,
   ]
 }
 
@@ -217,7 +223,7 @@ export default function AiHubPage() {
           text: partial ? `${partial}\n\n${failText}` : failText,
           at: Date.now(),
           source: 'local',
-          suggestions: ['番茄的嘌呤和 GI 是多少？', '无糖需要满足什么条件？'],
+          suggestions: ['番茄的嘌呤和 GI 是多少？', '无糖需要满足什么条件？', '配料表前三位怎么看？', '低钠的阈值是多少？', '今天下一餐怎么搭配？'],
           actions: [
             { label: '去食物库', to: '/foods' },
             { label: '打开答疑页', to: '/ask' },
@@ -258,7 +264,7 @@ export default function AiHubPage() {
       <PageHead
         eyebrow="小据 AI 工作台"
         title="把小据叫到整页来聊"
-        lead="查食物数据、读配料与营养表、核对声称条件、结合本机记录聊今天怎么搭配；每条带来源的回答都可以点开原文。"
+        lead="查食物数据、读配料与营养表、核对声称条件、结合个人饮食记录聊今天怎么搭配；每条带来源的回答都可以点开原文。"
       />
 
       <div className="aihub__layout">
@@ -271,7 +277,7 @@ export default function AiHubPage() {
                 </div>
                 <div>
                   <strong>小据 AI 助手</strong>
-                  <p className="tiny">流式回答 · 可点来源 · 结合本机记录（只发送汇总数字）</p>
+                  <p className="tiny">流式回答 · 可点来源 · 结合个人记录（只发送汇总数字）</p>
                 </div>
               </div>
               {hasThread ? (
@@ -330,7 +336,7 @@ export default function AiHubPage() {
                         ) : null}
                         {!m.streaming && m.source ? (
                           <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                            <span className="tag tag--plain">{m.source === 'ai' ? '小据 AI 生成' : '本机检索回答'}</span>
+                            <span className="tag tag--plain">{m.source === 'ai' ? '小据 AI 生成' : '知识库回答'}</span>
                           </div>
                         ) : null}
                         {!m.streaming && m.suggestions?.length ? (
@@ -368,7 +374,7 @@ export default function AiHubPage() {
                 <h2 className="card__title">从一句话开始</h2>
                 <p className="muted">不用先填身体数据也能提问：查某样食物的成分、GI 或嘌呤，问某个标签说法要满足什么条件，或者让我读一段配料表。</p>
                 <div className="chiprow" style={{ justifyContent: 'center' }}>
-                  {QUICK_PROMPTS.slice(0, 4).map((p) => (
+                  {QUICK_PROMPTS.map((p) => (
                     <button key={p} type="button" className="filter" onClick={() => void send(p)}>
                       {p}
                     </button>
@@ -422,7 +428,7 @@ export default function AiHubPage() {
 
         <aside className="aihub__side stack stack--sm" aria-label="AI 能力与说明">
           <Card className="card--sunken stack stack--sm">
-            <MascotNote pose="think" size={72} text="我会先翻本机资料、食物数据和知识库，再结合你的本机记录回答；没把握的数字不会乱写。" />
+            <MascotNote pose="think" size={72} text="我会先翻平台资料、食物数据和知识库，再结合你的个人记录回答；没把握的数字不会乱写。" />
           </Card>
 
           <Card className="stack stack--sm">
@@ -457,7 +463,7 @@ export default function AiHubPage() {
             </div>
           </Card>
 
-          <Notice tone="sand">对话内容保存在这台设备；回答里的数值与条款以本机资料与来源原文为准。</Notice>
+          <Notice tone="sand">对话内容保存在个人空间；回答里的数值与条款以平台资料与来源原文为准。</Notice>
         </aside>
       </div>
     </div>

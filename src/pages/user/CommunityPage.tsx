@@ -5,6 +5,7 @@ import { Icon } from '../../components/Icons'
 import { MascotNote } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Disclaimer, Field, Filters, Notice, PageHead, Section, SourceBadge, type SourceKind } from '../../components/ui'
+import { toast } from '../../components/Toast'
 import { COPY } from '../../lib/copy'
 import { allProductById, allProducts, demoProducts } from '../../lib/seed'
 import { NOTE_TAGS, addNote, getHistory, getProduct, listHistory, listNotes, listProducts, type Note } from '../../lib/models'
@@ -40,7 +41,7 @@ const EXAMPLE_NOTES: (Note & { example: true })[] = demoProducts.slice(0, 4).map
 }))
 
 function sourceOf(productId: string): { kind: SourceKind; label: string } {
-  if (getHistory(productId)) return { kind: 'photo', label: '本机核验' }
+  if (getHistory(productId)) return { kind: 'photo', label: '我的核验' }
   const known = allProductById.get(productId)
   if (known?.source === 'demo') return { kind: 'demo', label: '示例商品' }
   if (known?.source === 'provided') return { kind: 'provided', label: '社区上传档案' }
@@ -113,16 +114,17 @@ export default function CommunityPage() {
     setTags([])
     setFormError('')
     setTick((t) => t + 1)
+    toast(`已保存笔记：${name}`)
   }
 
   if (!storageOk) {
     return (
       <div className="stack stack--lg">
-        <PageHead eyebrow="本机社区" title="标签笔记" lead="笔记都挂在商品下面，只保存在这台设备。" />
+        <PageHead eyebrow="社区" title="标签笔记" lead="笔记都挂在商品下面，保存在你的个人空间。" />
         <Card>
           <ErrorState
-            title="本机存储不可用"
-            text="浏览器禁用了本地存储，笔记读不出来也写不进去。示例笔记仍可浏览。"
+            title="数据存储不可用"
+            text="浏览器禁用了站点存储，笔记读不出来也写不进去。示例笔记仍可浏览。"
             onRetry={() => setStorageOk(storageAvailable())}
             retryLabel="重新检查"
             detail="localStorage 读写失败（storageAvailable 返回 false）。"
@@ -135,12 +137,12 @@ export default function CommunityPage() {
 
   return (
     <div className="stack stack--lg">
-      <PageHead eyebrow="本机社区" title="标签笔记" lead="每条笔记都挂在商品下面，只保存在这台设备。示例笔记只读，不能编辑。" />
+      <PageHead eyebrow="社区" title="标签笔记" lead="每条笔记都挂在商品下面，保存在你的个人空间。示例笔记只读，不能编辑。" />
 
-      <Notice tone="sand">笔记只保存在当前浏览器，不会上传，也不会出现在别人的设备上。</Notice>
+      <Notice tone="sand">笔记保存在你的个人空间，仅自己可见。</Notice>
 
       <Card className="card--sunken">
-        <MascotNote pose="write" text="写下第一条（仅本机可见）。先选一件商品，再选一个关联项，不用自己写句子。" />
+        <MascotNote pose="write" text="写下第一条（仅自己可见）。先选一件商品，再选一个关联项，不用自己写句子。" />
       </Card>
 
       <Section title="写一条" sub="只接收预设关联项，不接收自由文本">
@@ -176,7 +178,7 @@ export default function CommunityPage() {
 
           <div className="btn-row">
             <button type="button" className="btn btn--primary" onClick={submit}>
-              保存到本机
+              保存笔记
               <Icon name="arrow-right" size={18} />
             </button>
             {productId ? (
@@ -189,7 +191,7 @@ export default function CommunityPage() {
         </Card>
       </Section>
 
-      <Section title="笔记" sub={`社区 ${SHARED_NOTES.length} 条 · 本机 ${mine.length} 条 · 示例 ${EXAMPLE_NOTES.length} 条`}>
+      <Section title="笔记" sub={`社区 ${SHARED_NOTES.length} 条 · 我的 ${mine.length} 条 · 示例 ${EXAMPLE_NOTES.length} 条`}>
         <div className="stack">
           <Filters value={filter} options={FILTER_OPTIONS} onChange={setFilter} ariaLabel="筛选笔记来源" />
 
@@ -224,7 +226,7 @@ export default function CommunityPage() {
                               </span>
                             )}
                           </div>
-                          {'example' in n && n.example ? <p className="tiny">示例笔记，用于演示页面结构。</p> : null}
+                          {'example' in n && n.example ? <p className="tiny">示例笔记，用于说明页面结构。</p> : null}
                         </div>
                       ))}
                     </div>
@@ -233,7 +235,7 @@ export default function CommunityPage() {
                         看这件的结论
                       </Link>
                     ) : (
-                      <span className="tiny">这件商品的本机记录已不在，笔记仍保留。</span>
+                      <span className="tiny">这件商品的核验记录已不存在，笔记仍保留。</span>
                     )}
                   </Card>
                 )
@@ -243,8 +245,8 @@ export default function CommunityPage() {
             <Card>
               <EmptyState
                 art="board"
-                title="这台设备上还没有笔记"
-                text="写下第一条（仅本机可见）：在上面选一件商品，再选一个关联项。"
+                title="还没有笔记"
+                text="写下第一条（仅自己可见）：在上面选一件商品，再选一个关联项。"
                 actions={
                   <>
                     <button type="button" className="btn btn--soft btn--sm" onClick={() => setFilter('all')}>
@@ -261,7 +263,7 @@ export default function CommunityPage() {
 
           {filter !== 'mine' && !mine.length ? (
             <p className="tiny">
-              还没有本机笔记，下面是示例内容。{COPY.demoNote} <SourceBadge kind="demo" />
+              还没有个人笔记，下面是示例内容。{COPY.demoNote} <SourceBadge kind="demo" />
             </p>
           ) : null}
         </div>

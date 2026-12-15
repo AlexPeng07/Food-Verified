@@ -5,6 +5,7 @@ import { Icon } from '../../components/Icons'
 import { MascotNote } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Disclaimer, Notice, PageHead, ProgressRing, Section, SourceBadge } from '../../components/ui'
+import { toast } from '../../components/Toast'
 import { COPY } from '../../lib/copy'
 import { getDiary, listDiaryDates, listGoals, listHistory, saveGoals, todayStr, type DiaryEntry, type GoalProgress } from '../../lib/models'
 import { badges, challenges, foodReferenceSource, profileTargets } from '../../lib/seed'
@@ -163,13 +164,15 @@ export default function GoalsPage() {
     setGoals(next)
     setSelectedId(id)
     setMessage('已加入挑战。从今天起，有记录的那天会在日历上亮起。')
+    toast('已加入挑战')
   }
 
   const leave = (id: string) => {
     const next = goals.filter((g) => g.goalId !== id)
     saveGoals(next)
     setGoals(next)
-    setMessage('已退出挑战，本机进度一并清除。')
+    setMessage('已退出挑战，挑战进度一并清除。')
+    toast('已退出挑战')
   }
 
   if (!storageOk) {
@@ -178,8 +181,8 @@ export default function GoalsPage() {
         <PageHead eyebrow="目标挑战" title="目标与挑战" lead="用 7 天小挑战把记录坚持下来。" />
         <Card>
           <ErrorState
-            title="这台设备暂时读不到本机存储"
-            text="浏览器禁用了本地存储，挑战进度只在本次会话有效。允许站点存储后可以重试。"
+            title="暂时读不到数据存储"
+            text="浏览器禁用了站点存储，挑战进度只在本次会话有效。允许站点存储后可以重试。"
             onRetry={() => setStorageOk(storageAvailable())}
             detail="storageAvailable() 探测失败：localStorage 读写不可用。"
           />
@@ -217,7 +220,7 @@ export default function GoalsPage() {
       <PageHead
         eyebrow="目标挑战"
         title="目标与挑战"
-        lead="7 天小挑战只做一件事：让记录别断。规则来自种子数据，进度只在本机计算。"
+        lead="7 天小挑战只做一件事：让记录别断。规则来自公开标准与平台题库，进度实时计算。"
         right={
           <Link className="btn btn--soft btn--sm" to="/diary">
             去记一餐
@@ -225,7 +228,7 @@ export default function GoalsPage() {
         }
       />
 
-      <Notice tone="sand">{COPY.localOnly} 挑战进度与徽章都只保存在这台设备上，不做排行榜。</Notice>
+      <Notice tone="sand">{COPY.localOnly} 挑战进度与徽章保存在个人空间，不做排行榜。</Notice>
 
       {!member ? (
         <Card>
@@ -370,7 +373,7 @@ export default function GoalsPage() {
         />
       </Card>
 
-      <Section title="徽章" sub="只在本机记录，不含任何评价，也不做成奖状">
+      <Section title="徽章" sub="记入个人记录，不含任何评价，也不做成奖状">
         <div className="badges">
           {badges.map((b) => {
             const state = badgeState[b.id]
@@ -386,7 +389,7 @@ export default function GoalsPage() {
           })}
         </div>
         <p className="tiny" style={{ marginTop: 8 }}>
-          「本页无法确认」的徽章要看其它页面的本机记录，这里不猜，也不替你点亮。
+          「本页无法确认」的徽章要看其它页面的记录，这里不猜，也不替你点亮。
         </p>
       </Section>
 

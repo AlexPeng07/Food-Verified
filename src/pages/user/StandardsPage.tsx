@@ -42,12 +42,21 @@ function usePending(q: string): { applied: string; busy: boolean } {
  */
 export default function StandardsPage() {
   const [params] = useSearchParams()
-  const [q, setQ] = useState(params.get('q') ?? '')
+  const qParam = params.get('q') ?? ''
+  const stdParam = params.get('std') ?? '全部'
+  const topicParam = params.get('topic') ?? '全部'
+  const [q, setQ] = useState(qParam)
   const { applied, busy } = usePending(q)
-  const [std, setStd] = useState(params.get('std') ?? '全部')
-  const [topic, setTopic] = useState(params.get('topic') ?? '全部')
+  const [std, setStd] = useState(stdParam)
+  const [topic, setTopic] = useState(topicParam)
   const [status, setStatus] = useState('全部')
   const { copied, copy } = useCopy()
+
+  useEffect(() => {
+    setQ(qParam)
+    setStd(stdParam)
+    setTopic(topicParam)
+  }, [qParam, stdParam, topicParam])
 
   const withClauses = useMemo(() => standards.filter((s) => clauses.some((c) => c.standard === s.code)), [])
   const withoutClauses = useMemo(() => standards.filter((s) => !clauses.some((c) => c.standard === s.code)), [])

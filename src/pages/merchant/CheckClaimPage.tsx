@@ -135,7 +135,7 @@ function ClaimReviewCard({
           ) : open ? (
             <div className="stack stack--sm">
               <label className="field__label" htmlFor={keepId}>
-                保留理由（必填，仅保存在这台设备）
+                保留理由（必填，记入留痕）
               </label>
               <div className="chiprow">
                 {QUICK_REASONS.map((q) => (
@@ -182,7 +182,7 @@ function ClaimReviewCard({
             </div>
           ) : (
             <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
-              <span className="tiny">核对后仍要保留这句原表述？可以标记并写明理由，留痕只保存在本机。</span>
+              <span className="tiny">核对后仍要保留这句原表述？可以标记并写明理由，留痕记入你的版本记录。</span>
               <button type="button" className="btn btn--ghost btn--sm" onClick={() => setOpen(true)}>
                 已确认，保留原表述
               </button>

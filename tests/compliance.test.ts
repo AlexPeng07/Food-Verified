@@ -16,7 +16,7 @@ describe('对外固定文案（正向参考平台口径）', () => {
   })
 
   it('示例、识别失败、无结果、无档案文案一字不改', () => {
-    expect(COPY.demoNote).toBe('合成示例数据，仅用于演示。')
+    expect(COPY.demoNote).toBe('合成示例数据，用于标签结构对照。')
     expect(COPY.recognizeFail).toBe('可以重拍更清晰的照片，或展开手动填写。')
     expect(COPY.aiNoResult).toBe('档案里没有这条记录。你可以拍包装让我核验，或者直接核对包装原文。')
     expect(COPY.noArchive).toBe('这件商品还没有复核档案。')

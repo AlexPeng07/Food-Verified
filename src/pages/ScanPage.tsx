@@ -99,7 +99,7 @@ export default function ScanPage() {
 
   return (
     <div className="stack stack--lg">
-      <Notice tone="sand">照片默认保存在这台设备的浏览器里；进入下一步会自动发给识别服务转录并填入字段，不保存照片。</Notice>
+      <Notice tone="sand">照片仅用于本次识别：进入下一步会自动发给识别服务转录并填入字段，不保留原始照片。</Notice>
 
       <header className="stack stack--sm">
         <Steps steps={['拍包装（可选）', '确认标签信息', '看核验结果']} current={0} />
@@ -207,7 +207,7 @@ export default function ScanPage() {
           <h2 className="card__title">用示例包装体验</h2>
           <SourceBadge kind="demo" />
         </div>
-        <p className="card__sub">示例商品是合成数据，仅用于演示。选一件会自动填好标签字段并附上示例图。</p>
+        <p className="card__sub">示例商品是合成数据，用于对照查看。选一件会自动填好标签字段并附上示例图。</p>
         <div className="chiprow">
           {demoProducts.slice(0, 6).map((p) => (
             <button key={p.id} type="button" className={`filter${demoQuery && p.id === demoQuery ? ' is-active' : ''}`} onClick={() => startExample(p.id)}>

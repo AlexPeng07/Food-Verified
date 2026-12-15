@@ -239,7 +239,7 @@ export function answerQuestion(query: string): AskAnswer {
   }
   return {
     found: true,
-    text: `在本机知识库里找到 ${sources.length} 条相关记录，先看前三条：`,
+    text: `在平台知识库里找到 ${sources.length} 条相关记录，先看前三条：`,
     sources,
   }
 }

@@ -131,7 +131,7 @@ export default function HistoryPage() {
           <h1>版本历史</h1>
         </header>
         <Card>
-          <ErrorState title="本机存储不可用" text="浏览器禁用了本地存储，读不到版本记录。" onRetry={() => window.location.reload()} retryLabel="重新加载" />
+          <ErrorState title="数据存储不可用" text="浏览器禁用了站点存储，读不到版本记录。" onRetry={() => window.location.reload()} retryLabel="重新加载" />
         </Card>
         <Disclaimer kind="merchant" />
       </div>
@@ -175,7 +175,7 @@ export default function HistoryPage() {
         <Card>
           <ErrorState
             title="版本记录读不出来"
-            text="本机存储里的版本数据可能损坏了。可以先导出备份，再清掉这条产品的历史。"
+            text="存储里的版本数据可能损坏了。可以先导出备份，再清掉这条产品的历史。"
             onRetry={() => window.location.reload()}
             retryLabel="重新读取"
             detail={built && 'error' in built ? built.error : undefined}
@@ -225,7 +225,7 @@ export default function HistoryPage() {
       ) : null}
 
       {/* ---------- 时间线 ---------- */}
-      <Section title="时间线" sub="修改者一栏：本工具没有账号体系，全部是这台设备上的操作">
+      <Section title="时间线" sub="修改者一栏：以当前商家账号记录每次操作">
         {built.items.length ? (
           <div className="timeline">
             {built.items.map(({ v, summary }) => (
@@ -237,7 +237,7 @@ export default function HistoryPage() {
                   </div>
                   <p className="muted">{summary}</p>
                   <div className="row" style={{ gap: 8 }}>
-                    <span className="tag tag--stone">修改者：本机操作</span>
+                    <span className="tag tag--stone">修改者：当前账号</span>
                     {v.snapshot.public ? <span className="tag tag--moss">含公示码</span> : <span className="tag tag--plain">未公示</span>}
                     <span className="tag tag--plain">{v.snapshot.claims.length} 条声称</span>
                   </div>
@@ -380,7 +380,7 @@ export default function HistoryPage() {
       </div>
 
       <Card className="stack stack--sm">
-        <p className="tiny">版本记录只保存在这台设备的浏览器里，最多保留 200 条。换设备前先导出备份。</p>
+        <p className="tiny">版本记录保存在你的个人空间，最多保留 200 条。更换设备前可先导出备份。</p>
         <Disclaimer kind="merchant" />
       </Card>
     </div>

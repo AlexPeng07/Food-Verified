@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Icon } from '../../components/Icons'
 import { Mascot } from '../../components/Mascot'
 import { Card, Field, Notice, Segmented, Steps } from '../../components/ui'
+import { toast } from '../../components/Toast'
 import { claims, faqs } from '../../lib/seed'
 import { allergenClasses } from '../../lib/seed'
 import { compressImage, getBusiness, getProduct, upsertProduct, type MerchantProduct } from '../../lib/models'
@@ -97,7 +98,7 @@ export default function ProductNewPage() {
     setClaimText('')
   }
 
-  const merchantFaq = useMemo(() => faqs.filter((f) => f.audience === 'merchant').slice(0, 4), [])
+  const merchantFaq = useMemo(() => faqs.filter((f) => f.audience === 'merchant').slice(0, 8), [])
 
   const toggleAllergen = (id: string) => {
     update({ allergenDeclared: form.allergenDeclared.includes(id) ? form.allergenDeclared.filter((x) => x !== id) : [...form.allergenDeclared, id] })
@@ -114,6 +115,7 @@ export default function ProductNewPage() {
     const p = upsertProduct({ ...form, name: form.name.trim() || '未命名商品' })
     if (!editId) writeKV(DRAFT_KEY, null)
     setSaved(`已保存为 v${p.version}。${business ? '' : ''}`)
+    toast(`已保存产品档案：v${p.version}`)
     if (!editId) navigate(`/merchant/products/new?id=${p.id}`, { replace: true })
   }
 
@@ -154,7 +156,7 @@ export default function ProductNewPage() {
           <div className="stack stack--sm">
             <span className="field__label">
               包装标签照片
-              <span className="tiny">可选，仅本机留证</span>
+              <span className="tiny">可选，仅作内部留证</span>
             </span>
             <input
               ref={photoRef}
@@ -169,7 +171,7 @@ export default function ProductNewPage() {
               <div className="drop drop--filled">
                 <img src={photo} alt="包装标签照片" style={{ width: '100%', height: 180, objectFit: 'cover' }} />
                 <div className="photo__cap" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                  <span>仅保存在这台设备</span>
+                  <span>保存于个人空间</span>
                   <button type="button" className="link-btn" onClick={() => setPhoto('')}>
                     移除
                   </button>
@@ -398,7 +400,7 @@ export default function ProductNewPage() {
           </Link>
         </div>
       ) : (
-        <p className="tiny">草稿自动保存在这台设备上。</p>
+        <p className="tiny">草稿自动保存到个人空间。</p>
       )}
     </div>
   )

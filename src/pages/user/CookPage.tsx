@@ -5,6 +5,7 @@ import { FeatureIcon, Icon } from '../../components/Icons'
 import { MascotNote } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Disclaimer, Filters, Notice, PageHead, Section, Segmented, SourceBadge } from '../../components/ui'
+import { toast } from '../../components/Toast'
 import { COPY } from '../../lib/copy'
 import { detectAllergens } from '../../lib/engine'
 import { getDiary, listDiaryDates, listLists, saveDiary, saveLists, todayStr, type DiaryEntry } from '../../lib/models'
@@ -254,6 +255,10 @@ export default function CookPage() {
     const dates = listDiaryDates()
     if (!dates.includes(date)) writeKV('diary:dates', [date, ...dates].slice(0, 400))
     setMessage(`已把「${picked.name}」的 ${items.length} 项食材记入今天${slot}。${skipped ? `另有 ${skipped} 项暂无成分数据，未写入。` : ''}`)
+    toast(`已记入今天${slot}：${picked.name}（${items.length} 项食材，约 ${est.kcal} kcal）`, {
+      actionLabel: '看饮食日记',
+      actionTo: '/diary',
+    })
   }
 
   const addToList = () => {
@@ -267,7 +272,28 @@ export default function CookPage() {
     } else {
       saveLists([{ id: uid(), name, items }, ...lists])
     }
-    setMessage(`已把「${picked.name}」的食材加入本机购物清单。`)
+    // 加入清单的同时，把有成分数据的食材补进今天饮食日记，保证「今天吃了什么」同步更新
+    const date = todayStr()
+    const entry = getDiary(date)
+    const diaryItems = est
+      ? est.rows.filter((r) => r.kcal !== null).map((r) => ({ name: r.name, grams: r.g, kcal: r.kcal ?? 0 }))
+      : []
+    if (diaryItems.length) {
+      const meals = entry.meals.map((m) => ({ ...m, items: [...m.items] }))
+      const target = meals.find((m) => m.slot === slot)
+      if (target) target.items.push(...diaryItems)
+      else meals.push({ slot, items: diaryItems })
+      saveDiary({ date, meals })
+      const dates = listDiaryDates()
+      if (!dates.includes(date)) writeKV('diary:dates', [date, ...dates].slice(0, 400))
+    }
+    setMessage(
+      `已把「${picked.name}」的 ${items.length} 项食材加入购物清单${diaryItems.length ? `，并同步记入今天${slot}` : ''}。`,
+    )
+    toast(
+      `已加入购物清单，并同步记入今天饮食日记${slot}：${picked.name}（${diaryItems.length} 项食材）`,
+      { actionLabel: '看今天记录', actionTo: '/diary' },
+    )
   }
 
   if (!storageOk) {
@@ -276,8 +302,8 @@ export default function CookPage() {
         <PageHead eyebrow="来做菜" title="来做菜" lead="把食物成分数据变成可执行的一餐。" />
         <Card>
           <ErrorState
-            title="这台设备暂时读不到本机存储"
-            text="浏览器禁用了本地存储，加入日记与购物清单暂时不可用。允许站点存储后可以重试。"
+            title="暂时读不到数据存储"
+            text="浏览器禁用了站点存储，加入日记与购物清单暂时不可用。允许站点存储后可以重试。"
             onRetry={() => setStorageOk(storageAvailable())}
             detail="storageAvailable() 探测失败：localStorage 读写不可用。"
           />
@@ -300,7 +326,7 @@ export default function CookPage() {
         }
       />
 
-      <Notice tone="sand">{COPY.localOnly} 食材与克数来自本机种子数据，不涉及任何品牌。</Notice>
+      <Notice tone="sand">{COPY.localOnly} 食材与克数来自内置食物成分数据，不涉及任何品牌。</Notice>
 
       <Section title="食材选择" sub="多选，点一下切换；不选则显示全部食谱">
         <Card className="stack stack--sm">

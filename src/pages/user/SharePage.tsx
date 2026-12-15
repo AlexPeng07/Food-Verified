@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Icon, OUTCOME_LABEL, StateBadge, type Outcome } from '../../components/Icons'
 import { JudgeMeta } from '../../components/domain'
+import { MascotNote } from '../../components/Mascot'
 import { ErrorState } from '../../components/States'
 import { Card, Disclaimer, Notice, PageHead, Section, SourceBadge, Switch, useCopy, type SourceKind } from '../../components/ui'
 import { ASSETS } from '../../lib/assets'
@@ -72,10 +73,13 @@ export default function SharePage() {
     return (
       <div className="stack stack--lg">
         <PageHead eyebrow="分享卡" title="把结论存成一张卡" lead="卡上只有商品名、结论、来源和免责，不含任何个人数据。" />
+        <Card className="card--sunken">
+          <MascotNote pose="question" text="先核验一件商品，或从核验历史里选一条记录，就能生成结论卡。" />
+        </Card>
         <Card>
           <ErrorState
             title={broken ? COPY.qrDamaged : '没有找到可以分享的结论'}
-            text={broken ? '可能是截图或转发过程中被改动。' : '分享卡需要一件商品的核验记录。记录只保存在这台设备上。'}
+            text={broken ? '可能是截图或转发过程中被改动。' : '分享卡需要一件商品的核验记录，记录保存在你的个人空间。'}
             actions={
               <>
                 <Link className="btn btn--primary btn--sm" to="/scan">
@@ -98,6 +102,10 @@ export default function SharePage() {
   return (
     <div className="stack stack--lg">
       <PageHead eyebrow="分享卡" title="把结论存成一张卡" lead="卡上只有商品名、结论、来源和免责，不含任何个人数据。打印时导航会自动去掉。" />
+
+      <Card className="card--sunken no-print">
+        <MascotNote pose="cheer" text="核对完的结论可以打印或另存为 PDF，卡上只保留商品名、结论、来源和免责。" />
+      </Card>
 
       {product.source === 'demo' ? (
         <Notice tone="sand">
@@ -182,7 +190,7 @@ export default function SharePage() {
         </Card>
       </Section>
 
-      <Section title="保存" sub="本轮不生成 PNG 文件">
+      <Section title="保存" sub="可打印或另存为 PDF，也可复制链接分享">
         <div className="btn-row no-print">
           <button type="button" className="btn btn--primary" onClick={() => window.print()}>
             <Icon name="print" size={18} />

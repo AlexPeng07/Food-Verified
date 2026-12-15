@@ -205,7 +205,7 @@ export default function QualityPage() {
                 {decisionStats.total}（通过 {decisionStats.approved} / 退回 {decisionStats.returned} / 待核验 {decisionStats.flagged}）
               </span>
             </div>
-            <p className="tiny">复核决定只写在本机，不进入种子，也不影响对外结论。</p>
+            <p className="tiny">复核决定记入个人记录，不修改种子数据，也不影响对外结论。</p>
           </Card>
         </div>
       </Section>
@@ -228,7 +228,7 @@ export default function QualityPage() {
       </Section>
 
       <Card className="card--flat stack stack--sm">
-        <Notice tone="sand">本页所有数字都由本机种子现算，刷新后重算。没有服务端埋点，也没有用户行为统计。</Notice>
+        <Notice tone="sand">本页所有数字由内置种子数据实时统计，刷新后重算；不采集用户行为。</Notice>
         <Disclaimer kind="user" />
       </Card>
     </div>

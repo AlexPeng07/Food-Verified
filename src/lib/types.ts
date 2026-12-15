@@ -231,6 +231,8 @@ export interface IngredientNode {
   additive?: Additive
   ingredient?: Ingredient
   allergenHits: AllergenHit[]
+  /** 从“食品添加剂（…）”等分组标签展开时的所属分组 */
+  group?: string
 }
 
 export interface ProductEvaluation {

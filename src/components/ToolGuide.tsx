@@ -1,0 +1,202 @@
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { Mascot, type MascotPose } from './Mascot'
+import { CONSUMER_TOOL_GROUPS, MERCHANT_TOOL_GROUPS, type ToolEntry, type ToolGroup } from '../lib/toolDirectory'
+import { readKV, writeKV } from '../lib/store'
+
+const OFF_KEY = 'guide:tool:off'
+export const toolGuideKey = (to: string) => `guide:tool:v1:${to}`
+
+interface GroupGuide {
+  pose: MascotPose
+  lead: string
+  steps: string[]
+  tip: string
+}
+
+const GROUP_GUIDE: Record<string, GroupGuide> = {
+  ai: {
+    pose: 'wave',
+    lead: '小据会结合平台知识库与你的个人记录回答，回答逐字流式出现。',
+    steps: [
+      '在输入框里直接提问，或点上面的快捷问题开始。',
+      '回答里的 [S#] 编号可以点开，查看引用的规则、词条或标准原文。',
+      '对话记录保存在你的个人空间，可随时清空重新开始。',
+    ],
+    tip: '没有把握的数字不会乱写，会直接说明依据来自哪里。',
+  },
+  body: {
+    pose: 'think',
+    lead: '身体参考与饮食记录放在一起看，对照结果会随记录实时更新。',
+    steps: [
+      '先在身体档案里填身高体重，参考区间会自动生成。',
+      '把每天吃的东西记进饮食日记或摄入记录，汇总表会同步更新。',
+      '个性化分析会按你的记录给出缺口清单与搭配建议，可一键加入清单或记一餐。',
+    ],
+    tip: '记录越完整，对照越贴近你的日常节奏；页面只做参考对照。',
+  },
+  food: {
+    pose: 'magnifier',
+    lead: '按名称、类别或编号查询食物数据，点开就能看到完整依据。',
+    steps: [
+      '在搜索框输入食物名、配料或关键词，结果会即时筛选。',
+      '点进词条查看每 100g 成分、GI 或嘌呤数值与数据来源。',
+      '想再对比的食物可以加入清单或收藏，之后回来细看。',
+    ],
+    tip: '不同来源的数值会有差异，页面会标注数据出处供你核对。',
+  },
+  tools: {
+    pose: 'write',
+    lead: '把包装上的数值或规格填进来，结果会按公开规则即时换算。',
+    steps: [
+      '按页面提示填写份量、克数或标签数值。',
+      '换算过程与依据会同步显示，可照着包装原文核对。',
+      '需要反复用的结果可以随手记入清单或日记。',
+    ],
+    tip: '结果只做换算与对照，具体以包装标签标示为准。',
+  },
+  verify: {
+    pose: 'card',
+    lead: '拍照、扫码或从档案库选一件商品，就能得到可追溯的核验结果。',
+    steps: [
+      '拍照上传包装正面、配料表与营养成分表，或直接选择档案商品。',
+      '核对自动带入的字段，所有声称会逐条给出四态结论与条款依据。',
+      '结果会记入核验历史，方便之后回看或做标签变更对比。',
+    ],
+    tip: '缺哪项数据页面会如实提示，不会替你补一个猜测的数值。',
+  },
+  learn: {
+    pose: 'tea',
+    lead: '按词条、条款和专题查清楚一个说法，再回到包装上核对。',
+    steps: [
+      '用关键词或分类查找成分、添加剂、声称与标准条款。',
+      '点开词条能看到功能类别、条款出处与常见问答。',
+      '看完可以顺手做几道小题，或写一条笔记挂在商品下面。',
+    ],
+    tip: '只解释词义与条件，不替任何品牌或商品下好坏结论。',
+  },
+  merchant: {
+    pose: 'thumb',
+    lead: '按建档、自查、改版、公示的顺序走一遍，每一步都留痕可查。',
+    steps: [
+      '先确认产品档案里的配料表、营养成分表与声称。',
+      '三项自查会逐条列出必改、建议改与提示，并给出替代表述。',
+      '按修正清单改完再生成公示码；改版后重新生成并重新印刷。',
+    ],
+    tip: '消费者反馈会汇总到对应产品，可作为下一版改版的依据。',
+  },
+}
+
+const DEFAULT_GUIDE: GroupGuide = {
+  pose: 'stand',
+  lead: '这一页把对应的功能集中在一起，按提示一步步操作即可。',
+  steps: ['先看页面顶部的说明与示例。', '按表单或按钮提示完成操作。', '结果会同步到你的个人记录里。'],
+  tip: '遇到拿不准的数值，页面会给出依据，方便对照包装原文。',
+}
+
+function findTool(pathname: string, search: string): { group: ToolGroup; item: ToolEntry } | null {
+  const groups = [...CONSUMER_TOOL_GROUPS, ...MERCHANT_TOOL_GROUPS]
+  const full = `${pathname}${search}`
+  for (const group of groups) {
+    for (const item of group.items) {
+      if (item.to === full) return { group, item }
+    }
+  }
+  for (const group of groups) {
+    for (const item of group.items) {
+      if (!item.to.includes('?') && item.to === pathname) return { group, item }
+    }
+  }
+  for (const group of groups) {
+    for (const item of group.items) {
+      if (item.to.split('?')[0] === pathname) return { group, item }
+    }
+  }
+  return null
+}
+
+/**
+ * 功能台首次进入引导：与用户端 / 商家端首次引导一致的弹层样式。
+ * 每个工具路由只弹一次，可一键关闭全部工具引导。
+ */
+export function ToolGuideHost() {
+  const location = useLocation()
+  const [current, setCurrent] = useState<{ group: ToolGroup; item: ToolEntry } | null>(null)
+
+  useEffect(() => {
+    try {
+      if (readKV<boolean>(OFF_KEY, false)) {
+        setCurrent(null)
+        return
+      }
+      const found = findTool(location.pathname, location.search)
+      if (!found || found.item.to === '/merchant') {
+        setCurrent(null)
+        return
+      }
+      if (readKV<boolean>(toolGuideKey(found.item.to), false)) {
+        setCurrent(null)
+        return
+      }
+      setCurrent(found)
+    } catch {
+      setCurrent(null)
+    }
+  }, [location.pathname, location.search])
+
+  if (!current) return null
+  const guide = GROUP_GUIDE[current.group.id] ?? DEFAULT_GUIDE
+  const { group, item } = current
+
+  const close = (off = false) => {
+    try {
+      writeKV(toolGuideKey(item.to), true)
+      if (off) writeKV(OFF_KEY, true)
+    } catch {
+      /* ignore */
+    }
+    setCurrent(null)
+  }
+
+  return (
+    <div className="guide-mask" role="dialog" aria-modal="true" aria-label={`${item.title} 使用引导`}>
+      <div className="guide-card stack stack--sm">
+        <div className="guide-card__top">
+          <div className="guide-card__mascot" aria-hidden="true">
+            <Mascot pose={guide.pose} size={74} />
+          </div>
+          <div className="stack stack--sm">
+            <span className="tag tag--moss">{group.title}</span>
+            <h2 className="guide-card__title">{item.title}</h2>
+            <p className="muted">
+              {item.hint ? `${item.hint}。` : ''}
+              {guide.lead}
+            </p>
+          </div>
+        </div>
+
+        <ol className="guide-steps">
+          {guide.steps.map((s, i) => (
+            <li key={s}>
+              <span className="guide-steps__num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span>{s}</span>
+            </li>
+          ))}
+        </ol>
+
+        <p className="tiny">{guide.tip}</p>
+
+        <div className="guide-card__actions">
+          <button type="button" className="btn btn--ghost btn--sm" onClick={() => close(true)}>
+            不再提示工具引导
+          </button>
+          <button type="button" className="btn btn--primary btn--sm" onClick={() => close()}>
+            开始使用
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

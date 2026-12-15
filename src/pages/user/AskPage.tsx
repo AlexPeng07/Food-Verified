@@ -7,7 +7,7 @@ import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Disclaimer, Notice, PageHead, SearchBar, Section, SourceBadge } from '../../components/ui'
 import { COPY } from '../../lib/copy'
 import { PRESET_QUESTIONS, answerQuestion, sourceTag, type AskAnswer, type AskSource, type SourceKind } from '../../lib/ask'
-import { askAi, getAskStatus } from '../../lib/askService'
+import { askAiStream, getAskStatus } from '../../lib/askService'
 
 /**
  * 答疑 `/ask`（09 §2.14）
@@ -30,7 +30,7 @@ const IMAGE_QUESTION = '这张包装图里的标签说了什么？'
 const MAX_IMAGE_CHARS = 1_500_000
 
 type AskView =
-  | { kind: 'ai'; answer: string; sources: AskSource[]; used: number[]; model: string }
+  | { kind: 'ai'; answer: string; sources: AskSource[]; used: number[]; model: string; streaming?: boolean }
   | { kind: 'local'; answer: AskAnswer }
 
 async function compressForAsk(file: File): Promise<string> {
@@ -97,7 +97,12 @@ export default function AskPage() {
     setBusy(true)
     try {
       if (aiReady) {
-        const res = await askAi(question, activeImage)
+        let streamed = false
+        const res = await askAiStream(question, activeImage, (full) => {
+          if (seq !== seqRef.current) return
+          streamed = true
+          setView({ kind: 'ai', answer: full, sources: [], used: [], model: '', streaming: true })
+        })
         if (seq !== seqRef.current) return
         if (res.ok) {
           if (res.mode === 'ai') {
@@ -108,7 +113,8 @@ export default function AskPage() {
           setDegrade('')
           return
         }
-        setDegrade('答疑服务暂时不可用，已改用本机检索。')
+        if (streamed) setDegrade('答疑服务暂时中断，已切换为知识库检索。')
+        setDegrade('答疑服务暂时不可用，已切换为知识库检索。')
         setView({ kind: 'local', answer: answerQuestion(question) })
         return
       }
@@ -199,26 +205,26 @@ export default function AskPage() {
     return out
   }
 
-  const presets = showAll ? PRESET_QUESTIONS : PRESET_QUESTIONS.slice(0, 3)
+  const presets = showAll ? PRESET_QUESTIONS : PRESET_QUESTIONS.slice(0, 5)
   const followUps = PRESET_QUESTIONS.filter((p) => p.q !== query)
   const found = view ? (view.kind === 'ai' ? true : view.answer.found) : false
 
   return (
     <div className="stack stack--lg">
       <PageHead
-        eyebrow={aiReady ? 'AI 答疑 · 检索增强' : '本机检索'}
+        eyebrow={aiReady ? 'AI 答疑 · 检索增强' : '知识库检索'}
         title="问问档案室"
         lead={
           aiReady
-            ? '由 DeepSeek 依据本机知识库作答，每条回答带 [S#] 来源，可逐条点开核对。'
-            : '本机检索模式：把问题里的词和本机知识库逐条比对，命中才回答，并且每条都能点开来源。'
+            ? '由 DeepSeek 依据平台知识库作答，每条回答带 [S#] 来源，可逐条点开核对。'
+            : '知识库检索模式：把问题里的词和平台知识库逐条比对，命中才回答，并且每条都能点开来源。'
         }
       />
 
       <Notice tone="sand">
         {aiReady
           ? '点击“问一下”时，问题（和可选图片）会发送给 DeepSeek 用于作答；具体条款以引用原文为准。'
-          : '提问内容在本机检索，不保存、不上传。'}
+          : '提问内容仅用于本次检索，不保存、不对外公开。'}
       </Notice>
 
       {degrade ? <Notice tone="ochre">{degrade}</Notice> : null}
@@ -261,7 +267,7 @@ export default function AskPage() {
               ))}
             </div>
             <button type="button" className="link-btn" onClick={() => setShowAll((v) => !v)}>
-              {showAll ? '只留三个' : `再看 ${PRESET_QUESTIONS.length - 3} 个`}
+              {showAll ? '收起' : `再看 ${PRESET_QUESTIONS.length - 5} 个`}
             </button>
           </div>
         </div>
@@ -272,7 +278,7 @@ export default function AskPage() {
           <Card>
             <ErrorState
               title="这次检索没跑成"
-              text="本机知识库读取失败。可以重试，或改用拍照核验、查档案两条路。"
+              text="知识库读取失败。可以重试，或改用拍照核验、查档案两条路。"
               onRetry={() => void run(query)}
               retryLabel="重新检索"
               detail={failed}
@@ -298,20 +304,32 @@ export default function AskPage() {
               <Card className="stack stack--sm">
                 {view.kind === 'ai' ? (
                   <>
-                    <p className="lead u3-answer">{renderCited(view.answer, view.sources)}</p>
-                    <p className="tiny">以上回答由 AI 依据下列来源整理，来源可点开核对，具体条款以引用原文为准。</p>
+                    <p className="lead u3-answer">
+                      {view.streaming ? (
+                        <>
+                          {view.answer.replace(/\[S\d+\]/g, '')}
+                          <span className="stream-cursor" aria-hidden="true" />
+                        </>
+                      ) : (
+                        renderCited(view.answer, view.sources)
+                      )}
+                    </p>
+                    <p className="tiny">
+                      {view.streaming ? '小据正在依据检索到的来源逐句整理回答…' : '以上回答由 AI 依据下列来源整理，来源可点开核对，具体条款以引用原文为准。'}
+                    </p>
                   </>
                 ) : (
                   <>
                     <p className="lead">{view.answer.text}</p>
-                    <p className="tiny">每条来源都可以点开；来源来自本机知识库，可逐条核对。</p>
+                    <p className="tiny">每条来源都可以点开；来源来自平台知识库，可逐条核对。</p>
                   </>
                 )}
               </Card>
 
               <div className="stack stack--sm">
                 {view.kind === 'ai'
-                  ? view.sources.map((s, i) => (
+                  ? !view.streaming && view.sources.length
+                    ? view.sources.map((s, i) => (
                       <article className="u3-src" key={s.id} id={`ask-src-${i + 1}`}>
                         <div className="u3-src__head">
                           <span className="u3-src__tag">{sourceTag(i)}</span>
@@ -335,6 +353,7 @@ export default function AskPage() {
                         </div>
                       </article>
                     ))
+                    : null
                   : view.answer.sources.map((s, i) => (
                       <article className="u3-src" key={s.id} id={`ask-src-${i + 1}`}>
                         <div className="u3-src__head">
@@ -383,7 +402,7 @@ export default function AskPage() {
       ) : null}
 
       {query && found ? (
-        <Section title="追问" sub={aiReady ? '换一个问题继续问' : '换一个问题继续查，同样只在本机检索'}>
+        <Section title="追问" sub={aiReady ? '换一个问题继续问' : '换一个问题继续查，同样检索平台知识库'}>
           <div className="chiprow">
             {followUps.slice(0, 5).map((p) => (
               <button
@@ -453,7 +472,7 @@ export default function AskPage() {
           </Card>
         </Section>
       ) : (
-        <Section title="带图提问" sub="当前为本机检索模式">
+        <Section title="带图提问" sub="当前为知识库检索模式">
           <Card className="stack stack--sm">
             <p className="muted">AI 答疑配置后支持带图提问；当前可以使用拍照核验或配料表翻译。</p>
             <div className="btn-row">

@@ -8,7 +8,8 @@
  *   4) 失败/超时/未配置立即回落本地确定性解读，前端同时保有本机即时解读。
  * 密钥只在服务端读取；短时缓存同一份汇总，避免重复调用并保障实时性。
  */
-import { callDeepSeek, deepseekStatus, extractJsonObject } from './deepseek.mjs'
+import { callDeepSeek, callDeepSeekStream, deepseekStatus, extractJsonObject } from './deepseek.mjs'
+import { createMetaSplitter, STREAM_DELIM, startNdjson } from './ndjson.mjs'
 import { hasForbiddenConclusion } from './knowledge.mjs'
 
 const MAX_BODY_BYTES = 24 * 1024
@@ -369,6 +370,27 @@ export function buildAnalyzeMessages(facts) {
   ]
 }
 
+/** 流式模式的提示词：先流式输出自然语言解读正文，再以 @@META@@ 分隔输出结构化 JSON */
+export function buildAnalyzeStreamMessages(facts) {
+  const base = buildAnalyzeMessages(facts)
+  const system = ANALYZE_SYSTEM_PROMPT.replace(
+    '只输出一个 JSON 对象，不要输出 JSON 以外的任何文字：',
+    `先输出一段给用户看的解读正文（不超过 220 字，第一句概括，再分 2–4 点写要点，引用摘要中的具体数字，不要使用代码块），另起一行输出 ${STREAM_DELIM}，紧接着输出下面这个 JSON 对象（不要输出其他解释）：`,
+  )
+  const user = base[1].content.replace('请只依据上面的汇总数字分析，只输出一个 JSON 对象。', `请只依据上面的汇总数字分析：先输出解读正文，再输出 ${STREAM_DELIM} 与结构化 JSON。`)
+  return [
+    { role: 'system', content: system },
+    { role: 'user', content: user },
+  ]
+}
+
+function emitAnalysisNdjson(res, payload, streamText) {
+  const out = startNdjson(res)
+  if (streamText) out.send({ type: 'delta', text: streamText })
+  out.send({ type: 'done', payload })
+  out.end()
+}
+
 function badText(text) {
   return hasForbiddenConclusion(text) || SELF_NEGATING_RE.test(text)
 }
@@ -481,8 +503,11 @@ export async function handleAnalyze(req, res, env = process.env) {
   }
   const fallback = fallbackAnalysis(validated)
   const status = deepseekStatus(env)
+  const wantStream = parsedBody.value && typeof parsedBody.value === 'object' && parsedBody.value.stream === true
+  const fallbackText = validated.question ? fallback.answer || fallback.summary : `${fallback.headline}\n${fallback.summary}`
   if (!status.askConfigured) {
-    sendJson(res, 200, { ok: true, source: 'local', analysis: fallback })
+    if (wantStream) emitAnalysisNdjson(res, { ok: true, source: 'local', analysis: fallback }, fallbackText)
+    else sendJson(res, 200, { ok: true, source: 'local', analysis: fallback })
     return
   }
   const cacheKey = hashKey(JSON.stringify({
@@ -494,9 +519,57 @@ export async function handleAnalyze(req, res, env = process.env) {
   if (!validated.refresh) {
     const cached = getCache(cacheKey)
     if (cached) {
-      sendJson(res, 200, { ok: true, source: 'ai', cached: true, model: status.model, analysis: cached })
+      if (wantStream) {
+        const cachedText = validated.question ? cached.answer || cached.summary : `${cached.headline}\n${cached.summary}`
+        emitAnalysisNdjson(res, { ok: true, source: 'ai', cached: true, model: status.model, analysis: cached }, cachedText)
+      } else {
+        sendJson(res, 200, { ok: true, source: 'ai', cached: true, model: status.model, analysis: cached })
+      }
       return
     }
+  }
+  if (wantStream) {
+    const out = startNdjson(res)
+    const splitter = createMetaSplitter((chunk) => out.send({ type: 'delta', text: chunk }))
+    let failed = false
+    try {
+      for await (const ev of callDeepSeekStream({
+        env,
+        model: status.model,
+        messages: buildAnalyzeStreamMessages(validated),
+        temperature: 0.5,
+        maxTokens: 800,
+        timeoutMs: 14_000,
+      })) {
+        if (res.writableEnded || res.destroyed) return
+        if (ev.type === 'delta') splitter.feed(ev.text)
+        else if (ev.type === 'error') {
+          failed = true
+          break
+        } else if (ev.type === 'done') break
+      }
+    } catch {
+      failed = true
+    }
+    const { text, metaFound, metaRaw } = splitter.finish()
+    let final = fallback
+    if (!failed && metaFound) {
+      const parsed = extractJsonObject(metaRaw)
+      const checked = validateAnalyzeOutput(parsed, fallback, validated.question)
+      if (checked !== fallback) {
+        final = checked
+        if (!validated.refresh) setCache(cacheKey, final)
+      }
+    }
+    if (final === fallback && !text && failed) {
+      out.send({ type: 'done', payload: { ok: false, error: 'upstream_error' } })
+    } else if (final === fallback) {
+      out.send({ type: 'done', payload: { ok: true, source: 'local', analysis: fallback } })
+    } else {
+      out.send({ type: 'done', payload: { ok: true, source: 'ai', model: status.model, analysis: final } })
+    }
+    out.end()
+    return
   }
   const called = await callDeepSeek({
     env,
@@ -524,6 +597,7 @@ export async function handleAnalyze(req, res, env = process.env) {
 export const __test__ = {
   validateAnalyzeBody,
   buildAnalyzeMessages,
+  buildAnalyzeStreamMessages,
   validateAnalyzeOutput,
   fallbackAnalysis,
   handleAnalyze,

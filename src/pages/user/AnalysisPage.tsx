@@ -6,6 +6,7 @@ import { Icon } from '../../components/Icons'
 import { Mascot } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
 import { Card, Notice, PageHead, Section, SourceBadge } from '../../components/ui'
+import { toast } from '../../components/Toast'
 import { COPY } from '../../lib/copy'
 import { getDiary, listDiaryDates, listLists, saveDiary, saveLists, todayStr } from '../../lib/models'
 import { foodReferenceSource, JUDGE_DATE, profileTargets } from '../../lib/seed'
@@ -22,7 +23,7 @@ import {
   type AnalyzePayload,
   type AnalyzeResult,
 } from '../../lib/analysis'
-import { requestAnalysis } from '../../lib/analyzeService'
+import { requestAnalysisStream } from '../../lib/analyzeService'
 import { shiftDate, shortDate } from './DiaryPage'
 import { calcProfile, currentMember, EMPTY_EXTRA, readExtra } from './ProfilePage'
 
@@ -32,12 +33,13 @@ import { calcProfile, currentMember, EMPTY_EXTRA, readExtra } from './ProfilePag
  * 小据先在本机即时生成解读，再由 /api/analyze 用 DeepSeek 实时替换为更贴合当天记录的解读，并支持追问。
  */
 
-const SUGGESTED_QUESTIONS = ['晚餐怎么搭配？', '蛋白质怎么补？', '钠主要来自哪里？']
+const SUGGESTED_QUESTIONS = ['晚餐怎么搭配？', '蛋白质怎么补？', '钠主要来自哪里？', '膳食纤维怎么补？', '明天早餐吃什么？', '今天能量够了吗？']
 
 interface AnswerState {
   q: string
   text: string
   source: 'ai' | 'local'
+  streaming?: boolean
 }
 
 export default function AnalysisPage() {
@@ -91,6 +93,7 @@ export default function AnalysisPage() {
 
   const [ai, setAi] = useState<{ result: AnalyzeResult; source: 'local' | 'ai' } | null>(null)
   const [aiLoading, setAiLoading] = useState(false)
+  const [streamText, setStreamText] = useState('')
   const [answer, setAnswer] = useState<AnswerState | null>(null)
   const [question, setQuestion] = useState('')
   const [asking, setAsking] = useState(false)
@@ -108,16 +111,25 @@ export default function AnalysisPage() {
     askSeqRef.current += 1
     setAi({ result: localResult, source: 'local' })
     setAiLoading(true)
+    setStreamText('')
     setAnswer(null)
     setAsking(false)
-    requestAnalysis(payload)
+    requestAnalysisStream(payload, {
+      onDelta: (full) => {
+        if (seq === aiSeqRef.current) setStreamText(full)
+      },
+    })
       .then((res) => {
         if (seq !== aiSeqRef.current) return
         if (res.ok && res.source === 'ai') setAi({ result: res.result, source: 'ai' })
         setAiLoading(false)
+        setStreamText('')
       })
       .catch(() => {
-        if (seq === aiSeqRef.current) setAiLoading(false)
+        if (seq === aiSeqRef.current) {
+          setAiLoading(false)
+          setStreamText('')
+        }
       })
     return () => {
       aiSeqRef.current += 1
@@ -128,12 +140,21 @@ export default function AnalysisPage() {
     if (!payload) return
     const seq = ++aiSeqRef.current
     setAiLoading(true)
+    setStreamText('')
     try {
-      const res = await requestAnalysis(payload, { refresh: true })
+      const res = await requestAnalysisStream(payload, {
+        refresh: true,
+        onDelta: (full) => {
+          if (seq === aiSeqRef.current) setStreamText(full)
+        },
+      })
       if (seq !== aiSeqRef.current) return
       if (res.ok && res.source === 'ai') setAi({ result: res.result, source: 'ai' })
     } finally {
-      if (seq === aiSeqRef.current) setAiLoading(false)
+      if (seq === aiSeqRef.current) {
+        setAiLoading(false)
+        setStreamText('')
+      }
     }
   }
 
@@ -145,8 +166,13 @@ export default function AnalysisPage() {
     const seq = ++askSeqRef.current
     const full: AnalyzePayload = { ...payload, question: q }
     const localText = localAnalysis(full).answer ?? ''
+    setAnswer({ q, text: '', source: 'ai', streaming: true })
     try {
-      const res = await requestAnalysis(full)
+      const res = await requestAnalysisStream(full, {
+        onDelta: (fullText) => {
+          if (seq === askSeqRef.current) setAnswer({ q, text: fullText, source: 'ai', streaming: true })
+        },
+      })
       if (seq !== askSeqRef.current) return
       if (res.ok && res.source === 'ai' && res.result.answer) {
         setAnswer({ q, text: res.result.answer, source: 'ai' })
@@ -173,27 +199,44 @@ export default function AnalysisPage() {
     setMessage('')
   }
 
-  const addFoodToList = (name: string, grams: number) => {
+  /** 写入某天饮食日记的「加餐」，并保证日期索引包含这一天 */
+  const appendDiary = (name: string, grams: number, kcal: number, targetDate: string) => {
+    const current = getDiary(targetDate)
+    const meals = current.meals.map((m) => ({ ...m, items: [...m.items] }))
+    const snack = meals.find((m) => m.slot === '加餐')
+    if (snack) snack.items.push({ name, grams, kcal })
+    else meals.push({ slot: '加餐', items: [{ name, grams, kcal }] })
+    saveDiary({ date: targetDate, meals })
+    const dates = listDiaryDates()
+    if (!dates.includes(targetDate)) writeKV('diary:dates', [targetDate, ...dates].slice(0, 400))
+  }
+
+  const addFoodToList = (name: string, grams: number, kcal: number) => {
     const lists = listLists()
     const listName = '缺口清单'
     const item = { id: uid(), name: `${name} ${grams} g`, done: false }
     const existing = lists.find((l) => l.name === listName)
     if (existing) saveLists(lists.map((l) => (l.name === listName ? { ...l, items: [...l.items, item] } : l)))
     else saveLists([{ id: uid(), name: listName, items: [item] }, ...lists])
-    setMessage(`已把「${name} ${grams} g」加入本机清单「${listName}」。`)
+    // 加入缺口清单的同时自动记入今天饮食日记，方便在「今日对照 / 饮食日记」里立即看到
+    const todayDate = todayStr()
+    appendDiary(name, grams, kcal, todayDate)
+    setTick((t) => t + 1)
+    setMessage(`已把「${name} ${grams} g」加入清单「${listName}」，并记入今天（${todayDate}）加餐，约 ${kcal} kcal。`)
+    toast(`已加入清单，并同步记入今天吃了什么：${name} ${grams} g · 约 ${kcal} kcal`, {
+      actionLabel: '看今天记录',
+      actionTo: '/diary',
+    })
   }
 
   const addFoodToDiary = (name: string, grams: number, kcal: number) => {
-    const current = getDiary(date)
-    const meals = current.meals.map((m) => ({ ...m, items: [...m.items] }))
-    const snack = meals.find((m) => m.slot === '加餐')
-    if (snack) snack.items.push({ name, grams, kcal })
-    else meals.push({ slot: '加餐', items: [{ name, grams, kcal }] })
-    saveDiary({ date, meals })
-    const dates = listDiaryDates()
-    if (!dates.includes(date)) writeKV('diary:dates', [date, ...dates].slice(0, 400))
+    appendDiary(name, grams, kcal, date)
     setTick((t) => t + 1)
     setMessage(`已把「${name} ${grams} g」记入 ${date} 的加餐，约 ${kcal} kcal。`)
+    toast(`已记入 ${date === today ? '今天' : date} 饮食日记：${name} ${grams} g · 约 ${kcal} kcal`, {
+      actionLabel: '看饮食日记',
+      actionTo: `/diary?date=${date}`,
+    })
   }
 
   if (!storageOk) {
@@ -202,8 +245,8 @@ export default function AnalysisPage() {
         <PageHead eyebrow="个性化分析" title="个性化分析" lead="把今天吃了什么与参考目标放在一张卡上。" />
         <Card>
           <ErrorState
-            title="这台设备暂时读不到本机存储"
-            text="浏览器禁用了本地存储，分析结果只在本次会话有效。允许站点存储后可以重试。"
+            title="暂时读不到数据存储"
+            text="浏览器禁用了站点存储，分析结果只在本次会话有效。允许站点存储后可以重试。"
             onRetry={() => setStorageOk(storageAvailable())}
             detail="storageAvailable() 探测失败：localStorage 读写不可用。"
           />
@@ -221,7 +264,7 @@ export default function AnalysisPage() {
       <PageHead
         eyebrow="个性化分析"
         title="个性化分析"
-        lead="把这一天的饮食记录与身体参考并排看：小据先给出本机解读，再结合记录实时生成更具体的分析和搭配建议。"
+        lead="把这一天的饮食记录与身体参考并排看：小据先给出即时解读，再结合记录实时生成更具体的分析和搭配建议。"
         right={
           <Link className="btn btn--soft btn--sm" to="/profile">
             改身体档案
@@ -229,7 +272,7 @@ export default function AnalysisPage() {
         }
       />
 
-      <Notice tone="sand">{COPY.localOnly} 记录与档案都只在这台设备上，AI 解读只发送汇总数字。</Notice>
+      <Notice tone="sand">{COPY.localOnly} AI 解读只发送汇总数字。</Notice>
 
       <Section title="日期" sub={`判定基准日 ${JUDGE_DATE}`}>
         <Card className="stack stack--sm">
@@ -282,13 +325,22 @@ export default function AnalysisPage() {
                 <div className="ana-ai__lead">
                   <div className="ana-ai__meta">
                     <span className="tag tag--moss">实时解读</span>
-                    <span className="tag tag--plain">{aiSource === 'ai' ? 'DeepSeek 生成' : '本机即时生成'}</span>
+                    <span className="tag tag--plain">{aiSource === 'ai' ? 'DeepSeek 生成' : '即时生成'}</span>
                     {aiLoading ? <span className="ana-ai__sync">正在结合记录更新…</span> : null}
                   </div>
                   <h2 className="ana-ai__headline">{aiResult.headline}</h2>
                   <p className="ana-ai__summary">{aiResult.summary}</p>
                 </div>
               </div>
+
+              {aiLoading && streamText ? (
+                <div className="ana-ai__stream" role="status" aria-live="polite">
+                  <p>
+                    {streamText}
+                    <span className="stream-cursor" aria-hidden="true" />
+                  </p>
+                </div>
+              ) : null}
 
               <ul className="ana-ai__list">
                 {aiResult.insights.map((it, i) => (
@@ -345,14 +397,17 @@ export default function AnalysisPage() {
 
               {answer ? (
                 <div className="ana-ai__answer" role="status">
-                  <span className="tag tag--moss">{answer.source === 'ai' ? '小据回答' : '本机回答'}</span>
+                  <span className="tag tag--moss">{answer.streaming ? '小据正在回答' : answer.source === 'ai' ? '小据回答' : '知识库回答'}</span>
                   <p className="ana-ai__q">问：{answer.q}</p>
-                  <p>{answer.text}</p>
+                  <p>
+                    {answer.text}
+                    {answer.streaming ? <span className="stream-cursor" aria-hidden="true" /> : null}
+                  </p>
                 </div>
               ) : null}
 
               <p className="tiny ana-ai__foot">
-                只发送身体参考与当天汇总数字，不包含姓名等个人信息；数值来自本机日记与食物成分表，AI 内容实时整理。
+                只发送身体参考与当天汇总数字，不包含姓名等个人信息；数值来自你的饮食日记与食物成分表，AI 内容实时整理。
               </p>
             </Card>
           </Section>
@@ -477,7 +532,7 @@ export default function AnalysisPage() {
                             每 100 g 含 {s.name} {fmtNum(it.per100)} {s.unit} · 这份约 {it.kcal} kcal <SourceBadge kind="ref" />
                           </span>
                           <div className="btn-row">
-                            <button type="button" className="btn btn--soft btn--sm" onClick={() => addFoodToList(it.name, it.grams)}>
+                            <button type="button" className="btn btn--soft btn--sm" onClick={() => addFoodToList(it.name, it.grams, it.kcal)}>
                               加入清单
                             </button>
                             <button type="button" className="btn btn--ghost btn--sm" onClick={() => addFoodToDiary(it.name, it.grams, it.kcal)}>

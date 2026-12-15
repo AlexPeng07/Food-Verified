@@ -3,6 +3,7 @@
  * 同源调用，密钥只在服务端；失败/超时/未配置时返回失败原因，由页面保留本机即时解读。
  */
 import type { AnalyzeAction, AnalyzeInsight, AnalyzePayload, AnalyzeResult } from './analysis'
+import { postNdjson } from './ndjsonClient'
 
 export type AnalyzeResponse =
   | { ok: true; source: 'ai' | 'local'; result: AnalyzeResult }
@@ -68,6 +69,19 @@ export async function requestAnalysis(payload: AnalyzePayload, opts: { refresh?:
   if (res.status === 504) return { ok: false, reason: 'timeout' }
   const data = (await readJson(res)) as Record<string, unknown> | null
   if (!res.ok || !data || data.ok !== true) return { ok: false, reason: 'failed' }
+  const result = parseResult(data.analysis)
+  if (!result) return { ok: false, reason: 'bad_shape' }
+  return { ok: true, source: data.source === 'ai' ? 'ai' : 'local', result }
+}
+
+/** 流式分析：先边生成边展示正文，完成后用服务端校验过的结构化结果替换 */
+export async function requestAnalysisStream(
+  payload: AnalyzePayload,
+  opts: { refresh?: boolean; onDelta?: (fullText: string) => void } = {},
+): Promise<AnalyzeResponse> {
+  const out = await postNdjson('/api/analyze', { ...payload, refresh: opts.refresh === true }, { onDelta: opts.onDelta, timeoutMs: 22_000 })
+  if (!out.ok) return { ok: false, reason: out.reason }
+  const data = out.payload
   const result = parseResult(data.analysis)
   if (!result) return { ok: false, reason: 'bad_shape' }
   return { ok: true, source: data.source === 'ai' ? 'ai' : 'local', result }

@@ -9,7 +9,8 @@
  *   4) 同一份标签信息短时缓存，避免重复调用。
  * 密钥只在服务端读取；本接口只解读标签原文，不伪造包装声称。
  */
-import { callDeepSeek, deepseekStatus, extractJsonObject } from './deepseek.mjs'
+import { callDeepSeek, callDeepSeekStream, deepseekStatus, extractJsonObject } from './deepseek.mjs'
+import { startNdjson } from './ndjson.mjs'
 import { hasForbiddenConclusion } from './knowledge.mjs'
 
 const MAX_BODY_BYTES = 24 * 1024
@@ -357,6 +358,78 @@ export function buildInterpretMessages(product) {
   ]
 }
 
+/** 流式模式：直接输出可读的逐条解读正文，便于边生成边展示 */
+export const INTERPRET_STREAM_SYSTEM_PROMPT = `${INTERPRET_SYSTEM_PROMPT.split('只输出一个 JSON 对象')[0]}直接输出给用户看的逐条解读正文，不要输出 JSON、不要输出代码块、不要使用 Markdown 标记。
+格式要求：
+第一行：一句总览（不超过 60 字）；
+第二行起：每条解读一行，格式为「序号. 小标题｜解读正文｜依据」，三列之间用全角竖线“｜”分隔；
+共输出 4–6 条，依次覆盖配料表结构、能量与供能成分、钠、糖与膳食纤维、致敏物质、标签声称说明（有声称时）。
+${INTERPRET_SYSTEM_PROMPT.slice(INTERPRET_SYSTEM_PROMPT.indexOf('规则：'))}
+补充：描述包装上的声称时，请统一写“营养声称”或“标签声称”，不要出现“健康声称”字样。`
+
+export function buildInterpretStreamMessages(product) {
+  const brief = {
+    name: product.name,
+    brand: product.brand || undefined,
+    category: product.category || undefined,
+    spec: product.spec || undefined,
+    basis: product.basisLabel,
+    ingredientsText: product.ingredientsText,
+    nutrition: product.nutrition,
+    claims: product.claims,
+    allergens: product.allergens,
+    labelNotes: product.labelNotes || undefined,
+  }
+  return [
+    { role: 'system', content: INTERPRET_STREAM_SYSTEM_PROMPT },
+    {
+      role: 'user',
+      content: `以下是商品标签信息（JSON）：\n${JSON.stringify(brief)}\n\n请按格式输出总览与逐条解读，只依据这些标签原文与数值。`,
+    },
+  ]
+}
+
+/** 解析流式正文：第一行总览，后面每行“序号. 小标题｜正文｜依据” */
+export function parseInterpretStreamText(text) {
+  const lines = String(text || '')
+    .replace(/\*\*/g, '')
+    .replace(/健康声称/g, '营养声称')
+    .split(/\n+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+  if (!lines.length) return null
+  let overview = ''
+  const items = []
+  for (const rawLine of lines) {
+    const stripped = rawLine.replace(/^[-*•]\s*/, '')
+    const numbered = stripped.match(/^\s*(?:\d{1,2}\s*[.、．)）]|[一二三四五六七八九十]+\s*[、.．])\s*(.+)$/)
+    const body = numbered ? numbered[1].trim() : stripped
+    const parts = body
+      .split(/[｜|]/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+    if (parts.length >= 3) {
+      items.push({ title: parts[0], text: parts[1], basis: parts.slice(2).join('；') })
+    } else if (parts.length === 2) {
+      items.push({ title: parts[0], text: parts[1], basis: '标签配料表与营养成分表' })
+    } else if (!overview) {
+      overview = body.replace(/^(总览|概述|overview)\s*[:：]\s*/i, '').trim()
+    } else if (!items.length) {
+      overview = overview ? `${overview} ${body}` : body
+    }
+  }
+  if (!overview || items.length < 3) return null
+  return { overview, items: items.slice(0, 6) }
+}
+
+function formattedInterpretText(result) {
+  const lines = [result.overview]
+  result.items.forEach((it, i) => {
+    lines.push(`${i + 1}. ${it.title}｜${it.text}｜${it.basis}`)
+  })
+  return lines.join('\n')
+}
+
 export function validateInterpretOutput(raw, fallback) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return fallback
   const overview = fieldText(raw.overview, 6, 160)
@@ -366,7 +439,7 @@ export function validateInterpretOutput(raw, fallback) {
   const items = []
   for (const it of rawItems) {
     if (!it || typeof it !== 'object' || Array.isArray(it)) return fallback
-    const title = fieldText(it.title, 2, 30)
+    const title = fieldText(it.title, 1, 30)
     const text = fieldText(it.text, 8, 220)
     if (!title || !text) return fallback
     if (badText(title) || badText(text)) return fallback
@@ -429,8 +502,16 @@ export async function handleInterpret(req, res, env = process.env) {
   }
   const fallback = localInterpret(validated)
   const status = deepseekStatus(env)
+  const wantStream = parsedBody.value && typeof parsedBody.value === 'object' && parsedBody.value.stream === true
+  const emitStream = (payload, result) => {
+    const out = startNdjson(res)
+    out.send({ type: 'delta', text: formattedInterpretText(result) })
+    out.send({ type: 'done', payload })
+    out.end()
+  }
   if (!status.askConfigured) {
-    sendJson(res, 200, { ok: true, source: 'local', result: fallback })
+    if (wantStream) emitStream({ ok: true, source: 'local', result: fallback }, fallback)
+    else sendJson(res, 200, { ok: true, source: 'local', result: fallback })
     return
   }
   const cacheKey = hashKey(
@@ -446,9 +527,54 @@ export async function handleInterpret(req, res, env = process.env) {
   if (!validated.refresh) {
     const cached = getCache(cacheKey)
     if (cached) {
-      sendJson(res, 200, { ok: true, source: 'ai', cached: true, model: status.model, result: cached })
+      const payload = { ok: true, source: 'ai', cached: true, model: status.model, result: cached }
+      if (wantStream) emitStream(payload, cached)
+      else sendJson(res, 200, payload)
       return
     }
+  }
+  if (wantStream) {
+    const out = startNdjson(res)
+    let raw = ''
+    let failed = false
+    try {
+      for await (const ev of callDeepSeekStream({
+        env,
+        model: status.model,
+        messages: buildInterpretStreamMessages(validated),
+        temperature: 0.4,
+        maxTokens: 760,
+        timeoutMs: 14_000,
+      })) {
+        if (res.writableEnded || res.destroyed) return
+        if (ev.type === 'delta') {
+          raw += ev.text
+          out.send({ type: 'delta', text: ev.text })
+        } else if (ev.type === 'error') {
+          failed = true
+          break
+        } else if (ev.type === 'done') {
+          break
+        }
+      }
+    } catch {
+      failed = true
+    }
+    const parsed = failed && !raw.trim() ? null : parseInterpretStreamText(raw)
+    const checked = parsed ? validateInterpretOutput(parsed, fallback) : fallback
+    if (checked === fallback) {
+      if (failed && !raw.trim()) {
+        out.send({ type: 'done', payload: { ok: false, error: 'upstream_error' } })
+      } else {
+        out.send({ type: 'done', payload: { ok: true, source: 'local', result: fallback } })
+      }
+      out.end()
+      return
+    }
+    if (!validated.refresh) setCache(cacheKey, checked)
+    out.send({ type: 'done', payload: { ok: true, source: 'ai', model: status.model, result: checked } })
+    out.end()
+    return
   }
   const called = await callDeepSeek({
     env,
@@ -476,6 +602,8 @@ export async function handleInterpret(req, res, env = process.env) {
 export const __test__ = {
   validateInterpretBody,
   buildInterpretMessages,
+  buildInterpretStreamMessages,
+  parseInterpretStreamText,
   validateInterpretOutput,
   localInterpret,
   handleInterpret,

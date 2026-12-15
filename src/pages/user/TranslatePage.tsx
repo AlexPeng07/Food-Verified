@@ -75,10 +75,15 @@ const EXAMPLES: { id: string; label: string; text: string }[] = [
  */
 export default function TranslatePage() {
   const [params] = useSearchParams()
-  const [text, setText] = useState(params.get('text') ?? '')
+  const textParam = params.get('text') ?? ''
+  const [text, setText] = useState(textParam)
   const { applied, busy } = usePending(text)
   const [filter, setFilter] = useState<Filter>('all')
   const { copied, copy } = useCopy()
+
+  useEffect(() => {
+    setText(textParam)
+  }, [textParam])
 
   const tokens = useMemo<Token[]>(() => {
     const src = applied.trim()
@@ -150,8 +155,8 @@ export default function TranslatePage() {
     const lines: { k: string; v: string }[] = []
     for (const t of tokens) {
       if (t.kind === 'ingredient') lines.push({ k: t.name, v: `${t.ing.category}。${t.ing.summary}` })
-      else if (t.kind === 'additive') lines.push({ k: t.name, v: `食品添加剂，功能类别：${t.additive.functions.join('、')}，CNS ${t.additive.cns}（词条状态：${t.additive.status}）。` })
-      else if (t.kind === 'unknown') lines.push({ k: t.name, v: t.pending ? '词库里有同名条目待人工核对，暂不展示解释。' : '词库尚未收录。' })
+      else if (t.kind === 'additive') lines.push({ k: t.name, v: `食品添加剂，功能类别：${t.additive.functions.join('、')}，CNS ${t.additive.cns}。` })
+      else if (t.kind === 'unknown') lines.push({ k: t.name, v: t.pending ? '这个词暂未单独收录解释，可以结合配料表原文理解。' : '词库尚未收录，可结合配料表原文理解。' })
       else if (t.kind === 'claim') lines.push({ k: `「${t.text}」`, v: `${t.rule.label}，条件：${conditionText(t.rule)}。` })
       else lines.push({ k: t.term, v: t.plain })
     }
@@ -162,7 +167,7 @@ export default function TranslatePage() {
 
   return (
     <div className="stack stack--lg">
-      <PageHead eyebrow="标签翻译" title="把标签上的词翻译成人话" lead="粘贴配料表、营养成分表或一句宣传语，本机逐词拆开解释。只解释词义，不判断好坏，不给结论。" />
+      <PageHead eyebrow="标签翻译" title="把标签上的词翻译成人话" lead="粘贴配料表、营养成分表或一句宣传语，逐词拆开解释。只解释词义，不判断好坏，不给结论。" />
 
       <Card tape="left" className="u1-hero">
         <div className="u1-hero__top">
@@ -171,7 +176,7 @@ export default function TranslatePage() {
               <FeatureIcon name="translate" size={40} />
               <span className="u1-hero__title">粘贴原文</span>
             </div>
-            <p className="u1-hero__text">配料表、营养成分表或一句宣传语都可以。内容只在这台设备的浏览器里处理，不保存、不上传。</p>
+            <p className="u1-hero__text">配料表、营养成分表或一句宣传语都可以。内容仅用于本次翻译，不保存、不公开。</p>
             <label className="field__label" htmlFor="u1-translate-input">
               标签原文
             </label>
@@ -201,7 +206,7 @@ export default function TranslatePage() {
             <MascotNote pose="magnifier" text="我按词典逐词查，查不到就直说查不到，不猜。" />
           </div>
         </div>
-        <Notice tone="sand">本机规则匹配，不是大模型：词义来自成分词典、添加剂词库、声称规则与术语表。</Notice>
+        <Notice tone="sand">规则匹配，不是大模型：词义来自成分词典、添加剂词库、声称规则与术语表。</Notice>
       </Card>
 
       {empty ? (
@@ -278,7 +283,7 @@ export default function TranslatePage() {
                           食品添加剂 · 功能类别：{t.additive.functions.join('、')}
                           {t.additive.nameEn ? ` · ${t.additive.nameEn}` : ''}
                         </p>
-                        <p className="tiny">词条状态：{t.additive.status} · 使用范围与最大使用量未结构化</p>
+                        <p className="tiny">GB 2760—2024 附录 A 表 A.1 · 具体使用范围与最大使用量以标准原文为准</p>
                         <div className="row" style={{ gap: 8 }}>
                           <Link className="link-btn" to={`/additives?q=${encodeURIComponent(t.additive.name)}`}>
                             在添加剂查询里看
@@ -304,7 +309,7 @@ export default function TranslatePage() {
                           匹配到规则：{t.rule.label}。条件：{conditionText(t.rule)}。
                         </p>
                         {t.rule.extraConditions.length ? <p className="tiny">附加条件：{t.rule.extraConditions.join('；')}</p> : null}
-                        <p className="tiny">这是本机规则匹配的结果，不是大模型判断；是否满足要看商品标签的标示值。</p>
+                        <p className="tiny">这是规则匹配的结果，不是大模型判断；是否满足要看商品标签的标示值。</p>
                         {cites.length ? (
                           <details className="u1-details">
                             <summary>
@@ -394,7 +399,7 @@ export default function TranslatePage() {
               </div>
               <div className="row row--between">
                 <span className="tiny">
-                  译文来自本机词库 <SourceBadge kind="ref" />
+                  译文来自内置词库 <SourceBadge kind="ref" />
                 </span>
                 <button
                   type="button"
@@ -414,7 +419,7 @@ export default function TranslatePage() {
         <Card className="card--flat stack stack--sm">
           <p className="tiny">未收录的词一律显示“尚未收录”，不猜含义；待人工核对的添加剂词条不展示解释。</p>
           <p className="tiny">致敏提示只在原文文本内匹配，未匹配到不等于不含。</p>
-          <p className="tiny">页面不保存你粘贴的内容，也不会上传。</p>
+          <p className="tiny">页面不保存你粘贴的内容，也不会对外公开。</p>
           <Disclaimer kind="user" />
         </Card>
       </Section>

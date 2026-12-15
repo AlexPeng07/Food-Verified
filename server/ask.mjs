@@ -9,7 +9,8 @@
  *   5) 校验失败或资料不足统一回落固定无结果话术。
  * 密钥只在服务端读取；未配置返回 503，前端自动降级本机检索。
  */
-import { callDeepSeek, deepseekStatus, extractJsonObject } from './deepseek.mjs'
+import { callDeepSeek, callDeepSeekStream, deepseekStatus, extractJsonObject } from './deepseek.mjs'
+import { startNdjson } from './ndjson.mjs'
 import { transcribeImages } from './vision.mjs'
 import { NO_RESULT_TEXT, buildContext, searchKnowledge, validateCitedAnswer } from './knowledge.mjs'
 
@@ -148,8 +149,96 @@ export function buildAskMessages({ question, sources, recognized }) {
   ]
 }
 
-function noResult(res) {
+/** 流式模式的提示词：正文直接输出（不再要求 JSON），来源编号由服务端根据检索结果校验 */
+export function buildAskStreamMessages({ question, sources, recognized }) {
+  const rules = ASK_SYSTEM_PROMPT.split('只输出一个 JSON 对象')[0]
+  const system = `${rules}只输出回答正文，不要输出 JSON、不要输出代码块；保留 [S1]..[Sn] 引用标注，回答正文不超过 400 字。\n\n可引用资料：\n${buildContext(sources)}`
+  const lines = [`用户问题：${String(question || '').trim() || DEFAULT_IMAGE_QUESTION}`]
+  if (recognized && typeof recognized === 'object') {
+    const brief = {
+      name: typeof recognized.name === 'string' ? recognized.name : null,
+      spec: typeof recognized.spec === 'string' ? recognized.spec : null,
+      claims: Array.isArray(recognized.claims)
+        ? recognized.claims.map((c) => (c && typeof c === 'object' ? c.text : c)).filter((x) => typeof x === 'string')
+        : [],
+      ingredientsText: typeof recognized.ingredientsText === 'string' ? recognized.ingredientsText.slice(0, 300) : null,
+    }
+    lines.push(`用户随问题上传了一张包装照片，识别到的标签字段（只用于识别问题对象，不独立判定）：${JSON.stringify(brief)}`)
+  }
+  lines.push('请按规则只依据上面列出的资料作答，直接输出回答正文。')
+  return [
+    { role: 'system', content: system },
+    { role: 'user', content: lines.join('\n') },
+  ]
+}
+
+function extractUsedFromAnswer(answer, sources) {
+  const used = []
+  const re = /\[S(\d+)\]/g
+  let m
+  while ((m = re.exec(answer)) !== null) {
+    const n = Number(m[1])
+    if (Number.isInteger(n) && n >= 1 && n <= sources.length && !used.includes(n)) used.push(n)
+  }
+  return used.sort((a, b) => a - b)
+}
+
+function noResult(res, stream = false) {
+  if (stream) {
+    const out = startNdjson(res)
+    out.send({ type: 'delta', text: NO_RESULT_TEXT })
+    out.send({ type: 'done', payload: { ok: true, mode: 'no_result', text: NO_RESULT_TEXT, sources: [] } })
+    out.end()
+    return
+  }
   sendJson(res, 200, { ok: true, mode: 'no_result', text: NO_RESULT_TEXT, sources: [] })
+}
+
+async function handleAskStream({ res, env, status, question, sources, recognized }) {
+  const out = startNdjson(res)
+  const messages = buildAskStreamMessages({ question, sources, recognized })
+  let raw = ''
+  let failed = false
+  try {
+    for await (const ev of callDeepSeekStream({
+      env,
+      model: status.model,
+      messages,
+      temperature: 0.2,
+      maxTokens: 600,
+      timeoutMs: 30_000,
+    })) {
+      if (res.writableEnded || res.destroyed) return
+      if (ev.type === 'delta') {
+        raw += ev.text
+        out.send({ type: 'delta', text: ev.text })
+      } else if (ev.type === 'error') {
+        failed = true
+        break
+      } else if (ev.type === 'done') {
+        break
+      }
+    }
+  } catch {
+    failed = true
+  }
+  const answer = raw.trim()
+  if (failed && !answer) {
+    out.send({ type: 'done', payload: { ok: false, error: 'upstream_error' } })
+    out.end()
+    return
+  }
+  const used = extractUsedFromAnswer(answer, sources)
+  const check = answer ? validateCitedAnswer({ used, answer }, sources) : { ok: false }
+  if (check.ok) {
+    out.send({
+      type: 'done',
+      payload: { ok: true, mode: 'ai', answer: check.answer, sources: check.sources, used: check.used, model: status.model },
+    })
+  } else {
+    out.send({ type: 'done', payload: { ok: true, mode: 'no_result', text: NO_RESULT_TEXT, sources: [] } })
+  }
+  out.end()
 }
 
 export async function handleAsk(req, res, env = process.env) {
@@ -193,6 +282,7 @@ export async function handleAsk(req, res, env = process.env) {
   }
 
   const { question, image } = validated
+  const wantStream = parsedBody.value && typeof parsedBody.value === 'object' && parsedBody.value.stream === true
   let recognized = null
   if (image) {
     const trans = await transcribeImages([{ slot: 'ingredients', dataUrl: image }], env, {
@@ -214,7 +304,11 @@ export async function handleAsk(req, res, env = process.env) {
   const query = buildRetrievalQuery(question, recognized)
   const sources = searchKnowledge(query)
   if (!sources.length) {
-    noResult(res)
+    noResult(res, wantStream)
+    return
+  }
+  if (wantStream) {
+    await handleAskStream({ res, env, status, question, sources, recognized })
     return
   }
 
@@ -265,6 +359,7 @@ export const __test__ = {
   validateAskBody,
   buildRetrievalQuery,
   buildAskMessages,
+  buildAskStreamMessages,
   ASK_SYSTEM_PROMPT,
   NO_RESULT_TEXT,
   searchKnowledge,

@@ -70,12 +70,21 @@ function gramsFor90(energyKcal: number): number | null {
 
 export default function ExchangePage() {
   const [params] = useSearchParams()
-  const [scope, setScope] = useState<Scope>(params.get('scope') === 'full' ? 'full' : 'curated')
+  const qParam = params.get('q') ?? ''
+  const scopeParam = params.get('scope') === 'full' ? 'full' : 'curated'
+  const [scope, setScope] = useState<Scope>(scopeParam)
   const [mode, setMode] = useState<Mode>('per90')
-  const [q, setQ] = useState(params.get('q') ?? '')
+  const [q, setQ] = useState(qParam)
   const [group, setGroup] = useState('全部')
   const [openId, setOpenId] = useState('')
   const [limit, setLimit] = useState(PAGE)
+
+  useEffect(() => {
+    setScope(scopeParam)
+    setQ(qParam)
+    setLimit(PAGE)
+    setOpenId('')
+  }, [qParam, scopeParam])
 
   const [state, setState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [fullItems, setFullItems] = useState<CompositionItem[]>([])
@@ -420,7 +429,7 @@ export default function ExchangePage() {
             交换份按 {EXCHANGE_KCAL} kcal 一份计算：把每 100 g 的能量代入「{EXCHANGE_KCAL} ÷ 能量 × 100」，得到提供 {EXCHANGE_KCAL} kcal 所需的克数。
           </p>
           <p className="tiny">
-            精选 53 条的克数来自 {foodReferenceSource}；全量表的克数按同一公式在本机计算，按能量等值换算；缺少能量数据的条目显示“无能量数据”。
+            精选 53 条的克数来自 {foodReferenceSource}；全量表的克数按同一公式实时计算，按能量等值换算；缺少能量数据的条目显示“无能量数据”。
           </p>
           <p className="tiny">许可：{foodReferenceLicense}。</p>
         </Card>

@@ -11,8 +11,8 @@ export const DEMO_USER = {
   joinedAt: '2026-11-08',
   location: '浙江杭州',
   uploads: 45,
-  notes: 6,
-  contributions: 4,
+  notes: 10,
+  contributions: 5,
 } as const
 
 export const DEMO_MERCHANT_ID = 'shop-liangxin'
@@ -186,6 +186,77 @@ export const DEMO_MERCHANT_PRODUCT_SEEDS: DemoMerchantProductSeed[] = [
       { q: '坚果过敏能吃吗？', a: '配料含核桃仁，坚果过敏人群不建议食用。' },
     ],
     note: '手工切块，每块约 45g；正在调整配方降低甜度。',
+  },
+]
+
+export interface DemoFeedbackEntry {
+  id: string
+  productId: string
+  productName: string
+  kind: '提问' | '纠错' | '评价'
+  text: string
+  at: string
+  status: '待回复' | '已回复'
+  reply?: string
+}
+
+export const DEMO_MERCHANT_FEEDBACK: DemoFeedbackEntry[] = [
+  {
+    id: 'feedback-demo-1',
+    productId: 'shop-oat-crisp',
+    productName: '良心小铺 原味燕麦脆',
+    kind: '提问',
+    text: '燕麦脆里的甜味来自哪里？配料表里的赤藓糖醇算糖吗？',
+    at: '2026-12-13T09:18:00.000Z',
+    status: '已回复',
+    reply: '甜味来自配料表中的赤藓糖醇，不属于 GB 28050 定义的糖；每 100g 标示糖 7.8g。',
+  },
+  {
+    id: 'feedback-demo-2',
+    productId: 'shop-oat-milk',
+    productName: '良心小铺 低糖燕麦牛奶',
+    kind: '纠错',
+    text: '包装正面写着“0 添加蔗糖”，但背面营养表糖 4.2g/100mL，想确认这样标示是否一致。',
+    at: '2026-12-13T14:42:00.000Z',
+    status: '待回复',
+  },
+  {
+    id: 'feedback-demo-3',
+    productId: 'shop-cracker',
+    productName: '良心小铺 全麦苏打饼干',
+    kind: '评价',
+    text: '全麦口感很扎实，低钠这点很适合家里老人，希望继续保持配料表简洁。',
+    at: '2026-12-12T20:05:00.000Z',
+    status: '已回复',
+    reply: '谢谢反馈，我们会保持全麦粉比例与低钠配方，并把每批标签自查结果同步公示。',
+  },
+  {
+    id: 'feedback-demo-4',
+    productId: 'shop-sauce',
+    productName: '良心小铺 香菇拌饭酱',
+    kind: '纠错',
+    text: '“0 添加防腐剂”这个说法在新版标准里是不是不能用？建议改成更明确的表述。',
+    at: '2026-12-12T11:30:00.000Z',
+    status: '待回复',
+  },
+  {
+    id: 'feedback-demo-5',
+    productId: 'shop-cake',
+    productName: '良心小铺 红枣核桃糕',
+    kind: '纠错',
+    text: '标签上写“无糖”，但营养表糖 32g/100g，希望核对一下是不是标错了。',
+    at: '2026-12-11T16:22:00.000Z',
+    status: '待回复',
+  },
+  {
+    id: 'feedback-demo-6',
+    productId: 'shop-oat-crisp',
+    productName: '良心小铺 原味燕麦脆',
+    kind: '评价',
+    text: '扫码能看到配料表全文和自查结论，买给孩子吃之前心里更有数。',
+    at: '2026-12-10T18:50:00.000Z',
+    status: '已回复',
+    reply: '感谢认可，公示页会随每次改版重新生成，欢迎随时扫码核对。',
   },
 ]
 

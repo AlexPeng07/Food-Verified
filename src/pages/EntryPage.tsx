@@ -75,7 +75,7 @@ export default function EntryPage() {
         <div className="hero__meta">
           <span className="tag tag--moss">四态结论</span>
           <span className="tag tag--plain">条款可查</span>
-          <span className="tag tag--plain">数据在本机</span>
+          <span className="tag tag--plain">个人空间</span>
         </div>
       </section>
 
@@ -144,7 +144,7 @@ export default function EntryPage() {
             <ArchiveCard key={p.id} product={p} no={p.no} to={`/products/${p.id}`} claimCount={p.claims.length} />
           ))}
           <p className="tiny">
-            社区用户 我爱吃吃 已上传 {archiveProducts.length} 组商品档案 <SourceBadge kind="provided" />（按图转录）；合成示例 <SourceBadge kind="demo" /> 用于演示。
+            社区用户 我爱吃吃 已上传 {archiveProducts.length} 组商品档案 <SourceBadge kind="provided" />（按图转录）；合成示例 <SourceBadge kind="demo" /> 用于对照查看。
           </p>
         </Card>
       </section>

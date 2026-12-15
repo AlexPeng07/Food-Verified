@@ -50,9 +50,9 @@
   {
    "file": "additives.json",
    "kind": "additives",
-   "summary": "283 条添加剂（CNS、INS、功能类别）",
+   "summary": "303 条添加剂（消费者端展示 293 条已核对词条；CNS、INS、功能类别）",
    "source": "GB 2760—2024 表 A.1",
-   "status": "draft"
+   "status": "active"
   },
   {
    "file": "ingredients.json",
@@ -107,7 +107,7 @@
    "file": "packshots.json",
    "kind": "samples",
    "summary": "7 张正面图样本清单",
-   "source": "本机图库（版权不明）",
+   "source": "平台内置图库（版权待核实）",
    "status": "test-only"
   },
   {

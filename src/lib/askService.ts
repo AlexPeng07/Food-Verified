@@ -3,6 +3,7 @@
  * 同源调用，密钥只在服务端；失败/超时/未配置时返回结构化原因，由页面降级到本机检索。
  */
 import type { AskSource } from './ask'
+import { postNdjson } from './ndjsonClient'
 
 export interface AskStatus {
   configured: boolean
@@ -69,6 +70,28 @@ export async function askAi(question: string, image?: string): Promise<AskResult
     const used = Array.isArray(data.used) ? data.used.filter((n): n is number => typeof n === 'number') : []
     if (!answer || !sources.length) return { ok: false, reason: 'bad_citations' }
     return { ok: true, mode: 'ai', answer, sources, used, model: typeof data.model === 'string' ? data.model : '' }
+  }
+  return { ok: false, reason: 'failed' }
+}
+
+/** 流式提问：逐片返回累计回答文本，最终以服务端校验过的来源与引用覆盖 */
+export async function askAiStream(
+  question: string,
+  image: string | undefined,
+  onDelta?: (fullText: string) => void,
+): Promise<AskResult> {
+  const body: Record<string, unknown> = { question }
+  if (image) body.image = image
+  const out = await postNdjson('/api/ask', body, { onDelta, timeoutMs: 45_000 })
+  if (!out.ok) return { ok: false, reason: out.reason }
+  const d = out.payload
+  if (d.mode === 'no_result') return { ok: true, mode: 'no_result', text: String(d.text ?? ''), sources: [] }
+  if (d.mode === 'ai') {
+    const answer = typeof d.answer === 'string' ? d.answer : ''
+    const sources = Array.isArray(d.sources) ? (d.sources as AskSource[]) : []
+    const used = Array.isArray(d.used) ? d.used.filter((n): n is number => typeof n === 'number') : []
+    if (!answer || !sources.length) return { ok: false, reason: 'bad_citations' }
+    return { ok: true, mode: 'ai', answer, sources, used, model: typeof d.model === 'string' ? d.model : '' }
   }
   return { ok: false, reason: 'failed' }
 }

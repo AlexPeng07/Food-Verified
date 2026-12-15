@@ -60,7 +60,7 @@ export default function ShelfLifePage() {
       <Card className="card--sunken">
         <div className="u2-band">
           <div className="u2-band__text">
-            <p className="muted">先算一下：填生产日期和保质期，得到到期日与剩余天数。日期只在你的浏览器里算。</p>
+            <p className="muted">先算一下：填生产日期和保质期，得到到期日与剩余天数。日期在本页即时计算。</p>
           </div>
           <div className="u2-band__mascot" aria-hidden="true">
             <Mascot pose="milk" size={84} />
@@ -102,7 +102,7 @@ export default function ShelfLifePage() {
             <div className="u1-count">
               <span className="u1-count__label">今天</span>
               <span className="u1-count__num">{fmtDate(today)}</span>
-              <span className="tiny">按本机时区</span>
+              <span className="tiny">按当前时区</span>
             </div>
           </div>
 

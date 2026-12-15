@@ -393,7 +393,7 @@ export default function NutritionLabelPage() {
           <h1>营养标签生成器</h1>
         </header>
         <Card>
-          <ErrorState title="本机存储不可用" text="浏览器禁用了本地存储，配方与档案都存不下来。" onRetry={() => window.location.reload()} retryLabel="重新加载" />
+          <ErrorState title="数据存储不可用" text="浏览器禁用了站点存储，配方与档案都存不下来。" onRetry={() => window.location.reload()} retryLabel="重新加载" />
         </Card>
         <Disclaimer kind="merchant" />
       </div>

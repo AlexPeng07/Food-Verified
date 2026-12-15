@@ -5,6 +5,7 @@ import { Icon } from '../../components/Icons'
 import { Mascot } from '../../components/Mascot'
 import { EmptyState } from '../../components/States'
 import { Bar, Card, Disclaimer, Notice, PageHead, Section } from '../../components/ui'
+import { toast } from '../../components/Toast'
 import { getIntake, listIntakeDates, saveIntake, todayStr, type IntakeRecord } from '../../lib/models'
 
 const FIELDS: { key: keyof Omit<IntakeRecord, 'date'>; label: string; unit: string; step: number; hint: string }[] = [
@@ -60,6 +61,7 @@ export default function IntakePage() {
     saveIntake(record)
     setDates(listIntakeDates())
     setSaved(true)
+    toast(`已保存 ${record.date} 的摄入记录`)
   }
 
   const history = useMemo(() => {
@@ -186,7 +188,7 @@ export default function IntakePage() {
               </button>
             </div>
           </div>
-          {saved ? <Notice tone="moss">已保存到本机。换浏览器就看不到这份记录。</Notice> : null}
+          {saved ? <Notice tone="moss">已保存笔记。换浏览器就看不到这份记录。</Notice> : null}
           {totals === 0 ? <p className="tiny">这一天还没填任何数值。</p> : null}
         </Card>
       </Section>
@@ -233,7 +235,7 @@ export default function IntakePage() {
                   </tbody>
                 </table>
               </div>
-              <p className="tiny">只统计你在这台设备上保存过的日期。空着的格子表示那天没记。</p>
+              <p className="tiny">只统计你保存过记录的日期。空着的格子表示那天没记。</p>
             </>
           )}
         </Card>

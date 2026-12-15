@@ -1,8 +1,9 @@
 /**
- * 首次进入时补齐本机演示数据：
- * - 模拟用户「我爱吃吃」的本机档案/日记/摄入/历史/收藏/清单/挑战/笔记/贡献等；
- * - 模拟商家「良心食品小作坊」的店铺资料、5 件完整产品、历史版本、公示码、留痕与工坊草稿；
- * - 只在本机对应 key 缺失或为空时写入，不覆盖用户已有数据。
+ * 首次进入时补齐演示数据：
+ * - 社区用户「我爱吃吃」的档案 / 日记 / 摄入 / 历史 / 收藏 / 清单 / 挑战 / 笔记 / 纠错 / 贡献 / 对话；
+ * - 商家「良心食品小作坊」的店铺资料、5 件完整产品、历史版本、公示码、留痕、文案草稿、营养声明与消费者反馈；
+ * - `ensureDemoSeed` 在对应 key 缺失或为空时写入，不覆盖已有数据；
+ * - `applyDemoUser` / `applyDemoMerchant` 供引导页的「示例账号」入口一键装载完整示例数据。
  */
 import { evaluateProduct } from './engine'
 import { buildPublicPayload, type HistoryRecord, type MerchantProduct, type ProductVersion } from './models'
@@ -12,11 +13,12 @@ import type { ProductData } from './types'
 import {
   DEMO_COMMUNITY_NOTES,
   DEMO_MERCHANT_BUSINESS,
+  DEMO_MERCHANT_FEEDBACK,
   DEMO_MERCHANT_PRODUCT_SEEDS,
   DEMO_USER,
 } from './demoData'
 
-const SEED_VERSION = 'demo:seed:v9'
+const SEED_VERSION = 'demo:seed:v10'
 const SHOP_ID = 'shop-liangxin'
 
 function pad(n: number) {
@@ -45,8 +47,8 @@ function hasNonEmpty(key: string): boolean {
   return true
 }
 
-function seedIfEmpty<T>(key: string, value: T): void {
-  if (!hasNonEmpty(key)) writeKV(key, value)
+function seedIfEmpty<T>(key: string, value: T, force = false): void {
+  if (force || !hasNonEmpty(key)) writeKV(key, value)
 }
 
 function foodItem(name: string, grams: number) {
@@ -55,7 +57,7 @@ function foodItem(name: string, grams: number) {
   return { name: ref ? ref.name : name, grams, kcal }
 }
 
-function seedUserDiary(): void {
+function seedUserDiary(force: boolean): void {
   const dayMenus: { slot: '早餐' | '午餐' | '晚餐' | '加餐'; items: { name: string; grams: number }[] }[][] = [
     [
       { slot: '早餐', items: [{ name: '燕麦片', grams: 50 }, { name: '纯牛奶（代表值，全脂）', grams: 200 }, { name: '鸡蛋（代表值）', grams: 50 }] },
@@ -82,7 +84,7 @@ function seedUserDiary(): void {
     const date = dateStr(i)
     dates.push(date)
     const key = `diary:${date}`
-    if (hasNonEmpty(key)) continue
+    if (!force && hasNonEmpty(key)) continue
     const template = dayMenus[i % dayMenus.length]
     const meals = template.map((m) => ({
       slot: m.slot,
@@ -90,10 +92,10 @@ function seedUserDiary(): void {
     }))
     writeKV(key, { date, meals })
   }
-  seedIfEmpty('diary:dates', dates)
+  seedIfEmpty('diary:dates', dates, force)
 }
 
-function seedUserIntake(): void {
+function seedUserIntake(force: boolean): void {
   const dates: string[] = []
   const rows = [
     { waterMl: 1650, fruitG: 260, vegG: 420, saltG: 5.2, oilG: 24 },
@@ -101,16 +103,18 @@ function seedUserIntake(): void {
     { waterMl: 1800, fruitG: 220, vegG: 450, saltG: 5.6, oilG: 22 },
     { waterMl: 1700, fruitG: 280, vegG: 410, saltG: 5.0, oilG: 25 },
     { waterMl: 1550, fruitG: 240, vegG: 390, saltG: 5.4, oilG: 23 },
+    { waterMl: 1750, fruitG: 250, vegG: 430, saltG: 5.1, oilG: 24 },
+    { waterMl: 1620, fruitG: 230, vegG: 400, saltG: 5.3, oilG: 25 },
   ]
   for (let i = 0; i < rows.length; i += 1) {
     const date = dateStr(i)
     dates.push(date)
-    seedIfEmpty(`intake:${date}`, { date, ...rows[i] })
+    seedIfEmpty(`intake:${date}`, { date, ...rows[i] }, force)
   }
-  seedIfEmpty('intake:dates', dates)
+  seedIfEmpty('intake:dates', dates, force)
 }
 
-function seedUserHistory(): HistoryRecord[] {
+function seedUserHistory(force: boolean): void {
   const ids = ['arch-02', 'arch-13', 'arch-34', 'arch-31', 'arch-43', 'arch-40', 'arch-45', 'arch-01']
   const records: HistoryRecord[] = []
   ids.forEach((id, i) => {
@@ -161,7 +165,8 @@ function seedUserHistory(): HistoryRecord[] {
     ingredientsText: '面饼: 小麦粉, 精炼棕榈油, 食用盐；调味粉包: 白砂糖, 食用盐, 增味剂(谷氨酸钠)',
     nutrition: { energyKcal: 465, sodium: 520 },
   })
-  return records.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
+  records.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
+  seedIfEmpty('history', records, force)
 }
 
 function buildMerchantData() {
@@ -212,20 +217,32 @@ function buildMerchantData() {
   return { business, products, versions, nowIso }
 }
 
-function seedMerchant(): void {
-  const { business, products, versions } = buildMerchantData()
-  seedIfEmpty('identity:merchant', {
-    visitorId: 'demo-merchant-liangxin',
-    nickname: business.nickname,
-    createdAt: business.createdAt,
-  })
-  if (!hasNonEmpty('merchant:business')) writeKV('merchant:business', business)
-  seedIfEmpty('merchant:products', products)
-  seedIfEmpty('merchant:versions', versions)
+const DEMO_NRV: Record<string, Record<string, string>> = {
+  'shop-oat-crisp': { energy: '5', protein: '16', fat: '19', carb: '23', sodium: '5' },
+  'shop-oat-milk': { energy: '1', protein: '5', fat: '3', carb: '2', sodium: '2' },
+  'shop-cracker': { energy: '5', protein: '14', fat: '24', carb: '22', sodium: '6' },
+  'shop-sauce': { energy: '1', protein: '5', fat: '4', carb: '8', sodium: '7' },
+  'shop-cake': { energy: '5', protein: '10', fat: '21', carb: '21', sodium: '4' },
+}
 
-  const existingKeeps = readKV<unknown[]>('merchant:claim-keeps', [])
-  if (!existingKeeps.length) {
-    writeKV('merchant:claim-keeps', [
+function seedMerchant(force: boolean): void {
+  const { business, products, versions } = buildMerchantData()
+  seedIfEmpty(
+    'identity:merchant',
+    {
+      visitorId: 'demo-merchant-liangxin',
+      nickname: business.nickname,
+      createdAt: business.createdAt,
+    },
+    force,
+  )
+  seedIfEmpty('merchant:business', business, force)
+  seedIfEmpty('merchant:products', products, force)
+  seedIfEmpty('merchant:versions', versions, force)
+
+  seedIfEmpty(
+    'merchant:claim-keeps',
+    [
       {
         id: 'keep-demo-1',
         productId: 'shop-oat-crisp',
@@ -246,12 +263,43 @@ function seedMerchant(): void {
         reason: '营养表标示糖 32g/100g，正在改版去掉该声称，改为定量表述。',
         at: isoAt(1, 16, 25),
       },
-    ])
-  }
+      {
+        id: 'keep-demo-3',
+        productId: 'shop-oat-crisp',
+        productName: '良心小铺 原味燕麦脆',
+        productVersion: 3,
+        claimText: '低钠',
+        action: 'keep',
+        reason: '钠 95mg/100g，满足低钠 ≤120mg/100g 的条件，保留原表述。',
+        at: isoAt(4, 10, 40),
+      },
+      {
+        id: 'keep-demo-4',
+        productId: 'shop-cracker',
+        productName: '良心小铺 全麦苏打饼干',
+        productVersion: 3,
+        claimText: '高膳食纤维',
+        action: 'keep',
+        reason: '膳食纤维 6.4g/100g，达到高膳食纤维 ≥6g/100g 的条件。',
+        at: isoAt(5, 15, 15),
+      },
+      {
+        id: 'keep-demo-5',
+        productId: 'shop-sauce',
+        productName: '良心小铺 香菇拌饭酱',
+        productVersion: 3,
+        claimText: '0 添加防腐剂',
+        action: 'withdraw',
+        reason: '按 GB 7718—2025 4.4.2.2，不得使用“不添加/不使用”及其同义语，改版替换为定量表述。',
+        at: isoAt(3, 9, 50),
+      },
+    ],
+    force,
+  )
 
-  const studioDrafts = readKV<unknown[]>('merchant:studio-drafts', [])
-  if (!studioDrafts.length) {
-    writeKV('merchant:studio-drafts', [
+  seedIfEmpty(
+    'merchant:studio-drafts',
+    [
       {
         id: 'studio-demo-2',
         productId: 'shop-oat-crisp',
@@ -270,73 +318,243 @@ function seedMerchant(): void {
         note: '明确标示糖含量，去掉与营养表不一致的“无糖”表述，改版后重新生成公示码。',
         at: isoAt(1, 17, 5),
       },
-    ])
+      {
+        id: 'studio-demo-3',
+        productId: 'shop-sauce',
+        productName: '良心小铺 香菇拌饭酱',
+        from: '0 添加防腐剂',
+        to: '不添加防腐剂',
+        note: '先记录待改表述，2025 版实施后不得使用同义语，需继续改为定量说明。',
+        at: isoAt(4, 13, 35),
+      },
+      {
+        id: 'studio-demo-4',
+        productId: 'shop-oat-milk',
+        productName: '良心小铺 低糖燕麦牛奶',
+        from: '0 添加蔗糖',
+        to: '每 100mL 含糖 4.2g',
+        note: '把“0 添加蔗糖”改为可对照营养表的定量表述。',
+        at: isoAt(2, 15, 45),
+      },
+      {
+        id: 'studio-demo-5',
+        productId: 'shop-cracker',
+        productName: '良心小铺 全麦苏打饼干',
+        from: '低钠',
+        to: '每 100g 含钠 110mg',
+        note: '保留低钠含义的同时补充具体数值，方便消费者对照营养表。',
+        at: isoAt(6, 10, 30),
+      },
+    ],
+    force,
+  )
+
+  for (const [productId, nrv] of Object.entries(DEMO_NRV)) {
+    seedIfEmpty(`merchant:nrv:${productId}`, nrv, force)
   }
 
-  seedIfEmpty('merchant:nrv:shop-oat-crisp', {
-    energy: '5',
-    protein: '16',
-    fat: '19',
-    carb: '23',
-    sodium: '5',
-  })
+  seedIfEmpty(
+    'merchant:draft',
+    {
+      id: 'shop-sesame-ball-draft',
+      name: '良心小铺 低糖黑芝麻丸',
+      spec: '120g',
+      category: '休闲食品',
+      basis: { type: '100g', netContent: 120, netUnit: 'g' },
+      nutrition: {
+        energyKcal: 432,
+        protein: 14.2,
+        fat: 24.6,
+        saturatedFat: 3.8,
+        transFat: 0,
+        carb: 38.5,
+        sugar: 6.4,
+        fiber: 9.8,
+        sodium: 46,
+      },
+      ingredientsText: '黑芝麻、黑豆、核桃仁、赤藓糖醇、蜂蜜、鸡蛋',
+      claims: [{ id: 'fiber.high', text: '高膳食纤维' }],
+      allergenDeclared: ['egg', 'nut'],
+      faq: [
+        { q: '一颗芝麻丸大概多少克？', a: '每颗约 10g，每 100g 约 432 kcal，可按食用颗数折算。' },
+        { q: '甜味来自哪里？', a: '甜味来自赤藓糖醇与少量蜂蜜，每 100g 标示糖 6.4g。' },
+      ],
+      scCode: business.scCode,
+      standardCode: 'GB/T 20980',
+      note: '新品打样中，配方与标签文案确认后再发布公示码。',
+    },
+    force,
+  )
+
+  seedIfEmpty('merchant:feedback', DEMO_MERCHANT_FEEDBACK, force)
+
+  seedIfEmpty(
+    'mascot:chat:merchant',
+    [
+      {
+        id: 'chat-demo-m1',
+        role: 'user',
+        text: '产品改版后，原来的公示二维码还能继续用吗？',
+        at: isoAt(1, 9, 12),
+      },
+      {
+        id: 'chat-demo-m2',
+        role: 'assistant',
+        text: '旧码仍可解码，但展示的是生成时的版本与日期快照。改版后需要重新生成公示码并重新印刷，确保消费者扫到的是最新版本。',
+        at: isoAt(1, 9, 12),
+        source: 'local',
+        suggestions: ['公示码怎么重新生成？', '改版记录在哪里查看？'],
+        actions: [
+          { label: '去公示与二维码', to: '/merchant/public' },
+          { label: '看版本历史', to: '/merchant/history' },
+        ],
+      },
+      {
+        id: 'chat-demo-m3',
+        role: 'user',
+        text: '红枣核桃糕的“无糖”声称为什么需要改？',
+        at: isoAt(1, 10, 5),
+      },
+      {
+        id: 'chat-demo-m4',
+        role: 'assistant',
+        text: '这款产品营养表标示糖 32g/100g，“无糖”要求糖 ≤0.5g/100g(mL)，两者不一致。建议改为定量表述“每 100g 含糖 32g”，并在文案工坊留痕。',
+        at: isoAt(1, 10, 5),
+        source: 'local',
+        suggestions: ['帮我拟一个替代表述', '低糖声称需要满足什么条件？'],
+        actions: [
+          { label: '去文案工坊', to: '/merchant/label-studio' },
+          { label: '看声称自查', to: '/merchant/check/claim' },
+        ],
+      },
+      {
+        id: 'chat-demo-m5',
+        role: 'user',
+        text: '原味燕麦脆的“低钠”和“高膳食纤维”都站得住吗？',
+        at: isoAt(2, 14, 30),
+      },
+      {
+        id: 'chat-demo-m6',
+        role: 'assistant',
+        text: '原味燕麦脆标示钠 95mg/100g，满足低钠 ≤120mg/100g；膳食纤维 8.6g/100g，满足高膳食纤维 ≥6g/100g。两项保留原表述即可，建议在留痕中写明核对依据。',
+        at: isoAt(2, 14, 30),
+        source: 'local',
+        suggestions: ['香菇拌饭酱的“0 添加防腐剂”要怎么改？', '营养标签的 NRV% 怎么算？'],
+        actions: [
+          { label: '去声称自查', to: '/merchant/check/claim' },
+          { label: '看营养标签', to: '/merchant/nutrition-label' },
+        ],
+      },
+      {
+        id: 'chat-demo-m7',
+        role: 'user',
+        text: '“0 添加防腐剂”在新版标准下还能用吗？',
+        at: isoAt(2, 16, 8),
+      },
+      {
+        id: 'chat-demo-m8',
+        role: 'assistant',
+        text: 'GB 7718—2025 4.4.2.2 自 2027-03-16 实施，不得使用“不添加/不使用”及其同义语。香菇拌饭酱的这句话建议改为定量说明，例如“每 100g 含防腐剂 0g”，并以配料表实际内容为准。',
+        at: isoAt(2, 16, 8),
+        source: 'local',
+        suggestions: ['2025 新标还有哪些过渡期差异？', '帮我检查配料表顺序'],
+        actions: [
+          { label: '去文案工坊', to: '/merchant/label-studio' },
+          { label: '看标准更新提醒', to: '/merchant/standard-watch' },
+        ],
+      },
+    ],
+    force,
+  )
 }
 
-/**
- * 补充演示数据（幂等）：在应用启动时调用一次。
- * 若 localStorage 中已有对应业务数据，不会覆盖。
- */
-export function ensureDemoSeed(): void {
-  if (typeof window === 'undefined') return
-  try {
-    if (localStorage.getItem(`food-verified:${SEED_VERSION}`) === '1') return
-    // 用户档案与身体信息
-    seedIfEmpty('identity:user', {
+function seedUser(force: boolean): void {
+  seedIfEmpty(
+    'identity:user',
+    {
       visitorId: 'demo-user-ichichi',
       nickname: DEMO_USER.nickname,
       createdAt: '2026-11-08T08:00:00.000Z',
+    },
+    force,
+  )
+  if (force || !hasNonEmpty('profile')) {
+    writeKV('profile', {
+      nickname: DEMO_USER.nickname,
+      members: [
+        {
+          id: 'me-demo',
+          label: '我自己',
+          age: 26,
+          sex: 'female',
+          heightCm: 165,
+          weightKg: 55,
+          activity: 'light',
+          allergens: ['milk'],
+        },
+        {
+          id: 'family-demo',
+          label: '家人 A',
+          age: 58,
+          sex: 'male',
+          heightCm: 172,
+          weightKg: 68,
+          activity: 'light',
+          allergens: ['milk'],
+        },
+        {
+          id: 'family-b',
+          label: '家人 B',
+          age: 54,
+          sex: 'female',
+          heightCm: 160,
+          weightKg: 57,
+          activity: 'moderate',
+          allergens: ['egg', 'peanut'],
+        },
+        {
+          id: 'family-c',
+          label: '家人 C',
+          age: 16,
+          sex: 'male',
+          heightCm: 174,
+          weightKg: 60,
+          activity: 'active',
+          allergens: [],
+        },
+        {
+          id: 'family-d',
+          label: '家人 D',
+          age: 30,
+          sex: 'female',
+          heightCm: 158,
+          weightKg: 50,
+          activity: 'moderate',
+          allergens: ['egg'],
+        },
+      ],
     })
-    if (!hasNonEmpty('profile')) {
-      writeKV('profile', {
-        nickname: DEMO_USER.nickname,
-        members: [
-          {
-            id: 'me-demo',
-            label: '我自己',
-            age: 26,
-            sex: 'female',
-            heightCm: 165,
-            weightKg: 55,
-            activity: 'light',
-            allergens: ['milk'],
-          },
-          {
-            id: 'family-demo',
-            label: '家人 A',
-            age: 58,
-            sex: 'male',
-            heightCm: 172,
-            weightKg: 68,
-            activity: 'light',
-            allergens: ['milk'],
-          },
-        ],
-      })
-    }
-    seedIfEmpty('profile:current', 'me-demo')
-    const extra = readKV<Record<string, unknown>>('profile:extra', {})
-    const mergedExtra = {
-      ...extra,
-      'me-demo': extra['me-demo'] ?? { waistCm: 68, neckCm: 31, hipCm: 92, goal: 'maintain', special: [] },
-      'family-demo': extra['family-demo'] ?? { waistCm: 88, neckCm: 38, hipCm: 96, goal: 'maintain', special: [] },
-    }
-    if (!hasNonEmpty('profile:extra')) writeKV('profile:extra', mergedExtra)
+  }
+  seedIfEmpty('profile:current', 'me-demo', force)
+  const extra = readKV<Record<string, unknown>>('profile:extra', {})
+  const mergedExtra = {
+    ...extra,
+    'me-demo': extra['me-demo'] ?? { waistCm: 68, neckCm: 31, hipCm: 92, goal: 'maintain', special: [] },
+    'family-demo': extra['family-demo'] ?? { waistCm: 88, neckCm: 38, hipCm: 96, goal: 'maintain', special: [] },
+    'family-b': extra['family-b'] ?? { waistCm: 74, neckCm: 32, hipCm: 94, goal: 'lose', special: [] },
+    'family-c': extra['family-c'] ?? { waistCm: 70, neckCm: 33, hipCm: 86, goal: 'gain', special: [] },
+    'family-d': extra['family-d'] ?? { waistCm: 66, neckCm: 30, hipCm: 90, goal: 'maintain', special: [] },
+  }
+  if (force || !hasNonEmpty('profile:extra')) writeKV('profile:extra', mergedExtra)
 
-    seedUserDiary()
-    seedUserIntake()
-    seedIfEmpty('history', seedUserHistory())
-    seedIfEmpty('favorites', ['arch-34', 'arch-43', 'arch-31', 'arch-40', 'arch-45'])
-    seedIfEmpty('notes', [
+  seedUserDiary(force)
+  seedUserIntake(force)
+  seedUserHistory(force)
+
+  seedIfEmpty('favorites', ['arch-34', 'arch-43', 'arch-31', 'arch-40', 'arch-45'], force)
+  seedIfEmpty(
+    'notes',
+    [
       {
         id: 'note-mine-1',
         productId: 'arch-01',
@@ -351,28 +569,77 @@ export function ensureDemoSeed(): void {
         tags: ['配料有变化', '存疑待查'],
         at: isoAt(1, 20, 10),
       },
-    ])
-    const favProduct = archiveProducts.find((p) => p.id === 'arch-13') ?? archiveProducts[0]
-    const crowdProduct = archiveProducts.find((p) => p.id === 'arch-31') ?? archiveProducts[0]
-    if (favProduct && crowdProduct) {
-      seedIfEmpty('contributions', [
-        {
-          id: 'contrib-demo-1',
-          at: isoAt(2, 11, 5),
-          status: '本机草稿',
-          kind: 'correction',
-          product: { ...favProduct },
-        },
-        {
-          id: 'contrib-demo-2',
-          at: isoAt(4, 16, 40),
-          status: '本机草稿',
-          kind: 'contribution',
-          product: { ...crowdProduct },
-        },
-      ])
-    }
-    seedIfEmpty('lists', [
+      {
+        id: 'note-mine-3',
+        productId: 'arch-02',
+        productName: '雪碧 零卡柠檬味汽水（无糖清爽柠檬味）',
+        tags: ['包装改版', '营养表有变化'],
+        at: isoAt(5, 19, 40),
+      },
+      {
+        id: 'note-mine-4',
+        productId: 'arch-13',
+        productName: '可比克 香辣味薯片',
+        tags: ['与上次一致', '买后核对无误'],
+        at: isoAt(6, 17, 55),
+      },
+      {
+        id: 'note-mine-5',
+        productId: 'arch-43',
+        productName: '可口可乐 汽水',
+        tags: ['营养表有变化', '包装改版'],
+        at: isoAt(8, 20, 25),
+      },
+    ],
+    force,
+  )
+
+  const pick = (id: string) => archiveProducts.find((p) => p.id === id) ?? archiveProducts[0]
+  seedIfEmpty(
+    'contributions',
+    [
+      {
+        id: 'contrib-demo-1',
+        at: isoAt(2, 11, 5),
+        status: '草稿',
+        kind: 'correction',
+        product: { ...pick('arch-13') },
+      },
+      {
+        id: 'contrib-demo-2',
+        at: isoAt(4, 16, 40),
+        status: '草稿',
+        kind: 'contribution',
+        product: { ...pick('arch-31') },
+      },
+      {
+        id: 'contrib-demo-3',
+        at: isoAt(5, 9, 30),
+        status: '草稿',
+        kind: 'correction',
+        product: { ...pick('arch-02') },
+      },
+      {
+        id: 'contrib-demo-4',
+        at: isoAt(7, 20, 15),
+        status: '草稿',
+        kind: 'contribution',
+        product: { ...pick('arch-34') },
+      },
+      {
+        id: 'contrib-demo-5',
+        at: isoAt(9, 14, 50),
+        status: '草稿',
+        kind: 'correction',
+        product: { ...pick('arch-40') },
+      },
+    ],
+    force,
+  )
+
+  seedIfEmpty(
+    'lists',
+    [
       {
         id: 'list-weekly-demo',
         name: '本周采购',
@@ -390,23 +657,58 @@ export function ensureDemoSeed(): void {
         items: [
           { id: 'li-6', name: '良心小铺 原味燕麦脆', productId: 'shop-oat-crisp', done: false },
           { id: 'li-7', name: '良心小铺 低糖燕麦牛奶', productId: 'shop-oat-milk', done: true },
+          { id: 'li-8', name: '良心小铺 全麦苏打饼干', productId: 'shop-cracker', done: false },
+          { id: 'li-9', name: '良心小铺 香菇拌饭酱', productId: 'shop-sauce', done: false },
+          { id: 'li-10', name: '良心小铺 红枣核桃糕', productId: 'shop-cake', done: false },
         ],
       },
-    ])
-    const last7 = Array.from({ length: 7 }, (_, i) => dateStr(i))
-    if (!hasNonEmpty('goals') && challenges.length) {
-      writeKV('goals', [
-        { goalId: 'g-sodium', startedAt: dateStr(6), days: last7.slice(0, 5) },
-        { goalId: 'g-variety', startedAt: dateStr(6), days: last7 },
-        { goalId: 'g-sugar', startedAt: dateStr(6), days: last7.slice(0, 3) },
-      ])
-    }
-    seedIfEmpty('quiz', [
-      { id: 'quiz-demo-1', at: isoAt(4, 21, 10), score: 11, total: 12 },
-      { id: 'quiz-demo-2', at: isoAt(2, 21, 30), score: 12, total: 12 },
-    ])
-    seedIfEmpty('recent:ingredients', ingredients.slice(0, 4).map((x) => x.name))
-    seedIfEmpty('mascot:chat:user', [
+      {
+        id: 'list-light-demo',
+        name: '轻食备货',
+        items: [
+          { id: 'li-11', name: '西兰花', done: false },
+          { id: 'li-12', name: '鸡胸脯肉', done: false },
+          { id: 'li-13', name: '鸡蛋（代表值）', done: true },
+          { id: 'li-14', name: '苹果（代表值）', done: false },
+          { id: 'li-15', name: '酸奶（代表值）', done: false },
+        ],
+      },
+    ],
+    force,
+  )
+
+  const last7 = Array.from({ length: 7 }, (_, i) => dateStr(i))
+  if (force || !hasNonEmpty('goals')) {
+    const ids = challenges.map((c) => c.id)
+    writeKV(
+      'goals',
+      ids.map((goalId, i) => ({
+        goalId,
+        startedAt: dateStr(6),
+        days: goalId === 'g-sugar' ? last7.slice(0, 3) : last7.slice(0, Math.max(1, 7 - i)),
+      })),
+    )
+  }
+  seedIfEmpty(
+    'quiz',
+    [
+      { id: 'quiz-demo-1', at: isoAt(8, 21, 10), score: 10, total: 12 },
+      { id: 'quiz-demo-2', at: isoAt(6, 21, 25), score: 11, total: 12 },
+      { id: 'quiz-demo-3', at: isoAt(4, 20, 40), score: 12, total: 12 },
+      { id: 'quiz-demo-4', at: isoAt(2, 21, 30), score: 11, total: 12 },
+      { id: 'quiz-demo-5', at: isoAt(0, 20, 50), score: 12, total: 12 },
+    ],
+    force,
+  )
+  seedIfEmpty(
+    'recent:ingredients',
+    ingredients.slice(0, 8).map((x) => x.name),
+    force,
+  )
+
+  seedIfEmpty(
+    'mascot:chat:user',
+    [
       {
         id: 'chat-demo-u1',
         role: 'user',
@@ -419,11 +721,67 @@ export function ensureDemoSeed(): void {
         text: '番茄每 100g 嘌呤约 17mg，属于低嘌呤；GI 分级为低。它的能量也不高，每 100g 约 15 kcal。',
         at: isoAt(0, 8, 20),
         source: 'local',
-        suggestions: ['番茄怎么吃更好？', '鸡蛋的蛋白质和嘌呤是多少？'],
+        suggestions: ['番茄怎么吃更好？', '鸡蛋的蛋白质和嘌呤是多少？', '今天早餐蛋白质够了吗？'],
         actions: [{ label: '去食物库', to: '/foods' }],
       },
-    ])
-    seedIfEmpty('ai:hub:user', [
+      {
+        id: 'chat-demo-u2',
+        role: 'user',
+        text: '今天早餐吃了燕麦片和鸡蛋，蛋白质够吗？',
+        at: isoAt(0, 8, 24),
+      },
+      {
+        id: 'chat-demo-a2',
+        role: 'assistant',
+        text: '今天早餐记录里燕麦片 50g 加鸡蛋 50g，大约提供 14g 蛋白质。按你的身体参考，全天蛋白质参考区间约 55–66g，午餐和晚餐再各安排一份优质蛋白会更从容。',
+        at: isoAt(0, 8, 24),
+        source: 'local',
+        suggestions: ['午餐怎么搭配更均衡？', '豆浆和牛奶的蛋白质差多少？'],
+        actions: [
+          { label: '看今日分析', to: '/analysis' },
+          { label: '去饮食日记', to: '/diary' },
+        ],
+      },
+      {
+        id: 'chat-demo-u3',
+        role: 'user',
+        text: '无糖饮料里的赤藓糖醇算糖吗？',
+        at: isoAt(0, 8, 28),
+      },
+      {
+        id: 'chat-demo-a3',
+        role: 'assistant',
+        text: '赤藓糖醇属于糖醇，不属于 GB 28050 所定义的“糖”，所以无糖饮料常用它提供甜味。它仍会产生少量能量，具体数值以营养成分表标示为准。',
+        at: isoAt(0, 8, 28),
+        source: 'local',
+        suggestions: ['无糖需要满足什么条件？', '“0 蔗糖”和“无糖”有什么区别？'],
+        actions: [{ label: '看声称词典', to: '/claims' }],
+      },
+      {
+        id: 'chat-demo-u4',
+        role: 'user',
+        text: '低钠饼干怎么挑？',
+        at: isoAt(1, 19, 10),
+      },
+      {
+        id: 'chat-demo-a4',
+        role: 'assistant',
+        text: '先看营养成分表的钠：每 100g 钠 ≤120mg 才能使用“低钠”表述；如果是按份标示，要先折算到每 100g 再判断。配料表里如果同时出现食盐、酱油、谷氨酸钠，也要一起留意。',
+        at: isoAt(1, 19, 10),
+        source: 'local',
+        suggestions: ['成全麦苏打饼干的钠是多少？', '低盐和低钠是一回事吗？'],
+        actions: [
+          { label: '去商家公示', to: '/shops' },
+          { label: '看声称词典', to: '/claims' },
+        ],
+      },
+    ],
+    force,
+  )
+
+  seedIfEmpty(
+    'ai:hub:user',
+    [
       {
         id: 'aihub-demo-u1',
         role: 'user',
@@ -447,21 +805,126 @@ export function ensureDemoSeed(): void {
             to: '/claims?q=无糖',
           },
         ],
-        suggestions: ['0 蔗糖能说成无糖吗？', '低钠的阈值是多少？'],
+        suggestions: ['0 蔗糖能说成无糖吗？', '低钠的阈值是多少？', '“0 添加”有什么限制？'],
         actions: [
           { label: '看声称词典', to: '/claims' },
           { label: '去食物库', to: '/foods' },
         ],
       },
-    ])
+      {
+        id: 'aihub-demo-u2',
+        role: 'user',
+        text: '饮料配料里的焦糖色是什么？',
+        at: Date.parse(isoAt(1, 20, 18)),
+      },
+      {
+        id: 'aihub-demo-a2',
+        role: 'assistant',
+        text: '焦糖色属于食品添加剂中的着色剂，按 GB 2760 的功能类别用于调整食品色泽。[S1] 在配料表中看到它时，可以结合产品类别查看对应的使用范围与限量要求。[S2]',
+        at: Date.parse(isoAt(1, 20, 18)),
+        source: 'local',
+        used: [1, 2],
+        sources: [
+          {
+            id: 'add-caramel',
+            kind: 'additive',
+            title: '焦糖色',
+            snippet: '着色剂，CNS 08.032（以词库收录为准），用于调整食品色泽。',
+            ref: 'GB 2760 附录 A',
+            to: '/additives?q=焦糖色',
+          },
+          {
+            id: 'std-2760',
+            kind: 'standard',
+            title: 'GB 2760—2024 食品安全国家标准 食品添加剂使用标准',
+            snippet: '规定食品添加剂的使用原则、允许使用的品种、使用范围及最大使用量。',
+            ref: 'GB 2760—2024',
+            to: '/standards',
+          },
+        ],
+        suggestions: ['焦糖色和焦糖是一回事吗？', '配料表里的食品添加剂要怎么读？', '磷酸在可乐里起什么作用？'],
+        actions: [
+          { label: '查添加剂', to: '/additives?q=焦糖色' },
+          { label: '看标准条款库', to: '/standards' },
+        ],
+      },
+      {
+        id: 'aihub-demo-u3',
+        role: 'user',
+        text: '配料表前三位怎么看？',
+        at: Date.parse(isoAt(2, 21, 5)),
+      },
+      {
+        id: 'aihub-demo-a3',
+        role: 'assistant',
+        text: '配料表总体按加入量从高到低排列，前三位通常是这款食品中占比最高的原料。[S1] 但加入量不超过 2% 的配料可以不按顺序排列，所以排在后面的配料不一定都很少。[S2]',
+        at: Date.parse(isoAt(2, 21, 5)),
+        source: 'local',
+        used: [1, 2],
+        sources: [
+          {
+            id: 'std-7718-ing',
+            kind: 'standard',
+            title: 'GB 7718—2011 4.1.3.1.2 配料表排列顺序',
+            snippet: '各种配料应按制造或加工食品时加入量的递减顺序一一排列；加入量不超过 2% 的配料可以不按递减顺序排列。',
+            ref: 'GB 7718—2011',
+            to: '/standards',
+          },
+          {
+            id: 'topic-ingredients',
+            kind: 'topic',
+            title: '配料表阅读方法',
+            snippet: '先看前三位原料，再对照声称与营养成分表。',
+            ref: '平台科普专题',
+            to: '/topics',
+          },
+        ],
+        suggestions: ['0 蔗糖能说成无糖吗？', '反式脂肪 0 就是完全没有吗？', '低钠的阈值是多少？'],
+        actions: [
+          { label: '看标准条款库', to: '/standards' },
+          { label: '看科普专题', to: '/topics' },
+        ],
+      },
+    ],
+    force,
+  )
+}
 
-    // 商家端
-    seedMerchant()
-
-    // 社区演示钩子：保留共享内容与演示标记
+/**
+ * 补充示例数据（幂等）：在应用启动时调用一次。
+ * 若 localStorage 中已有对应业务数据，不会覆盖。
+ */
+export function ensureDemoSeed(): void {
+  if (typeof window === 'undefined') return
+  try {
+    if (localStorage.getItem(`food-verified:${SEED_VERSION}`) === '1') return
+    seedUser(false)
+    seedMerchant(false)
     seedIfEmpty('demo:community-notes', DEMO_COMMUNITY_NOTES)
     seedIfEmpty('demo:shared-shop', { id: SHOP_ID, shopName: DEMO_MERCHANT_BUSINESS.shopName })
+    localStorage.setItem(`food-verified:${SEED_VERSION}`, '1')
+  } catch {
+    /* 存储不可用时静默跳过 */
+  }
+}
 
+/** 一键进入示例用户「我爱吃吃」：装载完整的用户侧示例数据（覆盖用户侧示例 key） */
+export function applyDemoUser(): void {
+  if (typeof window === 'undefined') return
+  try {
+    seedUser(true)
+    localStorage.setItem(`food-verified:${SEED_VERSION}`, '1')
+  } catch {
+    /* 存储不可用时静默跳过 */
+  }
+}
+
+/** 一键进入示例商家「良心食品小作坊」：装载完整的商家侧示例数据（覆盖商家侧示例 key） */
+export function applyDemoMerchant(): void {
+  if (typeof window === 'undefined') return
+  try {
+    seedMerchant(true)
+    seedIfEmpty('demo:shared-shop', { id: SHOP_ID, shopName: DEMO_MERCHANT_BUSINESS.shopName })
     localStorage.setItem(`food-verified:${SEED_VERSION}`, '1')
   } catch {
     /* 存储不可用时静默跳过 */

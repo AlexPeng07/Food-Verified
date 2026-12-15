@@ -1,7 +1,7 @@
 {
  "updatedAt": "2026-12-13",
  "status": "synthetic_demo",
- "note": "全部为示例数据，非真实商品；仅用于演示四态结论与页面结构，不得作为检测或档案依据",
+ "note": "全部为示例数据，非真实商品；仅用于说明四态结论与页面结构，不得作为检测或档案依据",
  "count": 12,
  "products": [
   {
@@ -48,7 +48,7 @@
      "reason": "配料含白砂糖且未标蔗糖含量"
     }
    },
-   "note": "用于演示“同一句话、两个标准版本”的双层结论",
+   "note": "用于说明“同一句话、两个标准版本”的双层结论",
    "energyCheck": {
     "calculatedKcal": 18.0,
     "deviation": 0.0,
@@ -101,7 +101,7 @@
      "reason": "6.2 g/100 g ≥ 6 g/100 g"
     }
    },
-   "note": "用于演示两条“符合”结论与致敏提示",
+   "note": "用于说明两条“符合”结论与致敏提示",
    "energyCheck": {
     "calculatedKcal": 439,
     "deviation": 0.024,
@@ -145,7 +145,7 @@
      "reason": "不在 GB 28050 含量声称体系内，标签无法证明工艺"
     }
    },
-   "note": "用于演示“标准体系外表述 → 证据不足”，并展示高钠提示",
+   "note": "用于说明“标准体系外表述 → 证据不足”，并展示高钠提示",
    "energyCheck": {
     "calculatedKcal": 448.0,
     "deviation": 0.026,
@@ -242,7 +242,7 @@
      "reason": "配料含山梨酸钾，与“0 添加防腐剂”事实冲突；新标另违反 4.4.2.2"
     }
    },
-   "note": "用于演示“两条不满足 + 致敏提示”",
+   "note": "用于说明“两条不满足 + 致敏提示”",
    "energyCheck": {
     "calculatedKcal": 130,
     "deviation": 0.083,
@@ -286,7 +286,7 @@
      "reason": "4.5 g/100 mL < 6 g/100 mL（10% NRV）"
     }
    },
-   "note": "用于演示“看起来高蛋白，实际未达液体阈值”",
+   "note": "用于说明“看起来高蛋白，实际未达液体阈值”",
    "energyCheck": {
     "calculatedKcal": 62.5,
     "deviation": 0.042,
@@ -447,7 +447,7 @@
    ],
    "synthetic": true,
    "expected": {},
-   "note": "无声称的商品，用于演示“这件商品没有可核验的声称”",
+   "note": "无声称的商品，用于说明“这件商品没有可核验的声称”",
    "energyCheck": {
     "calculatedKcal": 474,
     "deviation": 0.009,
@@ -489,7 +489,7 @@
      "reason": "糖 55 g/100 g > 0.5"
     }
    },
-   "note": "故意设置错误声称，用于演示不满足",
+   "note": "故意设置错误声称，用于说明不满足",
    "energyCheck": {
     "calculatedKcal": 392,
     "deviation": 0.02,

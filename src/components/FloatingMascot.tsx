@@ -58,13 +58,17 @@ function quickLinksFor(role: TipRole): [string, string][] {
     ? [
         ['/merchant', '工作台'],
         ['/merchant/check/claim', '声称自查'],
+        ['/merchant/label-studio', '文案工坊'],
         ['/merchant/public', '公示页'],
+        ['/merchant/feedback', '消费者反馈'],
         ['/ask', '完整答疑'],
       ]
     : [
         ['/scan', '拍照核验'],
         ['/analysis', '今日分析'],
+        ['/diary', '饮食日记'],
         ['/foods', '食物库'],
+        ['/lists', '购物清单'],
         ['/ask', '完整答疑'],
       ]
 }
@@ -164,7 +168,7 @@ function factsFor(role: TipRole): string {
   const diaryFact = items.length ? `今日已记 ${items.length} 条、约 ${kcal} kcal` : '今日无饮食记录'
   return [
     hasHealth ? '已填身高体重' : '未填身高体重',
-    history.length ? `本机核验记录 ${history.length} 条` : '无核验记录',
+    history.length ? `核验记录 ${history.length} 条` : '无核验记录',
     diaryFact,
   ].join('；')
 }
@@ -193,42 +197,42 @@ function loadMessages(role: TipRole): ChatMessage[] {
 function startersFor(role: TipRole, path: string, bodyReady: boolean): string[] {
   if (role === 'merchant') {
     if (path.startsWith('/merchant/check/claim') || path.startsWith('/merchant/label-studio')) {
-      return ['0 蔗糖需要满足什么条件？', '替代表述怎么选？', '配料表致敏怎么核对？']
+      return ['0 蔗糖需要满足什么条件？', '替代表述怎么选？', '配料表致敏怎么核对？', '“不添加”在新标里有什么限制？', '声称与营养表不一致怎么改？']
     }
     if (path.startsWith('/merchant/public') || path.startsWith('/merchant/qr-kit')) {
-      return ['公示码怎么生成？', '二维码里的结论怎么判？', '声称自查要看什么？']
+      return ['公示码怎么生成？', '二维码里的结论怎么判？', '声称自查要看什么？', '改版后旧二维码还能用吗？', '公示页会展示哪些内容？']
     }
     if (path.startsWith('/merchant/check/nutrition') || path.startsWith('/merchant/nutrition-label')) {
-      return ['NRV% 怎么计算？', '能量 kJ 和 kcal 怎么换算？', '营养标签强制标示项有哪些？']
+      return ['NRV% 怎么计算？', '能量 kJ 和 kcal 怎么换算？', '营养标签强制标示项有哪些？', '糖和反式脂肪要标 NRV% 吗？', '每份和每 100g 怎么换算？']
     }
-    return ['0 蔗糖能说成无糖吗？', '标签强制标示项有哪些？', '三项自查先看哪一项？']
+    return ['0 蔗糖能说成无糖吗？', '标签强制标示项有哪些？', '三项自查先看哪一项？', '消费者反馈在哪里查看？', '公示码改版后怎么重新生成？']
   }
   // 未填身体数据时也能直接使用：常用问题以食物数据、标签条款与通用搭配为主
   if (!bodyReady) {
-    if (path === '/profile') return ['身高体重怎么填？', '基础代谢怎么算？', '下一餐怎么搭配？']
-    if (path === '/foods') return ['番茄的嘌呤和 GI 是多少？', '米饭的 GI 是多少？', '土豆和米饭哪个碳水高？']
+    if (path === '/profile') return ['身高体重怎么填？', '基础代谢怎么算？', '下一餐怎么搭配？', 'BMI 参考区间怎么看？', '每天蛋白质参考是多少？']
+    if (path === '/foods') return ['番茄的嘌呤和 GI 是多少？', '米饭的 GI 是多少？', '土豆和米饭哪个碳水高？', '苹果的热量是多少？', '鸡蛋的蛋白质含量高吗？']
     if (path.startsWith('/products') || path.startsWith('/scan') || path === '/history') {
-      return ['无糖需要满足什么条件？', '0 蔗糖和无糖的区别？', '拍照核验怎么用？']
+      return ['无糖需要满足什么条件？', '0 蔗糖和无糖的区别？', '拍照核验怎么用？', '配料表前三位怎么看？', '钠含量看哪一行？']
     }
     if (path === '/claims' || path === '/standards' || path === '/myths') {
-      return ['0 蔗糖能说成无糖吗？', '无糖和低糖有什么区别？', '非油炸怎么判定？']
+      return ['0 蔗糖能说成无糖吗？', '无糖和低糖有什么区别？', '非油炸怎么判定？', '低钠的阈值是多少？', '“高蛋白”要看哪个数？']
     }
-    if (path.startsWith('/tools')) return ['能量 kJ 和 kcal 怎么换算？', '过敏原速查怎么用？', 'NRV% 怎么计算？']
-    return ['今天下一餐怎么搭配？', '番茄的嘌呤和 GI 是多少？', '0 蔗糖能说成无糖吗？']
+    if (path.startsWith('/tools')) return ['能量 kJ 和 kcal 怎么换算？', '过敏原速查怎么用？', 'NRV% 怎么计算？', '保质期到期日怎么算？', '每份怎么折算每 100g？']
+    return ['今天下一餐怎么搭配？', '番茄的嘌呤和 GI 是多少？', '0 蔗糖能说成无糖吗？', '配料表里的食品添加剂怎么读？', '无糖饮料为什么还是甜的？']
   }
   if (path === '/analysis' || path === '/diary' || path === '/intake' || path === '/home') {
-    return ['今天下一餐怎么搭配？', '帮我看看今天的缺口', '番茄的嘌呤和 GI 是多少？']
+    return ['今天下一餐怎么搭配？', '帮我看看今天的缺口', '番茄的嘌呤和 GI 是多少？', '今天的蛋白质够了吗？', '钠吃多了怎么调整？']
   }
-  if (path === '/foods') return ['番茄的嘌呤和 GI 是多少？', '米饭的 GI 是多少？', '土豆和米饭哪个碳水高？']
+  if (path === '/foods') return ['番茄的嘌呤和 GI 是多少？', '米饭的 GI 是多少？', '土豆和米饭哪个碳水高？', '苹果的热量是多少？', '鸡蛋的蛋白质含量高吗？']
   if (path.startsWith('/products') || path.startsWith('/scan') || path === '/history') {
-    return ['无糖需要满足什么条件？', '0 蔗糖和无糖的区别？', '同品类怎么对比？']
+    return ['无糖需要满足什么条件？', '0 蔗糖和无糖的区别？', '同品类怎么对比？', '配料表前三位怎么看？', '能不能把配料读给我听？']
   }
   if (path === '/claims' || path === '/standards' || path === '/myths') {
-    return ['0 蔗糖能说成无糖吗？', '无糖和低糖有什么区别？', '非油炸怎么判定？']
+    return ['0 蔗糖能说成无糖吗？', '无糖和低糖有什么区别？', '非油炸怎么判定？', '低钠的阈值是多少？', '反式脂肪 0 就是完全没有吗？']
   }
-  if (path === '/profile') return ['我的参考区间是多少？', '每日能量参考怎么算？', '下一餐怎么搭配？']
-  if (path.startsWith('/tools')) return ['能量 kJ 和 kcal 怎么换算？', '过敏原速查怎么用？', 'NRV% 怎么计算？']
-  return ['番茄的嘌呤和 GI 是多少？', '0 蔗糖能说成无糖吗？', '今天下一餐怎么搭配？']
+  if (path === '/profile') return ['我的参考区间是多少？', '每日能量参考怎么算？', '下一餐怎么搭配？', '每天蛋白质参考是多少？', '膳食纤维要吃多少？']
+  if (path.startsWith('/tools')) return ['能量 kJ 和 kcal 怎么换算？', '过敏原速查怎么用？', 'NRV% 怎么计算？', '保质期到期日怎么算？', '每份怎么折算每 100g？']
+  return ['番茄的嘌呤和 GI 是多少？', '0 蔗糖能说成无糖吗？', '今天下一餐怎么搭配？', '配料表里的食品添加剂怎么读？', '无糖饮料为什么还是甜的？']
 }
 
 function stripCitations(text: string): string {
@@ -525,7 +529,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
                 text: partial ? `${partial}\n\n${failText}` : failText,
                 at: Date.now(),
                 source: 'local',
-                suggestions: ['番茄的嘌呤和 GI 是多少？', '无糖需要满足什么条件？'],
+                suggestions: ['番茄的嘌呤和 GI 是多少？', '无糖需要满足什么条件？', '配料表前三位怎么看？', '低钠的阈值是多少？', '今天下一餐怎么搭配？'],
                 actions:
                   role === 'merchant'
                     ? [
@@ -645,7 +649,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const orbPos = pos
   const bubbleBelow = orbPos !== null && orbPos.y < 260
   const desktop = vp.w >= 768
-  const bubbleW = Math.min(desktop ? 320 : 268, Math.max(160, vp.w - (desktop ? 40 : 28)))
+  const bubbleW = Math.min(desktop ? 320 : 236, Math.max(160, vp.w - (desktop ? 40 : 28)))
   const bubbleLeftVp = orbPos
     ? Math.min(Math.max(8, orbPos.x + ORB_SIZE / 2 - bubbleW / 2), Math.max(8, vp.w - bubbleW - 8))
     : 0
@@ -668,12 +672,16 @@ export function FloatingMascot({ role }: { role: TipRole }) {
       ? [
           { to: '/merchant', icon: 'shop', title: '工作台', hint: '产品与三项自查' },
           { to: '/merchant/check/claim', icon: 'checklist', title: '声称自查', hint: '四态结论与替代表述' },
+          { to: '/merchant/label-studio', icon: 'pen', title: '文案工坊', hint: '改写留痕与替代表述' },
           { to: '/merchant/public', icon: 'qr', title: '公示页', hint: '生成公示与二维码' },
+          { to: '/merchant/feedback', icon: 'chat', title: '消费者反馈', hint: '提问、纠错与评价' },
         ]
       : [
           { to: '/scan', icon: 'camera', title: '拍照核验', hint: '上传包装自动识别' },
           { to: '/foods', icon: 'apple', title: '食物库', hint: '成分、GI 与嘌呤' },
           { to: '/analysis', icon: 'chart', title: '今日分析', hint: '对照今天的记录' },
+          { to: '/diary', icon: 'notepad', title: '饮食日记', hint: '今天吃了什么' },
+          { to: '/lists', icon: 'list', title: '购物清单', hint: '要买的东西先记下' },
         ]
 
   return (
@@ -733,7 +741,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
             </div>
           </div>
 
-          <div className="mascot-panel__ctx" title="小据会结合的本机信息">
+          <div className="mascot-panel__ctx" title="小据会结合的个人信息">
             <span className="mascot-panel__ctx-dot" aria-hidden="true" />
             <span>{contextSummaryFor(role)}</span>
           </div>
@@ -770,7 +778,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
                   </span>
                   <div className="mascot-msg__body">
                     <span className="mascot-msg__who">
-                      {isStreaming ? '小据 · 正在输出' : m.source === 'local' ? '小据 · 本机回答' : '小据'}
+                      {isStreaming ? '小据 · 正在输出' : m.source === 'local' ? '小据 · 知识库回答' : '小据'}
                     </span>
                     <p className={!m.text && isStreaming ? 'mascot-typing' : ''}>
                       {m.text ? stripCitations(m.text) : isStreaming ? '正在整理资料…' : ''}

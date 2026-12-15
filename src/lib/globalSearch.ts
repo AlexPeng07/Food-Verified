@@ -16,6 +16,7 @@ import {
   storageGuide,
   topics,
   archiveProducts,
+  allProductById,
   demoProducts,
 } from './seed'
 import { unifiedFoodSearch } from './foodSearch'
@@ -230,9 +231,9 @@ function buildStaticIndex(): SearchHit[] {
     })
   }
 
-  // 添加剂（只索引可展示词条）
+  // 添加剂（只索引面向消费者的公开词条）
   for (const a of additives) {
-    if (a.displayable === false || a.needsReview) continue
+    if (a.displayable === false || a.needsReview || a.status === 'draft') continue
     push({
       id: `add-${a.id}`,
       kind: 'additive',
@@ -426,19 +427,25 @@ function localHits(): SearchHit[] {
       title: `${n.productName} · 我的笔记`,
       snippet: trimSnippet(n.tags.join('、')),
       to: '/community',
-      meta: '本机笔记',
+      meta: '个人笔记',
       keywords: `${n.productName} ${n.tags.join(' ')}`,
     })
   }
-  // 本机核验历史（补充未入库的本次核验商品）
+  // 本机核验历史（只补充未收录进档案库的本次核验商品，避免同一商品在“商品档案”里出现两次）
+  const archivedNames = new Set([...archiveProducts, ...demoProducts].map((p) => compact(p.name)))
+  const seenLocalHistory = new Set<string>()
   for (const h of listHistory()) {
+    const pid = h.product?.id ?? h.id
+    if (allProductById.has(h.id) || allProductById.has(pid) || archivedNames.has(compact(h.name))) continue
+    if (seenLocalHistory.has(compact(h.name))) continue
+    seenLocalHistory.add(compact(h.name))
     out.push({
       id: `local-history-${h.id}`,
       kind: 'product',
       title: h.name,
-      snippet: trimSnippet(`本机核验 · ${h.claimCount} 条声称 · ${h.sentence}`),
+      snippet: trimSnippet(`核验记录 · ${h.claimCount} 条声称 · ${h.sentence}`),
       to: `/result/${h.id}`,
-      meta: '本机核验记录',
+      meta: '核验记录',
       keywords: `${h.product.brand ?? ''} ${h.product.category ?? ''} ${h.product.ingredientsText}`,
     })
   }

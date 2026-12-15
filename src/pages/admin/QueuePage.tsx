@@ -10,7 +10,7 @@ import { activeClaimCount, archiveProducts, claims, claimsUpdatedAt, demoProduct
 import { evaluateProduct } from '../../lib/engine'
 
 /**
- * 复核队列 /admin —— 本机贡献 + 示例档案，按状态筛选
+ * 复核队列 /admin —— 站内贡献 + 示例档案，按状态筛选
  */
 export default function QueuePage() {
   const [, setTick] = useState(0)
@@ -55,7 +55,7 @@ export default function QueuePage() {
       <PageHead
         eyebrow="复核台"
         title="待复核队列"
-        lead={`离线工具，只在这台设备上工作。当前规则库 ${claims.length} 条：已核对 ${activeRules} 条、待核验 ${draftRules} 条；对外结论只使用 active 规则。`}
+        lead={`内部复核工具。当前规则库 ${claims.length} 条：已核对 ${activeRules} 条、待核验 ${draftRules} 条；对外结论只使用 active 规则。`}
         right={
           <span className={`ad-badge ${draftRules === 0 ? 'ad-badge--active' : 'ad-badge--draft'}`}>
             规则库 active {activeRules}/{claims.length}
@@ -77,7 +77,7 @@ export default function QueuePage() {
         <div className="ad-stat ad-stat--moss">
           <span className="ad-stat__k">已通过</span>
           <span className="ad-stat__v">{counts.approved}</span>
-          <span className="ad-stat__n">仅记在本机</span>
+          <span className="ad-stat__n">仅记入复核记录</span>
         </div>
         <div className="ad-stat">
           <span className="ad-stat__k">示例一致性</span>
@@ -106,7 +106,7 @@ export default function QueuePage() {
               </Link>
             </div>
             <p className="ad-note">
-              规则核对日期 {claimsUpdatedAt} · 合成标签图 {fixtures} 张 · 已作出的复核决定 {decisions.length} 条（本机）
+              规则核对日期 {claimsUpdatedAt} · 合成标签图 {fixtures} 张 · 已作出的复核决定 {decisions.length} 条
             </p>
           </div>
           <div className="row" style={{ justifyContent: 'flex-end' }}>
@@ -180,7 +180,7 @@ export default function QueuePage() {
 
       <Card className="card--flat stack stack--sm">
         <p className="ad-note">
-          复核台在本机运行，所有决定只写在本机，用于内部复核留痕。
+          复核台用于内部复核留痕，所有决定记入个人记录。
         </p>
         <Disclaimer kind="merchant" />
       </Card>

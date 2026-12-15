@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import '../../styles/food-search.css'
 import { EmptyState, ErrorState, SkeletonCard } from '../../components/States'
@@ -354,17 +354,39 @@ export default function FoodsPage() {
   const [purineLimit, setPurineLimit] = useState(PAGE)
 
   useEffect(() => {
-    setQAll(qParam)
-    if (qParam) {
+    if (scopeParam === 'full' && tab === 'comp') {
+      /* 从统一速查点「在全量成分表中继续搜」：直接切到全量表并按关键词过滤，不再被统一速查遮住 */
+      setScope('full')
       setQComp(qParam)
-      setQGi(qParam)
-      setQPurine(qParam)
+      setQAll('')
+      setCat('全部')
+      setSrc('全部')
       setLimit(PAGE)
-      setGiLimit(GI_PAGE)
-      setPurineLimit(PAGE)
+      setOpenId('')
+      return
     }
-    if (scopeParam === 'full') setScope('full')
-  }, [qParam, scopeParam])
+    setQAll(qParam)
+    setQComp(qParam)
+    setQGi(qParam)
+    setQPurine(qParam)
+    if (scopeParam !== 'full') setScope('curated')
+    setLimit(PAGE)
+    setGiLimit(GI_PAGE)
+    setPurineLimit(PAGE)
+  }, [qParam, scopeParam, tabParam, tab])
+
+  const lastJumpRef = useRef('')
+  useEffect(() => {
+    if (scope !== 'full' || fullState !== 'ready') return
+    if (scopeParam !== 'full' || tab !== 'comp') return
+    const key = `${qParam}|${scopeParam}`
+    if (lastJumpRef.current === key) return
+    lastJumpRef.current = key
+    const timer = window.setTimeout(() => {
+      document.getElementById('foods-comp')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 80)
+    return () => window.clearTimeout(timer)
+  }, [scope, fullState, scopeParam, tab, qParam])
 
   useEffect(() => {
     if (scope !== 'full') return
@@ -555,7 +577,7 @@ export default function FoodsPage() {
       ) : null}
 
       {!searching && tab === 'comp' ? (
-        <Section title="成分" sub="每 100 g 可食部 · 能量 / 蛋白质 / 脂肪 / 碳水 / 钠">
+        <Section id="foods-comp" title="成分" sub="每 100 g 可食部 · 能量 / 蛋白质 / 脂肪 / 碳水 / 钠">
           <div className="stack">
             <Segmented
               value={scope}

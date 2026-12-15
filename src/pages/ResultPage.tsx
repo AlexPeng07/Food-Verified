@@ -6,6 +6,7 @@ import { ErrorState } from '../components/States'
 import { ProductConclusions } from '../components/AiProductConclusions'
 import { AllergenCard, IngredientFlow, JudgeMeta, NutritionTable, SummaryCard, type NutritionMode } from '../components/domain'
 import { Card, Disclaimer, Notice, Section, Segmented, SourceBadge } from '../components/ui'
+import { toast } from '../components/Toast'
 import { COPY } from '../lib/copy'
 import { evaluateProduct, basisText, per100Text, netContentOf } from '../lib/engine'
 import { decodePayload } from '../lib/payload'
@@ -68,7 +69,7 @@ export default function ResultPage() {
       <Card>
         <ErrorState
           title={broken ? COPY.qrDamaged : resolved.error === 'alias' ? COPY.qrNoData : '没有找到这件商品的核验记录'}
-          text={broken ? '可能是截图或转发过程中被改动。可以手动录入标签信息继续核验。' : resolved.error === 'alias' ? undefined : '记录只保存在这台设备上，换了浏览器就看不到。'}
+          text={broken ? '可能是截图或转发过程中被改动。可以手动录入标签信息继续核验。' : resolved.error === 'alias' ? undefined : '这次核验已记入你的历史记录，可随时回看。'}
           actions={
             <>
               <Link className="btn btn--primary btn--sm" to="/scan/review">
@@ -239,6 +240,7 @@ export default function ResultPage() {
               onClick={() => {
                 toggleFavorite(product.id)
                 setFavTick((t) => t + 1)
+                toast(isFav ? `已取消收藏：${product.name}` : `已收藏：${product.name}`, { actionLabel: '去收藏夹', actionTo: '/favorites' })
               }}
               aria-pressed={isFav}
               data-tick={favTick}

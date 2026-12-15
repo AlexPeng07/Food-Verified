@@ -265,7 +265,11 @@ export function IngredientFlow({
               aria-expanded={active?.raw === n.raw}
             >
               {n.raw}
-              {n.additive ? <span className="ing__fn">{n.additive.functions[0]}</span> : null}
+              {n.additive ? (
+                <span className="ing__fn">{n.additive.functions.join(' / ')}</span>
+              ) : n.ingredient?.category === '食品添加剂' ? (
+                <span className="ing__fn">{n.ingredient.summary.replace(/[。.]$/, '')}</span>
+              ) : null}
             </button>
           )
         })}
@@ -281,13 +285,13 @@ export function IngredientFlow({
           {active.ingredient ? <p className="tiny" style={{ marginTop: 4 }}>{active.ingredient.summary}</p> : null}
           {active.additive ? (
             <p className="tiny" style={{ marginTop: 4 }}>
-              食品添加剂 · 功能类别：{active.additive.functions.join('、')} · CNS {active.additive.cns}
-              {active.additive.nameEn ? ` · ${active.additive.nameEn}` : ''}（词条状态：{active.additive.status}）
+              {active.group ? `${active.group} · ` : '食品添加剂 · '}功能类别：{active.additive.functions.join('、')} · CNS {active.additive.cns}
+              {active.additive.nameEn ? ` · ${active.additive.nameEn}` : ''}
             </p>
           ) : null}
           {!active.ingredient && !active.additive ? (
             <p className="tiny" style={{ marginTop: 4 }}>
-              该词条尚未收录，只显示原文。可以到成分词典提交补充。
+              这个词条暂未单独收录，可结合包装配料原文理解；需要核对标准时可到成分词典或添加剂查询继续查。
             </p>
           ) : null}
           {active.allergenHits.length ? (

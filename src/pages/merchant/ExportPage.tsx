@@ -94,7 +94,7 @@ export default function ExportPage() {
       const text = await file.text()
       const data = JSON.parse(text) as BackupFile
       const res = importBackup(data, 'merge')
-      setRestored(`已合并 ${res.imported} 项本机数据。刷新后生效。`)
+      setRestored(`已合并 ${res.imported} 项数据。刷新后生效。`)
     } catch (e) {
       setRestored(e instanceof Error ? `导入失败：${e.message}` : '导入失败：文件格式不对')
     }
@@ -107,14 +107,14 @@ export default function ExportPage() {
     <div className="stack stack--lg">
       <PageHead
         eyebrow="数据导出"
-        title="把本机的东西带走"
-        lead="所有数据只在这台设备上。建议每改几版就导一次备份，换设备时再导回来。"
+        title="导出与恢复"
+        lead="把身份、产品档案与版本记录导出为 JSON 备份；更换设备或迁移时再导入恢复。"
       />
 
       <Card className="card--sunken">
         <div className="m-split m-split--even">
           <div className="stack stack--sm">
-            <p className="muted">备份文件是一份 JSON，包含身份昵称、产品档案、版本记录与预设问答。不含密钥，也不上传。</p>
+            <p className="muted">备份文件是一份 JSON，包含身份昵称、产品档案、版本记录与预设问答，不含任何密钥。</p>
             <div className="m-tiles">
               <div className="m-tile">
                 <span className="m-tile__k">产品</span>
@@ -127,7 +127,7 @@ export default function ExportPage() {
                 <span className="m-tile__n">条</span>
               </div>
               <div className="m-tile">
-                <span className="m-tile__k">本机键</span>
+                <span className="m-tile__k">数据项</span>
                 <span className="m-tile__v">{storageKeys.length}</span>
                 <span className="m-tile__n">个数据项</span>
               </div>
@@ -146,7 +146,7 @@ export default function ExportPage() {
               <strong>完整备份（JSON）</strong>
               <span className="tag tag--moss">推荐</span>
             </div>
-            <p className="tiny">可以再次导入恢复，包含全部本机数据。</p>
+            <p className="tiny">可以再次导入恢复，包含全部个人数据。</p>
             <button type="button" className="btn btn--primary btn--sm" style={{ alignSelf: 'flex-start' }} onClick={backupNow}>
               <Icon name="download" size={16} />
               下载备份
@@ -194,7 +194,7 @@ export default function ExportPage() {
 
       <Section title="导入备份" sub="同机覆盖或换机恢复">
         <Card className="stack stack--sm">
-          <p className="tiny">导入采用「合并」策略：已存在的键不覆盖，只补本机没有的。需要完全覆盖请先清空本机数据。</p>
+          <p className="tiny">导入采用「合并」策略：已存在的数据不覆盖，只补缺失项。需要完全覆盖请先清空现有数据。</p>
           <input ref={fileRef} type="file" accept="application/json" className="m-file" onChange={(e) => restore(e.target.files?.[0])} aria-label="选择备份文件" />
           <div className="row" style={{ gap: 8 }}>
             <button type="button" className="btn btn--soft btn--sm" onClick={() => fileRef.current?.click()}>

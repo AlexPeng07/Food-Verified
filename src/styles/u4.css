@@ -389,12 +389,15 @@
 /* ============ 目标挑战 ============ */
 
 .goal-cards {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--sp-4);
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  align-items: stretch;
 }
 
 .goal-card {
+  flex: 1 1 230px;
+  min-width: 0;
   display: grid;
   gap: 10px;
   padding: 18px;

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { FeatureIcon, Icon, type FeatureIconName } from '../components/Icons'
 import { FloatingMascot } from '../components/FloatingMascot'
+import { ToolGuideHost } from '../components/ToolGuide'
 import { Disclaimer, LargeTextToggle } from '../components/ui'
 import { COPY } from '../lib/copy'
 import { storageAvailable } from '../lib/store'
@@ -124,9 +125,9 @@ export function UserLayout() {
               </div>
             </div>
             <div>
-              <div className="footer__title">本机数据</div>
+              <div className="footer__title">个人数据</div>
               <p>{COPY.localOnly}</p>
-              {!storageOk ? <p className="tiny">当前浏览器禁用了本地存储，内容仅本次会话有效。</p> : null}
+              {!storageOk ? <p className="tiny">当前浏览器禁用了站点存储，内容仅本次会话有效。</p> : null}
               <div style={{ marginTop: 8 }}>
                 <LargeTextToggle compact />
               </div>
@@ -148,6 +149,7 @@ export function UserLayout() {
         ))}
       </nav>
       <FloatingMascot role="user" />
+      <ToolGuideHost />
     </>
   )
 }
@@ -265,7 +267,7 @@ export function MerchantLayout() {
 
         <div className="notice" role="note">
           <Icon name="info" size={18} />
-          <span>草稿只保存在这台设备，建议定期导出备份。</span>
+          <span>草稿保存在个人空间，建议定期导出备份。</span>
         </div>
 
         <main className="m-content">
@@ -291,6 +293,7 @@ export function MerchantLayout() {
         </div>
       ) : null}
       <FloatingMascot role="merchant" />
+      <ToolGuideHost />
     </div>
   )
 }
@@ -348,7 +351,7 @@ export function AdminLayout() {
     <>
       <header className="topbar">
         <div className="wrap topbar__inner">
-          <Brand to="/admin" sub="复核台 · 离线工具，仅本机" />
+          <Brand to="/admin" sub="复核台 · 内部复核工具" />
           <nav className="topbar__nav" aria-label="复核台导航">
             {ADMIN_TABS.map((t) => (
               <NavLink key={t.to} to={t.to} end={t.end}>
@@ -363,7 +366,7 @@ export function AdminLayout() {
       </header>
       <div className="notice">
         <Icon name="info" size={18} />
-        <span>复核台在本机运行，数据只保存在这台设备上；口令用于防误入。</span>
+        <span>复核台为内部复核工具，复核决定记录在个人空间；口令用于访问控制。</span>
       </div>
       <main className="page">
         <div className="wrap">

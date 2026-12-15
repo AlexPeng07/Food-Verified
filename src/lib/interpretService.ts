@@ -5,6 +5,7 @@
  */
 import type { ProductData } from './types'
 import { buildInterpretPayload, interpretCacheKey, makeLocalResult, parseInterpretResult, type InterpretResult } from './interpret'
+import { postNdjson } from './ndjsonClient'
 import { readKV, writeKV } from './store'
 
 const CACHE_TTL = 7 * 24 * 3600 * 1000
@@ -81,6 +82,30 @@ export async function requestInterpret(product: ProductData, opts: { refresh?: b
   if (!parsed) return makeLocalResult(product)
   // 服务端返回本地回退时，用本机生成的结果展示（内容一致，避免传输差异）
   if (source === 'local') return makeLocalResult(product)
+  writeCachedInterpret(product, parsed)
+  return parsed
+}
+
+/** 流式逐条解读：边生成边展示正文，完成后用校验过的结构化结果替换 */
+export async function requestInterpretStream(
+  product: ProductData,
+  opts: { refresh?: boolean; onDelta?: (fullText: string) => void } = {},
+): Promise<InterpretResult> {
+  if (!opts.refresh) {
+    const cached = readCachedInterpret(product)
+    if (cached) return cached
+  }
+  const out = await postNdjson(
+    '/api/interpret',
+    { product: buildInterpretPayload(product), refresh: opts.refresh === true },
+    { onDelta: opts.onDelta, timeoutMs: 20_000 },
+  )
+  if (!out.ok) return makeLocalResult(product)
+  const d = out.payload
+  const source = d.source === 'ai' ? 'ai' : 'local'
+  const model = typeof d.model === 'string' ? d.model : undefined
+  const parsed = parseInterpretResult(d.result, source, model, d.cached === true)
+  if (!parsed || source === 'local') return makeLocalResult(product)
   writeCachedInterpret(product, parsed)
   return parsed
 }

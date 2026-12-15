@@ -6,6 +6,7 @@ import { EmptyState } from '../components/States'
 import { AllergenCard, IngredientFlow, JudgeMeta, NutritionTable, SummaryCard, type NutritionMode } from '../components/domain'
 import { ProductConclusions } from '../components/AiProductConclusions'
 import { Card, Disclaimer, Notice, Section, Segmented, SourceBadge } from '../components/ui'
+import { toast } from '../components/Toast'
 import { COPY } from '../lib/copy'
 import { basisText, evaluateProduct, netContentOf, per100Text } from '../lib/engine'
 import { allProductById, demoProducts, labelFixtures, loadLabelImage, standards, topics } from '../lib/seed'
@@ -69,7 +70,7 @@ export default function ProductDetailPage() {
   const hasBack = isDemo ? Boolean(photos.back) : Boolean(product.images?.back)
   const toggleLabel = isDemo ? (showBack ? '看正面' : '看背面') : showBack ? '看食品图' : '看标签图'
   const photoCaption = isDemo
-    ? '合成标签图，用于演示。'
+    ? '合成标签图，用于对照查看。'
     : showBack
       ? `社区用户 ${product.uploaderName ?? '我爱吃吃'} 上传的标签图（按图转录）。`
       : `社区用户 ${product.uploaderName ?? '我爱吃吃'} 上传的商品图（按图转录）。`
@@ -81,7 +82,7 @@ export default function ProductDetailPage() {
     <div className="stack stack--lg">
       {isDemo ? (
         <Notice tone="sand">
-          {COPY.demoNote} <SourceBadge kind="demo" /> 合成示例商品，用于演示完整流程。
+          {COPY.demoNote} <SourceBadge kind="demo" /> 合成示例商品，用于完整流程对照。
         </Notice>
       ) : (
         <Notice tone="sand">
@@ -335,6 +336,7 @@ export default function ProductDetailPage() {
             onClick={() => {
               toggleFavorite(product.id)
               setTick((t) => t + 1)
+              toast(isFav ? `已取消收藏：${product.name}` : `已收藏：${product.name}`, { actionLabel: '去收藏夹', actionTo: '/favorites' })
             }}
           >
             <Icon name="star" size={18} />

@@ -205,7 +205,7 @@ export default function ImportPage() {
                 <span className="m-tile__v" style={{ fontSize: 'var(--fs-sm)' }}>
                   {business?.shopName ?? '未填写'}
                 </span>
-                <span className="m-tile__n">导入后归属本机</span>
+                <span className="m-tile__n">导入后归属当前账号</span>
               </div>
             </div>
           </div>
@@ -231,7 +231,7 @@ export default function ImportPage() {
           <button type="button" className="drop m-dropzone" onClick={() => fileRef.current?.click()} style={{ minHeight: 120 }}>
             <Icon name="upload" size={26} />
             <span className="drop__label">{fileName || '选择 CSV 文件'}</span>
-            <span className="tiny">文件只在浏览器里解析，不会上传到服务器</span>
+            <span className="tiny">文件在本地完成解析，仅用于导入校验</span>
           </button>
         </Card>
       </Section>
@@ -322,7 +322,7 @@ export default function ImportPage() {
       </Section>
 
       <Card className="card--flat stack stack--sm">
-        <Notice tone="sand">导入的数据只在这台设备上生效，校验覆盖字段格式与算术检查。</Notice>
+        <Notice tone="sand">导入的数据写入你的个人空间，校验覆盖字段格式与算术检查。</Notice>
         <div className="row" style={{ gap: 8 }}>
           <Link className="btn btn--ghost btn--sm" to="/merchant/export">
             导出备份

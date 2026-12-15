@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { SkeletonCard } from './components/States'
+import { ToastHost } from './components/Toast'
 import { AdminLayout, MerchantLayout, PublicLayout, UserLayout } from './layout/AppLayouts'
 
 /* 用户端 P0 */
@@ -97,6 +98,7 @@ function Fallback() {
 export default function App() {
   return (
     <BrowserRouter>
+      <ToastHost />
       <Suspense fallback={<Fallback />}>
         <Routes>
           <Route element={<UserLayout />}>

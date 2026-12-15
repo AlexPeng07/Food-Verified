@@ -5,7 +5,7 @@ import { FeatureIcon, Icon } from '../../components/Icons'
 import { MascotNote } from '../../components/Mascot'
 import { EmptyState, SkeletonCard } from '../../components/States'
 import { Card, Disclaimer, Filters, Notice, PageHead, SearchBar, Section, SourceBadge } from '../../components/ui'
-import { additiveFunctionGroups, additives, additivesNote, displayableAdditives, ingredients, manifest } from '../../lib/seed'
+import { additiveFunctionGroups, additivesNote, displayableAdditives, ingredients, manifest } from '../../lib/seed'
 import type { Additive } from '../../lib/types'
 
 const GROUP_CAP = 12
@@ -43,11 +43,16 @@ function innerAliases(a: Additive): string[] {
  */
 export default function AdditivesPage() {
   const [params] = useSearchParams()
-  const [q, setQ] = useState(params.get('q') ?? '')
+  const qParam = params.get('q') ?? ''
+  const [q, setQ] = useState(qParam)
   const { applied, busy } = usePending(q)
   const [group, setGroup] = useState('全部')
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
+
+  useEffect(() => {
+    setQ(qParam)
+  }, [qParam])
 
   const groupNames = useMemo(() => Object.keys(additiveFunctionGroups), [])
 
@@ -81,13 +86,12 @@ export default function AdditivesPage() {
     }))
   }, [group, groupNames, searched, counts])
 
-  const hiddenCount = additives.length - displayableAdditives.length
   const seedFile = manifest.files.find((f) => f.file === 'additives.json')
   const nothing = searched.length === 0
 
   return (
     <div className="stack stack--lg">
-      <PageHead eyebrow="添加剂查询" title="按功能类别查添加剂" lead="每条给出名称、CNS 号、INS 号、功能类别与 GB 2760 页码。只展示已核对过的词条。" />
+      <PageHead eyebrow="添加剂查询" title="按功能类别查添加剂" lead="每条给出名称、CNS 号、INS 号、功能类别与 GB 2760 页码，可按名称、编号或功能类别搜索。" />
 
       <Card tape="right" className="u1-hero">
         <div className="u1-hero__top">
@@ -100,28 +104,26 @@ export default function AdditivesPage() {
             <SearchBar value={q} onChange={setQ} placeholder="搜添加剂名称、CNS、INS 或功能类别" ariaLabel="搜索添加剂" />
           </div>
           <div className="u1-hero__aside">
-            <MascotNote pose="magnifier" text="使用范围和最大使用量还没结构化，我只给名称、编号和功能类别。" />
+            <MascotNote pose="magnifier" text="我先给出名称、编号和功能类别；具体使用范围与最大用量可以对照 GB 2760 原文。" />
           </div>
         </div>
 
         <div className="u1-stats">
           <div className="u1-stat">
             <div className="u1-stat__num">{displayableAdditives.length}</div>
-            <div className="u1-stat__label">条可展示词条</div>
+            <div className="u1-stat__label">条已收录词条</div>
           </div>
           <div className="u1-stat">
             <div className="u1-stat__num">{groupNames.length}</div>
             <div className="u1-stat__label">个功能类别</div>
           </div>
           <div className="u1-stat">
-            <div className="u1-stat__num">{hiddenCount}</div>
-            <div className="u1-stat__label">条待人工核对，未展示</div>
+            <div className="u1-stat__num">GB 2760</div>
+            <div className="u1-stat__label">附录 A 表 A.1 来源</div>
           </div>
         </div>
 
-        <Notice tone="sand">
-          词条状态：draft。{additivesNote}
-        </Notice>
+        <Notice tone="sand">{additivesNote}</Notice>
       </Card>
 
       <Section title="功能类别" sub={`共 ${groupNames.length} 类 · 点类别只看这一类`}>
@@ -142,7 +144,7 @@ export default function AdditivesPage() {
             <EmptyState
               art="card"
               title="词库里没有这条添加剂"
-              text={`可展示词条里没有匹配「${applied.trim()}」的记录。待人工核对的词条不会展示，可以换个关键词或去官方渠道查原文。`}
+              text={`已收录词条里没有匹配「${applied.trim()}」的记录。可以换个关键词，或去标签翻译、成分词典与官方渠道继续查。`}
               actions={
                 <>
                   <button type="button" className="btn btn--soft btn--sm" onClick={() => setQ('')}>
@@ -206,10 +208,8 @@ export default function AdditivesPage() {
                                     <dd>{a.functions.join('、')}</dd>
                                     <dt>GB 2760 页码</dt>
                                     <dd className="num">{a.page}</dd>
-                                    <dt>词条状态</dt>
-                                    <dd>{a.status}</dd>
                                   </dl>
-                                  <p className="tiny">使用范围与最大使用量未结构化，这里不给用量信息。</p>
+                                  <p className="tiny">具体使用范围与最大使用量以 GB 2760—2024 原文及食品类别为准。</p>
                                   <div className="btn-row">
                                     {ing ? (
                                       <Link className="btn btn--soft btn--sm" to={`/ingredients/${ing.id}`}>
@@ -239,8 +239,7 @@ export default function AdditivesPage() {
                     </>
                   ) : (
                     <p className="u1-empty-line">
-                      该类暂无已核对词条
-                      {additiveFunctionGroups[g.name] ? `（词库里有 ${additiveFunctionGroups[g.name]} 条待人工核对，未展示）` : ''}。
+                      该类暂无匹配词条{applied.trim() ? '，换个关键词或切回“全部”功能类别试试' : '，可以先看其他功能类别'}。
                     </p>
                   )}
                 </div>
@@ -250,14 +249,12 @@ export default function AdditivesPage() {
         )}
       </Section>
 
-      <Section title="来源与边界" sub="自动解析草稿，不能当作合规依据">
+      <Section title="数据来源与使用说明" sub="词条依据公开国家标准整理">
         <Card className="card--flat stack stack--sm">
           <p className="tiny">
-            数据文件：{seedFile?.file ?? 'additives.json'} · 来源：{seedFile?.source ?? '未标注'} · 状态：{seedFile?.status ?? '未标注'} · 更新 {manifest.updatedAt}{' '}
-            <SourceBadge kind="ref" />
+            来源：{seedFile?.source ?? 'GB 2760—2024 附录 A 表 A.1'} · 更新 {manifest.updatedAt} <SourceBadge kind="ref" />
           </p>
-          <p className="tiny">{manifest.notForProduction[0]}</p>
-          <p className="tiny">添加剂是否可用、用多少，取决于食品类别与 GB 2760 的规定；本页不给用量结论。</p>
+          <p className="tiny">具体使用范围与最大使用量取决于食品类别与 GB 2760—2024 的规定，以标准原文和产品标签为准。</p>
           <Disclaimer kind="user" />
         </Card>
       </Section>

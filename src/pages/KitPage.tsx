@@ -95,7 +95,7 @@ export default function KitPage() {
         </div>
         <div className="grid grid--2" style={{ marginTop: 16 }}>
           <Card>
-            <EmptyState art="shelf" title="这台设备上还没有档案" text="拍一件包装，或者从示例开始。" />
+            <EmptyState art="shelf" title="还没有核验档案" text="拍一件包装，或者从示例开始。" />
           </Card>
           <Card>
             <ErrorState title="这三张图我们没读清" text="可以重拍，或直接手动录入。" detail="vision provider: not configured" />

@@ -212,7 +212,7 @@ export default function LabelStudioPage() {
       ...drafts.filter((d) => !(d.productId === product.id && d.from === from && d.to === to)),
     ]
     saveDrafts(next)
-    setNotice('已记入本机改版草稿。')
+    setNotice('已记入改版草稿。')
   }
 
   if (!storageOk) {
@@ -223,7 +223,7 @@ export default function LabelStudioPage() {
           <h1>标签文案工坊</h1>
         </header>
         <Card>
-          <ErrorState title="本机存储不可用" text="浏览器禁用了本地存储，读不到产品档案与改版草稿。" onRetry={() => window.location.reload()} retryLabel="重新加载" />
+          <ErrorState title="数据存储不可用" text="浏览器禁用了站点存储，读不到产品档案与改版草稿。" onRetry={() => window.location.reload()} retryLabel="重新加载" />
         </Card>
         <Disclaimer kind="merchant" />
       </div>
@@ -442,7 +442,7 @@ export default function LabelStudioPage() {
       </Section>
 
       {/* ---------- 改版草稿 ---------- */}
-      <Section title="本机改版草稿" sub="只保存在这台设备；采纳写回后修正清单会重算">
+      <Section title="改版草稿" sub="保存在个人空间；采纳写回后修正清单会重算">
         {myDrafts.length ? (
           <Card className="stack stack--sm">
             <div className="m-rows">

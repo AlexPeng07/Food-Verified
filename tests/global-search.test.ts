@@ -20,6 +20,13 @@ describe('全站搜索覆盖全部信息', () => {
     expect(a.all.some((h) => h.kind === 'food')).toBe(true)
   })
 
+  it('搜索“苹果”时“不二家棒棒糖”在商品档案中只出现一次', () => {
+    const res = searchAll('苹果')
+    const products = res.all.filter((h) => h.kind === 'product')
+    expect(products.filter((h) => h.title.includes('不二家'))).toHaveLength(1)
+    expect(new Set(products.map((h) => h.title)).size).toBe(products.length)
+  })
+
   it('声称、标准条款、术语、话术、问答、专题等站内内容统一返回', () => {
     const claim = searchAll('无糖')
     expect(claim.groups.some((g) => g.kind === 'claim')).toBe(true)

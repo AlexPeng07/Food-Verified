@@ -6,6 +6,7 @@ import { Mascot, MascotNote } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
 import { ClauseCite } from '../../components/domain'
 import { Card, Disclaimer, Notice, PageHead, Section, SourceBadge, useCopy } from '../../components/ui'
+import { toast } from '../../components/Toast'
 import { COPY } from '../../lib/copy'
 import { buildCitation } from '../../lib/engine'
 import { addQuiz, listQuiz } from '../../lib/models'
@@ -59,6 +60,7 @@ export default function QuizPage() {
     addQuiz(score, quiz.length)
     setRecords(listQuiz())
     setPhase('result')
+    toast(`已完成知识闯关：${score}/${quiz.length} 分`)
   }
 
   if (!storageOk) {
@@ -67,8 +69,8 @@ export default function QuizPage() {
         <PageHead eyebrow="知识闯关" title="标签知识闯关" lead="把标签知识做成几分钟就能做完的小题。" />
         <Card>
           <ErrorState
-            title="这台设备暂时读不到本机存储"
-            text="浏览器禁用了本地存储，成绩只在本页有效。允许站点存储后可以重试。"
+            title="暂时读不到数据存储"
+            text="浏览器禁用了站点存储，成绩只在本页有效。允许站点存储后可以重试。"
             onRetry={() => setStorageOk(storageAvailable())}
             detail="storageAvailable() 探测失败：localStorage 读写不可用。"
           />
@@ -103,7 +105,7 @@ export default function QuizPage() {
     <div className="stack stack--lg">
       <PageHead eyebrow="知识闯关" title="标签知识闯关" lead="12 道题，每题选完立刻给解析和条款原文；可以随时重做。" />
 
-      <Notice tone="sand">{COPY.localOnly} 成绩只保存在这台设备上，不会上传。</Notice>
+      <Notice tone="sand">{COPY.localOnly} 成绩保存在个人空间，仅自己可见。</Notice>
 
       {phase === 'intro' ? (
         <Card className="stack">
@@ -235,7 +237,7 @@ export default function QuizPage() {
                 <h2 className="card__title">
                   答对 {score} 题 · 共 {quiz.length} 题
                 </h2>
-                <SourceBadge kind="ref" label="本机记录" />
+                <SourceBadge kind="ref" label="个人记录" />
               </div>
               <p className="muted">
                 {wrong.length ? `还有 ${wrong.length} 题可以回看条款原文。` : '全部答对，条款原文还可以再读一遍。'}
@@ -307,7 +309,7 @@ export default function QuizPage() {
         </>
       ) : null}
 
-      <Section title="本机成绩记录" sub="只保存在这台设备">
+      <Section title="答题成绩记录" sub="保存在你的个人空间">
         {records.length ? (
           <div className="list">
             {records.slice(0, 8).map((r) => (
@@ -318,7 +320,7 @@ export default function QuizPage() {
                   </span>
                   <span className="list__sub">{new Date(r.at).toLocaleString('zh-CN')}</span>
                 </span>
-                <span className="tag tag--plain">本机</span>
+                <span className="tag tag--plain">个人</span>
               </div>
             ))}
           </div>
