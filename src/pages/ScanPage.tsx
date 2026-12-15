@@ -87,7 +87,7 @@ export default function ScanPage() {
         list.push({ slot: 'front', key: `example-${real.id}-front`, name: real.images.front, width: 800, height: 800, kb: 0, brightness: 128, warnings: [] })
       }
       if (real.images?.back) {
-        list.push({ slot: 'nutrition', key: `example-${real.id}-nutrition`, name: real.images.back, width: 899, height: 2000, kb: 0, brightness: 128, warnings: [] })
+        list.push({ slot: 'nutrition', key: `example-${real.id}-nutrition`, name: real.images.back, width: 899, height: 899, kb: 0, brightness: 128, warnings: [] })
       }
       d.images = list
       saveDraft(d)
