@@ -17,6 +17,7 @@ import {
 } from '../../lib/globalSearch'
 import { loadComposition } from '../../lib/seed'
 import { DATA_COUNTS, TOTAL_DATA_COUNT } from '../../lib/dataStats'
+import { mascotReact } from '../../lib/mascotBus'
 import { matchCompositionName } from '../../lib/foodSearch'
 
 /**
@@ -170,6 +171,14 @@ export default function SearchPage() {
 
   const submit = (value?: string) => {
     const next = (value ?? draft).trim()
+    if (next) {
+      mascotReact({
+        pose: 'search',
+        face: 'happy',
+        message: `开始翻找「${next.slice(0, 10)}」相关的商品、食物和标准…`,
+        tone: 'info',
+      })
+    }
     setParams(next ? { q: next } : {})
   }
 

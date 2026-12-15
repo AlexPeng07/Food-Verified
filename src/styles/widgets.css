@@ -3,14 +3,14 @@
 /* ============ 入口页 ============ */
 .hero {
   display: grid;
-  grid-template-columns: 1fr 112px;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    'title title'
-    'search search'
-    'quick mascot';
-  column-gap: var(--sp-3);
-  row-gap: var(--sp-3);
-  align-items: center;
+    'title'
+    'search'
+    'stage'
+    'quick';
+  row-gap: var(--sp-4);
+  align-items: start;
   padding: var(--sp-4) 0 var(--sp-5);
 }
 
@@ -23,23 +23,9 @@
   text-wrap: balance;
 }
 
-.hero__mascot {
-  grid-area: mascot;
-  width: 112px;
-  justify-self: end;
-  padding: 6px 6px 0;
-  background: var(--paper-raised);
-  border: var(--stroke-1) solid var(--ink);
-  border-radius: var(--r-card);
-  box-shadow: var(--ring-sticker), var(--shadow-card);
-  transform: rotate(2deg);
-}
-
-.hero__mascot img {
-  width: 100%;
-  height: auto;
-  mix-blend-mode: multiply;
-  filter: brightness(1.06) saturate(0.94);
+.hero > .hero-mascot {
+  grid-area: stage;
+  min-width: 0;
 }
 
 .hero__search {
@@ -58,20 +44,15 @@
 
 @media (min-width: 900px) {
   .hero {
-    grid-template-columns: 1fr 160px;
+    grid-template-columns: minmax(0, 1fr) 236px;
     grid-template-areas:
-      'title mascot'
-      'search mascot'
-      'quick mascot';
-    column-gap: var(--sp-6);
+      'title stage'
+      'search stage'
+      'quick stage';
+    column-gap: var(--sp-5);
     row-gap: var(--sp-4);
     align-items: center;
     padding: var(--sp-5) 0 var(--sp-6);
-  }
-  .hero__mascot {
-    width: 160px;
-    justify-self: center;
-    transform: rotate(1.5deg);
   }
 }
 
@@ -653,10 +634,31 @@
   justify-self: end;
   align-self: end;
   width: 88px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   line-height: 0;
+  cursor: pointer;
+  transition: transform var(--dur-fast) ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.selfhead__mascot:hover,
+.selfhead__mascot:focus-visible {
+  transform: translateY(-2px) rotate(-2deg);
+}
+
+.selfhead__mascot:focus-visible {
+  outline: 2px solid var(--moss);
+  outline-offset: 4px;
+  border-radius: 18px;
 }
 
 .selfhead__mascot svg { width: 100%; height: auto; display: block; }
+
+.selfhead__mascot.is-poked .mascot {
+  animation: mascot-poke-bounce 700ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
 
 @media (min-width: 720px) {
   .selfhead {

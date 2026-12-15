@@ -70,7 +70,34 @@ describe('服务端 /api/tip 契约与校验（不发起真实网络请求）', 
   })
 
   it('本地回退建议：两端主要页面都有可用提示且路径在各自白名单内', () => {
-    const userPaths = ['/', '/home', '/products', '/products/arch-01', '/scan', '/scan/review', '/scan/barcode', '/foods', '/foods?tab=gi', '/ask', '/profile']
+    const userPaths = [
+      '/',
+      '/home',
+      '/products',
+      '/products/arch-01',
+      '/scan',
+      '/scan/review',
+      '/scan/barcode',
+      '/foods',
+      '/foods?tab=gi',
+      '/ask',
+      '/profile',
+      '/search',
+      '/community',
+      '/me',
+      '/favorites',
+      '/lists',
+      '/goals',
+      '/quiz',
+      '/shops',
+      '/ingredients',
+      '/additives',
+      '/myths',
+      '/shelf-life',
+      '/history',
+      '/changes',
+      '/translate',
+    ]
     const userAllowed = new Set(__test__.ALLOWED_ROUTES.user.map(([to]) => to))
     for (const p of userPaths) {
       const tip = __test__.fallbackTip('user', p, '未填身高体重；无核验记录')
@@ -79,7 +106,22 @@ describe('服务端 /api/tip 契约与校验（不发起真实网络请求）', 
       expect(userAllowed.has(tip.to)).toBe(true)
       expect(tip.to).not.toBe(p)
     }
-    const merchantPaths = ['/merchant/onboard', '/merchant', '/merchant/check/claim', '/merchant/label-studio', '/merchant/public', '/merchant/qr-kit', '/merchant/fixes', '/merchant/check/nutrition', '/merchant/nutrition-label']
+    const merchantPaths = [
+      '/merchant/onboard',
+      '/merchant',
+      '/merchant/check/claim',
+      '/merchant/check/label',
+      '/merchant/check/ingredients',
+      '/merchant/label-studio',
+      '/merchant/public',
+      '/merchant/qr-kit',
+      '/merchant/fixes',
+      '/merchant/check/nutrition',
+      '/merchant/nutrition-label',
+      '/merchant/feedback',
+      '/merchant/history',
+      '/merchant/trends',
+    ]
     const merchantAllowed = new Set(__test__.ALLOWED_ROUTES.merchant.map(([to]) => to))
     for (const p of merchantPaths) {
       const tip = __test__.fallbackTip('merchant', p, '已选业态；产品 0 件')

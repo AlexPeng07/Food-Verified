@@ -3,11 +3,12 @@ import { Link, useLocation } from 'react-router-dom'
 import { FeatureIcon, Icon, type FeatureIconName } from './Icons'
 import { Mascot, type MascotPose } from './Mascot'
 import { readKV, removeKV, uid, writeKV } from '../lib/store'
+import { subscribeMascotReaction, type MascotReaction } from '../lib/mascotBus'
 import { getTip, localTip, type TipPayload, type TipRole } from '../lib/tipService'
 import { streamMascot, type ChatHistoryItem, type ChatSource } from '../lib/chatService'
 import '../styles/float-mascot.css'
 
-const POSES: MascotPose[] = ['wave', 'card', 'write', 'magnifier', 'thumb', 'question', 'alert', 'think', 'sit', 'stand', 'tea', 'milk', 'ring', 'hang', 'sleep']
+const POSES: MascotPose[] = ['wave', 'card', 'write', 'magnifier', 'thumb', 'question', 'alert', 'think', 'sit', 'stand', 'tea', 'milk', 'ring', 'hang', 'sleep', 'search', 'cheer', 'star', 'idea', 'scan', 'point']
 const CHAT_LIMIT = 20
 const ORB_SIZE = 68
 const ORB_MARGIN = 8
@@ -254,6 +255,8 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const { pathname, search } = useLocation()
   const tipPath = useMemo(() => tipPathOf(pathname, search), [pathname, search])
   const [tip, setTip] = useState<TipPayload | null>(null)
+  const [reaction, setReaction] = useState<MascotReaction | null>(null)
+  const reactionTimerRef = useRef<number | null>(null)
   const [bubbleOpen, setBubbleOpen] = useState(false)
   const [tipLoading, setTipLoading] = useState(false)
   const [dismissed, setDismissed] = useState(false)
@@ -306,7 +309,19 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     return () => {
       recRef.current?.stop()
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
+      if (reactionTimerRef.current !== null) window.clearTimeout(reactionTimerRef.current)
     }
+  }, [])
+
+  useEffect(() => {
+    return subscribeMascotReaction((item) => {
+      setReaction(item)
+      if (reactionTimerRef.current !== null) window.clearTimeout(reactionTimerRef.current)
+      reactionTimerRef.current = window.setTimeout(() => {
+        setReaction(null)
+        reactionTimerRef.current = null
+      }, 2800)
+    })
   }, [])
 
   useEffect(() => {
@@ -332,7 +347,12 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     setMenuOpen(false)
     setTipLoading(true)
     let openTimer: number | null = null
-    if (!panelOpenRef.current) openTimer = window.setTimeout(() => setBubbleOpen(true), 450)
+    if (tipPath === '/') {
+      // 入口页已经有可交互主视觉小据，悬浮建议不自动展开，避免遮挡主视觉
+      setBubbleOpen(false)
+    } else if (!panelOpenRef.current) {
+      openTimer = window.setTimeout(() => setBubbleOpen(true), 450)
+    }
     getTip({ role, path: tipPath, facts }).then((res) => {
       if (seq !== seqRef.current) return
       setTip(res)
@@ -645,6 +665,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
 
   if (!tip) return null
   const pose: MascotPose = POSES.includes(tip.pose as MascotPose) ? (tip.pose as MascotPose) : 'wave'
+  const displayPose: MascotPose = reaction?.pose ?? pose
   const starters = startersFor(role, tipPath, hasBodyProfile())
   const orbPos = pos
   const bubbleBelow = orbPos !== null && orbPos.y < 260
@@ -706,7 +727,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
           <header className="mascot-panel__head">
             <div className="mascot-panel__brand">
               <span className="mascot-panel__avatar" aria-hidden="true">
-                <Mascot pose={busy ? 'think' : 'wave'} size={40} />
+                <Mascot pose={reaction?.pose ?? (busy ? 'think' : 'wave')} face={reaction?.face} size={40} />
               </span>
               <div className="mascot-panel__title">
                 <strong>小据 AI 助手</strong>
@@ -957,7 +978,21 @@ export function FloatingMascot({ role }: { role: TipRole }) {
             ))}
           </div>
         ) : null}
-        {!panelOpen && !menuOpen && bubblePresence.mounted ? (
+        {!panelOpen && !menuOpen && reaction ? (
+          <div
+            className={`float-mascot__reaction float-mascot__reaction--${reaction.tone}`}
+            style={bubbleStyle}
+            role="status"
+            aria-live="polite"
+          >
+            <span className="float-mascot__reaction-avatar" aria-hidden="true">
+              <Mascot pose={reaction.pose} face={reaction.face} size={34} />
+            </span>
+            <span className="float-mascot__reaction-text">{reaction.message}</span>
+            <span className="float-mascot__tail" style={tailStyle} aria-hidden="true" />
+          </div>
+        ) : null}
+        {!panelOpen && !menuOpen && !reaction && bubblePresence.mounted ? (
           <div
             className={`float-mascot__bubble${tipLoading ? ' is-loading' : ''}${bubblePresence.closing ? ' is-closing' : ''}`}
             style={bubbleStyle}
@@ -967,7 +1002,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
             <div className="float-mascot__head">
               <div className="float-mascot__brand">
                 <span className="float-mascot__avatar" aria-hidden="true">
-                  <Mascot pose={pose} size={30} />
+                  <Mascot pose={displayPose} size={30} />
                 </span>
                 <div className="float-mascot__brandtext">
                   <strong className="float-mascot__title">小据建议</strong>
@@ -1006,7 +1041,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
         {!panelOpen && !panelPresence.mounted ? (
           <button
             type="button"
-            className={`float-mascot__orb${dragging ? ' is-dragging' : ''}${menuOpen ? ' is-menu-open' : ''}`}
+            className={`float-mascot__orb${dragging ? ' is-dragging' : ''}${menuOpen ? ' is-menu-open' : ''}${reaction ? ` is-reacting float-mascot__orb--${reaction.tone}` : ''}`}
             onPointerDown={onOrbPointerDown}
             onPointerMove={onOrbPointerMove}
             onPointerUp={onOrbPointerEnd}
@@ -1018,7 +1053,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
             title="问小据 · 点击展开菜单，按住可拖动"
           >
             <span className="float-mascot__orb-art" aria-hidden="true">
-              <Mascot pose={pose} size={58} />
+              <Mascot pose={displayPose} face={reaction?.face} size={58} />
             </span>
             {!bubbleOpen && !dismissed && !menuOpen ? <span className="float-mascot__orb-dot" aria-hidden="true" /> : null}
           </button>

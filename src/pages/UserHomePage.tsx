@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import '../styles/home.css'
 import { FeatureIcon, Icon, OUTCOME_CLASS, OUTCOME_LABEL, StateBadge, type FeatureIconName } from '../components/Icons'
-import { Mascot } from '../components/Mascot'
+import { Mascot, type MascotPose } from '../components/Mascot'
 import { OnboardingGuide } from '../components/OnboardingGuide'
 import { EmptyState } from '../components/States'
 import { ToolDirectory } from '../components/ToolDirectory'
@@ -28,6 +28,7 @@ import { CONSUMER_TOOL_GROUPS, countTools } from '../lib/toolDirectory'
 import { calcProfile, currentMember, fmt, readExtra } from './user/ProfilePage'
 
 const QUICK_FOODS = ['米饭', '鸡蛋', '豆腐', '牛奶', '虾', '燕麦']
+const SELF_POSES: MascotPose[] = ['wave', 'magnifier', 'idea', 'write', 'cheer']
 
 function FoodQuickSearch() {
   const navigate = useNavigate()
@@ -163,6 +164,8 @@ export default function UserHomePage() {
   const [sex, setSex] = useState<'unset' | 'male' | 'female'>(member?.sex ?? 'unset')
   const [age, setAge] = useState(member?.age !== null && member?.age !== undefined ? String(member.age) : '')
   const [healthError, setHealthError] = useState('')
+  const [mascotIdx, setMascotIdx] = useState(0)
+  const [mascotPoked, setMascotPoked] = useState(false)
 
   const openHealthForm = () => {
     const m = currentMember()
@@ -233,9 +236,19 @@ export default function UserHomePage() {
       <section className="selfhead">
         <span className="tag tag--moss selfhead__tag">消费者端</span>
         <h1 className="selfhead__title">今天想核对什么？</h1>
-        <div className="selfhead__mascot" aria-hidden="true">
-          <Mascot pose="wave" size={88} />
-        </div>
+        <button
+          type="button"
+          className={`selfhead__mascot${mascotPoked ? ' is-poked' : ''}`}
+          onClick={() => {
+            setMascotIdx((i) => (i + 1) % SELF_POSES.length)
+            setMascotPoked(true)
+            window.setTimeout(() => setMascotPoked(false), 640)
+          }}
+          aria-label="和小据互动，切换动作"
+          title="点我换个动作"
+        >
+          <Mascot pose={SELF_POSES[mascotIdx]} face={mascotPoked ? 'happy' : undefined} size={88} />
+        </button>
         <p className="lead selfhead__lead">看商品档案、拍照自动识别、查食物与身体工具，都在这一页。</p>
       </section>
 

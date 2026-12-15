@@ -7,7 +7,29 @@ import { demoProducts } from '../lib/seed'
 import { evaluateProduct } from '../lib/engine'
 
 /** 组件与素材总览（隐藏路由，仅构建期自检用） */
-const POSES: MascotPose[] = ['stand', 'wave', 'card', 'write', 'tea', 'magnifier', 'thumb', 'question', 'alert', 'think', 'sleep', 'sit', 'hang']
+const POSES: MascotPose[] = [
+  'stand',
+  'wave',
+  'card',
+  'write',
+  'tea',
+  'magnifier',
+  'thumb',
+  'question',
+  'alert',
+  'think',
+  'sleep',
+  'sit',
+  'hang',
+  'milk',
+  'ring',
+  'search',
+  'cheer',
+  'star',
+  'idea',
+  'scan',
+  'point',
+]
 const FEATURES: FeatureIconName[] = [
   'apple', 'curve', 'molecule', 'calculator', 'human', 'notepad', 'ring', 'pot', 'qbook', 'quote', 'calendar',
   'camera', 'qr', 'translate', 'booklet', 'shop', 'tag', 'pen', 'chart', 'folder', 'chat', 'clock', 'checklist',

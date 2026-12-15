@@ -1132,6 +1132,69 @@ button.ing:hover { background: var(--moss-soft); }
   height: auto;
 }
 
+/* 可戳一戳的小据：贯穿各页 MascotNote 的轻交互 */
+.mascot-poke {
+  position: relative;
+  display: block;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  line-height: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mascot-poke svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.mascot-poke:focus-visible {
+  outline: 2px solid var(--moss);
+  outline-offset: 3px;
+}
+
+.mascot-poke.is-poked .mascot {
+  animation: mascot-poke-bounce 700ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.mascot-poke__spark {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  color: var(--ochre);
+  font-size: 18px;
+  line-height: 1;
+  pointer-events: none;
+  animation: mascot-poke-spark 700ms ease-out both;
+}
+
+.bubble--poked {
+  animation: bubble-poke 520ms cubic-bezier(0.2, 1.3, 0.3, 1);
+}
+
+@keyframes mascot-poke-bounce {
+  0% { transform: scale(1) rotate(0); }
+  35% { transform: scale(1.08) rotate(-4deg) translateY(-4px); }
+  65% { transform: scale(0.98) rotate(3deg) translateY(0); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes mascot-poke-spark {
+  0% { opacity: 0; transform: scale(0.4) rotate(-20deg) translateY(4px); }
+  30% { opacity: 1; transform: scale(1.25) rotate(8deg) translateY(-4px); }
+  100% { opacity: 0; transform: scale(0.9) rotate(18deg) translateY(-14px); }
+}
+
+@keyframes bubble-poke {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.015) translateY(-2px); }
+  100% { transform: scale(1); }
+}
+
 /* 对白在小据右上角：气泡与小据顶端对齐、尾巴指向小据 */
 .mascot-slot .bubble {
   flex: 1 1 0;
@@ -2029,6 +2092,9 @@ button.ing:hover { background: var(--moss-soft); }
 .mascot--thumb .mascot-actor { --mascot-actor-dur: 2.4s; animation-name: mascot-actor-hop; }
 .mascot--sit .mascot-actor { --mascot-actor-dur: 4.8s; animation-name: mascot-actor-breathe; }
 .mascot--tea .mascot-actor { --mascot-actor-dur: 4s; animation-name: mascot-actor-breathe; }
+.mascot--idea .mascot-actor { --mascot-actor-dur: 2.6s; animation-name: mascot-actor-hop; }
+.mascot--scan .mascot-actor { --mascot-actor-dur: 3.4s; animation-name: mascot-actor-search; }
+.mascot--point .mascot-actor { --mascot-actor-dur: 2.8s; animation-name: mascot-actor-hop; }
 
 /* 眨眼：每个姿态节奏不同 */
 .mascot-eyes {
@@ -2059,6 +2125,9 @@ button.ing:hover { background: var(--moss-soft); }
 .mascot--milk .mascot-eyes { --mascot-blink-dur: 3.6s; }
 .mascot--ring .mascot-eyes { --mascot-blink-dur: 3.1s; }
 .mascot--hang .mascot-eyes { --mascot-blink-dur: 4s; }
+.mascot--idea .mascot-eyes { --mascot-blink-dur: 3.2s; }
+.mascot--scan .mascot-eyes { --mascot-blink-dur: 2.8s; }
+.mascot--point .mascot-eyes { --mascot-blink-dur: 3.6s; }
 
 /* 蝴蝶结和嫩芽轻摆 */
 .mascot-bow {
@@ -2209,6 +2278,38 @@ button.ing:hover { background: var(--moss-soft); }
   50% { transform: scale(1.08) rotate(2deg); }
 }
 
+.mascot-prop--idea {
+  transform-origin: 170px 88px;
+  animation-name: mascot-idea-pop;
+  animation-duration: 2.4s;
+}
+
+@keyframes mascot-idea-pop {
+  0%, 100% { transform: rotate(-3deg) translateY(0) scale(1); }
+  45% { transform: rotate(4deg) translateY(-3px) scale(1.04); }
+}
+
+.mascot-prop--scan {
+  transform-origin: 100px 150px;
+  animation-name: mascot-scan-pulse;
+  animation-duration: 2.2s;
+}
+
+@keyframes mascot-scan-pulse {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.015); }
+}
+
+.mascot-scan-frame {
+  transform-origin: 100px 151px;
+  animation: mascot-scan-frame 2.4s ease-in-out infinite;
+}
+
+@keyframes mascot-scan-frame {
+  0%, 100% { transform: translateY(-1.5px); opacity: 0.85; }
+  50% { transform: translateY(2px); opacity: 1; }
+}
+
 /* 符号与装饰 */
 .mascot-extras {
   animation-duration: var(--mascot-extra-dur);
@@ -2267,6 +2368,26 @@ button.ing:hover { background: var(--moss-soft); }
 @keyframes mascot-alert-hand {
   0%, 100% { transform: rotate(-4deg) translateY(0); }
   50% { transform: rotate(4deg) translateY(-2px); }
+}
+
+.mascot-idea-hand {
+  transform-origin: 156px 120px;
+  animation: mascot-idea-hand 2.2s ease-in-out infinite;
+}
+
+@keyframes mascot-idea-hand {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(5deg) translateY(-1.5px); }
+}
+
+.mascot-point-hand {
+  transform-origin: 156px 122px;
+  animation: mascot-point-hand 1.8s ease-in-out infinite;
+}
+
+@keyframes mascot-point-hand {
+  0%, 100% { transform: rotate(-3deg) translateX(0); }
+  50% { transform: rotate(2deg) translateX(2px); }
 }
 
 .mascot-cheer-hand--l {

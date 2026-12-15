@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { FeatureIcon, Icon } from '../components/Icons'
+import { HeroMascot } from '../components/HeroMascot'
 import { Mascot } from '../components/Mascot'
 import { ArchiveCard } from '../components/domain'
 import { ToolDirectory } from '../components/ToolDirectory'
 import { Card, Disclaimer, SourceBadge } from '../components/ui'
-import { ASSETS } from '../lib/assets'
+import { mascotReact } from '../lib/mascotBus'
 import { archiveProducts, glossary, topics } from '../lib/seed'
 import { DATA_COUNTS } from '../lib/dataStats'
 import { countTools, ENTRY_TOOL_GROUPS } from '../lib/toolDirectory'
@@ -17,6 +18,7 @@ import { countTools, ENTRY_TOOL_GROUPS } from '../lib/toolDirectory'
 export default function EntryPage() {
   const navigate = useNavigate()
   const [q, setQ] = useState('')
+  const [searchFocused, setSearchFocused] = useState(false)
 
   const word = useMemo(() => {
     const day = Math.floor(Date.now() / 86400000)
@@ -32,28 +34,34 @@ export default function EntryPage() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
-    navigate(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : '/search')
+    const keyword = q.trim()
+    mascotReact({
+      pose: 'search',
+      face: 'happy',
+      message: keyword ? `出发，我去翻「${keyword.slice(0, 10)}」相关的商品、食物和标准！` : '出发，我去全站翻一翻！',
+      tone: 'info',
+    })
+    navigate(keyword ? `/search?q=${encodeURIComponent(keyword)}` : '/search')
   }
 
   return (
     <div className="stack stack--lg">
-      {/* 品牌区：主张 + 一句话 + 全局搜索 + 3D 小据 */}
+      {/* 品牌区：主张 + 全局搜索 + 可交互小据主视觉 */}
       <section className="hero" aria-label="食安有据是什么">
         <h1 className="hero__title">
           把包装上的一句话，
           <br />
           拆成可以核对的条件。
         </h1>
-        <div className="hero__mascot">
-          <span className="tape" aria-hidden="true" />
-          <img src={ASSETS.clay} alt="小据插画" width={280} height={280} />
-        </div>
+        <HeroMascot query={q} searchFocused={searchFocused} />
         <form className="search hero__search" role="search" onSubmit={submit}>
           <Icon name="search" size={20} />
           <input
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setSearchFocused(false)}
             placeholder="搜商品、食物、声称、标准、商家与功能"
             aria-label="全站搜索"
           />
@@ -76,7 +84,11 @@ export default function EntryPage() {
 
       {/* 两张主卡 */}
       <section className="duo" aria-label="选择入口">
-        <Link to="/home" className="maincard">
+        <Link
+          to="/home"
+          className="maincard"
+          onClick={() => mascotReact({ pose: 'wave', face: 'happy', message: '走，去用户页慢慢逛，我全程陪着你。', tone: 'info' })}
+        >
           <span className="tape tape--left" aria-hidden="true" />
           <span className="maincard__icon">
             <FeatureIcon name="camera" size={40} />
@@ -86,7 +98,11 @@ export default function EntryPage() {
           <span className="btn btn--primary maincard__cta">进入用户页</span>
         </Link>
 
-        <Link to="/merchant" className="maincard maincard--merchant">
+        <Link
+          to="/merchant"
+          className="maincard maincard--merchant"
+          onClick={() => mascotReact({ pose: 'card', face: 'happy', message: '去商家工作台，先把标签照一照再公示。', tone: 'info' })}
+        >
           <span className="tape tape--right" aria-hidden="true" />
           <span className="maincard__icon">
             <FeatureIcon name="shop" size={40} />

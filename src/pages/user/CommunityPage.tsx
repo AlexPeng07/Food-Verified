@@ -21,6 +21,7 @@ import {
   type Note,
 } from '../../lib/models'
 import { DEMO_COMMUNITY_NOTES } from '../../lib/demoData'
+import { mascotReact } from '../../lib/mascotBus'
 import { storageAvailable } from '../../lib/store'
 
 /**
@@ -349,8 +350,15 @@ export default function CommunityPage() {
                         className="u3-helpful"
                         aria-pressed={liked}
                         onClick={() => {
+                          const nextLiked = !liked
                           toggleLikedNote(n.id)
                           setTick((t) => t + 1)
+                          mascotReact({
+                            pose: nextLiked ? 'thumb' : 'wave',
+                            face: nextLiked ? 'happy' : 'smile',
+                            message: nextLiked ? '「有帮助」+1，谢谢你的反馈！' : '已取消「有帮助」标记。',
+                            tone: nextLiked ? 'success' : 'note',
+                          })
                         }}
                       >
                         <Icon name="heart" size={15} />

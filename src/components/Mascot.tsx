@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 /**
  * 小据 —— 档案室里的核对助手（2D 扁平矢量）
@@ -26,8 +26,11 @@ export type MascotPose =
   | 'search'     // 举高放大镜寻找（搜索页）
   | 'cheer'      // 双手举起欢呼（分享 / 完成态）
   | 'star'       // 抱着星星收藏（收藏页）
+  | 'idea'       // 举起灵感便签（提示 / 发现）
+  | 'scan'       // 举起扫描框核对标签（拍照 / 搜索）
+  | 'point'      // 指向右侧给下一步指引（引导 / 交互反馈）
 
-export type MascotFace = 'smile' | 'happy' | 'alert' | 'question' | 'think' | 'sleep' | 'wow'
+export type MascotFace = 'smile' | 'happy' | 'alert' | 'question' | 'think' | 'sleep' | 'wow' | 'wink'
 
 export interface MascotProps {
   pose?: MascotPose
@@ -244,6 +247,15 @@ function Face({ face, blink }: { face: MascotFace; blink: boolean }) {
       )
       mouth = <ellipse cx={100} cy={122} rx={5} ry={6} fill={OCHRE} stroke={INK} strokeWidth={SW} />
       break
+    case 'wink':
+      eyes = (
+        <>
+          {openEye(eyeL)}
+          {happyEye(eyeR)}
+        </>
+      )
+      mouth = <path d="M 90 116 Q 100 130 110 116 Z" fill={OCHRE} stroke={INK} strokeWidth={SW} strokeLinejoin="round" />
+      break
     default:
       eyes = (
         <>
@@ -339,6 +351,9 @@ const POSE_CENTER: Record<MascotPose, { dx: number; dy: number }> = {
   search: { dx: -2, dy: 5.8 },
   cheer: { dx: 0, dy: 5.8 },
   star: { dx: 0, dy: 5.8 },
+  idea: { dx: -5.5, dy: 5.8 },
+  scan: { dx: 0, dy: 5.5 },
+  point: { dx: -10.7, dy: 5.8 },
 }
 
 export function Mascot({
@@ -363,9 +378,11 @@ export function Mascot({
           ? 'think'
           : pose === 'sleep'
             ? 'sleep'
-            : pose === 'thumb' || pose === 'card' || pose === 'cheer' || pose === 'star'
+            : pose === 'thumb' || pose === 'card' || pose === 'cheer' || pose === 'star' || pose === 'idea'
               ? 'happy'
-              : 'smile')
+              : pose === 'point'
+                ? 'wink'
+                : 'smile')
 
   const blink = !still && resolvedFace !== 'sleep' && resolvedFace !== 'happy'
   const tilt = pose === 'question' ? -6 : 0
@@ -638,6 +655,79 @@ export function Mascot({
         </g>
       )
       break
+    case 'idea':
+      arms = (
+        <>
+          <Limb d="M 44 122 L 30 138" />
+          <g className="mascot-idea-hand">
+            <Limb d="M 156 120 L 176 90" />
+            <Hand cx={177} cy={88} />
+          </g>
+        </>
+      )
+      props = (
+        <g className="mascot-idea-card">
+          <g transform="rotate(8 170 55)">
+            <rect x={151} y={38} width={38} height={32} rx={8} fill={PAPER} stroke={INK} strokeWidth={SW} />
+            <path d="M 159 52 L 166 43 L 172 51 L 181 42" fill="none" stroke={MOSS} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        </g>
+      )
+      extras = (
+        <g stroke={OCHRE} strokeWidth={2.2} strokeLinecap="round" opacity={0.75}>
+          <path d="M 192 30 L 198 24" />
+          <path d="M 180 24 L 181 17" />
+          <path d="M 192 46 L 199 45" />
+          <path d="M 52 98 L 46 92" />
+        </g>
+      )
+      break
+    case 'scan':
+      arms = (
+        <>
+          <Limb d="M 44 126 L 62 148" />
+          <Limb d="M 156 126 L 138 148" />
+        </>
+      )
+      props = (
+        <g>
+          <rect x={54} y={122} width={92} height={58} rx={8} fill={PAPER} stroke={INK} strokeWidth={SW} />
+          <g className="mascot-scan-frame">
+            <path
+              d="M 63 136 V 130 H 71 M 137 136 V 130 H 129 M 63 168 V 174 H 71 M 137 168 V 174 H 129"
+              fill="none"
+              stroke={MOSS}
+              strokeWidth={3}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path d="M 80 145 H 120 M 80 155 H 112 M 80 165 H 98" stroke={INK} strokeWidth={2} opacity={0.26} strokeLinecap="round" />
+            <circle cx={100} cy={151} r={18} fill="none" stroke={OCHRE} strokeWidth={2.2} strokeDasharray="4 4" opacity={0.75} />
+          </g>
+          <Hand cx={62} cy={150} />
+          <Hand cx={138} cy={150} />
+        </g>
+      )
+      break
+    case 'point':
+      arms = (
+        <>
+          <Limb d="M 44 122 L 30 138" />
+          <g className="mascot-point-hand">
+            <Limb d="M 156 122 L 184 126" />
+            <Hand cx={186} cy={126} />
+            <path d="M 190 126 L 199 126" stroke={INK} strokeWidth={4} strokeLinecap="round" />
+          </g>
+        </>
+      )
+      extras = (
+        <g stroke={MOSS} strokeWidth={2.4} strokeLinecap="round" opacity={0.6}>
+          <path d="M 188 108 L 195 104" />
+          <path d="M 194 119 L 202 119" />
+          <path d="M 188 141 L 195 145" />
+        </g>
+      )
+      break
     case 'star':
       arms = (
         <>
@@ -744,12 +834,42 @@ export function MascotNote({
   align?: 'left' | 'right'
   sticker?: boolean
 }) {
+  const [poked, setPoked] = useState(false)
+  const timerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    }
+  }, [])
+
+  const poke = () => {
+    setPoked(true)
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    timerRef.current = window.setTimeout(() => setPoked(false), 760)
+  }
+
   return (
     <div className={`mascot-slot${align === 'right' ? ' mascot-slot--right' : ''}`}>
-      <div style={{ flex: 'none', width: size }}>
-        <Mascot pose={pose} face={face} size={size} sticker={sticker} />
-      </div>
-      <div className={`bubble${align === 'right' ? ' bubble--right' : ''}`} style={{ marginBottom: Math.round(size * 0.055) }}>
+      <button
+        type="button"
+        className={`mascot-poke${poked ? ' is-poked' : ''}`}
+        style={{ width: size }}
+        onClick={poke}
+        aria-label="戳一戳小据"
+        title="戳一戳小据"
+      >
+        <Mascot pose={pose} face={poked ? 'happy' : face} size={size} sticker={sticker} />
+        {poked ? (
+          <span className="mascot-poke__spark" aria-hidden="true">
+            ✦
+          </span>
+        ) : null}
+      </button>
+      <div
+        className={`bubble${align === 'right' ? ' bubble--right' : ''}${poked ? ' bubble--poked' : ''}`}
+        style={{ marginBottom: Math.round(size * 0.055) }}
+      >
         {text}
       </div>
     </div>

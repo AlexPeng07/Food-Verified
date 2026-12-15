@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from './Icons'
+import { mascotReact, mascotReactionForToast } from '../lib/mascotBus'
 
 export type ToastTone = 'moss' | 'ochre' | 'sand'
 
@@ -34,6 +35,7 @@ export function toast(
   }
   const duration = opts.duration ?? 4200
   listeners.forEach((l) => l(item))
+  mascotReact(mascotReactionForToast(clean, item.tone))
   window.setTimeout(() => {
     listeners.forEach((l) => l({ ...item, id: -item.id }))
   }, duration)
