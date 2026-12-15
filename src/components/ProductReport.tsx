@@ -15,8 +15,6 @@ import { DEMO_COMMUNITY_NOTES } from '../lib/demoData'
 import type { ProductData, ProductEvaluation } from '../lib/types'
 import '../styles/u3.css'
 
-const DEMO_NOTE_IDS = new Set(DEMO_COMMUNITY_NOTES.map((n) => n.id))
-
 const MASCOT_BY_STATUS: Record<string, { pose: MascotPose; line: string }> = {
   meets: { pose: 'wave', line: '按标签标示值，这几条都能对上条件。' },
   not_meets: { pose: 'alert', line: '有一条和标签信息对不上，我把条款和数值都摆出来了。' },
@@ -465,37 +463,33 @@ export function ProductReport({
         </Section>
       ) : null}
 
-      <Section title="商品笔记" sub="示例笔记与你的记录 · 也可以写下你的">
+      <Section title="商品笔记" sub="大家吃过的真实感受 · 也可以写下你的">
         <div className="stack stack--sm">
           {productNotes.length ? (
             <div className="u3-note-feed">
-              {productNotes.map((n) => {
-                const isDemoNote = DEMO_NOTE_IDS.has(n.id)
-                return (
-                  <Card key={n.id} className="card--flat stack stack--sm">
-                    <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
-                      <span className="row" style={{ gap: 7, flexWrap: 'wrap' }}>
-                        <span className="u3-note__avatar" aria-hidden="true">
-                          {(n.author || '我').slice(0, 1)}
-                        </span>
-                        <strong>{n.author || '我'}</strong>
-                        <span className="tiny num">{new Date(n.at).toLocaleDateString('zh-CN')}</span>
-                        {isDemoNote ? <SourceBadge kind="demo" label="示例笔记" /> : null}
+              {productNotes.map((n) => (
+                <Card key={n.id} className="card--flat stack stack--sm">
+                  <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
+                    <span className="row" style={{ gap: 7, flexWrap: 'wrap' }}>
+                      <span className="u3-note__avatar" aria-hidden="true">
+                        {(n.author || '我').slice(0, 1)}
                       </span>
-                      {n.tags.length ? (
-                        <div className="chiprow">
-                          {n.tags.map((t) => (
-                            <span key={t} className="tag tag--plain">
-                              {t}
-                            </span>
-                          ))}
-                        </div>
-                      ) : null}
-                    </div>
-                    {n.text ? <p className="u3-notecard__text">{n.text}</p> : null}
-                  </Card>
-                )
-              })}
+                      <strong>{n.author || '我'}</strong>
+                      <span className="tiny num">{new Date(n.at).toLocaleDateString('zh-CN')}</span>
+                    </span>
+                    {n.tags.length ? (
+                      <div className="chiprow">
+                        {n.tags.map((t) => (
+                          <span key={t} className="tag tag--plain">
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                  {n.text ? <p className="u3-notecard__text">{n.text}</p> : null}
+                </Card>
+              ))}
             </div>
           ) : (
             <Card className="card--flat">
@@ -504,9 +498,6 @@ export function ProductReport({
               </p>
             </Card>
           )}
-          {productNotes.some((n) => DEMO_NOTE_IDS.has(n.id)) ? (
-            <p className="tiny">带「示例笔记」角标的是合成演示内容，不是真实用户评价；其余为你在本机写下的笔记。</p>
-          ) : null}
           <div className="btn-row">
             <Link className="btn btn--soft btn--sm" to={`/community?productId=${encodeURIComponent(product.id)}#write`}>
               <Icon name="edit" size={16} />

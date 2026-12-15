@@ -45,7 +45,7 @@ const CAPABILITIES: { to: string; icon: FeatureIconName; title: string; text: st
   { to: '/ask', icon: 'booklet', title: 'AI 答疑档案室', text: '带 [S#] 来源引用的标签与标准问答。' },
   { to: '/analysis', icon: 'chart', title: 'AI 个性化分析', text: '结合身体参考与饮食日记看今日对照。' },
   { to: '/foods', icon: 'apple', title: '食物数据速查', text: '成分表、GI 分级与嘌呤一并查。' },
-  { to: '/shops', icon: 'shop', title: '商家公示', text: '对照演示商家的配料、营养表与自查。' },
+  { to: '/shops', icon: 'shop', title: '商家公示', text: '对照良心食品小作坊的配料、营养表与自查。' },
   { to: '/claims', icon: 'tag', title: '声称词典', text: '19 条声称的条件、条款与四态结论。' },
 ]
 

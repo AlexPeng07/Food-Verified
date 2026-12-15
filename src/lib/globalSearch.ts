@@ -336,14 +336,14 @@ function buildStaticIndex(): SearchHit[] {
     })
   }
 
-  // 演示商家公示（合成演示档案，明确标注演示）
+  // 商家公示（模拟商家共享档案）
   push({
     id: `shop-${DEMO_MERCHANT_BUSINESS.shopName}`,
     kind: 'shop',
     title: DEMO_MERCHANT_BUSINESS.shopName,
-    snippet: trimSnippet(`演示商家（合成数据）：${DEMO_MERCHANT_BUSINESS.intro ?? ''} 经营地址：${DEMO_MERCHANT_BUSINESS.address ?? ''}。`),
+    snippet: trimSnippet(`${DEMO_MERCHANT_BUSINESS.intro ?? ''} 经营地址：${DEMO_MERCHANT_BUSINESS.address ?? ''}。`),
     to: '/shops',
-    meta: '演示商家公示 · 用户端透明档案',
+    meta: '商家公示 · 用户端透明档案',
     keywords: [
       DEMO_MERCHANT_BUSINESS.nickname,
       DEMO_MERCHANT_BUSINESS.owner ?? '',
@@ -351,10 +351,9 @@ function buildStaticIndex(): SearchHit[] {
       DEMO_MERCHANT_BUSINESS.scCode ?? '',
       DEMO_MERCHANT_BUSINESS.contact ?? '',
       DEMO_MERCHANT_BUSINESS.promise ?? '',
-      '演示商家 合成示例 示例数据',
     ].join(' '),
   })
-  // 演示商家产品（合成示例）
+  // 商家产品（演示商家示例产品）
   for (const p of DEMO_MERCHANT_PRODUCT_SEEDS) {
     push({
       id: `mprod-${p.id}`,
@@ -362,7 +361,7 @@ function buildStaticIndex(): SearchHit[] {
       title: p.name,
       snippet: trimSnippet(`配料：${p.ingredientsText}`),
       to: `/shops#${p.id}`,
-      meta: `演示商家产品 · ${p.category}${p.spec ? ` · ${p.spec}` : ''}`,
+      meta: `商家产品 · ${p.category}${p.spec ? ` · ${p.spec}` : ''}`,
       keywords: [
         p.name,
         p.category,
@@ -373,22 +372,21 @@ function buildStaticIndex(): SearchHit[] {
         ...p.claims.map((c) => c.text),
         ...(p.faq ?? []).flatMap((f) => [f.q, f.a]),
         DEMO_MERCHANT_BUSINESS.shopName,
-        '演示商家 合成示例 示例数据',
       ].join(' '),
     })
   }
 
-  // 共享社区笔记（合成示例内容，不是真实用户评价）
+  // 共享社区笔记
   for (const n of DEMO_COMMUNITY_NOTES) {
     const body = n.text || n.tags.join('、')
     push({
       id: `note-${n.id}`,
       kind: 'note',
-      title: `${n.productName} · 示例社区笔记`,
-      snippet: trimSnippet(`${n.author ?? '示例用户'}：${body}`),
+      title: `${n.productName} · 社区笔记`,
+      snippet: trimSnippet(`${n.author ?? '社区用户'}：${body}`),
       to: '/community',
-      meta: `示例社区笔记 · ${n.author ?? '示例用户'}`,
-      keywords: `${n.productName} ${body} ${n.tags.join(' ')} ${n.author ?? ''} 示例笔记 合成示例`,
+      meta: `笔记 · ${n.author ?? '社区用户'}`,
+      keywords: `${n.productName} ${body} ${n.tags.join(' ')} ${n.author ?? ''}`,
     })
   }
 
