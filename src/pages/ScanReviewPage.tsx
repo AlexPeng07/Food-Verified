@@ -319,18 +319,22 @@ export default function ScanReviewPage() {
           <Notice tone="sand">{visionFailMessage('unconfigured')}</Notice>
         )
       ) : (
-        <Notice tone="sand">手动录入模式：也可以返回上一步上传照片，让字段自动填入。</Notice>
+        <Notice tone="sand">手动录入模式：照着包装填写下方表单即可；也可以返回上一步上传照片，让字段自动识别填入。</Notice>
       )}
 
       <header className="stack stack--sm">
-        <Steps steps={['拍包装（可选）', '自动填好并核对', '看核验结果']} current={1} />
+        <Steps steps={manualByDefault ? ['手动录入', '核对信息', '看核验结果'] : ['拍包装（可选）', '自动填好并核对', '看核验结果']} current={1} />
         <div className="row" style={{ alignItems: 'center', gap: 10, flexWrap: 'nowrap' }}>
-          <h1 style={{ flex: 1, minWidth: 0 }}>核对标签信息</h1>
+          <h1 style={{ flex: 1, minWidth: 0 }}>{manualByDefault ? '手动录入标签信息' : '核对标签信息'}</h1>
           <div style={{ flex: 'none', width: 56 }} aria-hidden="true">
             <Mascot pose="magnifier" size={56} />
           </div>
         </div>
-        <p className="lead">照片会自动识别成字段并填入，正常流程不需要手打；需要改时再展开“手动修改”。</p>
+        <p className="lead">
+          {manualByDefault
+            ? '没有照片也能录入：名称、配料表和营养成分表分两栏填写，填多少算多少；留空的项会显示「未标示」，不会补 0。'
+            : '照片会自动识别成字段并填入，正常流程不需要手打；需要改时再展开“手动修改”。'}
+        </p>
       </header>
 
       {showVisionCard ? (
@@ -349,8 +353,12 @@ export default function ScanReviewPage() {
         </Card>
       ) : null}
 
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', alignItems: 'start' }}>
-        {/* 左：原图 */}
+      <div
+        className={manualByDefault ? 'review-manual-layout' : 'grid'}
+        style={manualByDefault ? undefined : { gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', alignItems: 'start' }}
+      >
+        {/* 左：原图（手动录入无照片时不占空栏） */}
+        {!manualByDefault ? (
         <Card className="stack stack--sm">
           <div className="row row--between">
             <h2 className="card__title">原图</h2>
@@ -435,10 +443,11 @@ export default function ScanReviewPage() {
             <p className="tiny">自动识别结果可直接核对；改动过的字段记为“人工确认”，核对后即可查看结论。</p>
           </div>
         </Card>
+        ) : null}
 
-        {/* 右：字段 */}
+        {/* 字段：有照片时在右栏；手动录入时铺满整行并分两栏 */}
         <div className="stack">
-          {!visionBusy && (draft.recognition || draft.mode === 'example' || draft.mode === 'archive' || !hasPhoto) ? (
+          {!visionBusy && (draft.recognition || draft.mode === 'example' || draft.mode === 'archive') ? (
             <Card className="stack review-summary">
               <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
                 <h2 className="card__title">
@@ -512,16 +521,18 @@ export default function ScanReviewPage() {
           ) : null}
 
           <details
-            className="card review-manual stack"
+            className={`card review-manual stack${manualByDefault ? ' review-manual--manual' : ''}`}
             open={manualVisible}
             onToggle={(e) => setManualOpen(e.currentTarget.open)}
           >
-            <summary className="review-manual__summary">
-              <span>手动修改 / 补充识别结果</span>
-              <span className="tiny">{manualByDefault ? '没有照片时在这里填写' : '自动识别无误时无需展开'}</span>
-            </summary>
-            <div className="stack" style={{ marginTop: 14 }}>
-          <Card className="stack">
+            {!manualByDefault ? (
+              <summary className="review-manual__summary">
+                <span>手动修改 / 补充识别结果</span>
+                <span className="tiny">自动识别无误时无需展开</span>
+              </summary>
+            ) : null}
+            <div className={manualByDefault ? 'review-manual__body review-manual__body--grid' : 'stack'} style={{ marginTop: manualByDefault ? 0 : 14 }}>
+          <Card className="stack review-card--basic">
             <h2 className="card__title">基本信息</h2>
             <Field label="商品名称" htmlFor="f-name" hint="照包装写即可，没有名字也可以留空" badge={confidenceTag('name', 'name')}>
               <input
@@ -573,7 +584,7 @@ export default function ScanReviewPage() {
             </div>
           </Card>
 
-          <Card className="stack">
+          <Card className="stack review-card--basis">
             <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
               <h2 className="card__title">标示基准</h2>
               {confidenceTag('basisType', 'basisType')}
@@ -633,7 +644,7 @@ export default function ScanReviewPage() {
             <p className="tiny">按份标示时，也必须同时满足每 100 g(mL) 的含量要求。</p>
           </Card>
 
-          <Card className="stack">
+          <Card className="stack review-card--nutrition">
             <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
               <h2 className="card__title">营养成分表</h2>
               <span className="row" style={{ gap: 6 }}>
@@ -665,7 +676,7 @@ export default function ScanReviewPage() {
             <p className="tiny">数值来自标签本身；识别后可以核对修改，不确定的项留空。</p>
           </Card>
 
-          <Card className="stack">
+          <Card className="stack review-card--ingredients">
             <Field label="配料表" htmlFor="f-ing" hint="照原文抄，顿号分隔；括号里的内容也一并写上" badge={confidenceTag('ingredientsText', 'ingredientsText')}>
               <textarea
                 id="f-ing"
@@ -681,7 +692,7 @@ export default function ScanReviewPage() {
             </Field>
           </Card>
 
-          <Card className="stack">
+          <Card className="stack review-card--claims">
             <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
               <h2 className="card__title">包装上的声称</h2>
               {confidenceTag('claims', 'claims')}
@@ -752,7 +763,13 @@ export default function ScanReviewPage() {
               </Link>
             </div>
             {!canSubmit ? (
-              <p className="field__hint">{visionBusy ? '正在自动识别照片…' : '先上传包装照片自动识别，或展开“手动修改”填写至少一项信息。'}</p>
+              <p className="field__hint">
+                {visionBusy
+                  ? '正在自动识别照片…'
+                  : manualByDefault
+                    ? '填写商品名称、配料表或任意营养数值中的至少一项，就可以确认查看结论。'
+                    : '先上传包装照片自动识别，或展开“手动修改”填写至少一项信息。'}
+              </p>
             ) : null}
           </Card>
         </div>

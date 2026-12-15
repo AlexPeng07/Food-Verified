@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { FeatureIcon, Icon, type FeatureIconName } from '../components/Icons'
 import { FloatingMascot } from '../components/FloatingMascot'
+import { OnboardingGuide } from '../components/OnboardingGuide'
 import { ToolGuideHost } from '../components/ToolGuide'
 import { Disclaimer, LargeTextToggle } from '../components/ui'
 import { COPY } from '../lib/copy'
@@ -167,6 +168,7 @@ export function UserLayout() {
           )
         })}
       </nav>
+      {pathname !== '/' && pathname !== '/kit' ? <OnboardingGuide role="user" /> : null}
       <FloatingMascot role="user" />
       <ToolGuideHost />
     </>
@@ -311,6 +313,7 @@ export function MerchantLayout() {
           </div>
         </div>
       ) : null}
+      {pathname !== '/merchant/onboard' ? <OnboardingGuide role="merchant" /> : null}
       <FloatingMascot role="merchant" />
       <ToolGuideHost />
     </div>

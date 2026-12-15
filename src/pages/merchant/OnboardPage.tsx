@@ -6,6 +6,7 @@ import { Mascot } from '../../components/Mascot'
 import { Card, Field, Steps } from '../../components/ui'
 import { BUSINESS_TYPES, getBusiness, setBusiness, type BusinessType } from '../../lib/models'
 import { getIdentity, setNickname } from '../../lib/store'
+import { markOnboardingDone } from '../../lib/onboarding'
 
 const TYPE_ICON: Record<BusinessType, FeatureIconName> = {
   prepackaged: 'tag',
@@ -41,6 +42,7 @@ export default function OnboardPage() {
       type,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     })
+    markOnboardingDone('merchant')
     navigate('/merchant')
   }
 

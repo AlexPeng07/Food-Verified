@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import '../styles/home.css'
 import { FeatureIcon, Icon, OUTCOME_CLASS, OUTCOME_LABEL, StateBadge, type FeatureIconName } from '../components/Icons'
 import { Mascot, type MascotPose } from '../components/Mascot'
-import { OnboardingGuide } from '../components/OnboardingGuide'
 import { EmptyState } from '../components/States'
 import { ToolDirectory } from '../components/ToolDirectory'
 import { BigCard, Card, Section, SourceBadge } from '../components/ui'
@@ -233,7 +232,6 @@ export default function UserHomePage() {
 
   return (
     <div className="stack stack--lg">
-      <OnboardingGuide role="user" />
       <section className="selfhead">
         <span className="tag tag--moss selfhead__tag">消费者端</span>
         <h1 className="selfhead__title">今天想核对什么？</h1>

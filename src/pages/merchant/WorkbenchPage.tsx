@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { FeatureIcon, Icon } from '../../components/Icons'
 import { Mascot } from '../../components/Mascot'
-import { OnboardingGuide } from '../../components/OnboardingGuide'
 import { Card, Disclaimer, Section } from '../../components/ui'
 import { demoProducts } from '../../lib/seed'
 import { DEMO_MERCHANT_FEEDBACK, type DemoFeedbackEntry } from '../../lib/demoData'
@@ -94,7 +93,6 @@ export default function WorkbenchPage() {
 
   return (
     <div className="stack stack--lg">
-      <OnboardingGuide role="merchant" />
       <header className="row row--between">
         <div>
           <span className="tag tag--ochre">商家端</span>

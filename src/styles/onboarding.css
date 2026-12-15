@@ -13,6 +13,11 @@
   animation: mascot-fade-in 200ms ease both;
 }
 
+/* 注册/登记引导必须压在其他首次使用说明之上，不能被页面工具引导遮住 */
+.guide-mask--onboarding {
+  z-index: 70;
+}
+
 .guide-card {
   width: min(480px, 100%);
   max-height: calc(100vh - 32px);

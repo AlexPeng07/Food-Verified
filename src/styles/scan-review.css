@@ -104,3 +104,56 @@
 .review-manual[open] .review-manual__summary > span:first-child::before {
   content: '▾ ';
 }
+
+/* 手动录入模式：不再留下空的左侧原图栏，表单铺满整行并在宽屏分两栏 */
+.review-manual-layout {
+  display: block;
+}
+
+.review-manual.review-manual--manual {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+  gap: 0;
+}
+
+.review-manual__body--grid {
+  display: grid;
+  gap: var(--sp-4);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+@media (min-width: 880px) {
+  .review-manual__body--grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-5);
+  }
+
+  .review-manual__body--grid .review-card--basic {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .review-manual__body--grid .review-card--basis {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .review-manual__body--grid .review-card--claims {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .review-manual__body--grid .review-card--nutrition {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .review-manual__body--grid .review-card--ingredients {
+    grid-column: 2;
+    grid-row: 3;
+  }
+}
