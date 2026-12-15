@@ -145,6 +145,66 @@
   gap: 8px 16px;
 }
 
+/* ============ 饮食日记 ↔ 个性化分析 同日切换 ============ */
+
+.day-switch {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.day-switch__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: var(--r-card);
+  background: var(--paper-raised);
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+}
+
+.day-switch__item svg {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.day-switch__item > span {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.day-switch__item strong {
+  font-family: var(--font-serif);
+  font-size: var(--fs-body);
+  color: var(--ink);
+}
+
+.day-switch__item em {
+  font-style: normal;
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  line-height: 1.4;
+}
+
+.day-switch__item:hover {
+  border-color: var(--moss);
+  transform: translateY(-1px);
+}
+
+.day-switch__item.is-active {
+  border-color: var(--ink);
+  background: var(--moss-soft);
+  box-shadow: var(--ring-sticker), var(--shadow-card);
+}
+
+.day-switch__item.is-active svg {
+  color: var(--moss);
+}
+
 /* ============ 个性化分析：对照行与趋势 ============ */
 
 /* 日期切换：窄屏时日期独占一行居中，两个按钮分列两端，避免挤成两行错位 */
@@ -372,6 +432,105 @@
 
 .diary-add__full {
   grid-column: 1 / -1;
+}
+
+/* 日记页里的个性化分析速览（与 /analysis 同源） */
+.diary-preview {
+  display: grid;
+  gap: 12px;
+}
+
+.diary-preview__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.diary-preview__mascot {
+  flex: none;
+  width: 64px;
+  line-height: 0;
+}
+
+.diary-preview__mascot svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.diary-preview__lead {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.diary-preview__headline {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  line-height: 1.35;
+}
+
+.diary-preview__summary {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.diary-glance {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+
+.diary-glance__item {
+  display: grid;
+  gap: 5px;
+  padding: 10px 12px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--r-input);
+  background: var(--paper);
+}
+
+.diary-glance__item .bar {
+  margin: 0;
+}
+
+.diary-preview__insights {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.diary-preview__gaps {
+  display: grid;
+  gap: 8px;
+}
+
+.diary-preview__gap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border: var(--stroke-1) solid var(--rule);
+  border-radius: var(--r-input);
+  background: var(--paper-raised);
+  font-size: var(--fs-sm);
+}
+
+.diary-preview__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 }
 
 /* 点阵里的可点击日（跳日记） */

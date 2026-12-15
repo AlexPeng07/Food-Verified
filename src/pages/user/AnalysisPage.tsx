@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import '../../styles/u4.css'
 import '../../styles/analysis.css'
+import { DayModeSwitch } from '../../components/DayModeSwitch'
 import { Icon } from '../../components/Icons'
 import { Mascot } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
@@ -77,6 +78,14 @@ export default function AnalysisPage() {
 
   const entry = useMemo(() => getDiary(date), [date, tick])
   const day = useMemo(() => summarizeDay(entry), [entry])
+  const diaryMeals = useMemo(
+    () =>
+      ['早餐', '午餐', '晚餐', '加餐'].map((slot) => {
+        const found = entry.meals.find((m) => m.slot === slot)
+        return { slot, items: found?.items ?? [] }
+      }),
+    [entry],
+  )
   const weekDates = useMemo(() => Array.from({ length: 7 }, (_, i) => shiftDate(date, i - 6)), [date])
   const weekDays = useMemo(() => weekDates.map((d) => summarizeDay(getDiary(d))), [weekDates, tick])
   const weekStats = useMemo(
@@ -264,13 +273,15 @@ export default function AnalysisPage() {
       <PageHead
         eyebrow="个性化分析"
         title="个性化分析"
-        lead="把这一天的饮食记录与身体参考并排看：小据先给出即时解读，再结合记录实时生成更具体的分析和搭配建议。"
+        lead="把这一天的饮食记录与身体参考并排看：与饮食日记共用同一天的记录，小据先给出即时解读，再结合记录实时生成更具体的分析和搭配建议。"
         right={
           <Link className="btn btn--soft btn--sm" to="/profile">
             改身体档案
           </Link>
         }
       />
+
+      <DayModeSwitch date={date} active="analysis" />
 
       <Notice tone="sand">{COPY.localOnly} AI 解读只发送汇总数字。</Notice>
 
@@ -457,6 +468,59 @@ export default function AnalysisPage() {
 
           {message ? <Notice tone="moss">{message}</Notice> : null}
 
+          <Section title="这一天吃了什么" sub="与饮食日记同源 · 直接去日记里增删改">
+            <Card className="stack stack--sm">
+              <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
+                <span className="tiny">
+                  {date} · {day.items} 条记录 · 约 {day.kcal} kcal
+                </span>
+                <Link className="btn btn--soft btn--sm" to={`/diary?date=${date}`}>
+                  打开饮食日记修改
+                  <Icon name="arrow-right" size={16} />
+                </Link>
+              </div>
+              {day.items > 0 ? (
+                <div className="ana-diary-list">
+                  {diaryMeals
+                    .filter((m) => m.items.length)
+                    .map((m) => (
+                      <div key={m.slot} className="ana-diary-meal">
+                        <div className="row row--between">
+                          <strong>{m.slot}</strong>
+                          <span className="tiny num">{m.items.reduce((s, it) => s + it.kcal, 0)} kcal</span>
+                        </div>
+                        <ul className="ana-diary-items">
+                          {m.items.map((it, i) => (
+                            <li key={`${it.name}-${i}`}>
+                              <span>
+                                {it.name}
+                                <em>{it.grams} g</em>
+                              </span>
+                              <span className="num">{it.kcal} kcal</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                </div>
+              ) : (
+                <div className="stack stack--sm">
+                  <p className="muted" style={{ margin: 0 }}>
+                    这一天还没有饮食记录。记一餐后，这里会同步显示你吃了什么，小据也会按最新记录更新对照和缺口清单。
+                  </p>
+                  <div className="btn-row">
+                    <Link className="btn btn--primary btn--sm" to={`/diary?date=${date}`}>
+                      去饮食日记记一餐
+                    </Link>
+                    <Link className="btn btn--ghost btn--sm" to="/foods">
+                      去食物库查成分
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </Card>
+          </Section>
+
           {day.items > 0 ? (
             <Section title="今日饮食结构" sub="餐次分布与主要能量、钠来源">
               <Card className="stack stack--sm">
@@ -536,7 +600,7 @@ export default function AnalysisPage() {
                               加入清单
                             </button>
                             <button type="button" className="btn btn--ghost btn--sm" onClick={() => addFoodToDiary(it.name, it.grams, it.kcal)}>
-                              记一餐
+                              记入加餐
                             </button>
                             <Link className="link-btn" to={`/foods?q=${encodeURIComponent(it.name)}`}>
                               看成分

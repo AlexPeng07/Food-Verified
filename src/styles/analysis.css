@@ -154,6 +154,49 @@
 
 /* ============ 今日饮食结构 ============ */
 
+.ana-diary-list {
+  display: grid;
+  gap: 10px;
+}
+
+.ana-diary-meal {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border: var(--stroke-1) solid var(--rule);
+  border-radius: var(--r-input);
+  background: var(--paper-raised);
+}
+
+.ana-diary-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.ana-diary-items li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--fs-sm);
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--rule);
+}
+
+.ana-diary-items li:last-child {
+  border-bottom: 0;
+}
+
+.ana-diary-items em {
+  font-style: normal;
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  margin-left: 6px;
+}
+
 .ana-struct {
   display: grid;
   gap: var(--sp-4);
