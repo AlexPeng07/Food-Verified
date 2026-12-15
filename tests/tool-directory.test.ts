@@ -3,6 +3,7 @@ import {
   CONSUMER_TOOL_GROUPS,
   ENTRY_TOOL_GROUPS,
   MERCHANT_TOOL_GROUPS,
+  balancedToolColumns,
   countTools,
 } from '../src/lib/toolDirectory'
 
@@ -65,5 +66,28 @@ describe('功能目录（入口页功能台 / 用户页身体与实用工具）'
         expect(it.hint?.length ?? 0).toBeGreaterThan(2)
       }
     }
+  })
+
+  it('功能卡网格按宽度与条目数均衡列数，避免落单撑满整行', () => {
+    // 桌面常见宽度：6 项排 3 + 3，而不是 5 + 1
+    expect(balancedToolColumns(6, 908)).toBe(3)
+    expect(balancedToolColumns(6, 730)).toBe(3)
+    expect(balancedToolColumns(7, 908)).toBe(4)
+    expect(balancedToolColumns(8, 908)).toBe(4)
+    expect(balancedToolColumns(12, 908)).toBe(4)
+    expect(balancedToolColumns(7, 659)).toBe(4)
+    expect(balancedToolColumns(6, 659)).toBe(3)
+    // 宽屏放得下 6 列时一行展示
+    expect(balancedToolColumns(6, 1090)).toBe(6)
+    expect(balancedToolColumns(12, 1090)).toBe(6)
+    // 平板与窄屏
+    expect(balancedToolColumns(6, 540)).toBe(3)
+    expect(balancedToolColumns(7, 540)).toBe(4)
+    expect(balancedToolColumns(6, 431)).toBe(3)
+    expect(balancedToolColumns(7, 431)).toBe(3)
+    expect(balancedToolColumns(6, 322)).toBe(2)
+    expect(balancedToolColumns(2, 908)).toBe(2)
+    expect(balancedToolColumns(1, 908)).toBe(1)
+    expect(balancedToolColumns(6, 0)).toBe(3)
   })
 })

@@ -127,3 +127,28 @@ export const ENTRY_TOOL_GROUPS: ToolGroup[] = [...CONSUMER_TOOL_GROUPS, ...MERCH
 export function countTools(groups: ToolGroup[]): number {
   return groups.reduce((sum, g) => sum + g.items.length, 0)
 }
+
+const TOOL_GRID_GAP = 12
+
+/**
+ * 根据目录可用宽度与条目数计算均衡的网格列数：
+ * 1) 按宽度选择舒适的最小卡片宽度，得到最多可放下的列数；
+ * 2) 从多到少尝试列数，优先让最后一行至少填满 65% 或只有一行；
+ * 3) 例如 6 项在放得下 5 列的宽度里会选 3 列，排成 3 + 3 而不是 5 + 1。
+ */
+export function balancedToolColumns(count: number, availableWidth: number): number {
+  if (!Number.isFinite(count) || count <= 1) return 1
+  if (!Number.isFinite(availableWidth) || availableWidth <= 0) return Math.min(count, 3)
+  const minCard = availableWidth >= 640 ? 150 : availableWidth >= 430 ? 124 : 112
+  const maxCols = Math.max(
+    1,
+    Math.min(count, Math.floor((availableWidth + TOOL_GRID_GAP) / (minCard + TOOL_GRID_GAP))),
+  )
+  if (maxCols <= 1) return 1
+  for (let cols = maxCols; cols >= 2; cols--) {
+    const rows = Math.ceil(count / cols)
+    const last = count - (rows - 1) * cols
+    if (rows === 1 || last / cols >= 0.65) return cols
+  }
+  return maxCols
+}

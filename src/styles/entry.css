@@ -656,6 +656,40 @@
   }
 }
 
+/* 横排放不下时改为竖排，并让整组 Hero 内容居中，避免左栏靠左而识别卡居中 */
+@media (max-width: 1079px) {
+  .entry-hero__main {
+    align-items: center;
+    text-align: center;
+  }
+
+  .entry-hero__titlewrap {
+    margin-inline: auto;
+  }
+
+  .entry-hero__title {
+    text-align: center;
+  }
+
+  .hero-search {
+    margin-inline: auto;
+  }
+
+  .hero-hot {
+    justify-content: center;
+    margin-inline: auto;
+  }
+
+  .hero-quick {
+    justify-content: center;
+  }
+
+  .hero-stats {
+    justify-content: center;
+    margin-inline: auto;
+  }
+}
+
 /* ============ 响应式：小屏标题与小据 ============ */
 @media (max-width: 639px) {
   .entry-hero {

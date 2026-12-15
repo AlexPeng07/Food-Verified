@@ -59,6 +59,17 @@
   color: var(--ink-3);
 }
 
+/* 卡片网格：列数由 JS 按目录宽度与条目数均衡计算，避免最后一行落单撑满 */
+.tooldir .desk {
+  display: grid;
+  grid-template-columns: repeat(var(--desk-cols, 3), minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.tooldir .desk > * {
+  min-width: 0;
+}
+
 .tooldir__group .fcard {
   min-height: 116px;
   padding: 12px 6px 10px;
