@@ -25,6 +25,8 @@ const ORB_MARGIN = 8
 const ORB_DOCK_MARGIN = 14
 const ORB_MAGNET_DIST = 28
 const ORB_POS_KEY = 'mascot:pos'
+const LIKED_KEY = 'mascot:liked'
+const LIKED_LIMIT = 80
 /** 主动建议气泡的节奏：停留展示 → 收起换一条 → 再次弹出 */
 const BUBBLE_AUTO_OPEN_MS = 320
 const BUBBLE_SHOW_MS = 9000
@@ -304,6 +306,12 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const [bubbleHovered, setBubbleHovered] = useState(false)
   const [tipLoading, setTipLoading] = useState(false)
   const [tipSeq, setTipSeq] = useState(1)
+  const [likedKeys, setLikedKeys] = useState<string[]>(() => {
+    const raw = readKV<unknown>(LIKED_KEY, [])
+    if (!Array.isArray(raw)) return []
+    return raw.filter((v): v is string => typeof v === 'string').slice(-LIKED_LIMIT)
+  })
+  const [pageVisible, setPageVisible] = useState(() => typeof document === 'undefined' || document.visibilityState !== 'hidden')
   const [gapUntil, setGapUntil] = useState(0)
   const [snoozeUntil, setSnoozeUntil] = useState(0)
   const [dismissed, setDismissed] = useState(false)
@@ -355,6 +363,12 @@ export function FloatingMascot({ role }: { role: TipRole }) {
 
   useEffect(() => {
     setVoiceOk(getSpeechRecognitionCtor() !== null)
+  }, [])
+
+  useEffect(() => {
+    const onVisibility = () => setPageVisible(document.visibilityState !== 'hidden')
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [])
 
   useEffect(() => {
@@ -444,18 +458,17 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     }
   }, [role, tipPath])
 
-  // 主动弹出：只要不是明显手机竖屏且放得下，就自动展开；横竖屏切换或窗口缩放也会立即响应
+  // 主动弹出：只要不是明显手机竖屏且放得下，就自动展开；横竖屏切换、窗口缩放或切回标签页也会立即响应
   useEffect(() => {
-    if (panelOpen || menuOpen || dragging) return
+    if (panelOpen || menuOpen || dragging || !pageVisible) return
     if (!canAutoShowBubble(vp)) {
       setBubbleOpen(false)
       setGapUntil(0)
       return
     }
     if (reaction || bubbleOpen) return
-    const now = Date.now()
-    const wait = Math.max(snoozeUntil - now, gapUntil - now, 0)
-    if (wait > 0) {
+    if (snoozeUntil > 0 || gapUntil > 0) {
+      const wait = Math.max(snoozeUntil - Date.now(), gapUntil - Date.now(), 0)
       const timer = window.setTimeout(() => {
         if (panelOpenRef.current) return
         advanceLocalTip()
@@ -475,11 +488,11 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     }, BUBBLE_AUTO_OPEN_MS)
     return () => window.clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vp, panelOpen, menuOpen, dragging, reaction, bubbleOpen, snoozeUntil, gapUntil, tipPath])
+  }, [vp, panelOpen, menuOpen, dragging, reaction, bubbleOpen, snoozeUntil, gapUntil, tipPath, pageVisible])
 
-  // 自动轮换：展示一段时间后收起，间隔片刻换下一条并再次弹出；鼠标悬停或键盘聚焦时暂停
+  // 自动轮换：展示一段时间后收起，间隔片刻换下一条并再次弹出；悬停、聚焦或页面不可见时暂停
   useEffect(() => {
-    if (!bubbleOpen || panelOpen || menuOpen || dragging) return
+    if (!bubbleOpen || panelOpen || menuOpen || dragging || !pageVisible) return
     if (!canAutoShowBubble(vp)) return
     if (reaction || bubbleHovered) return
     const timer = window.setTimeout(() => {
@@ -487,7 +500,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
       setGapUntil(Date.now() + BUBBLE_GAP_MS)
     }, BUBBLE_SHOW_MS)
     return () => window.clearTimeout(timer)
-  }, [bubbleOpen, panelOpen, menuOpen, dragging, reaction, bubbleHovered, vp, tipPath, tipSeq])
+  }, [bubbleOpen, panelOpen, menuOpen, dragging, reaction, bubbleHovered, vp, tipPath, tipSeq, pageVisible])
 
   const chatKey = `mascot:chat:${role}`
   useEffect(() => {
@@ -553,6 +566,22 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     setTipSeq((n) => n + 1)
     setTipLoading(false)
     reveal()
+  }
+
+  const likeKey = tip ? `${role}|${tipPath}|${tip.text}` : ''
+  const isLiked = likeKey !== '' && likedKeys.includes(likeKey)
+  const toggleLiked = () => {
+    if (!tip) return
+    const key = `${role}|${tipPath}|${tip.text}`
+    const already = likedKeys.includes(key)
+    const next = already ? likedKeys.filter((k) => k !== key) : [...likedKeys, key].slice(-LIKED_LIMIT)
+    setLikedKeys(next)
+    writeKV(LIKED_KEY, next)
+    if (already) {
+      mascotReact({ pose: 'think', face: 'think', message: '已取消标记，小据继续换些合适的建议。', tone: 'note' })
+    } else {
+      mascotReact({ pose: 'thumb', face: 'happy', message: '收到，这条建议有用，我记下啦！', tone: 'success' })
+    }
   }
 
   const openPanel = () => {
@@ -1185,16 +1214,22 @@ export function FloatingMascot({ role }: { role: TipRole }) {
               <div className="float-mascot__tools">
                 <button
                   type="button"
-                  className="link-btn float-mascot__like"
-                  onClick={() =>
-                    mascotReact({ pose: 'thumb', face: 'happy', message: '收到，这条建议有用，我记下啦！', tone: 'success' })
-                  }
-                  aria-label="这条建议有用"
-                  title="这条建议有用"
+                  className={`link-btn float-mascot__like${isLiked ? ' is-liked' : ''}`}
+                  onClick={toggleLiked}
+                  aria-label={isLiked ? '已标记有用，点击取消' : '这条建议有用'}
+                  aria-pressed={isLiked}
+                  title={isLiked ? '已标记有用' : '这条建议有用'}
                 >
                   <Icon name="heart" size={14} />
                 </button>
-                <button type="button" className="link-btn" onClick={() => void refreshTip()} disabled={tipLoading}>
+                <button
+                  type="button"
+                  className="link-btn"
+                  onClick={() => void refreshTip()}
+                  disabled={tipLoading}
+                  aria-label="换一条建议"
+                  title="换一条建议"
+                >
                   {tipLoading ? '换一条…' : '换一条'}
                 </button>
                 <button
@@ -1206,22 +1241,24 @@ export function FloatingMascot({ role }: { role: TipRole }) {
                     setGapUntil(0)
                     setSnoozeUntil(Date.now() + BUBBLE_SNOOZE_MS)
                   }}
+                  aria-label="收起建议，稍后自动回来"
+                  title="收起，稍后自动回来"
                 >
                   收起
                 </button>
               </div>
             </div>
-            <p className="float-mascot__text" key={tipSeq}>
-              {tip.text}
-            </p>
-            <div className="float-mascot__actions">
-              <Link className="btn btn--primary btn--sm float-mascot__cta" to={tip.to} onClick={() => setBubbleOpen(false)}>
-                {tip.cta}
-                <Icon name="arrow-right" size={16} />
-              </Link>
-              <button type="button" className="btn btn--ghost btn--sm float-mascot__ask" onClick={openPanel}>
-                问小据
-              </button>
+            <div className="float-mascot__body" key={tipSeq}>
+              <p className="float-mascot__text">{tip.text}</p>
+              <div className="float-mascot__actions">
+                <Link className="btn btn--primary btn--sm float-mascot__cta" to={tip.to} onClick={() => setBubbleOpen(false)}>
+                  {tip.cta}
+                  <Icon name="arrow-right" size={16} />
+                </Link>
+                <button type="button" className="btn btn--ghost btn--sm float-mascot__ask" onClick={openPanel}>
+                  问小据
+                </button>
+              </div>
             </div>
             <span className="float-mascot__tail" style={tailStyle} aria-hidden="true" />
           </div>

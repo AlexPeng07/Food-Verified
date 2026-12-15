@@ -103,6 +103,12 @@
   border-radius: 50%;
   background: var(--ochre);
   border: 2px solid var(--paper-raised);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.float-mascot__orb-dot.is-snoozed {
+  opacity: 0.45;
+  transform: scale(0.82);
 }
 
 /* 操作反馈：小据对保存、收藏、发布、报错等动作做出姿态与短句回应 */
@@ -260,7 +266,9 @@
   border-color: var(--moss);
 }
 
-.float-mascot__text {
+.float-mascot__body {
+  display: grid;
+  gap: 6px;
   animation: float-tip-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -286,7 +294,7 @@
 
 .float-mascot__head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 6px;
   padding-bottom: 6px;
@@ -327,8 +335,8 @@
 }
 
 .float-mascot__brandtext {
-  display: grid;
-  gap: 1px;
+  display: flex;
+  align-items: center;
   min-width: 0;
 }
 
@@ -344,6 +352,7 @@
 }
 
 .float-mascot__live {
+  flex: none;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -362,8 +371,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px;
+  padding: 0;
   color: var(--ink-3);
+}
+
+.float-mascot__like svg {
+  display: block;
 }
 
 .float-mascot__like:hover,
@@ -371,21 +384,54 @@
   color: var(--moss);
 }
 
+.float-mascot__like.is-liked,
+.float-mascot__like.is-liked:hover,
+.float-mascot__like.is-liked:focus-visible {
+  color: var(--ochre);
+}
+
+.float-mascot__like.is-liked svg path {
+  fill: currentColor;
+}
+
 .float-mascot__tools {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding-top: 2px;
+  gap: 2px;
+  min-height: 28px;
 }
 
 .float-mascot__tools .link-btn {
+  min-height: 28px;
+  min-width: 0;
+  padding: 0 6px;
+  border-radius: 999px;
   font-size: 11px;
+  line-height: 1;
   color: var(--ink-3);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 160ms ease, background-color 160ms ease;
 }
 
-.float-mascot__tools .link-btn:hover {
+.float-mascot__tools .float-mascot__like {
+  min-width: 28px;
+  padding: 0;
+}
+
+.float-mascot__tools .link-btn:hover,
+.float-mascot__tools .link-btn:focus-visible {
   color: var(--moss);
+  text-decoration: none;
+  background: var(--moss-soft);
+}
+
+.float-mascot__tools .float-mascot__like.is-liked,
+.float-mascot__tools .float-mascot__like.is-liked:hover,
+.float-mascot__tools .float-mascot__like.is-liked:focus-visible {
+  color: var(--ochre);
+  background: var(--ochre-soft);
 }
 
 .float-mascot__text {
@@ -446,6 +492,10 @@
 
   .float-mascot__title {
     font-size: var(--fs-sm);
+  }
+
+  .float-mascot__body {
+    gap: 10px;
   }
 
   .float-mascot__text {
@@ -1188,6 +1238,10 @@ a.mascot-src:hover {
     padding-bottom: 4px;
   }
 
+  .float-mascot__body {
+    gap: 5px;
+  }
+
   .float-mascot__text {
     font-size: 12.5px;
     line-height: 1.45;
@@ -1213,6 +1267,7 @@ a.mascot-src:hover {
   .mascot-panel,
   .mascot-scrim,
   .mascot-caret,
+  .float-mascot__body,
   .float-mascot__live {
     animation: none;
   }

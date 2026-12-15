@@ -137,21 +137,59 @@ function extraLocalTips(role: TipRole, facts: string): TipPayload[] {
         ]
   const dynamic: Omit<TipPayload, 'source'>[] = []
   if (role === 'user') {
-    if (facts.includes('今日已记')) {
-      dynamic.push({ text: '今天的记录已经在了，去今日分析看看能量与营养分布。', pose: 'think', cta: '看今日分析', to: '/analysis' })
+    const diaryMatch = facts.match(/今日已记\s*(\d+)\s*条(?:、约\s*(\d+)\s*kcal)?/)
+    if (diaryMatch) {
+      const count = Number(diaryMatch[1])
+      const kcal = diaryMatch[2] ? Number(diaryMatch[2]) : 0
+      dynamic.push({
+        text: kcal > 0 ? `今天已记 ${count} 条、约 ${kcal} kcal，去今日分析看看怎么搭。` : `今天已记 ${count} 条，去今日分析看看能量与营养对照。`,
+        pose: 'think',
+        cta: '看今日分析',
+        to: '/analysis',
+      })
+    } else if (facts.includes('今日无饮食记录')) {
+      dynamic.push({ text: '今天还没记饮食，记下第一餐就能看到能量和营养对照。', pose: 'write', cta: '去记一餐', to: '/diary' })
     }
-    if (facts.includes('核验记录')) {
-      dynamic.push({ text: '最近的核验都在历史里，可以挑两条并排看标签变化。', pose: 'card', cta: '看标签变更', to: '/changes' })
+    const historyMatch = facts.match(/核验记录\s*(\d+)\s*条/)
+    if (historyMatch) {
+      dynamic.push({ text: `已有 ${historyMatch[1]} 条核验记录，挑两条就能并排看标签变化。`, pose: 'card', cta: '看标签变更', to: '/changes' })
     }
     if (facts.includes('未填身高体重')) {
       dynamic.push({ text: '身高体重只是可选补充，填上后搭配参考会更贴合你。', pose: 'write', cta: '补充身体档案', to: '/profile' })
     }
+    const hour = new Date().getHours()
+    if (hour >= 5 && hour < 10) {
+      dynamic.push({ text: '早上先把第一餐记进饮食日记，全天对照会更清楚。', pose: 'write', cta: '去记一餐', to: '/diary' })
+    } else if (hour >= 10 && hour < 14) {
+      dynamic.push({ text: '午饭前后翻一眼食物库，GI 分级和嘌呤都能顺手查。', pose: 'magnifier', cta: '去食物库', to: '/foods' })
+    } else if (hour >= 14 && hour < 17) {
+      dynamic.push({ text: '下午想找点吃的？去食物库按 GI 分级挑一份合适的。', pose: 'search', cta: '去食物库', to: '/foods' })
+    } else if (hour >= 17 && hour < 21) {
+      dynamic.push({ text: '晚饭前把想买的记进购物清单，买回来勾一下更省心。', pose: 'card', cta: '看购物清单', to: '/lists' })
+    } else {
+      dynamic.push({ text: '把今天的记录补齐，明天打开今日分析会更清楚。', pose: 'think', cta: '去饮食日记', to: '/diary' })
+    }
   } else {
-    if (facts.includes('产品 0 件')) {
+    const productMatch = facts.match(/产品\s*(\d+)\s*件/)
+    const publicMatch = facts.match(/已公示\s*(\d+)\s*件/)
+    const products = productMatch ? Number(productMatch[1]) : 0
+    const publicCount = publicMatch ? Number(publicMatch[1]) : 0
+    if (products > 0) {
+      if (publicCount < products) {
+        dynamic.push({
+          text: `已建档 ${products} 件、已公示 ${publicCount} 件，去公示页给其余产品生成公示码。`,
+          pose: 'card',
+          cta: '去公示页',
+          to: '/merchant/public',
+        })
+      } else {
+        dynamic.push({ text: `已公示 ${publicCount} 件产品，去二维码物料页打印新版公示码。`, pose: 'card', cta: '看二维码物料', to: '/merchant/qr-kit' })
+      }
+    } else if (facts.includes('产品 0 件')) {
       dynamic.push({ text: '先建一份产品档案，或点「用示例产品体验」快速看完整流程。', pose: 'card', cta: '开始建档', to: '/merchant/products/new' })
     }
-    if (facts.includes('已公示 0 件')) {
-      dynamic.push({ text: '修正清单清完后，记得生成公示页和二维码。', pose: 'card', cta: '去生成公示', to: '/merchant/public' })
+    if (facts.includes('未选业态')) {
+      dynamic.push({ text: '先选一个业态，工作台会按你的类型整理好自查项。', pose: 'wave', cta: '去选业态', to: '/merchant/onboard' })
     }
   }
   return [...dynamic, ...raw].map((t) => ({ ...t, text: t.text.slice(0, 40), source: 'local' as const }))

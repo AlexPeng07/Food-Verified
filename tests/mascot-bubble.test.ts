@@ -54,6 +54,22 @@ describe('本地建议轮换', () => {
     expect(new Set(list.map((v) => v.text)).size).toBeGreaterThanOrEqual(4)
     expect(list.every((v) => v.to.startsWith('/merchant'))).toBe(true)
   })
+
+  it('本地建议结合记录数量、核验数量、时段与商家公示进度生成更贴合的内容', () => {
+    const facts = '未填身高体重；核验记录 12 条；今日已记 3 条、约 620 kcal'
+    const userTexts = Array.from({ length: 24 }, (_, i) => localTip('user', '/home', facts, i + 1).text)
+    expect(userTexts.some((t) => t.includes('3 条') && t.includes('620 kcal'))).toBe(true)
+    expect(userTexts.some((t) => t.includes('12 条核验记录'))).toBe(true)
+    expect(userTexts.some((t) => /早上先把第一餐|午饭前后|下午想找点吃的|晚饭前把想买的|把今天的记录补齐/.test(t))).toBe(true)
+    expect(userTexts.every((t) => t.length <= 40)).toBe(true)
+    expect(userTexts.every((t) => !/合格|达标|认证|安全|健康|放心吃|已核验|推荐购买|最优/.test(t))).toBe(true)
+
+    const merchantFacts = '已选业态；产品 5 件；已公示 2 件'
+    const merchantTexts = Array.from({ length: 18 }, (_, i) => localTip('merchant', '/merchant', merchantFacts, i + 1).text)
+    expect(merchantTexts.some((t) => t.includes('5 件') && t.includes('2 件'))).toBe(true)
+    expect(merchantTexts.every((t) => t.length <= 40)).toBe(true)
+    expect(merchantTexts.every((t) => !/合格|达标|认证|安全|健康|放心吃|已核验|推荐购买|最优/.test(t))).toBe(true)
+  })
 })
 
 describe('本地建议无限轮换与 AI 建议每页限额', () => {
