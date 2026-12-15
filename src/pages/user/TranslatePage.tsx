@@ -156,7 +156,7 @@ export default function TranslatePage() {
     for (const t of tokens) {
       if (t.kind === 'ingredient') lines.push({ k: t.name, v: `${t.ing.category}。${t.ing.summary}` })
       else if (t.kind === 'additive') lines.push({ k: t.name, v: `食品添加剂，功能类别：${t.additive.functions.join('、')}，CNS ${t.additive.cns}。` })
-      else if (t.kind === 'unknown') lines.push({ k: t.name, v: t.pending ? '这个词暂未单独收录解释，可以结合配料表原文理解。' : '词库尚未收录，可结合配料表原文理解。' })
+      else if (t.kind === 'unknown') lines.push({ k: t.name, v: '这个词暂未单独整理说明，可以结合配料表原文理解。' })
       else if (t.kind === 'claim') lines.push({ k: `「${t.text}」`, v: `${t.rule.label}，条件：${conditionText(t.rule)}。` })
       else lines.push({ k: t.term, v: t.plain })
     }
@@ -229,14 +229,14 @@ export default function TranslatePage() {
         </Card>
       ) : (
         <>
-          <Section title="分词结果" sub={`配料词 ${counts.ingredient} · 添加剂 ${counts.additive} · 声称 ${counts.claim} · 术语 ${counts.term} · 未收录 ${counts.unknown}`}>
+          <Section title="分词结果" sub={`配料词 ${counts.ingredient} · 添加剂 ${counts.additive} · 声称 ${counts.claim} · 术语 ${counts.term} · 暂未收录 ${counts.unknown}`}>
             <Segmented
               value={filter}
               options={[
                 { value: 'all', label: `全部 ${tokens.length}` },
                 { value: 'additive', label: `只看添加剂 ${counts.additive}` },
                 { value: 'claim', label: `只看声称 ${counts.claim}` },
-                { value: 'unknown', label: `未收录 ${counts.unknown}` },
+                { value: 'unknown', label: `暂未收录 ${counts.unknown}` },
               ]}
               onChange={setFilter}
               ariaLabel="筛选词卡"
@@ -353,10 +353,10 @@ export default function TranslatePage() {
                     <article key={t.key} className="u1-token u1-token--unknown">
                       <div className="u1-token__head">
                         <span className="u1-token__word">{t.name}</span>
-                        <span className="tag tag--stone">未收录</span>
+                        <span className="tag tag--stone">暂未收录</span>
                       </div>
                       <p className="u1-token__text">
-                        {t.pending ? '词库里有同名条目待人工核对，核对完成前不展示解释。' : '该词尚未收录，只显示原文。'}
+                        该词暂未单独整理说明，可结合配料表原文理解。
                       </p>
                       {near.length ? (
                         <div className="u1-chiprow">
@@ -417,7 +417,7 @@ export default function TranslatePage() {
 
       <Section title="边界" sub="只解释词义">
         <Card className="card--flat stack stack--sm">
-          <p className="tiny">未收录的词一律显示“尚未收录”，不猜含义；待人工核对的添加剂词条不展示解释。</p>
+          <p className="tiny">暂未收录的词只显示原文，不猜含义；可以结合包装配料表继续核对。</p>
           <p className="tiny">致敏提示只在原文文本内匹配，未匹配到不等于不含。</p>
           <p className="tiny">页面不保存你粘贴的内容，也不会对外公开。</p>
           <Disclaimer kind="user" />

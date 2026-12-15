@@ -160,7 +160,7 @@ export default function NutritionPage() {
                       {m.rule}
                     </span>
                   </span>
-                  <span className="u2-kv__v" style={{ color: 'var(--ochre)' }}>
+                  <span className="u2-kv__v" style={{ color: 'var(--ink-2)' }}>
                     未标示
                   </span>
                 </div>

@@ -232,19 +232,23 @@ export function parseIngredients(text: string): IngredientNode[] {
   const append = (parts: string[], group?: string, depth = 0) => {
     if (depth > 4) return
     for (const raw of parts) {
-      const wrapper = wrapperGroup(raw)
+      /* 标签里的“面饼: 小麦粉”“调味粉包: 白砂糖”等前缀是子配料分组名，拆出真正配料，避免被当成未收录词 */
+      const colon = raw.match(/^([^:：（）()]{1,12})[:：]\s*(.+)$/)
+      const display = colon && colon[2].trim().length >= 1 ? colon[2].trim() : raw
+      if (!display) continue
+      const wrapper = wrapperGroup(display)
       if (wrapper) {
         append(splitTopLevel(wrapper.inner), group ?? wrapper.base, depth + 1)
         continue
       }
-      const name = baseIngredientName(raw)
+      const name = baseIngredientName(display)
       const additive = findAdditiveInText(name)
-      const ingredient = ingredientByName.get(name) ?? ingredientByName.get(raw)
+      const ingredient = ingredientByName.get(name) ?? ingredientByName.get(display)
       /* 个别标签漏写右括号会把普通配料卷进“食品添加剂(…)”里：只给真正识别为添加剂/添加剂类配料的节点保留分组 */
       const effectiveGroup = group && (additive || (ingredient && ingredient.category === '食品添加剂')) ? group : undefined
       out.push({
         index: out.length,
-        raw,
+        raw: display,
         name,
         kind: additive ? 'additive' : ingredient ? 'ingredient' : 'unknown',
         additive,

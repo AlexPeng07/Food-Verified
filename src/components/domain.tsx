@@ -251,8 +251,10 @@ export function IngredientFlow({
     <div className="stack stack--sm">
       <div className="ingflow">
         {nodes.map((n, i) => {
-          const isAllergen = n.allergenHits.some((h) => h.confidence === 'high')
-          const needsCheck = !isAllergen && n.allergenHits.some((h) => h.confidence === 'check')
+          /* 未单独收录的词条保持普通原色，不套用致敏/需核对的高亮颜色 */
+          const isUnknown = n.kind === 'unknown'
+          const isAllergen = !isUnknown && n.allergenHits.some((h) => h.confidence === 'high')
+          const needsCheck = !isUnknown && !isAllergen && n.allergenHits.some((h) => h.confidence === 'check')
           return (
             <button
               key={`${n.raw}-${i}`}
@@ -291,7 +293,7 @@ export function IngredientFlow({
           ) : null}
           {!active.ingredient && !active.additive ? (
             <p className="tiny" style={{ marginTop: 4 }}>
-              这个词条暂未单独收录，可结合包装配料原文理解；需要核对标准时可到成分词典或添加剂查询继续查。
+              这个词条暂未单独整理说明，可结合包装配料原文理解；需要核对标准时，也可以到成分词典或添加剂查询继续查。
             </p>
           ) : null}
           {active.allergenHits.length ? (

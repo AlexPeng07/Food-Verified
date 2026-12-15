@@ -451,12 +451,7 @@
   box-shadow: var(--ring-sticker), var(--shadow-card);
 }
 
-.u1-token--unknown {
-  border-style: dashed;
-  background: var(--paper);
-  box-shadow: none;
-}
-
+/* 未收录词条与普通词条保持同一套原色卡片样式，不做额外警示色 */
 .u1-token__head {
   display: flex;
   align-items: flex-start;

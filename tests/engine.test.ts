@@ -154,6 +154,14 @@ describe('配料解析与致敏映射（07 §七）', () => {
     expect(nodes.every((n) => n.kind === 'additive')).toBe(true)
   })
 
+  it('子配料分组前缀会被拆出，普通配料不会被当成未收录词', () => {
+    const nodes = parseIngredients('面饼: 小麦粉, 调味粉包: 白砂糖, 食用盐')
+    expect(nodes.map((n) => n.raw)).toEqual(['小麦粉', '白砂糖', '食用盐'])
+    expect(nodes[0].kind).toBe('ingredient')
+    expect(nodes[1].kind).toBe('ingredient')
+    expect(nodes[0].allergenHits.some((h) => h.classId === 'gluten')).toBe(true)
+  })
+
   it('小麦粉 → 麸质谷物（高置信）', () => {
     const hits = parseIngredients('小麦粉、白砂糖')[0].allergenHits
     expect(hits.some((h) => h.classId === 'gluten' && h.confidence === 'high')).toBe(true)
