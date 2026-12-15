@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import '../../styles/shops.css'
 import { FeatureIcon, OUTCOME_CLASS, OUTCOME_LABEL, StateBadge } from '../../components/Icons'
 import { MascotNote } from '../../components/Mascot'
-import { Card, Section, SourceBadge } from '../../components/ui'
+import { Card, Notice, Section, SourceBadge } from '../../components/ui'
 import { allergenClasses } from '../../lib/seed'
 import { evaluateProduct } from '../../lib/engine'
 import { buildPublicPayload, getProduct, productToData, type MerchantProduct } from '../../lib/models'
@@ -19,10 +19,11 @@ function fmtNum(v: number | null | undefined, unit = ''): string {
 function merchantProducts(): MerchantProduct[] {
   return DEMO_MERCHANT_PRODUCT_SEEDS.map((seed, idx) => {
     const local = getProduct(seed.id)
-    if (local) return local
+    if (local) return { ...local, sample: true }
     const createdAt = new Date().toISOString()
     const base: MerchantProduct = {
       ...seed,
+      sample: true,
       version: 3,
       updatedAt: createdAt,
       scCode: seed.scCode ?? DEMO_MERCHANT_BUSINESS.scCode,
@@ -66,6 +67,7 @@ export default function ShopsPage() {
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           <span className="tag tag--moss">商家公示</span>
           <span className="tag tag--plain">用户端透明档案</span>
+          <span className="tag tag--stone">演示商家</span>
           <SourceBadge kind="merchant" label="商家自述信息" />
         </div>
         <div className="shops-head">
@@ -84,6 +86,10 @@ export default function ShopsPage() {
         </div>
       </header>
 
+      <Notice tone="sand">
+        本页为演示商家档案：店铺信息、产品和自查记录均为合成演示数据，不对应真实经营主体；每条声称按公开标准条件与标签标示值逐条比对，用来展示规则如何给出四态结论。
+      </Notice>
+
       <section className="shops-stats" aria-label="商家数据概览">
         <div className="shops-stat">
           <b className="num">{products.length}</b>
@@ -99,7 +105,7 @@ export default function ShopsPage() {
         </div>
         <div className="shops-stat">
           <b className="num">{totalMust + totalShould}</b>
-          <span>待调整事项</span>
+          <span>待核对事项</span>
         </div>
       </section>
 
@@ -162,10 +168,14 @@ export default function ShopsPage() {
         </Card>
       </div>
 
-      <Section title="公示产品" sub={`共 ${products.length} 件，配料、营养表、致敏物质与自查结论全部展开可查`}>
+      <Section title="公示产品" sub={`共 ${products.length} 件（合成演示数据），配料、营养表、致敏物质与声称比对结论全部展开可查`}>
         <div className="stack">
           {checks.map(({ p, c, ev }) => {
             const publicLink = p.public ? `/m?d=${encodeURIComponent(p.public.d)}` : undefined
+            const claimCount = (status: string) => c.evaluation.claims.filter((x) => x.current.status === status).length
+            const notMeets = claimCount('not_meets')
+            const needsCheck = claimCount('needs_check')
+            const insufficient = claimCount('insufficient_evidence')
             return (
               <Card key={p.id} id={p.id} className="shops-product stack stack--sm">
                 <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
@@ -174,7 +184,7 @@ export default function ShopsPage() {
                       <span className="tag tag--ink num">v{p.version}</span>
                       <span className="tag tag--plain">{p.category}</span>
                       {p.public ? <span className="tag tag--moss">已公示</span> : <span className="tag tag--stone">待生成公示码</span>}
-                      {p.sample ? <SourceBadge kind="demo" /> : null}
+                      {p.sample ? <SourceBadge kind="demo" label="演示样品" /> : null}
                     </div>
                     <h3 className="card__title">{p.name}</h3>
                     <p className="tiny">
@@ -227,11 +237,12 @@ export default function ShopsPage() {
 
                 <div className="shops-claims">
                   <div className="row row--between" style={{ gap: 6, flexWrap: 'wrap' }}>
-                    <h4>声称自查（{c.evaluation.claims.length} 条）</h4>
+                    <h4>声称比对（{c.evaluation.claims.length} 条）</h4>
                     <span className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                      {c.counts.must > 0 ? <span className="tag tag--ochre">必改 {c.counts.must}</span> : null}
-                      {c.counts.should > 0 ? <span className="tag tag--stone">建议改 {c.counts.should}</span> : null}
                       {ev.claims.length === 0 ? <span className="tag tag--plain">配料与营养解读</span> : null}
+                      {notMeets > 0 ? <span className="tag tag--ochre">不满足 {notMeets}</span> : null}
+                      {needsCheck > 0 ? <span className="tag tag--stone">需核对 {needsCheck}</span> : null}
+                      {insufficient > 0 ? <span className="tag tag--stone">证据不足 {insufficient}</span> : null}
                     </span>
                   </div>
                   {c.evaluation.claims.length ? (
@@ -283,7 +294,7 @@ export default function ShopsPage() {
           text="想核对哪一件？点开产品看配料、营养表与自查结论；有公示码的产品还能直接扫码看同一份公示。"
         />
       </Card>
-      <p className="tiny">页面内容来自商家自述与平台同源规则自查，供日常选购与标签对照参考。</p>
+      <p className="tiny">页面内容为演示商家的自述信息与合成示例产品，按平台同源规则对标签标示值逐条比对，供日常选购与标签对照参考。</p>
     </div>
   )
 }

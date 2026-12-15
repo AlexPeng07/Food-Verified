@@ -412,8 +412,14 @@ export function SummaryCard({ evaluation }: { evaluation: ProductEvaluation }) {
           <h2 className="summary__title">{evaluation.product.name}</h2>
           <div className="summary__state-row">
             <span className="verdict__state">{stateLabel}</span>
+            {evaluation.product.source === 'demo' ? <span className="tag tag--stone">合成示例 · 非真实商品</span> : null}
           </div>
           <p className="verdict__text">{evaluation.summary.sentence}</p>
+          {evaluation.claims.length ? (
+            <p className="tiny summary__scope">
+              判定口径：依据标签标示值与公开标准条件逐条比对；「不满足」表示这句声称与所填标示值不一致，供标签对照参考。
+            </p>
+          ) : null}
           <JudgeMeta evaluation={evaluation} className="summary__meta" />
         </div>
       </div>

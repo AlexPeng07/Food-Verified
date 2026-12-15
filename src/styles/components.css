@@ -550,6 +550,7 @@ button.ing:hover { background: var(--moss-soft); }
   margin-top: 6px;
 }
 
+.summary__scope { margin-top: 6px; }
 .summary__meta { margin-top: 6px; }
 
 /* 判定留痕：字段各自成段，只在段间换行 */

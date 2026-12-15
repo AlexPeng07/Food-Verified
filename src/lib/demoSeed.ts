@@ -181,6 +181,7 @@ function buildMerchantData() {
   DEMO_MERCHANT_PRODUCT_SEEDS.forEach((seed, idx) => {
     const current: MerchantProduct = {
       ...seed,
+      sample: true,
       version: 3,
       updatedAt: isoAt((idx % 4) + 1, 10 + idx, 20),
       scCode: seed.scCode ?? business.scCode,

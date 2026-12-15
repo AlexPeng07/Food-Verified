@@ -4,7 +4,7 @@ import { EmptyState } from '../components/States'
 import { Icon } from '../components/Icons'
 import { MascotNote } from '../components/Mascot'
 import { ArchiveCard } from '../components/domain'
-import { Card, Filters, SearchBar, SourceBadge } from '../components/ui'
+import { Card, Filters, Notice, SearchBar, SourceBadge } from '../components/ui'
 import { COPY } from '../lib/copy'
 import { evaluateProduct } from '../lib/engine'
 import { allProducts, archiveProducts, archiveProductsNote, demoProducts, demoProductsNote } from '../lib/seed'
@@ -91,6 +91,10 @@ export default function ProductsPage() {
         </div>
       </header>
 
+      <Notice tone="sand">
+        带 <SourceBadge kind="demo" /> 的是合成示例（非真实商品），其中出现的「不满足」用于演示规则如何判定，不对应真实商品；带 <SourceBadge kind="provided" /> 的是社区用户上传的商品图与标签图，按图转录、按标示值逐条核对。
+      </Notice>
+
       <div className="toolbar">
         <div style={{ flex: '1 1 280px' }}>
           <SearchBar value={q} onChange={setQ} onSubmit={submit} placeholder="搜商品名、品牌、声称或配料" ariaLabel="搜索档案" />
@@ -144,7 +148,13 @@ export default function ProductsPage() {
                 no={noOf(p, i)}
                 to={`/products/${p.id}`}
                 claimCount={p.claims.length}
-                summary={p.claims.length ? ev.summary.sentence : undefined}
+                summary={
+                  p.claims.length
+                    ? p.source === 'demo'
+                      ? '合成示例 · 非真实商品，用于演示规则判定'
+                      : ev.summary.sentence
+                    : undefined
+                }
                 showMedia
               />
             )

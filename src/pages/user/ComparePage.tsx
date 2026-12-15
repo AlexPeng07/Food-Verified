@@ -174,7 +174,10 @@ export default function ComparePage() {
                 {products.map((p, i) => (
                   <Card key={p.id} className="card--flat stack stack--sm">
                     <div className="row row--between">
-                      <strong>{p.name}</strong>
+                      <strong className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                        {p.name}
+                        <SourceBadge kind={p.source === 'demo' ? 'demo' : 'provided'} />
+                      </strong>
                       <span className={`tag tag--${evals[i].summary.status === 'meets' ? 'moss' : evals[i].summary.status === 'not_meets' ? 'ochre' : 'stone'}`}>
                         {evals[i].summary.sentence}
                       </span>
