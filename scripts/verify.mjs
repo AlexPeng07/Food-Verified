@@ -49,6 +49,7 @@ const ALLOW = [
   '国家卫生健康委',
   '食品安全国家标准',
   '食品安全',
+  '智能健康助手',
 ]
 const hits = []
 for (const f of files) {

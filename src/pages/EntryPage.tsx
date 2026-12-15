@@ -109,7 +109,7 @@ export default function EntryPage() {
         <div className="entry-hero__main">
           <span className="entry-hero__eyebrow">
             <span className="entry-hero__pulse" aria-hidden="true" />
-            小据 · 包装核验助手已上线
+            小据 ·智能健康助手已上线
           </span>
 
           <div className="entry-hero__titlewrap">
