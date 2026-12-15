@@ -8,7 +8,7 @@ import { Card, Disclaimer, Notice, PageHead, Section } from '../../components/ui
 import { toast } from '../../components/Toast'
 import { faqs } from '../../lib/seed'
 import { getBusiness, listProducts, upsertProduct } from '../../lib/models'
-import { DEMO_MERCHANT_FEEDBACK, type DemoFeedbackEntry } from '../../lib/demoData'
+import type { DemoFeedbackEntry } from '../../lib/demoData'
 import { readKV } from '../../lib/store'
 
 /**
@@ -18,10 +18,7 @@ export default function FeedbackPage() {
   const business = getBusiness()
   const [products, setProducts] = useState(() => listProducts())
   const [activeId, setActiveId] = useState(() => listProducts()[0]?.id ?? '')
-  const [feedback] = useState<DemoFeedbackEntry[]>(() => {
-    const stored = readKV<DemoFeedbackEntry[]>('merchant:feedback', [])
-    return stored.length ? stored : DEMO_MERCHANT_FEEDBACK
-  })
+  const [feedback] = useState<DemoFeedbackEntry[]>(() => readKV<DemoFeedbackEntry[]>('merchant:feedback', []))
   const pendingCount = feedback.filter((f) => f.status === '待回复').length
 
   const active = products.find((p) => p.id === activeId)
@@ -46,33 +43,43 @@ export default function FeedbackPage() {
       />
 
       <Notice tone={pendingCount ? 'ochre' : 'sand'}>
-        当前共有 {feedback.length} 条消费者反馈，其中 {pendingCount} 条待回复。回复会记入该产品的公示问答与处理记录。
+        {feedback.length
+          ? `当前共有 ${feedback.length} 条消费者反馈，其中 ${pendingCount} 条待回复。回复会记入该产品的公示问答与处理记录。`
+          : '还没有消费者反馈。消费者扫码后提交的提问、纠错与评价会汇总到这里。'}
       </Notice>
 
       <Section title="消费者反馈" sub={`共 ${feedback.length} 条 · 待回复 ${pendingCount} 条`}>
-        <div className="stack stack--sm">
-          {feedback.map((f) => (
-            <Card key={f.id} className="stack stack--sm">
-              <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
-                <span className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-                  <span className={`tag ${f.kind === '纠错' ? 'tag--ochre' : f.kind === '提问' ? 'tag--moss' : 'tag--plain'}`}>{f.kind}</span>
-                  <strong>{f.productName}</strong>
-                </span>
-                <span className="row" style={{ gap: 8 }}>
-                  <span className={`tag ${f.status === '待回复' ? 'tag--ochre' : 'tag--stone'}`}>{f.status}</span>
-                  <span className="tiny">{new Date(f.at).toLocaleString('zh-CN')}</span>
-                </span>
-              </div>
-              <p className="muted m-break" style={{ margin: 0 }}>{f.text}</p>
-              {f.reply ? (
-                <div className="card card--flat stack stack--sm">
-                  <span className="tiny">商家回复</span>
-                  <p className="tiny m-break" style={{ margin: 0 }}>{f.reply}</p>
+        {feedback.length ? (
+          <div className="stack stack--sm">
+            {feedback.map((f) => (
+              <Card key={f.id} className="stack stack--sm">
+                <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
+                  <span className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                    <span className={`tag ${f.kind === '纠错' ? 'tag--ochre' : f.kind === '提问' ? 'tag--moss' : 'tag--plain'}`}>{f.kind}</span>
+                    <strong>{f.productName}</strong>
+                  </span>
+                  <span className="row" style={{ gap: 8 }}>
+                    <span className={`tag ${f.status === '待回复' ? 'tag--ochre' : 'tag--stone'}`}>{f.status}</span>
+                    <span className="tiny">{new Date(f.at).toLocaleString('zh-CN')}</span>
+                  </span>
                 </div>
-              ) : null}
-            </Card>
-          ))}
-        </div>
+                <p className="muted m-break" style={{ margin: 0 }}>{f.text}</p>
+                {f.reply ? (
+                  <div className="card card--flat stack stack--sm">
+                    <span className="tiny">商家回复</span>
+                    <p className="tiny m-break" style={{ margin: 0 }}>{f.reply}</p>
+                  </div>
+                ) : null}
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            art="box"
+            title="还没有消费者反馈"
+            text="消费者扫码后提交的提问、纠错与评价会汇总到这里，回复会记入对应产品的公示问答与处理记录。"
+          />
+        )}
       </Section>
 
       <Card className="card--sunken">

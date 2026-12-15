@@ -4,7 +4,7 @@ import { FeatureIcon, Icon } from '../../components/Icons'
 import { Mascot } from '../../components/Mascot'
 import { Card, Disclaimer, Section } from '../../components/ui'
 import { demoProducts } from '../../lib/seed'
-import { DEMO_MERCHANT_FEEDBACK, type DemoFeedbackEntry } from '../../lib/demoData'
+import type { DemoFeedbackEntry } from '../../lib/demoData'
 import { getBusiness, listClaimKeeps, listProducts, listVersions, upsertProduct } from '../../lib/models'
 import { runSelfCheck } from '../../lib/selfcheck'
 import { splitClaimsByRule } from '../../lib/engine'
@@ -21,10 +21,7 @@ export default function WorkbenchPage() {
   const products = useMemo(() => listProducts(), [tick])
   const keeps = useMemo(() => listClaimKeeps(), [tick])
   const versions = useMemo(() => listVersions(), [tick])
-  const feedback = useMemo<DemoFeedbackEntry[]>(() => {
-    const stored = readKV<DemoFeedbackEntry[]>('merchant:feedback', [])
-    return stored.length ? stored : DEMO_MERCHANT_FEEDBACK
-  }, [tick])
+  const feedback = useMemo<DemoFeedbackEntry[]>(() => readKV<DemoFeedbackEntry[]>('merchant:feedback', []), [tick])
 
   if (!business) return <Navigate to="/merchant/onboard" replace />
 
