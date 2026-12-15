@@ -105,7 +105,7 @@ export default function QuizPage() {
     <div className="stack stack--lg">
       <PageHead eyebrow="知识闯关" title="标签知识闯关" lead="12 道题，每题选完立刻给解析和条款原文；可以随时重做。" />
 
-      <Notice tone="sand">{COPY.localOnly} 成绩保存在个人空间，仅自己可见。</Notice>
+      <Notice tone="sand">{COPY.localOnly} 成绩保存在个人空间，方便回看每一次进步。</Notice>
 
       {phase === 'intro' ? (
         <Card className="stack">

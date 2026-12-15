@@ -7,6 +7,7 @@ import { ToolDirectory } from '../components/ToolDirectory'
 import { Card, Disclaimer, SourceBadge } from '../components/ui'
 import { ASSETS } from '../lib/assets'
 import { archiveProducts, glossary, topics } from '../lib/seed'
+import { DATA_COUNTS } from '../lib/dataStats'
 import { countTools, ENTRY_TOOL_GROUPS } from '../lib/toolDirectory'
 
 /**
@@ -43,7 +44,6 @@ export default function EntryPage() {
           <br />
           拆成可以核对的条件。
         </h1>
-        <p className="hero__lead">依据公开标准文本，把标签标示值拆成可核对的条件，给出四态结论与条款依据。</p>
         <div className="hero__mascot">
           <span className="tape" aria-hidden="true" />
           <img src={ASSETS.clay} alt="小据插画" width={280} height={280} />
@@ -71,11 +71,6 @@ export default function EntryPage() {
           <Link className="btn btn--ghost btn--sm" to="/ai">
             小据 AI
           </Link>
-        </div>
-        <div className="hero__meta">
-          <span className="tag tag--moss">四态结论</span>
-          <span className="tag tag--plain">条款可查</span>
-          <span className="tag tag--plain">个人空间</span>
         </div>
       </section>
 
@@ -144,7 +139,7 @@ export default function EntryPage() {
             <ArchiveCard key={p.id} product={p} no={p.no} to={`/products/${p.id}`} claimCount={p.claims.length} />
           ))}
           <p className="tiny">
-            社区用户 我爱吃吃 已上传 {archiveProducts.length} 组商品档案 <SourceBadge kind="provided" />（按图转录）；合成示例 <SourceBadge kind="demo" /> 用于对照查看。
+            档案库共 {DATA_COUNTS.products} 件：社区用户 我爱吃吃 已上传 {archiveProducts.length} 组商品档案 <SourceBadge kind="provided" />（按图转录），另有 {DATA_COUNTS.demoProducts} 组合成示例 <SourceBadge kind="demo" /> 用于对照查看。
           </p>
         </Card>
       </section>

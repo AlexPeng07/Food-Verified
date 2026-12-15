@@ -9,8 +9,10 @@ import { toast } from './Toast'
 import { COPY } from '../lib/copy'
 import { basisText, netContentOf, per100Text } from '../lib/engine'
 import { allProductById, demoProducts, hasDraftRules, labelFixtures, loadLabelImage, RULE_VERSION, standards, topics } from '../lib/seed'
-import { listFavorites, toggleFavorite } from '../lib/models'
+import { listFavorites, listNotes, toggleFavorite } from '../lib/models'
+import { DEMO_COMMUNITY_NOTES } from '../lib/demoData'
 import type { ProductData, ProductEvaluation } from '../lib/types'
+import '../styles/u3.css'
 
 const MASCOT_BY_STATUS: Record<string, { pose: MascotPose; line: string }> = {
   meets: { pose: 'wave', line: '按标签标示值，这几条都能对上条件。' },
@@ -101,6 +103,17 @@ export function ProductReport({
       : `社区用户 ${product.uploaderName ?? '我爱吃吃'} 上传的商品图（按图转录）。`
   const photoAlt = isDemo ? `${product.name}${showBack ? '背面' : '正面'}合成标签图` : `${product.name}${showBack ? '标签图' : '商品图'}`
   const related = topics.filter((t) => t.relatedClaims.some((c) => product.claims.some((pc) => pc.id === c))).slice(0, 3)
+  const productNotes = useMemo(() => {
+    const seen = new Set<string>()
+    return [...DEMO_COMMUNITY_NOTES.filter((n) => n.productId === product.id), ...listNotes().filter((n) => n.productId === product.id)]
+      .filter((n) => {
+        if (seen.has(n.id)) return false
+        seen.add(n.id)
+        return true
+      })
+      .sort((a, b) => b.at.localeCompare(a.at))
+      .slice(0, 4)
+  }, [product.id])
   const rawTables = product.nutritionTables ?? []
   const standardCodes = evaluationResult.claims.length
     ? Array.from(new Set(evaluationResult.claims.flatMap((c) => [...c.current.citations, ...c.next.citations].map((x) => x.standardCode))))
@@ -432,6 +445,53 @@ export function ProductReport({
           </div>
         </Section>
       ) : null}
+
+      <Section title="商品笔记" sub="大家吃过的真实感受 · 也可以写下你的">
+        <div className="stack stack--sm">
+          {productNotes.length ? (
+            <div className="u3-note-feed">
+              {productNotes.map((n) => (
+                <Card key={n.id} className="card--flat stack stack--sm">
+                  <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
+                    <span className="row" style={{ gap: 7, flexWrap: 'wrap' }}>
+                      <span className="u3-note__avatar" aria-hidden="true">
+                        {(n.author || '我').slice(0, 1)}
+                      </span>
+                      <strong>{n.author || '我'}</strong>
+                      <span className="tiny num">{new Date(n.at).toLocaleDateString('zh-CN')}</span>
+                    </span>
+                    {n.tags.length ? (
+                      <div className="chiprow">
+                        {n.tags.map((t) => (
+                          <span key={t} className="tag tag--plain">
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                  {n.text ? <p className="u3-notecard__text">{n.text}</p> : null}
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <Card className="card--flat">
+              <p className="muted" style={{ margin: 0 }}>
+                这件商品还没人写笔记，来写第一条，帮下一位挑选的人。
+              </p>
+            </Card>
+          )}
+          <div className="btn-row">
+            <Link className="btn btn--soft btn--sm" to={`/community?productId=${encodeURIComponent(product.id)}#write`}>
+              <Icon name="edit" size={16} />
+              写一条笔记
+            </Link>
+            <Link className="btn btn--ghost btn--sm" to="/community">
+              看全部笔记
+            </Link>
+          </div>
+        </div>
+      </Section>
 
       <Section title="接下来" sub="对比、提问、纠错、看档案，都可以，顺序随意">
         <div className="stack stack--sm">

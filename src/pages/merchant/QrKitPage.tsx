@@ -326,7 +326,7 @@ export default function QrKitPage() {
               <Field label="店名" htmlFor="kit-shop" hint="默认取商家资料里的店名；留空则显示“商家自查公示”">
                 <input id="kit-shop" className="input" maxLength={20} value={shop} onChange={(e) => setShop(e.target.value)} />
               </Field>
-              <Field label="一句话" htmlFor="kit-line" hint="只用预设文案，不接收自由文本">
+              <Field label="一句话" htmlFor="kit-line" hint="从预设文案里选一句，随二维码一起展示">
                 <select id="kit-line" className="select" value={lineId} onChange={(e) => setLineId(e.target.value)}>
                   {LINES.map((l) => (
                     <option key={l.id} value={l.id}>

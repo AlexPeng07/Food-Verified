@@ -3,16 +3,14 @@
 /* ============ 入口页 ============ */
 .hero {
   display: grid;
-  grid-template-columns: 1fr 128px;
+  grid-template-columns: 1fr 112px;
   grid-template-areas:
     'title title'
-    'lead mascot'
     'search search'
-    'meta meta'
-    'disc disc';
+    'quick mascot';
   column-gap: var(--sp-3);
   row-gap: var(--sp-3);
-  align-items: start;
+  align-items: center;
   padding: var(--sp-4) 0 var(--sp-5);
 }
 
@@ -25,15 +23,9 @@
   text-wrap: balance;
 }
 
-.hero__lead {
-  grid-area: lead;
-  color: var(--ink-2);
-  max-width: 44ch;
-}
-
 .hero__mascot {
   grid-area: mascot;
-  width: 128px;
+  width: 112px;
   justify-self: end;
   padding: 6px 6px 0;
   background: var(--paper-raised);
@@ -55,11 +47,8 @@
   max-width: 520px;
 }
 
-.hero__meta {
-  grid-area: meta;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.hero__quick {
+  grid-area: quick;
 }
 
 .hero__disc {
@@ -72,10 +61,8 @@
     grid-template-columns: 1fr 160px;
     grid-template-areas:
       'title mascot'
-      'lead mascot'
       'search mascot'
-      'meta mascot'
-      'disc mascot';
+      'quick mascot';
     column-gap: var(--sp-6);
     row-gap: var(--sp-4);
     align-items: center;

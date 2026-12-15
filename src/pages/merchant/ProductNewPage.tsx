@@ -366,7 +366,7 @@ export default function ProductNewPage() {
               ))}
             </div>
           </fieldset>
-          <p className="tiny">问答只用预设条目，不接收自由文本。</p>
+          <p className="tiny">选几条常见问答，随公示页一起展示给消费者。</p>
         </Card>
       ) : null}
 

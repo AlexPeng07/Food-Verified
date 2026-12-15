@@ -409,7 +409,7 @@ export default function DiaryPage() {
         )}
       </Section>
 
-      <Section title="快速添加" sub="食物只能从成分表里选，不接收自由文本" id="diary-add">
+      <Section title="快速添加" sub="从成分表里选食物，点选就能带入能量与营养" id="diary-add">
         <Card className="stack">
           <Field label="餐次">
             <Segmented value={slot} ariaLabel="餐次" options={SLOTS.map((s) => ({ value: s, label: s }))} onChange={setSlot} />

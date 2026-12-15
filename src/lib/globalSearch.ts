@@ -77,7 +77,7 @@ export const SEARCH_KIND_LABEL: Record<SearchKind, string> = {
   quiz: '知识闯关',
   shop: '商家公示',
   merchant: '商家产品',
-  note: '社区笔记',
+  note: '商品笔记',
   tool: '功能入口',
 }
 
@@ -380,16 +380,17 @@ function buildStaticIndex(): SearchHit[] {
     })
   }
 
-  // 共享社区笔记（我爱吃吃）
+  // 共享社区笔记
   for (const n of DEMO_COMMUNITY_NOTES) {
+    const body = n.text || n.tags.join('、')
     push({
       id: `note-${n.id}`,
       kind: 'note',
       title: `${n.productName} · 社区笔记`,
-      snippet: trimSnippet(`${n.author ?? '社区用户'} 记录：${n.tags.join('、')}`),
+      snippet: trimSnippet(`${n.author ?? '社区用户'}：${body}`),
       to: '/community',
       meta: `笔记 · ${n.author ?? '社区用户'}`,
-      keywords: `${n.productName} ${n.tags.join(' ')} ${n.author ?? ''}`,
+      keywords: `${n.productName} ${body} ${n.tags.join(' ')} ${n.author ?? ''}`,
     })
   }
 
@@ -421,14 +422,15 @@ function localHits(): SearchHit[] {
   if (typeof window === 'undefined') return out
   // 本机笔记
   for (const n of listNotes()) {
+    const body = n.text || n.tags.join('、')
     out.push({
       id: `local-note-${n.id}`,
       kind: 'note',
       title: `${n.productName} · 我的笔记`,
-      snippet: trimSnippet(n.tags.join('、')),
+      snippet: trimSnippet(body),
       to: '/community',
-      meta: '个人笔记',
-      keywords: `${n.productName} ${n.tags.join(' ')}`,
+      meta: '我的笔记',
+      keywords: `${n.productName} ${body} ${n.tags.join(' ')}`,
     })
   }
   // 本机核验历史（只补充未收录进档案库的本次核验商品，避免同一商品在“商品档案”里出现两次）

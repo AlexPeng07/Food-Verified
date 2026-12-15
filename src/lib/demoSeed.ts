@@ -16,9 +16,11 @@ import {
   DEMO_MERCHANT_FEEDBACK,
   DEMO_MERCHANT_PRODUCT_SEEDS,
   DEMO_USER,
+  DEMO_USER_NOTES,
 } from './demoData'
+import type { Note } from './models'
 
-const SEED_VERSION = 'demo:seed:v10'
+const SEED_VERSION = 'demo:seed:v11'
 const SHOP_ID = 'shop-liangxin'
 
 function pad(n: number) {
@@ -552,47 +554,18 @@ function seedUser(force: boolean): void {
   seedUserHistory(force)
 
   seedIfEmpty('favorites', ['arch-34', 'arch-43', 'arch-31', 'arch-40', 'arch-45'], force)
-  seedIfEmpty(
-    'notes',
-    [
-      {
-        id: 'note-mine-1',
-        productId: 'arch-01',
-        productName: 'Indomie 营多捞面（原味）方便面',
-        tags: ['与上次一致', '买后核对无误'],
-        at: isoAt(3, 18, 20),
-      },
-      {
-        id: 'note-mine-2',
-        productId: 'arch-34',
-        productName: '卫龙 魔芋爽（香辣味）',
-        tags: ['配料有变化', '存疑待查'],
-        at: isoAt(1, 20, 10),
-      },
-      {
-        id: 'note-mine-3',
-        productId: 'arch-02',
-        productName: '雪碧 零卡柠檬味汽水（无糖清爽柠檬味）',
-        tags: ['包装改版', '营养表有变化'],
-        at: isoAt(5, 19, 40),
-      },
-      {
-        id: 'note-mine-4',
-        productId: 'arch-13',
-        productName: '可比克 香辣味薯片',
-        tags: ['与上次一致', '买后核对无误'],
-        at: isoAt(6, 17, 55),
-      },
-      {
-        id: 'note-mine-5',
-        productId: 'arch-43',
-        productName: '可口可乐 汽水',
-        tags: ['营养表有变化', '包装改版'],
-        at: isoAt(8, 20, 25),
-      },
-    ],
-    force,
-  )
+  if (force || !hasNonEmpty('notes')) {
+    writeKV('notes', DEMO_USER_NOTES.map((n) => ({ ...n, tags: [...n.tags] })))
+  } else {
+    // 旧版本示例笔记没有口语化正文：保留用户自己写的笔记，只把示例笔记升级为完整版本
+    const existing = readKV<Note[]>('notes', [])
+    const demoNotes = existing.filter((n) => n.id.startsWith('note-mine-'))
+    const needsUpgrade = !demoNotes.length || demoNotes.some((n) => !n.text)
+    if (needsUpgrade) {
+      const custom = existing.filter((n) => !n.id.startsWith('note-mine-'))
+      writeKV('notes', [...DEMO_USER_NOTES.map((n) => ({ ...n, tags: [...n.tags] })), ...custom])
+    }
+  }
 
   const pick = (id: string) => archiveProducts.find((p) => p.id === id) ?? archiveProducts[0]
   seedIfEmpty(

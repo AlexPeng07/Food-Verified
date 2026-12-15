@@ -90,7 +90,7 @@ export default function ListsPage() {
 
   return (
     <div className="stack stack--lg">
-      <PageHead eyebrow="购物清单" title="要买的东西，先记下来" lead="清单保存在你的个人空间，仅自己可见，勾选状态实时保存。" />
+      <PageHead eyebrow="购物清单" title="要买的东西，先记下来" lead="清单保存在你的个人空间，买完一项勾一项，状态实时保存。" />
 
       <Card className="card--sunken">
         <div className="u2-band">

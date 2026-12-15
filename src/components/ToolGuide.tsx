@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { Mascot, type MascotPose } from './Mascot'
 import { CONSUMER_TOOL_GROUPS, MERCHANT_TOOL_GROUPS, type ToolEntry, type ToolGroup } from '../lib/toolDirectory'
 import { readKV, writeKV } from '../lib/store'
+import { TOTAL_DATA_COUNT } from '../lib/dataStats'
 
 export const toolGuideKey = (to: string) => `guide:tool:v1:${to}`
 
@@ -86,6 +87,30 @@ const GROUP_GUIDE: Record<string, GroupGuide> = {
   },
 }
 
+/** 个别功能与所属分组的引导差异较大时，按入口单独写引导 */
+const TOOL_GUIDE_OVERRIDE: Record<string, GroupGuide> = {
+  '/search': {
+    pose: 'search',
+    lead: '商品、食物、声称、条款、商家、笔记和功能入口，一次搜索全部翻出来。',
+    steps: [
+      '输入商品名、食物名或关键词，结果会按类别分组展示。',
+      '点开任意结果直接进入对应页面；食物结果会同步补全全量成分表。',
+      '没有搜到的话换个更短的关键词，或直接去商品档案、食物库、商家公示。',
+    ],
+    tip: `平台已收录 ${TOTAL_DATA_COUNT.toLocaleString('zh-CN')} 条可检索数据，覆盖 9 类内容。`,
+  },
+  '/community': {
+    pose: 'write',
+    lead: '看看大家吃过的真实感受，也把你自己的一句话写在商品下面。',
+    steps: [
+      '在「笔记」里逛一逛，按「社区动态」或「我的笔记」筛选，给有共鸣的笔记点「有帮助」。',
+      '在「写一条」里选一件商品，像跟朋友聊天一样写两句感受，也可以顺手点选标签。',
+      '发布后会挂在对应商品下面，商品页也能看到，在「我的档案」里随时回看。',
+    ],
+    tip: '真实、具体的感受最有参考价值，比如口味、分量和会不会再买。',
+  },
+}
+
 const DEFAULT_GUIDE: GroupGuide = {
   pose: 'stand',
   lead: '这一页把对应的功能集中在一起，按提示一步步操作即可。',
@@ -140,7 +165,7 @@ export function ToolGuideHost() {
   }, [location.pathname, location.search])
 
   if (!current) return null
-  const guide = GROUP_GUIDE[current.group.id] ?? DEFAULT_GUIDE
+  const guide = TOOL_GUIDE_OVERRIDE[current.item.to] ?? GROUP_GUIDE[current.group.id] ?? DEFAULT_GUIDE
   const { group, item } = current
 
   const close = () => {

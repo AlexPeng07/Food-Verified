@@ -78,10 +78,12 @@
   background: var(--paper-raised);
 }
 
-/* 折角（照片卡、档案卡） */
+/* 折角（照片卡、档案卡）
+   顶部预留折角高度，避免右上角折角压住标题、来源角标等文案与内容 */
 .fold {
   position: relative;
   overflow: hidden;
+  padding-top: 34px;
 }
 
 /* 折角：用两段实色三角拼出翻起的纸角，不用渐变 */
@@ -90,8 +92,8 @@
   position: absolute;
   top: 0;
   right: 0;
-  width: 34px;
-  height: 34px;
+  width: 26px;
+  height: 26px;
   background-color: var(--paper-deep);
   clip-path: polygon(0 0, 100% 0, 100% 100%);
   border-bottom: var(--stroke-1) solid var(--ink);
@@ -103,8 +105,8 @@
   position: absolute;
   top: 0;
   right: 0;
-  width: 34px;
-  height: 34px;
+  width: 26px;
+  height: 26px;
   background-color: var(--paper);
   clip-path: polygon(0 0, 100% 0, 0 100%);
   border-left: var(--stroke-1) solid var(--ink);

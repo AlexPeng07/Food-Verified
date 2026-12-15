@@ -19,6 +19,7 @@ import {
   standards,
   standardsUpdatedAt,
 } from '../lib/seed'
+import { DATA_COUNTS } from '../lib/dataStats'
 
 const FOUR_STATES: { outcome: Outcome; pose: MascotPose; text: string }[] = [
   { outcome: 'meets', pose: 'wave', text: '标签标示值满足该声称在标准里的条件。' },
@@ -59,7 +60,7 @@ const AI_CAPS = [
   },
   {
     title: '全站搜索',
-    text: '一次搜索覆盖商品档案、全部食物数据、声称规则、标准条款、词条、商家公示、社区笔记与功能入口。',
+    text: '一次搜索覆盖商品档案、全部食物数据、声称规则、标准条款、词条、商家公示、商品笔记与功能入口。',
   },
 ]
 
@@ -157,6 +158,10 @@ export default function AboutPage() {
         <div className="grid grid--2">
           <Card className="card--flat stack stack--sm">
             <strong>食物参考库</strong>
+            <p className="tiny">
+              共 {DATA_COUNTS.foodTotal.toLocaleString('zh-CN')} 条食物数据：精选 {DATA_COUNTS.foodReference} 条、全量成分表{' '}
+              {DATA_COUNTS.composition.toLocaleString('zh-CN')} 条、GI {DATA_COUNTS.gi} 种、嘌呤 {DATA_COUNTS.purine} 条。
+            </p>
             <p className="tiny">来源：{foodReferenceSource}</p>
             <p className="tiny">{foodReferenceLicense}</p>
           </Card>
@@ -167,6 +172,9 @@ export default function AboutPage() {
           </Card>
           <Card className="card--flat stack stack--sm">
             <strong>GI 与嘌呤</strong>
+            <p className="tiny">
+              GI {DATA_COUNTS.gi} 种食物分 9 个品类；嘌呤 {DATA_COUNTS.purine} 条含品类与常用别名。
+            </p>
             <p className="tiny">GI：{giSource}</p>
             <p className="tiny">嘌呤：{purineSource}</p>
           </Card>
@@ -228,7 +236,7 @@ export default function AboutPage() {
             </li>
             <li>昵称即身份：草稿、历史、产品与版本随你的个人空间保存，可随时导出备份。</li>
             <li>
-              档案库包含 {archiveProducts.length} 组社区用户 我爱吃吃 上传的商品图与标签图（按图转录）和 {demoProducts.length} 组合成示例，通过来源角标清晰区分。
+              档案库共 {archiveProducts.length + demoProducts.length} 件：包含 {archiveProducts.length} 组社区用户 我爱吃吃 上传的商品图与标签图（按图转录）和 {demoProducts.length} 组合成示例，通过来源角标清晰区分。
             </li>
           </ul>
           <div className="btn-row">

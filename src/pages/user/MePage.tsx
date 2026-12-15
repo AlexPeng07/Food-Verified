@@ -366,13 +366,16 @@ export default function MePage() {
                   <strong className="u3-wrap-text">{n.productName}</strong>
                   <span className="tiny num">{fmtAt(n.at)}</span>
                 </div>
-                <div className="chiprow">
-                  {n.tags.map((t) => (
-                    <span className="tag tag--plain" key={t}>
-                      {t}
-                    </span>
-                  ))}
-                </div>
+                {n.text ? <p style={{ margin: 0 }}>{n.text}</p> : null}
+                {n.tags.length ? (
+                  <div className="chiprow">
+                    {n.tags.map((t) => (
+                      <span className="tag tag--plain" key={t}>
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
               </Card>
             ))}
           </div>
@@ -381,7 +384,7 @@ export default function MePage() {
             <EmptyState
               art="board"
               title="还没有笔记"
-              text="笔记只用预设关联项，保存在你的个人空间。"
+              text="把吃过的感受写在商品下面，第一条随时可以开始。"
               actions={
                 <Link className="btn btn--soft btn--sm" to="/community">
                   写下第一条
@@ -454,7 +457,7 @@ export default function MePage() {
         )}
       </Section>
 
-      <Section title="家庭档案（忌口）" sub="最多 5 人；保存在你的个人空间，仅自己可见">
+      <Section title="家庭档案（忌口）" sub="最多 5 人；保存在你的个人空间">
         <div className="stack stack--sm">
           {members.map((m) => (
             <Card key={m.id} className="stack stack--sm">

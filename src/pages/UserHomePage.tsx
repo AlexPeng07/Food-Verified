@@ -22,6 +22,7 @@ import {
 } from '../lib/models'
 import { readKV, uid, writeKV } from '../lib/store'
 import { allProductById, archiveProducts, topics } from '../lib/seed'
+import { DATA_COUNTS, TOTAL_DATA_COUNT } from '../lib/dataStats'
 import { CONSUMER_TOOL_GROUPS, countTools } from '../lib/toolDirectory'
 import { calcProfile, currentMember, fmt, readExtra } from './user/ProfilePage'
 
@@ -40,7 +41,10 @@ function FoodQuickSearch() {
       <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
         <div>
           <h2 className="card__title">食物速查</h2>
-          <p className="tiny">搜一次，同时看中国食物成分表、GI 分级与嘌呤含量。</p>
+          <p className="tiny">
+            共收录 {DATA_COUNTS.foodTotal.toLocaleString('zh-CN')} 条食物数据：精选 {DATA_COUNTS.foodReference} · 全量成分表{' '}
+            {DATA_COUNTS.composition.toLocaleString('zh-CN')} · GI {DATA_COUNTS.gi} · 嘌呤 {DATA_COUNTS.purine}。
+          </p>
         </div>
         <Link className="section__more" to="/foods">
           打开食物库
@@ -82,7 +86,9 @@ function GlobalSearchBar() {
       <div className="row row--between" style={{ gap: 8, flexWrap: 'wrap' }}>
         <div>
           <h2 className="card__title">全站搜索</h2>
-          <p className="tiny">商品档案、全部食物数据、声称、标准、商家公示、社区笔记与功能入口，一次搜完。</p>
+          <p className="tiny">
+            平台已收录 {TOTAL_DATA_COUNT.toLocaleString('zh-CN')} 条可检索数据：商品档案、全部食物数据、声称、标准、商家公示、商品笔记与功能入口，一次搜完。
+          </p>
         </div>
         <Link className="section__more" to="/search">
           打开搜索页
@@ -132,7 +138,17 @@ export default function UserHomePage() {
     { to: '/diary', icon: 'notepad', title: '饮食日记', value: `${diaryDays.length} 天`, text: `今天已记 ${todayItems.length} 条 · 约 ${todayKcal} kcal` },
     { to: '/favorites', icon: 'folder', title: '我的收藏', value: `${favorites.length} 件`, text: favNames.length ? `最近收藏：${favNames.join('、')}` : '在结果页点收藏，商品会出现在这里' },
     { to: '/lists', icon: 'list', title: '购物清单', value: `${lists.length} 份`, text: `待买 ${pendingCount} 项${lists[0] ? ` · ${lists[0].name}` : ''}` },
-    { to: '/community', icon: 'pen', title: '标签笔记', value: `${notes.length} 条`, text: notes[0] ? `${notes[0].productName} · ${notes[0].tags.join(' / ')}` : '写下第一条核对笔记' },
+    {
+      to: '/community',
+      icon: 'pen',
+      title: '商品笔记',
+      value: `${notes.length} 条`,
+      text: notes[0]
+        ? `${notes[0].productName} · ${
+            notes[0].text ? `${notes[0].text.slice(0, 24)}${notes[0].text.length > 24 ? '…' : ''}` : notes[0].tags.join(' / ')
+          }`
+        : '写下第一条商品笔记',
+    },
     { to: '/goals', icon: 'ring', title: '目标挑战', value: `${goals.length} 个`, text: '7 天小挑战 · 有记录的日子自动点亮' },
     { to: '/history', icon: 'history', title: '核验历史', value: `${historyAll.length} 条`, text: historyAll[0] ? `最近：${historyAll[0].name}` : '完成一次核验后自动记录' },
   ]
@@ -395,7 +411,7 @@ export default function UserHomePage() {
           to="/products"
           icon="box"
           title="商品档案"
-          text={`看 ${archiveProducts.length} 组社区上传商品与配料、营养表和原始标签图。`}
+          text={`${DATA_COUNTS.products} 件商品档案：${DATA_COUNTS.archiveProducts} 组社区上传 + ${DATA_COUNTS.demoProducts} 组示例，含配料、营养表和原始标签图。`}
           action="看档案"
           tone="moss"
         />
@@ -464,7 +480,7 @@ export default function UserHomePage() {
         </div>
       </Section>
 
-      <Section title="商品档案" sub={`共 ${archiveProducts.length} 件社区上传商品 · 先看 6 件，全部档案可查看全部`} more="全部档案" moreTo="/products">
+      <Section title="商品档案" sub={`共 ${DATA_COUNTS.products} 件档案（${DATA_COUNTS.archiveProducts} 件社区上传 · ${DATA_COUNTS.demoProducts} 件示例） · 先看 6 件`} more="全部档案" moreTo="/products">
         <div className="home-products">
           {showcase.map((p) => (
             <Link key={p.id} to={`/products/${p.id}`} className="home-product">

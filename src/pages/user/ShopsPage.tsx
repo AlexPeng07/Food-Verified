@@ -156,7 +156,7 @@ export default function ShopsPage() {
               社区用户 <b>{DEMO_USER.nickname}</b> 已上传 {DEMO_USER.uploads} 组包装档案，笔记与纠错对所有访客可见。
             </span>
             <Link className="section__more" to="/community">
-              看社区笔记
+              看商品笔记
             </Link>
           </div>
         </Card>

@@ -1,6 +1,6 @@
 /**
  * 本机数据模型 —— 所有“用户产生”的内容都只保存在这台设备上。
- * 不做账号体系；不接收自由文本的用户内容（笔记、反馈、贡献均为预设选项 + 结构化字段）。
+ * 不做账号体系；商品笔记支持一句口语化感受 + 预设关联项，反馈与贡献使用结构化字段。
  */
 import { idbDel, idbGet, idbPut, readKV, uid, writeKV } from './store'
 import { encodePayload, type EncodeResult } from './payload'
@@ -444,18 +444,34 @@ export function publicUrl(d: string): string {
   return `${window.location.origin}/m?d=${d}`
 }
 
-/* ============ 用户本机内容（预设选项，无自由文本） ============ */
+/* ============ 用户本机内容 ============ */
 
-export const NOTE_TAGS = ['与上次一致', '包装改版', '配料有变化', '营养表有变化', '促销话术与标签不一致', '买后核对无误', '存疑待查']
+export const NOTE_TAGS = [
+  '好吃想回购',
+  '口味偏甜',
+  '口味偏咸',
+  '口感惊喜',
+  '热量有点高',
+  '与上次一致',
+  '包装改版',
+  '配料有变化',
+  '营养表有变化',
+  '买后核对无误',
+  '存疑待查',
+]
 
 export interface Note {
   id: string
   productId: string
   productName: string
+  /** 口语化感受/评论，例如“这个糖好好吃，只不过热量有点高” */
+  text?: string
   tags: string[]
   at: string
-  /** 社区共享笔记的作者昵称（本机笔记可留空） */
+  /** 作者昵称（社区共享笔记与本机笔记都可展示） */
   author?: string
+  /** 基础“有帮助”数量；本机点赞另存，不覆盖这里 */
+  likes?: number
 }
 
 export interface Contribution {
@@ -504,6 +520,7 @@ export interface QuizResult {
 
 const K = {
   notes: 'notes',
+  noteLikes: 'community:note-likes',
   contributions: 'contributions',
   lists: 'lists',
   diary: 'diary',
@@ -515,10 +532,18 @@ const K = {
 }
 
 export const listNotes = () => readKV<Note[]>(K.notes, [])
-export const addNote = (n: Omit<Note, 'id' | 'at'>) => {
-  const next: Note = { ...n, id: uid(), at: new Date().toISOString() }
+export const addNote = (n: Omit<Note, 'id' | 'at' | 'likes'>) => {
+  const next: Note = { ...n, id: uid(), at: new Date().toISOString(), likes: 0 }
   writeKV(K.notes, [next, ...listNotes()])
   return next
+}
+
+export const listLikedNotes = () => readKV<string[]>(K.noteLikes, [])
+export const toggleLikedNote = (id: string) => {
+  const current = listLikedNotes()
+  const liked = current.includes(id)
+  writeKV(K.noteLikes, liked ? current.filter((x) => x !== id) : [id, ...current])
+  return !liked
 }
 
 export const listContributions = () => readKV<Contribution[]>(K.contributions, [])

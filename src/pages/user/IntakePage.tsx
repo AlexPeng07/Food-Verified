@@ -188,7 +188,7 @@ export default function IntakePage() {
               </button>
             </div>
           </div>
-          {saved ? <Notice tone="moss">已保存笔记。换浏览器就看不到这份记录。</Notice> : null}
+          {saved ? <Notice tone="moss">已保存今天的摄入记录。</Notice> : null}
           {totals === 0 ? <p className="tiny">这一天还没填任何数值。</p> : null}
         </Card>
       </Section>

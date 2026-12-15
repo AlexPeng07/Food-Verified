@@ -204,6 +204,111 @@
   flex-wrap: wrap;
 }
 
+.u3-note-feed {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.u3-notecard__product {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.u3-notecard__product-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.u3-notecard__thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  overflow: hidden;
+  border: var(--stroke-1) solid var(--rule-strong);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink-3);
+}
+
+.u3-notecard__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.u3-notecard__product-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.u3-notecard__text {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.u3-notecard__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
+.u3-note__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 1px solid var(--moss);
+  border-radius: 50%;
+  background: var(--moss-soft);
+  color: var(--moss);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.u3-helpful {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: var(--stroke-1) solid var(--rule-strong);
+  border-radius: 999px;
+  background: var(--paper-raised);
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease-out, color var(--dur-fast) ease-out, background-color var(--dur-fast) ease-out;
+}
+
+.u3-helpful:hover {
+  border-color: var(--moss);
+  color: var(--moss);
+}
+
+.u3-helpful[aria-pressed='true'] {
+  border-color: var(--moss);
+  background: var(--moss-soft);
+  color: var(--moss);
+}
+
 .u3-code {
   margin: 0;
   padding: 12px;

@@ -228,7 +228,7 @@ export default function GoalsPage() {
         }
       />
 
-      <Notice tone="sand">{COPY.localOnly} 挑战进度与徽章保存在个人空间，不做排行榜。</Notice>
+      <Notice tone="sand">{COPY.localOnly} 挑战进度与徽章保存在个人空间，按自己的节奏慢慢来。</Notice>
 
       {!member ? (
         <Card>

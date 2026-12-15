@@ -31,6 +31,7 @@ import {
   type CompositionItem,
 } from '../../lib/seed'
 import '../../styles/u2.css'
+import { DATA_COUNTS } from '../../lib/dataStats'
 
 /**
  * 食物参考库 `/foods`（09 §2.29）
@@ -477,7 +478,7 @@ export default function FoodsPage() {
       <PageHead
         eyebrow="食物参考库"
         title="常见食物的成分参照"
-        lead="按每 100 g 可食部给参考值；搜一次，就能同时看到中国食物成分表、GI 分级与嘌呤含量。"
+        lead={`按每 100 g 可食部给参考值；共收录 ${DATA_COUNTS.foodTotal.toLocaleString('zh-CN')} 条食物数据（精选 ${DATA_COUNTS.foodReference} · 全量成分表 ${DATA_COUNTS.composition.toLocaleString('zh-CN')} · GI ${DATA_COUNTS.gi} · 嘌呤 ${DATA_COUNTS.purine}），搜一次就能同时看到成分表、GI 分级与嘌呤含量。`}
         right={<SourceBadge kind="ref" />}
       />
 
@@ -528,7 +529,7 @@ export default function FoodsPage() {
                 <FoodProfileCard key={h.key} hit={h} />
               ))}
               <Card className="card--flat stack stack--sm">
-                <p className="tiny">想查更细的条目？全量成分表共 3477 条，可以继续搜“{qAll.trim()}”。</p>
+                <p className="tiny">想查更细的条目？全量成分表共 {DATA_COUNTS.composition.toLocaleString('zh-CN')} 条，可以继续搜“{qAll.trim()}”。</p>
                 <div className="btn-row">
                   <Link className="btn btn--soft btn--sm" to={`/foods?tab=comp&scope=full&q=${encodeURIComponent(qAll.trim())}`}>
                     在全量成分表中继续搜

@@ -80,7 +80,7 @@ export default function LibraryPage() {
       <PageHead
         eyebrow="档案库"
         title="商家常用词条"
-        lead="查配料怎么解释、添加剂属于哪一类、声称的条件是什么、条款原文怎么写。全部只读。"
+        lead="查配料怎么解释、添加剂属于哪一类、声称的条件是什么、条款原文怎么写，一页查完。"
       />
 
       <Card className="card--sunken">
@@ -296,7 +296,7 @@ export default function LibraryPage() {
       ) : null}
 
       <Card className="card--flat stack stack--sm">
-        <p className="tiny">库里的内容是公开标准的摘录与词义解释，只读，不能在这里改。需要补充请联系我们。</p>
+        <p className="tiny">库里的内容是公开标准的摘录与词义解释；需要补充词条可以提交反馈。</p>
         <Link className="btn btn--ghost btn--sm" to="/merchant/feedback">
           提一个词条补充
         </Link>

@@ -1,57 +1,69 @@
 import '../../styles/u3.css'
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Icon } from '../../components/Icons'
 import { MascotNote } from '../../components/Mascot'
 import { EmptyState, ErrorState } from '../../components/States'
-import { Card, Disclaimer, Field, Filters, Notice, PageHead, Section, SourceBadge, type SourceKind } from '../../components/ui'
+import { Card, Field, Filters, Notice, PageHead, Section, SourceBadge, type SourceKind } from '../../components/ui'
 import { toast } from '../../components/Toast'
-import { COPY } from '../../lib/copy'
-import { allProductById, allProducts, archiveProducts } from '../../lib/seed'
-import { NOTE_TAGS, addNote, getHistory, getProduct, listHistory, listNotes, listProducts, type Note } from '../../lib/models'
+import { allProductById, allProducts } from '../../lib/seed'
+import {
+  NOTE_TAGS,
+  addNote,
+  getHistory,
+  getProduct,
+  getProfile,
+  listHistory,
+  listLikedNotes,
+  listNotes,
+  listProducts,
+  toggleLikedNote,
+  type Note,
+} from '../../lib/models'
 import { DEMO_COMMUNITY_NOTES } from '../../lib/demoData'
 import { storageAvailable } from '../../lib/store'
 
 /**
- * 社区 `/community`（09 §2.13）
- * 只读示例笔记 + 本机笔记，全部挂在商品下面；发布必须先选商品与关联项。
- * 笔记只保存在当前浏览器；示例内容不可编辑。无本机内容时显示示例笔记。
+ * 商品笔记 `/community`
+ * 社区共享笔记 + 我的笔记，全部挂在商品下面；可以写口语化感受并选填关联标签，也可以给有帮助的笔记点赞。
  */
 
-type FilterKey = 'all' | 'shared' | 'example' | 'mine'
+type FilterKey = 'all' | 'shared' | 'mine'
 
-const FILTER_OPTIONS: { value: FilterKey; label: string }[] = [
-  { value: 'all', label: '全部' },
-  { value: 'shared', label: `社区 ${DEMO_COMMUNITY_NOTES.length}` },
-  { value: 'mine', label: '我的' },
-  { value: 'example', label: '示例' },
+/** 社区共享笔记：模拟社区用户的真实体验，所有访客可见 */
+const SHARED_NOTES: Note[] = DEMO_COMMUNITY_NOTES.map((n) => ({ ...n, tags: [...n.tags] }))
+
+const QUICK_OPENERS = [
+  '这个糖好好吃，只不过热量有点高，一颗解馋刚刚好',
+  '味道很合我口味，下次还会再买',
+  '和上次买的味道一样，包装换了新版本',
 ]
 
-/** 社区共享笔记：由模拟用户「我爱吃吃」发布，所有访客可见 */
-const SHARED_NOTES: Note[] = DEMO_COMMUNITY_NOTES.map((n) => ({ ...n }))
-
-/** 示例笔记：由社区上传商品 + 预设关联项拼出，只读，仅用于展示页面结构，不是真实用户内容 */
-const EXAMPLE_NOTES: (Note & { example: true })[] = archiveProducts.slice(0, 4).map((p, i) => ({
-  id: `example-${p.id}`,
-  productId: p.id,
-  productName: p.name,
-  tags: [NOTE_TAGS[i % NOTE_TAGS.length], NOTE_TAGS[(i + 4) % NOTE_TAGS.length]],
-  at: '',
-  example: true as const,
-}))
-
 function sourceOf(productId: string): { kind: SourceKind; label: string } {
-  if (getHistory(productId)) return { kind: 'photo', label: '我的核验' }
   const known = allProductById.get(productId)
   if (known?.source === 'demo') return { kind: 'demo', label: '示例商品' }
   if (known?.source === 'provided') return { kind: 'provided', label: '社区上传档案' }
+  if (getHistory(productId)) return { kind: 'photo', label: '我的核验' }
   if (getProduct(productId)) return { kind: 'merchant', label: '商家产品' }
   return { kind: 'crowd', label: '来源不明' }
 }
 
 function resultLink(productId: string): string | undefined {
-  if (getHistory(productId) || allProductById.get(productId) || getProduct(productId)) return `/result/${productId}`
+  if (getHistory(productId) || allProductById.has(productId) || getProduct(productId)) return `/result/${productId}`
   return undefined
+}
+
+function productMeta(productId: string): string {
+  const known = allProductById.get(productId)
+  if (known) return [known.brand, known.spec, known.category].filter(Boolean).join(' · ')
+  const mine = getProduct(productId)
+  if (mine) return [mine.spec, mine.category].filter(Boolean).join(' · ')
+  return ''
+}
+
+function thumbOf(productId: string): string | undefined {
+  const file = allProductById.get(productId)?.images?.front
+  return file ? `/archive/${file}` : undefined
 }
 
 function fmtAt(iso: string): string {
@@ -61,39 +73,63 @@ function fmtAt(iso: string): string {
 }
 
 export default function CommunityPage() {
+  const [params] = useSearchParams()
+  const queryProductId = (params.get('productId') ?? '').trim()
+  const queryFilter = params.get('filter') === 'mine' ? 'mine' : 'all'
   const [storageOk, setStorageOk] = useState(() => storageAvailable())
-  const [filter, setFilter] = useState<FilterKey>('all')
+  const [filter, setFilter] = useState<FilterKey>(queryFilter)
   const [tick, setTick] = useState(0)
-  const [productId, setProductId] = useState('')
+  const [productId, setProductId] = useState(queryProductId)
+  const [text, setText] = useState('')
   const [tags, setTags] = useState<string[]>([])
   const [formError, setFormError] = useState('')
 
+  useEffect(() => {
+    if (queryProductId) setProductId(queryProductId)
+  }, [queryProductId])
+
+  useEffect(() => {
+    if (queryFilter === 'mine') setFilter('mine')
+  }, [queryFilter])
+
   const mine = useMemo(() => (storageOk ? listNotes() : []), [storageOk, tick])
+  const likedIds = useMemo(() => (storageOk ? listLikedNotes() : []), [storageOk, tick])
+  const myName = useMemo(() => getProfile().nickname || '我爱吃吃', [tick])
 
   const productOptions = useMemo(() => {
     const map = new Map<string, string>()
     for (const r of listHistory()) map.set(r.id, r.name)
     for (const p of allProducts) if (!map.has(p.id)) map.set(p.id, p.name)
     for (const p of listProducts()) if (!map.has(p.id)) map.set(p.id, p.name)
+    if (queryProductId && !map.has(queryProductId)) {
+      const known = allProductById.get(queryProductId)
+      const history = getHistory(queryProductId)
+      const merchant = getProduct(queryProductId)
+      const name = known?.name ?? history?.name ?? merchant?.name
+      if (name) map.set(queryProductId, name)
+    }
     return [...map.entries()]
-  }, [tick])
+  }, [tick, queryProductId])
+
+  const selectedName = productOptions.find(([id]) => id === productId)?.[1] ?? ''
 
   const visible = useMemo(() => {
-    if (filter === 'mine') return mine
-    if (filter === 'example') return EXAMPLE_NOTES
-    if (filter === 'shared') return SHARED_NOTES
-    return [...SHARED_NOTES, ...mine, ...EXAMPLE_NOTES]
+    const sorted = (list: Note[]) => [...list].sort((a, b) => b.at.localeCompare(a.at))
+    if (filter === 'mine') return sorted(mine)
+    if (filter === 'shared') return sorted(SHARED_NOTES)
+    return sorted([...SHARED_NOTES, ...mine])
   }, [filter, mine])
 
-  const groups = useMemo(() => {
-    const map = new Map<string, { productId: string; productName: string; notes: (Note & { example?: boolean })[] }>()
-    for (const n of visible) {
-      const g = map.get(n.productId) ?? { productId: n.productId, productName: n.productName, notes: [] }
-      g.notes.push(n)
-      map.set(n.productId, g)
-    }
-    return [...map.values()]
-  }, [visible])
+  const mineIds = useMemo(() => new Set(mine.map((n) => n.id)), [mine])
+
+  const filterOptions = useMemo(
+    () => [
+      { value: 'all' as const, label: `全部 ${SHARED_NOTES.length + mine.length}` },
+      { value: 'shared' as const, label: `社区动态 ${SHARED_NOTES.length}` },
+      { value: 'mine' as const, label: `我的笔记 ${mine.length}` },
+    ],
+    [mine.length],
+  )
 
   const toggleTag = (tag: string) => {
     setTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]))
@@ -105,47 +141,62 @@ export default function CommunityPage() {
       setFormError('先选一件商品。')
       return
     }
-    if (!tags.length) {
-      setFormError('至少选一个关联项。')
+    const clean = text.trim()
+    if (!clean && !tags.length) {
+      setFormError('写一句感受，或选一个关联项，都可以发布。')
       return
     }
-    const name = productOptions.find(([id]) => id === productId)?.[1] ?? '未命名商品'
-    addNote({ productId, productName: name, tags })
+    const name = selectedName || allProductById.get(productId)?.name || getHistory(productId)?.name || getProduct(productId)?.name || '未命名商品'
+    addNote({
+      productId,
+      productName: name,
+      text: clean || undefined,
+      tags,
+      author: myName,
+    })
+    setText('')
     setTags([])
     setFormError('')
+    setFilter((prev) => (prev === 'shared' ? 'all' : prev))
     setTick((t) => t + 1)
-    toast(`已保存笔记：${name}`)
+    toast(`已发布笔记：${name}`, { actionLabel: '看我的笔记', actionTo: '/community?filter=mine' })
   }
 
   if (!storageOk) {
     return (
       <div className="stack stack--lg">
-        <PageHead eyebrow="社区" title="标签笔记" lead="笔记都挂在商品下面，保存在你的个人空间。" />
+        <PageHead eyebrow="社区" title="商品笔记" lead="把吃过的真实感受写在商品下面，帮下一位挑选的人少踩雷。" />
         <Card>
           <ErrorState
             title="数据存储不可用"
-            text="浏览器禁用了站点存储，笔记读不出来也写不进去。示例笔记仍可浏览。"
+            text="浏览器禁用了站点存储，笔记暂时读不出来也写不进去。社区动态仍可浏览。"
             onRetry={() => setStorageOk(storageAvailable())}
             retryLabel="重新检查"
             detail="localStorage 读写失败（storageAvailable 返回 false）。"
           />
         </Card>
-        <Disclaimer kind="user" />
       </div>
     )
   }
 
   return (
     <div className="stack stack--lg">
-      <PageHead eyebrow="社区" title="标签笔记" lead="每条笔记都挂在商品下面，保存在你的个人空间。示例笔记只读，不能编辑。" />
+      <PageHead
+        eyebrow="社区"
+        title="商品笔记"
+        lead="把吃过的真实感受写在商品下面：好吃、踩雷、配料变化，都能帮到下一位挑选的人。"
+      />
 
-      <Notice tone="sand">笔记保存在你的个人空间，仅自己可见。</Notice>
+      <Notice tone="sand">写下的一条会挂在对应商品下面，路过的朋友都能看到；也可以给有共鸣的笔记点「有帮助」。</Notice>
 
       <Card className="card--sunken">
-        <MascotNote pose="write" text="写下第一条（仅自己可见）。先选一件商品，再选一个关联项，不用自己写句子。" />
+        <MascotNote
+          pose="write"
+          text="挑一件商品，像跟朋友聊天一样写两句——「这个糖好好吃，只不过热量有点高」，真实就够了。"
+        />
       </Card>
 
-      <Section title="写一条" sub="只接收预设关联项，不接收自由文本">
+      <Section title="写一条" sub="选商品、写两句感受，也可以顺手加个标签" id="write">
         <Card className="stack">
           <Field label="商品" htmlFor="cm-product" error={formError && !productId ? formError : undefined}>
             <select
@@ -166,7 +217,48 @@ export default function CommunityPage() {
             </select>
           </Field>
 
-          <Field label="关联项" hint="可多选；没有合适的就先不写" error={formError && productId ? formError : undefined}>
+          <Field
+            label="写点感受"
+            htmlFor="cm-text"
+            hint="像跟朋友聊天一样：好不好吃、甜不甜、会不会再买…最多 140 字。"
+            error={formError && productId ? formError : undefined}
+            badge={
+              <span className="tiny num" style={{ marginLeft: 'auto' }}>
+                {text.length}/140
+              </span>
+            }
+          >
+            <textarea
+              id="cm-text"
+              className="textarea"
+              value={text}
+              maxLength={140}
+              placeholder="例如：这个糖好好吃，只不过热量有点高，一颗解馋刚刚好。"
+              onChange={(e) => {
+                setText(e.target.value)
+                setFormError('')
+              }}
+            />
+          </Field>
+
+          <div className="chiprow">
+            <span className="tiny">没想好怎么写？试试：</span>
+            {QUICK_OPENERS.map((x) => (
+              <button
+                key={x}
+                type="button"
+                className="filter"
+                onClick={() => {
+                  setText(x)
+                  setFormError('')
+                }}
+              >
+                {x}
+              </button>
+            ))}
+          </div>
+
+          <Field label="关联标签（选填）" hint="点选最贴近的感受或变化，也可以不选。">
             <div className="chiprow">
               {NOTE_TAGS.map((tag) => (
                 <button key={tag} type="button" className="filter" aria-pressed={tags.includes(tag)} onClick={() => toggleTag(tag)}>
@@ -178,7 +270,7 @@ export default function CommunityPage() {
 
           <div className="btn-row">
             <button type="button" className="btn btn--primary" onClick={submit}>
-              保存笔记
+              发布笔记
               <Icon name="arrow-right" size={18} />
             </button>
             {productId ? (
@@ -187,56 +279,84 @@ export default function CommunityPage() {
               </Link>
             ) : null}
           </div>
-          <p className="tiny">笔记没有点赞、评论和排行榜；它只是你自己的核对记录。</p>
+          <p className="tiny">
+            {selectedName ? `发布后会挂在「${selectedName}」下面，也能在「我的档案」里找到。` : '发布后会挂在对应商品下面，也能在「我的档案」里找到。'}
+          </p>
         </Card>
       </Section>
 
-      <Section title="笔记" sub={`社区 ${SHARED_NOTES.length} 条 · 我的 ${mine.length} 条 · 示例 ${EXAMPLE_NOTES.length} 条`}>
+      <Section title="笔记" sub={`共 ${SHARED_NOTES.length + mine.length} 条 · 社区动态 ${SHARED_NOTES.length} 条 · 我的 ${mine.length} 条`}>
         <div className="stack">
-          <Filters value={filter} options={FILTER_OPTIONS} onChange={setFilter} ariaLabel="筛选笔记来源" />
+          <Filters value={filter} options={filterOptions} onChange={setFilter} ariaLabel="筛选笔记来源" />
 
-          {groups.length ? (
-            <div className="stack">
-              {groups.map((g) => {
-                const src = sourceOf(g.productId)
-                const to = resultLink(g.productId)
+          {visible.length ? (
+            <div className="u3-note-feed">
+              {visible.map((n) => {
+                const src = sourceOf(n.productId)
+                const to = resultLink(n.productId)
+                const thumb = thumbOf(n.productId)
+                const meta = productMeta(n.productId)
+                const liked = likedIds.includes(n.id)
+                const likeCount = (n.likes ?? 0) + (liked ? 1 : 0)
+                const author = n.author || myName
+                const isMineNote = mineIds.has(n.id)
+                const productBody = (
+                  <>
+                    <span className="u3-notecard__thumb" aria-hidden="true">
+                      {thumb ? <img src={thumb} alt="" loading="lazy" /> : <Icon name="edit" size={20} />}
+                    </span>
+                    <span className="u3-notecard__product-text">
+                      <strong className="u3-wrap-text">{n.productName}</strong>
+                      {meta ? <span className="tiny">{meta}</span> : null}
+                    </span>
+                  </>
+                )
                 return (
-                  <Card key={g.productId} className="stack stack--sm">
-                    <div className="row row--between">
-                      <strong className="u3-wrap-text">{g.productName}</strong>
-                      <SourceBadge kind={src.kind} label={src.label} />
+                  <Card key={n.id} className="u3-notecard stack stack--sm">
+                    <div className="u3-notecard__product">
+                      {to ? (
+                        <Link className="u3-notecard__product-link" to={to}>
+                          {productBody}
+                        </Link>
+                      ) : (
+                        <span className="u3-notecard__product-link">{productBody}</span>
+                      )}
+                      <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                        <SourceBadge kind={src.kind} label={src.label} />
+                        {isMineNote ? <span className="tag tag--moss">我的笔记</span> : null}
+                      </div>
                     </div>
-                    <div className="stack stack--sm">
-                      {g.notes.map((n) => (
-                        <div className="u3-note" key={n.id}>
-                          <div className="u3-note__head">
-                            <div className="chiprow">
-                              {n.tags.map((t) => (
-                                <span className="tag tag--plain" key={t}>
-                                  {t}
-                                </span>
-                              ))}
-                            </div>
-                            {'example' in n && n.example ? (
-                              <span className="tag tag--stone">示例</span>
-                            ) : (
-                              <span className="row" style={{ gap: 6 }}>
-                                {n.author ? <span className="tag tag--moss">{n.author}</span> : null}
-                                <span className="tiny num">{fmtAt(n.at)}</span>
-                              </span>
-                            )}
-                          </div>
-                          {'example' in n && n.example ? <p className="tiny">示例笔记，用于说明页面结构。</p> : null}
-                        </div>
-                      ))}
+                    {n.text ? <p className="u3-notecard__text">{n.text}</p> : null}
+                    {n.tags.length ? (
+                      <div className="chiprow">
+                        {n.tags.map((t) => (
+                          <span className="tag tag--plain" key={t}>
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                    <div className="u3-notecard__foot">
+                      <span className="row" style={{ gap: 7, flexWrap: 'wrap' }}>
+                        <span className="u3-note__avatar" aria-hidden="true">
+                          {author.slice(0, 1)}
+                        </span>
+                        <span className="tiny">{author}</span>
+                        <span className="tiny num">{fmtAt(n.at)}</span>
+                      </span>
+                      <button
+                        type="button"
+                        className="u3-helpful"
+                        aria-pressed={liked}
+                        onClick={() => {
+                          toggleLikedNote(n.id)
+                          setTick((t) => t + 1)
+                        }}
+                      >
+                        <Icon name="heart" size={15} />
+                        有帮助 {likeCount}
+                      </button>
                     </div>
-                    {to ? (
-                      <Link className="link-btn" to={to}>
-                        看这件的结论
-                      </Link>
-                    ) : (
-                      <span className="tiny">这件商品的核验记录已不存在，笔记仍保留。</span>
-                    )}
                   </Card>
                 )
               })}
@@ -245,31 +365,18 @@ export default function CommunityPage() {
             <Card>
               <EmptyState
                 art="board"
-                title="还没有笔记"
-                text="写下第一条（仅自己可见）：在上面选一件商品，再选一个关联项。"
+                title={filter === 'mine' ? '还没写笔记' : '还没有笔记'}
+                text="挑一件商品，写两句真实感受，第一条随时可以开始。"
                 actions={
-                  <>
-                    <button type="button" className="btn btn--soft btn--sm" onClick={() => setFilter('all')}>
-                      先看示例笔记
-                    </button>
-                    <a className="btn btn--ghost btn--sm" href="#cm-product">
-                      去写一条
-                    </a>
-                  </>
+                  <a className="btn btn--soft btn--sm" href="#cm-product">
+                    去写一条
+                  </a>
                 }
               />
             </Card>
           )}
-
-          {filter !== 'mine' && !mine.length ? (
-            <p className="tiny">
-              还没有个人笔记，下面是示例内容。{COPY.demoNote} <SourceBadge kind="demo" />
-            </p>
-          ) : null}
         </div>
       </Section>
-
-      <Disclaimer kind="user" />
     </div>
   )
 }

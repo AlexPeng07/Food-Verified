@@ -100,7 +100,7 @@ export const CONSUMER_TOOL_GROUPS: ToolGroup[] = [
       { to: '/quiz', icon: 'spark', title: '知识闯关', hint: '12 题标签知识热身' },
       { to: '/school', icon: 'tray', title: '校园食堂', hint: '公开清单与带量食谱' },
       { to: '/share', icon: 'tag', title: '分享卡', hint: '一键生成结论卡' },
-      { to: '/community', icon: 'pen', title: '社区笔记', hint: '挂在商品下的个人笔记' },
+      { to: '/community', icon: 'pen', title: '商品笔记', hint: '看真实感受，写两句评论' },
       { to: '/me', icon: 'user', title: '我的档案', hint: '收藏、数据与导出备份' },
     ],
   },
