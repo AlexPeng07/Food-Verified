@@ -6,12 +6,14 @@ import { readKV, removeKV, uid, writeKV } from '../lib/store'
 import { mascotReact, subscribeMascotReaction, type MascotReaction } from '../lib/mascotBus'
 import { getTip, localTip, type TipPayload, type TipRole } from '../lib/tipService'
 import {
-  advancePageTip,
   canAutoShowBubble,
+  canGenerateAiTip,
   chooseBubbleSide,
-  createPageTipDeck,
-  replacePageTip,
-  type PageTipDeck,
+  createPageTipSession,
+  nextLocalVariant,
+  recordAiTip,
+  replayAiTip,
+  type PageTipSession,
 } from '../lib/mascotBubble'
 import { streamMascot, type ChatHistoryItem, type ChatSource } from '../lib/chatService'
 import '../styles/float-mascot.css'
@@ -333,17 +335,18 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; originX: number; originY: number } | null>(null)
   const movedRef = useRef(false)
   const dragEndAtRef = useRef(0)
-  const deckRef = useRef<PageTipDeck | null>(null)
+  const sessionRef = useRef<PageTipSession | null>(null)
   const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
 
-  /** 取当前页面的下一条建议：前九条为新生成，满九条后循环展示已生成内容 */
-  const advanceTip = () => {
-    const deck = deckRef.current
-    if (!deck) return null
-    const result = advancePageTip(deck, (variant) => localTip(role, tipPath, factsFor(role), variant))
-    setTip(result.tip)
+  /** 本地建议轮换：不消耗 token、不限条数，按本地建议池一直循环 */
+  const advanceLocalTip = () => {
+    const session = sessionRef.current
+    if (!session) return null
+    const variant = nextLocalVariant(session)
+    const next = localTip(role, tipPath, factsFor(role), variant)
+    setTip(next)
     setTipSeq((n) => n + 1)
-    return result
+    return next
   }
 
   useEffect(() => {
@@ -412,8 +415,8 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     const seq = ++seqRef.current
     const facts = factsFor(role)
     const local = localTip(role, tipPath, facts, 0)
-    const deck = createPageTipDeck(`${role}|${tipPath}`, local)
-    deckRef.current = deck
+    const session = createPageTipSession(`${role}|${tipPath}`)
+    sessionRef.current = session
     setTip(local)
     setTipSeq((n) => n + 1)
     setDismissed(false)
@@ -424,11 +427,15 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     setGapUntil(0)
     setSnoozeUntil(0)
     getTip({ role, path: tipPath, facts }).then((res) => {
-      if (seq !== seqRef.current || deckRef.current !== deck) return
-      // AI 返回当前页面首条建议的实时版本：写回牌堆第 1 条，后续循环时也能看到
-      if (res.text && res.text !== local.text) {
-        replacePageTip(deck, 0, res)
-        if (deck.cursor === 0) setTip(res)
+      if (seq !== seqRef.current || sessionRef.current !== session) return
+      // 首屏实时 AI 建议会消耗 token，计入本页 AI 建议额度
+      if (res.source === 'ai') {
+        recordAiTip(session, res)
+        // 本地轮换还没开始时，用页面实时建议替换首屏展示
+        if (session.localVariant === 0) {
+          setTip(res)
+          setTipSeq((n) => n + 1)
+        }
       }
       setTipLoading(false)
     })
@@ -451,7 +458,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     if (wait > 0) {
       const timer = window.setTimeout(() => {
         if (panelOpenRef.current) return
-        advanceTip()
+        advanceLocalTip()
         setSnoozeUntil(0)
         setGapUntil(0)
         setTipLoading(false)
@@ -509,10 +516,8 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   }, [panelOpen, messages, busy])
 
   const refreshTip = async () => {
-    const deck = deckRef.current
-    if (!deck) return
-    const result = advanceTip()
-    if (!result) return
+    const session = sessionRef.current
+    if (!session) return
     const reveal = () => {
       if (!panelOpenRef.current) {
         setBubbleOpen(true)
@@ -521,22 +526,31 @@ export function FloatingMascot({ role }: { role: TipRole }) {
         setGapUntil(0)
       }
     }
-    // 九条已满：只在已生成内容里循环，不再发起新的生成
-    if (!result.created) {
+    // 本页 AI 建议额度还没用完：先立即轮换本地建议，再请求 AI 实时建议（消耗 token）
+    if (canGenerateAiTip(session)) {
+      const localNext = advanceLocalTip()
+      setTipLoading(true)
+      const seq = ++seqRef.current
+      const facts = factsFor(role)
+      const res = await getTip({ role, path: tipPath, facts, refresh: true })
+      if (seq !== seqRef.current || sessionRef.current !== session) return
+      if (res.source === 'ai') {
+        recordAiTip(session, res)
+        if (res.text !== localNext?.text) {
+          setTip(res)
+          setTipSeq((n) => n + 1)
+        }
+      }
+      // 限流、未配置或服务端回落时保留刚轮换出的本地建议，保证每次点击都有新内容
       setTipLoading(false)
       reveal()
       return
     }
-    setTipLoading(true)
-    const seq = ++seqRef.current
-    const facts = factsFor(role)
-    const res = await getTip({ role, path: tipPath, facts, refresh: true })
-    if (seq !== seqRef.current) return
-    // 限流、未配置或服务端回落时保留刚轮换出的本地建议，保证每次点击都有新内容
-    if (deckRef.current === deck && res.source === 'ai' && res.text !== result.tip.text) {
-      replacePageTip(deck, result.index, res)
-      if (deck.cursor === result.index) setTip(res)
-    }
+    // 本页 AI 建议已满九条：不再消耗 token，循环展示此前生成的 AI 建议
+    const fallback = localTip(role, tipPath, factsFor(role), session.localVariant)
+    const replay = replayAiTip(session, fallback)
+    setTip(replay)
+    setTipSeq((n) => n + 1)
     setTipLoading(false)
     reveal()
   }

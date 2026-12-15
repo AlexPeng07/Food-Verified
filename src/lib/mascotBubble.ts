@@ -1,9 +1,10 @@
 /**
- * 右下角主动建议气泡的展示判定与每页建议牌堆：
+ * 右下角主动建议气泡的展示判定与每页建议状态：
  * - 只在明显竖屏的手机式窗口里保持安静；
  * - 只要不是竖屏且放得下气泡（放宽阈值，照顾小窗口/横屏小窗），就主动弹出；
  * - 竖屏但宽度足够（平板竖屏、桌面窄高窗）同样展示，避免本来能展示却不展示；
- * - 每个页面最多生成九条建议，之后不再生成，改为按已生成内容循环展示；跨页面重新开始。
+ * - 本地建议不消耗 token，保持无限轮换；只有消耗 token 的 AI 建议才设每页上限，
+ *   达到上限后不再生成，改为循环展示此前已生成的 AI 建议；跨页面重新开始计算。
  */
 import type { TipPayload } from './tipService'
 
@@ -12,67 +13,25 @@ export interface BubbleViewport {
   h: number
 }
 
-export const PAGE_TIP_LIMIT = 9
-
-export interface PageTipDeck {
-  key: string
-  pool: TipPayload[]
-  cursor: number
-  nextVariant: number
-}
-
-export interface AdvancePageTipResult {
-  tip: TipPayload
-  /** 本次是否新生成了一条；false 表示已满九条，正在循环展示已生成内容 */
-  created: boolean
-  /** 当前展示条目在 pool 中的下标 */
-  index: number
-}
-
-/** 进入新页面时创建全新牌堆，首条为页面主建议 */
-export function createPageTipDeck(key: string, first: TipPayload): PageTipDeck {
-  return { key, pool: [first], cursor: 0, nextVariant: 0 }
-}
-
-/**
- * 取当前页面的下一条建议：
- * - 未满九条：按 variant 生成一条新建议加入牌堆并展示；
- * - 已满九条（或本地已无新内容）：不再生成，按已生成内容顺序循环；
- * - 生成器重复返回已有文案时会继续尝试，尽量保证九条各不相同。
- */
-export function advancePageTip(
-  deck: PageTipDeck,
-  generate: (variant: number) => TipPayload,
-  limit = PAGE_TIP_LIMIT,
-): AdvancePageTipResult {
-  if (!deck.pool.length) {
-    throw new Error('page tip deck is empty')
-  }
-  if (deck.pool.length < limit) {
-    const seen = new Set(deck.pool.map((t) => t.text))
-    for (let tries = 0; tries < 24; tries += 1) {
-      deck.nextVariant += 1
-      const candidate = generate(deck.nextVariant)
-      if (!seen.has(candidate.text)) {
-        deck.pool.push(candidate)
-        deck.cursor = deck.pool.length - 1
-        return { tip: candidate, created: true, index: deck.cursor }
-      }
-    }
-  }
-  deck.cursor = (deck.cursor + 1) % deck.pool.length
-  return { tip: deck.pool[deck.cursor], created: false, index: deck.cursor }
-}
-
-/** 用实时生成结果替换牌堆中指定条目（例如 AI 补全后） */
-export function replacePageTip(deck: PageTipDeck, index: number, tip: TipPayload): void {
-  if (index >= 0 && index < deck.pool.length) deck.pool[index] = tip
-}
-
 const MIN_W = 300
 const MIN_H = 300
 const PORTRAIT_RATIO = 1.15
 const WIDE_ENOUGH_FOR_PORTRAIT = 700
+
+/** 每页最多消耗 token 生成的 AI 建议条数（本地建议不受此限制） */
+export const PAGE_AI_TIP_LIMIT = 9
+
+export interface PageTipSession {
+  key: string
+  /** 本地建议轮换序号：无限递增，由 localTip 按本地建议池循环 */
+  localVariant: number
+  /** 已消耗 token 生成的 AI 建议（按生成顺序去重保存） */
+  aiPool: TipPayload[]
+  /** 本页已消耗 token 的 AI 建议条数（含首屏实时建议） */
+  aiUsed: number
+  /** 达到上限后循环展示已生成 AI 建议的游标，-1 表示尚未开始循环 */
+  aiCursor: number
+}
 
 export function canAutoShowBubble(vp: BubbleViewport): boolean {
   if (!vp || !Number.isFinite(vp.w) || !Number.isFinite(vp.h)) return false
@@ -88,4 +47,36 @@ export function chooseBubbleSide(orbTop: number, orbSize: number, viewportH: num
   const spaceBelow = viewportH - (orbTop + orbSize)
   if (spaceAbove < bubbleH + 12 && spaceBelow > spaceAbove) return 'below'
   return 'above'
+}
+
+/** 进入新页面时重置本页建议状态，跨页面重新开始计算 */
+export function createPageTipSession(key: string): PageTipSession {
+  return { key, localVariant: 0, aiPool: [], aiUsed: 0, aiCursor: -1 }
+}
+
+/** 本地建议轮换：不消耗 token、不限条数，可一直循环下去 */
+export function nextLocalVariant(session: PageTipSession): number {
+  session.localVariant += 1
+  return session.localVariant
+}
+
+export function canGenerateAiTip(session: PageTipSession): boolean {
+  return session.aiUsed < PAGE_AI_TIP_LIMIT
+}
+
+/** 记录一条消耗 token 生成的 AI 建议；达到每页上限后返回 false，不再生成 */
+export function recordAiTip(session: PageTipSession, tip: TipPayload): boolean {
+  if (!canGenerateAiTip(session)) return false
+  session.aiUsed += 1
+  const existing = session.aiPool.findIndex((t) => t.text === tip.text)
+  if (existing >= 0) session.aiPool[existing] = tip
+  else session.aiPool.push(tip)
+  return true
+}
+
+/** 达到每页上限后，不再生成新 AI 建议，按已生成内容顺序循环展示 */
+export function replayAiTip(session: PageTipSession, fallback: TipPayload): TipPayload {
+  if (!session.aiPool.length) return fallback
+  session.aiCursor = (session.aiCursor + 1) % session.aiPool.length
+  return session.aiPool[session.aiCursor]
 }

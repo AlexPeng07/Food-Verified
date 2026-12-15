@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
-  advancePageTip,
   canAutoShowBubble,
+  canGenerateAiTip,
   chooseBubbleSide,
-  createPageTipDeck,
-  PAGE_TIP_LIMIT,
-  replacePageTip,
+  createPageTipSession,
+  nextLocalVariant,
+  PAGE_AI_TIP_LIMIT,
+  recordAiTip,
+  replayAiTip,
 } from '../src/lib/mascotBubble'
 import { localTip } from '../src/lib/tipService'
 
@@ -54,81 +56,82 @@ describe('本地建议轮换', () => {
   })
 })
 
-describe('每页建议牌堆：九条后循环与跨页面重置', () => {
-  it('同一页面生成九条不同建议后停止生成，并循环展示已生成内容', () => {
+describe('本地建议无限轮换与 AI 建议每页限额', () => {
+  it('本地建议不消耗 token、不设条数上限，按本地建议池持续轮换', () => {
     const facts = '已填身高体重；核验记录 10 条；今日已记 5 条'
-    const first = localTip('user', '/home', facts, 0)
-    const deck = createPageTipDeck('user|/home', first)
-    let calls = 0
-    const generate = (variant: number) => {
-      calls += 1
-      return localTip('user', '/home', facts, variant)
+    const session = createPageTipSession('user|/home')
+    const seen: string[] = []
+    for (let i = 0; i < 48; i += 1) {
+      const variant = nextLocalVariant(session)
+      expect(variant).toBe(i + 1)
+      seen.push(localTip('user', '/home', facts, variant).text)
     }
-    const shown: string[] = [first.text]
-    for (let i = 1; i < PAGE_TIP_LIMIT; i += 1) {
-      const res = advancePageTip(deck, generate)
-      expect(res.created).toBe(true)
-      shown.push(res.tip.text)
+    expect(session.localVariant).toBe(48)
+    // 超过九条后仍继续轮换：先跑完整个本地建议池（大于九条），再从头循环
+    const cycleStart = seen.indexOf(seen[0], 1)
+    expect(cycleStart).toBeGreaterThan(9)
+    expect(new Set(seen.slice(0, cycleStart)).size).toBe(cycleStart)
+    for (let i = 0; i < seen.length - cycleStart; i += 1) {
+      expect(seen[cycleStart + i]).toBe(seen[i])
     }
-    expect(deck.pool).toHaveLength(9)
-    expect(new Set(shown).size).toBe(9)
-    expect(calls).toBe(8)
+  })
 
+  it('消耗 token 的 AI 建议每页最多九条，满额后按已生成内容循环', () => {
+    const session = createPageTipSession('user|/home')
+    const makeAi = (i: number) => ({
+      text: `AI 实时建议 ${i}：去今日分析看看今天的营养分布。`,
+      pose: 'think',
+      cta: '看今日分析',
+      to: '/analysis',
+      source: 'ai' as const,
+    })
+    expect(canGenerateAiTip(session)).toBe(true)
+    for (let i = 1; i <= PAGE_AI_TIP_LIMIT; i += 1) {
+      expect(recordAiTip(session, makeAi(i))).toBe(true)
+    }
+    expect(session.aiUsed).toBe(9)
+    expect(session.aiPool).toHaveLength(9)
+    expect(canGenerateAiTip(session)).toBe(false)
+    expect(recordAiTip(session, makeAi(10))).toBe(false)
+    expect(session.aiUsed).toBe(9)
+
+    const fallback = localTip('user', '/home', '已填身高体重', 0)
     const loop: string[] = []
     for (let i = 0; i < 10; i += 1) {
-      const res = advancePageTip(deck, generate)
-      expect(res.created).toBe(false)
-      loop.push(res.tip.text)
+      loop.push(replayAiTip(session, fallback).text)
     }
-    expect(calls).toBe(8)
-    expect(loop.slice(0, 9)).toEqual(shown)
-    expect(loop[9]).toBe(shown[0])
+    expect(loop.slice(0, 9)).toEqual(Array.from({ length: 9 }, (_, i) => makeAi(i + 1).text))
+    expect(loop[9]).toBe(makeAi(1).text)
   })
 
-  it('商家端同样能凑满九条且不重复', () => {
-    const facts = '已选业态；产品 5 件；已公示 5 件'
-    const deck = createPageTipDeck('merchant|/merchant', localTip('merchant', '/merchant', facts, 0))
-    for (let i = 1; i < PAGE_TIP_LIMIT; i += 1) {
-      const res = advancePageTip(deck, (variant) => localTip('merchant', '/merchant', facts, variant))
-      expect(res.created).toBe(true)
+  it('跨页面重新开始计算，AI 额度与已生成内容不沿用上一页', () => {
+    const home = createPageTipSession('user|/home')
+    for (let i = 0; i < PAGE_AI_TIP_LIMIT; i += 1) {
+      recordAiTip(home, { text: `首页 AI 建议 ${i}`, pose: 'wave', cta: '去用户页', to: '/home', source: 'ai' })
     }
-    expect(new Set(deck.pool.map((t) => t.text)).size).toBe(9)
-    expect(deck.pool.every((t) => t.to.startsWith('/merchant'))).toBe(true)
+    expect(canGenerateAiTip(home)).toBe(false)
+    nextLocalVariant(home)
+    nextLocalVariant(home)
+
+    const diary = createPageTipSession('user|/diary')
+    expect(diary.aiUsed).toBe(0)
+    expect(diary.aiPool).toHaveLength(0)
+    expect(diary.localVariant).toBe(0)
+    expect(canGenerateAiTip(diary)).toBe(true)
   })
 
-  it('跨页面重新建牌堆，计数与已生成内容不沿用上一页', () => {
-    const facts = '未填身高体重；无核验记录；今日无饮食记录'
-    const homeDeck = createPageTipDeck('user|/home', localTip('user', '/home', facts, 0))
-    for (let i = 1; i < PAGE_TIP_LIMIT; i += 1) {
-      advancePageTip(homeDeck, (variant) => localTip('user', '/home', facts, variant))
-    }
-    expect(homeDeck.pool).toHaveLength(9)
+  it('AI 文案重复时不重复堆积但计入额度；没有 AI 记录时平稳回落本地', () => {
+    const session = createPageTipSession('user|/home')
+    const dup = { text: '去今日分析看看营养分布。', pose: 'think', cta: '看今日分析', to: '/analysis', source: 'ai' as const }
+    recordAiTip(session, dup)
+    recordAiTip(session, dup)
+    expect(session.aiPool).toHaveLength(1)
+    expect(session.aiUsed).toBe(2)
+    const fallback = localTip('user', '/home', '已填身高体重', 0)
+    expect(replayAiTip(session, fallback).text).toBe(dup.text)
+    expect(replayAiTip(session, fallback).text).toBe(dup.text)
 
-    const diaryFirst = localTip('user', '/diary', facts, 0)
-    const diaryDeck = createPageTipDeck('user|/diary', diaryFirst)
-    expect(diaryDeck.pool).toHaveLength(1)
-    expect(diaryDeck.pool[0].text).toBe(diaryFirst.text)
-    const res = advancePageTip(diaryDeck, (variant) => localTip('user', '/diary', facts, variant))
-    expect(res.created).toBe(true)
-    expect(diaryDeck.pool).toHaveLength(2)
-    expect(diaryDeck.pool.every((t) => t.text !== homeDeck.pool[0].text || t.text === diaryFirst.text)).toBe(true)
-  })
-
-  it('AI 实时结果可替换牌堆条目，本地无新内容时平稳循环', () => {
-    const first = localTip('user', '/home', '已填身高体重')
-    const deck = createPageTipDeck('user|/home', first)
-    const aiTip = { text: 'AI 实时建议：先拍一张包装，配料和营养表会自动整理。', pose: 'scan', cta: '拍照录入', to: '/scan', source: 'ai' as const }
-    replacePageTip(deck, 0, aiTip)
-    expect(deck.pool[0]).toEqual(aiTip)
-
-    const stuck = createPageTipDeck('user|/unknown', first)
-    let called = 0
-    const res = advancePageTip(stuck, () => {
-      called += 1
-      return first
-    })
-    expect(res.created).toBe(false)
-    expect(res.tip.text).toBe(first.text)
-    expect(called).toBeGreaterThan(0)
+    const empty = createPageTipSession('user|/home')
+    expect(replayAiTip(empty, fallback).text).toBe(fallback.text)
   })
 })
