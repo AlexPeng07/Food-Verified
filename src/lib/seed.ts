@@ -92,10 +92,19 @@ export const archiveComparisonGroups = [...archiveGroupsMap.entries()]
   .filter(([, ids]) => ids.length >= 2)
   .map(([category, productIds]) => ({ category, productIds }))
 
-export const comparisonGroups = [
+/** 示例商品组与社区档案组同类合并，避免同名品类重复出现（也避免列表 key 冲突） */
+const comparisonGroupsMap = new Map<string, string[]>()
+for (const g of [
   ...(demoProductsJson.comparisonGroups as { category: string; productIds: string[] }[]),
   ...archiveComparisonGroups,
-]
+]) {
+  const list = comparisonGroupsMap.get(g.category) ?? []
+  for (const id of g.productIds) if (!list.includes(id)) list.push(id)
+  comparisonGroupsMap.set(g.category, list)
+}
+export const comparisonGroups = [...comparisonGroupsMap.entries()]
+  .filter(([, productIds]) => productIds.length >= 2)
+  .map(([category, productIds]) => ({ category, productIds }))
 export const demoProductsNote: string = demoProductsJson.note
 
 export const topics = topicsJson.items as {

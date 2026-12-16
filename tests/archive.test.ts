@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
-import { archiveProducts, archiveComparisonGroups, allProducts, archiveProductsNote, claims } from '../src/lib/seed'
+import { archiveProducts, archiveComparisonGroups, allProducts, archiveProductsNote, claims, comparisonGroups } from '../src/lib/seed'
 import { evaluateProduct, parseIngredients } from '../src/lib/engine'
 import { GROUP_CATEGORIES, buildArchiveSeed, extractAllergens, matchClaims, parseBasis, parseEnergyKcal, parseNutritionItems } from '../scripts/import-food-groups.mjs'
 
@@ -154,5 +154,14 @@ describe('归档种子数据（45 组社区上传商品）', () => {
     expect(allProducts.filter((p) => p.source === 'demo')).toHaveLength(12)
     expect(archiveComparisonGroups.length).toBeGreaterThan(0)
     expect(archiveComparisonGroups.every((g) => g.productIds.length >= 2)).toBe(true)
+  })
+
+  it('同类对比分组按品类合并，不出现重复品类或重复商品', () => {
+    const cats = comparisonGroups.map((g) => g.category)
+    expect(new Set(cats).size).toBe(cats.length)
+    for (const g of comparisonGroups) {
+      expect(new Set(g.productIds).size).toBe(g.productIds.length)
+      expect(g.productIds.length).toBeGreaterThanOrEqual(2)
+    }
   })
 })
