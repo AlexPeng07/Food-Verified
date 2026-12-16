@@ -4,7 +4,7 @@ import { Icon, OUTCOME_LABEL } from './Icons'
 import { Mascot, type MascotPose } from './Mascot'
 import { ProductConclusions } from './AiProductConclusions'
 import { AllergenCard, IngredientFlow, JudgeMeta, NutritionTable, SummaryCard, type NutritionMode } from './domain'
-import { Card, Disclaimer, Notice, Section, Segmented, SourceBadge, type SourceKind } from './ui'
+import { Card, Notice, Section, Segmented, SourceBadge, type SourceKind } from './ui'
 import { toast } from './Toast'
 import { COPY } from '../lib/copy'
 import { basisText, netContentOf, per100Text } from '../lib/engine'
@@ -589,7 +589,11 @@ export function ProductReport({
 
       <Card className="stack stack--sm">
         <JudgeMeta evaluation={evaluationResult} />
-        <Disclaimer kind="user" />
+        <p className="tiny">
+          {variant === 'archive'
+            ? '档案把标签原文、配料与营养表放在一起，方便逐项对照；判定只针对标签标示值。'
+            : '结论只针对标签标示值与规则条件的逐条比对，未标示的信息不补 0。'}
+        </p>
         {product.source === 'merchant' ? (
           <p className="tiny">
             生成日期：{product.generatedAt ?? '未知'}。{COPY.packFirst}。

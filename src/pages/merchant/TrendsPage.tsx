@@ -244,7 +244,7 @@ export default function TrendsPage() {
             {first && latest ? (
               <p className="tiny">
                 从 {new Date(first.at).toLocaleDateString('zh-CN')} 到 {new Date(latest.at).toLocaleDateString('zh-CN')}：必改{' '}
-                {first.must} → {latest.must}，建议改 {first.should} → {latest.should}。
+                {first.must} → {latest.must}，建议改 {first.should} → {latest.should}，提示 {first.tip} → {latest.tip}。
               </p>
             ) : null}
           </Card>
