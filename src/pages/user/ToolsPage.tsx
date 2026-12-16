@@ -6,19 +6,28 @@ import { FeatureIcon, Icon } from '../../components/Icons'
 import { Mascot } from '../../components/Mascot'
 import { Card, Disclaimer, Field, Notice, PageHead, SourceBadge, useCopy } from '../../components/ui'
 import { detectAllergens, fmtNum, NUTRIENT_LABEL, NUTRIENT_UNIT, NRV } from '../../lib/engine'
+import {
+  cubesToSugar,
+  saltToSodium,
+  scaleByPortion,
+  sodiumToSalt,
+  sugarEnergyKcal,
+  sugarToCubes,
+} from '../../lib/saltSugar'
 import { allergenClasses, foodReference, foodReferenceLicense, foodReferenceSource } from '../../lib/seed'
 
-type ToolId = 'unit' | 'allergen' | 'portion' | 'nrv' | 'energy'
+type ToolId = 'unit' | 'allergen' | 'portion' | 'nrv' | 'energy' | 'salt'
 
-const TOOLS: { id: ToolId; title: string; hint: string; icon: 'calculator' | 'molecule' | 'compare' | 'ring' | 'chart' }[] = [
+const TOOLS: { id: ToolId; title: string; hint: string; icon: 'calculator' | 'molecule' | 'compare' | 'ring' | 'chart' | 'cup' }[] = [
   { id: 'unit', title: '单价比较', hint: '按每 100 g / 100 mL 比价格', icon: 'calculator' },
   { id: 'allergen', title: '过敏原速查', hint: '粘贴配料表，看八类致敏物质', icon: 'molecule' },
   { id: 'portion', title: '份量换算', hint: '把每份折算成每 100 g(mL)', icon: 'compare' },
   { id: 'nrv', title: 'NRV% 计算', hint: '按 GB 28050 附录 A 算比例', icon: 'ring' },
   { id: 'energy', title: '能量换算', hint: 'kJ 与 kcal 双向互转', icon: 'chart' },
+  { id: 'salt', title: '盐糖换算', hint: '钠 ↔ 食盐、糖 ↔ 方糖块数', icon: 'cup' },
 ]
 
-const TOOL_IDS: ToolId[] = ['unit', 'allergen', 'portion', 'nrv', 'energy']
+const TOOL_IDS: ToolId[] = ['unit', 'allergen', 'portion', 'nrv', 'energy', 'salt']
 
 function isToolId(v: string | null): v is ToolId {
   return v !== null && (TOOL_IDS as string[]).includes(v)
@@ -326,6 +335,231 @@ function EnergyTool() {
   )
 }
 
+function parseNonNeg(raw: string): number | null {
+  if (raw.trim() === '') return null
+  const n = Number(raw)
+  return Number.isFinite(n) && n >= 0 ? n : null
+}
+
+/** 盐糖换算：钠 ↔ 食盐、糖 ↔ 方糖，可按份量折算 */
+function SaltSugarTool() {
+  const sodiumNrv = NRV.sodium ?? 2000
+  const [sodium, setSodium] = useState('')
+  const [salt, setSalt] = useState('')
+  const [saltPortion, setSaltPortion] = useState('')
+  const [sugar, setSugar] = useState('')
+  const [cubes, setCubes] = useState('')
+  const [drinkPortion, setDrinkPortion] = useState('')
+
+  const onSodium = (raw: string) => {
+    setSodium(raw)
+    const n = parseNonNeg(raw)
+    setSalt(n === null ? '' : sodiumToSalt(n).toFixed(2))
+  }
+
+  const onSalt = (raw: string) => {
+    setSalt(raw)
+    const n = parseNonNeg(raw)
+    setSodium(n === null ? '' : String(Number(saltToSodium(n).toFixed(1))))
+  }
+
+  const onSugar = (raw: string) => {
+    setSugar(raw)
+    const n = parseNonNeg(raw)
+    setCubes(n === null ? '' : String(Number(sugarToCubes(n).toFixed(1))))
+  }
+
+  const onCubes = (raw: string) => {
+    setCubes(raw)
+    const n = parseNonNeg(raw)
+    setSugar(n === null ? '' : String(Number(cubesToSugar(n).toFixed(1))))
+  }
+
+  const sodiumVal = parseNonNeg(sodium)
+  const saltVal = parseNonNeg(salt)
+  const saltPortionVal = parseNonNeg(saltPortion)
+  const saltPortionAmount = saltPortionVal !== null && saltPortionVal > 0 ? saltPortionVal : null
+  const portionSodium = sodiumVal !== null && saltPortionAmount !== null ? scaleByPortion(sodiumVal, saltPortionAmount) : null
+  const portionSalt = portionSodium !== null ? sodiumToSalt(portionSodium) : null
+
+  const sugarVal = parseNonNeg(sugar)
+  const drinkPortionVal = parseNonNeg(drinkPortion)
+  const drinkPortionAmount = drinkPortionVal !== null && drinkPortionVal > 0 ? drinkPortionVal : null
+  const portionSugar = sugarVal !== null && drinkPortionAmount !== null ? scaleByPortion(sugarVal, drinkPortionAmount) : null
+  const portionCubes = portionSugar !== null ? sugarToCubes(portionSugar) : null
+  const portionSugarKcal = portionSugar !== null ? sugarEnergyKcal(portionSugar) : null
+
+  return (
+    <div className="stack stack--lg">
+      <div className="stack stack--sm">
+        <h3 className="card__title">钠与食盐</h3>
+        <p className="tiny">
+          营养成分表上的「钠」是总钠，不一定全部来自食盐；按 1 g 食盐约含 393 mg 钠折合成食盐，只是算术估算。两栏任选一栏输入即可同步换算。
+        </p>
+        <div className="u2-form">
+          <Field label="钠（mg / 100 g 或 100 mL）" htmlFor="u-salt-sodium">
+            <input
+              id="u-salt-sodium"
+              className="input num"
+              type="number"
+              min="0"
+              step="1"
+              inputMode="decimal"
+              value={sodium}
+              placeholder="如 480"
+              onChange={(e) => onSodium(e.target.value)}
+            />
+          </Field>
+          <Field label="折合食盐（g / 100 g 或 100 mL）" htmlFor="u-salt-salt">
+            <input
+              id="u-salt-salt"
+              className="input num"
+              type="number"
+              min="0"
+              step="0.01"
+              inputMode="decimal"
+              value={salt}
+              placeholder="如 1.22"
+              onChange={(e) => onSalt(e.target.value)}
+            />
+          </Field>
+          <Field label="一份 / 一包（g，选填）" htmlFor="u-salt-portion" hint="填了就算这一份的钠与盐">
+            <input
+              id="u-salt-portion"
+              className="input num"
+              type="number"
+              min="0"
+              step="1"
+              inputMode="decimal"
+              value={saltPortion}
+              placeholder="如 150"
+              onChange={(e) => setSaltPortion(e.target.value)}
+            />
+          </Field>
+        </div>
+        <div className="u2-out stack stack--sm">
+          <div className="u2-kv">
+            <span className="u2-kv__k">每 100 g(mL) 钠</span>
+            <span className="u2-kv__v">{sodiumVal === null ? '待填' : `${fmtNum(sodiumVal, 1)} mg`}</span>
+          </div>
+          <div className="u2-kv">
+            <span className="u2-kv__k">每 100 g(mL) 折合食盐</span>
+            <span className="u2-kv__v">{saltVal === null ? '待填' : `${fmtNum(saltVal, 2)} g`}</span>
+          </div>
+          {sodiumVal !== null ? (
+            <div className="u2-kv">
+              <span className="u2-kv__k">占钠 NRV 参考值（每 100 g）</span>
+              <span className="u2-kv__v">{fmtNum((sodiumVal / sodiumNrv) * 100, 1)}%</span>
+            </div>
+          ) : null}
+          {portionSodium !== null && portionSalt !== null && saltPortionAmount !== null ? (
+            <>
+              <div className="u2-kv">
+                <span className="u2-kv__k">这一份（{fmtNum(saltPortionAmount, 0)} g）含钠</span>
+                <span className="u2-kv__v">{fmtNum(portionSodium, 0)} mg</span>
+              </div>
+              <div className="u2-kv">
+                <span className="u2-kv__k">这一份折合食盐</span>
+                <span className="u2-kv__v">{fmtNum(portionSalt, 2)} g</span>
+              </div>
+            </>
+          ) : null}
+          <p className="u2-formula">
+            食盐（g）≈ 钠（mg）÷ 393；钠 NRV 参考值 {sodiumNrv} mg / 天
+          </p>
+          <p className="tiny">
+            《中国居民膳食指南（2022）》建议成年人每天食盐摄入不超过 5 g（约 1965 mg 钠）。本页只做算术折算，不判断某一袋食品是否「高钠」。
+          </p>
+        </div>
+      </div>
+
+      <div className="stack stack--sm">
+        <h3 className="card__title">糖与方糖</h3>
+        <p className="tiny">
+          按 1 块方糖约 4.5 g、糖 4 kcal/g 折算。标签上的「糖」包括原料本身带的糖，与指南里的「添加糖」口径不同，这里只作量级对照。
+        </p>
+        <div className="u2-form">
+          <Field label="糖（g / 100 g 或 100 mL）" htmlFor="u-sugar-g">
+            <input
+              id="u-sugar-g"
+              className="input num"
+              type="number"
+              min="0"
+              step="0.1"
+              inputMode="decimal"
+              value={sugar}
+              placeholder="如 10.5"
+              onChange={(e) => onSugar(e.target.value)}
+            />
+          </Field>
+          <Field label="折合方糖（块 / 100 g 或 100 mL）" htmlFor="u-sugar-cubes">
+            <input
+              id="u-sugar-cubes"
+              className="input num"
+              type="number"
+              min="0"
+              step="0.1"
+              inputMode="decimal"
+              value={cubes}
+              placeholder="如 2.3"
+              onChange={(e) => onCubes(e.target.value)}
+            />
+          </Field>
+          <Field label="一瓶 / 一杯（mL 或 g，选填）" htmlFor="u-sugar-portion" hint="填了就算这一瓶的糖与供能">
+            <input
+              id="u-sugar-portion"
+              className="input num"
+              type="number"
+              min="0"
+              step="10"
+              inputMode="decimal"
+              value={drinkPortion}
+              placeholder="如 330"
+              onChange={(e) => setDrinkPortion(e.target.value)}
+            />
+          </Field>
+        </div>
+        <div className="u2-out stack stack--sm">
+          <div className="u2-kv">
+            <span className="u2-kv__k">每 100 g(mL) 糖</span>
+            <span className="u2-kv__v">{sugarVal === null ? '待填' : `${fmtNum(sugarVal, 1)} g`}</span>
+          </div>
+          <div className="u2-kv">
+            <span className="u2-kv__k">每 100 g(mL) 折合方糖</span>
+            <span className="u2-kv__v">{sugarVal === null ? '待填' : `${fmtNum(sugarToCubes(sugarVal), 1)} 块`}</span>
+          </div>
+          {sugarVal !== null ? (
+            <div className="u2-kv">
+              <span className="u2-kv__k">每 100 g(mL) 糖供能</span>
+              <span className="u2-kv__v">{fmtNum(sugarEnergyKcal(sugarVal), 0)} kcal</span>
+            </div>
+          ) : null}
+          {portionSugar !== null && portionCubes !== null && portionSugarKcal !== null && drinkPortionAmount !== null ? (
+            <>
+              <div className="u2-kv">
+                <span className="u2-kv__k">这一瓶（{fmtNum(drinkPortionAmount, 0)} mL/g）含糖</span>
+                <span className="u2-kv__v">{fmtNum(portionSugar, 1)} g</span>
+              </div>
+              <div className="u2-kv">
+                <span className="u2-kv__k">这一瓶折合方糖</span>
+                <span className="u2-kv__v">{fmtNum(portionCubes, 1)} 块</span>
+              </div>
+              <div className="u2-kv">
+                <span className="u2-kv__k">这一瓶糖供能</span>
+                <span className="u2-kv__v">{fmtNum(portionSugarKcal, 0)} kcal</span>
+              </div>
+            </>
+          ) : null}
+          <p className="u2-formula">方糖（块）= 糖（g）÷ 4.5；糖供能（kcal）= 糖（g）× 4</p>
+          <p className="tiny">
+            《中国居民膳食指南（2022）》建议成年人每天添加糖摄入不超过 50 g。标签上的糖不等于添加糖，换算结果只用于理解量级。
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function ToolsPage() {
   const [params, setParams] = useSearchParams()
   const [active, setActive] = useState<ToolId>(() => {
@@ -345,13 +579,13 @@ export default function ToolsPage() {
 
   return (
     <div className="stack stack--lg">
-      <PageHead eyebrow="工具台" title="五个小工具" lead="都在本页即时计算，结果用于单位换算与算术对照。" />
+      <PageHead eyebrow="工具台" title="六个小工具" lead="都在本页即时计算，结果用于单位换算与算术对照。" />
 
       <Card className="card--sunken">
         <div className="u2-band">
           <div className="u2-band__text">
             <p className="muted">
-              单价比较、过敏原速查、份量换算、NRV% 计算、能量换算，日常选购与读标签时随手可用。
+              单价比较、过敏原速查、份量换算、NRV% 计算、能量换算、盐糖换算，日常选购与读标签时随手可用。
             </p>
           </div>
           <div className="u2-band__mascot" aria-hidden="true">
@@ -382,6 +616,7 @@ export default function ToolsPage() {
         {active === 'portion' ? <PortionTool /> : null}
         {active === 'nrv' ? <NrvTool /> : null}
         {active === 'energy' ? <EnergyTool /> : null}
+        {active === 'salt' ? <SaltSugarTool /> : null}
       </Card>
 
       <Card className="card--flat stack stack--sm">

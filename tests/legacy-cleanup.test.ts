@@ -136,6 +136,10 @@ describe('清理旧版本自动写入的演示数据', () => {
     setKV('intake:2026-12-14', { date: '2026-12-14', waterMl: 1650, fruitG: 260, vegG: 420, saltG: 5.2, oilG: 24 })
     setKV('intake:2026-12-10', { date: '2026-12-10', waterMl: 900, fruitG: 100, vegG: 200, saltG: 4, oilG: 20 })
     setKV('intake:dates', ['2026-12-14', '2026-12-10'])
+    setKV('weight:records', [
+      { id: 'wt-demo-1', memberId: 'me-demo', date: '2026-12-14', weightKg: 57.2, waistCm: 70.5 },
+      { id: 'wt-own', memberId: 'member-own', date: '2026-12-14', weightKg: 52.4, waistCm: 70 },
+    ])
 
     setKV('merchant:business', { nickname: '小禾店主', shopName: '小禾烘焙', type: 'bakery' })
     setKV('identity:merchant', { visitorId: 'demo-merchant-liangxin', nickname: '小禾店主', createdAt: '2026-11-08T08:00:00.000Z' })
@@ -176,6 +180,7 @@ describe('清理旧版本自动写入的演示数据', () => {
     expect(getKV<string[]>('diary:dates')).toEqual(['2026-12-10'])
     expect(hasKey('intake:2026-12-14')).toBe(false)
     expect(getKV<string[]>('intake:dates')).toEqual(['2026-12-10'])
+    expect(getKV<{ id: string }[]>('weight:records')?.map((r) => r.id)).toEqual(['wt-own'])
     expect(getKV<{ shopName: string }>('merchant:business')?.shopName).toBe('小禾烘焙')
     expect(getKV<{ id: string }[]>('merchant:products')?.map((p) => p.id)).toEqual(['p-own'])
     expect(getKV<{ id: string }[]>('merchant:versions')?.map((v) => v.id)).toEqual(['ver-own'])

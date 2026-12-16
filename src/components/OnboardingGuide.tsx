@@ -154,7 +154,7 @@ function UserGuide({ onFinish }: { onFinish: () => void }) {
           <div className="guide-sample__text">
             <strong>想先看完整的使用记录？</strong>
             <span className="tiny">
-              示例用户「{DEMO_USER.nickname}」已准备好 7 天饮食日记、核验历史、收藏、购物清单、10 条口语化商品笔记与纠错贡献，可直接进入查看。
+              示例用户「{DEMO_USER.nickname}」已准备好 7 天饮食日记、体重记录、核验历史、收藏、购物清单、10 条口语化商品笔记与纠错贡献，可直接进入查看。
             </span>
           </div>
           <button type="button" className="btn btn--soft btn--sm" onClick={enterDemoUser}>

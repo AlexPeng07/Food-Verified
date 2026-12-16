@@ -792,3 +792,55 @@
   font-weight: 600;
   line-height: 1.5;
 }
+
+/* ============ 体重趋势 ============ */
+
+.wt-chart {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.wt-chart__svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: var(--stroke-1) solid var(--rule);
+  border-radius: var(--r-card);
+  background: var(--paper-raised);
+}
+
+.wt-chart__grid {
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.wt-chart__axis {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+.wt-chart__line {
+  stroke: var(--moss);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wt-chart__area {
+  fill: var(--moss-soft);
+  opacity: 0.55;
+}
+
+.wt-chart__dot {
+  fill: var(--paper-raised);
+  stroke: var(--moss);
+  stroke-width: 2;
+}
+
+.wt-chart__dot--last {
+  fill: var(--moss);
+  stroke: var(--ink);
+}

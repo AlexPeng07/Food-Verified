@@ -90,6 +90,17 @@ const DEMO_INTAKE_ROWS = [
   { waterMl: 1620, fruitG: 230, vegG: 400, saltG: 5.3, oilG: 25 },
 ]
 
+/** 示例用户「我爱吃吃」近 6 周的体重与腰围记录，最后一条与档案里的 55 kg / 68 cm 对齐 */
+const DEMO_WEIGHT_ROWS = [
+  { daysAgo: 42, weightKg: 57.2, waistCm: 70.5 },
+  { daysAgo: 35, weightKg: 56.8, waistCm: 70.0 },
+  { daysAgo: 28, weightKg: 56.5, waistCm: 69.5 },
+  { daysAgo: 21, weightKg: 56.1, waistCm: 69.0 },
+  { daysAgo: 14, weightKg: 55.8, waistCm: 68.5 },
+  { daysAgo: 7, weightKg: 55.4, waistCm: 68.2 },
+  { daysAgo: 0, weightKg: 55.0, waistCm: 68.0 },
+]
+
 function seedUserDiary(force: boolean): void {
   const dates: string[] = []
   for (let i = 0; i < 7; i += 1) {
@@ -115,6 +126,17 @@ function seedUserIntake(force: boolean): void {
     seedIfEmpty(`intake:${date}`, { date, ...DEMO_INTAKE_ROWS[i] }, force)
   }
   seedIfEmpty('intake:dates', dates, force)
+}
+
+function seedUserWeight(force: boolean): void {
+  const records = DEMO_WEIGHT_ROWS.map((row, i) => ({
+    id: `wt-demo-${i + 1}`,
+    memberId: 'me-demo',
+    date: dateStr(row.daysAgo),
+    weightKg: row.weightKg,
+    waistCm: row.waistCm,
+  }))
+  seedIfEmpty('weight:records', records, force)
 }
 
 function seedUserHistory(force: boolean): void {
@@ -553,6 +575,7 @@ function seedUser(force: boolean): void {
 
   seedUserDiary(force)
   seedUserIntake(force)
+  seedUserWeight(force)
   seedUserHistory(force)
 
   seedIfEmpty('favorites', ['arch-34', 'arch-43', 'arch-31', 'arch-40', 'arch-45'], force)
@@ -997,6 +1020,7 @@ function cleanupLegacyUserSeed(): void {
   filterStoredList<{ id?: string }>('quiz', (q) => !String(q?.id ?? '').startsWith('quiz-demo-'))
   filterStoredList<{ id?: string }>('mascot:chat:user', (m) => !String(m?.id ?? '').startsWith('chat-demo-'))
   filterStoredList<{ id?: string }>('ai:hub:user', (m) => !String(m?.id ?? '').startsWith('aihub-demo-'))
+  filterStoredList<{ id?: string }>('weight:records', (r) => !String(r?.id ?? '').startsWith('wt-demo-'))
 
   const goals = readKV<{ goalId?: string; startedAt?: string }[]>('goals', [])
   if (Array.isArray(goals) && goals.length === challenges.length) {

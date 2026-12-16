@@ -517,6 +517,15 @@ export interface DiaryEntry {
   meals: { slot: '早餐' | '午餐' | '晚餐' | '加餐'; items: { name: string; grams: number; kcal: number }[] }[]
 }
 
+/** 体重记录：同一成员同一天只保留一条，可带可选腰围（cm） */
+export interface WeightRecord {
+  id: string
+  memberId: string
+  date: string
+  weightKg: number
+  waistCm: number | null
+}
+
 export interface ProfileMember {
   id: string
   label: string
@@ -547,6 +556,7 @@ const K = {
   contributions: 'contributions',
   lists: 'lists',
   diary: 'diary',
+  weightRecords: 'weight:records',
   profile: 'profile',
   goals: 'goals',
   quiz: 'quiz',
@@ -585,6 +595,9 @@ export const listDiaryDates = () => readKV<string[]>(`${K.diary}:dates`, [])
 
 export const getProfile = () => readKV<{ nickname: string; members: ProfileMember[] }>(K.profile, { nickname: '', members: [] })
 export const saveProfile = (p: { nickname: string; members: ProfileMember[] }) => writeKV(K.profile, p)
+
+export const listWeightRecords = () => readKV<WeightRecord[]>(K.weightRecords, [])
+export const saveWeightRecords = (records: WeightRecord[]) => writeKV(K.weightRecords, records)
 
 export const listGoals = () => readKV<GoalProgress[]>(K.goals, [])
 export const saveGoals = (g: GoalProgress[]) => writeKV(K.goals, g)

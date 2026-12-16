@@ -288,9 +288,14 @@ export default function ProfilePage() {
         title="身体档案"
         lead="填好身高和体重，马上看到 BMI、体重区间与每日参考；年龄、围度与活动量可随时补充。"
         right={
-          <Link className="btn btn--soft btn--sm" to="/analysis">
-            去个性化分析
-          </Link>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <Link className="btn btn--soft btn--sm" to="/weight">
+              体重趋势
+            </Link>
+            <Link className="btn btn--ghost btn--sm" to="/analysis">
+              去个性化分析
+            </Link>
+          </div>
         }
       />
 
@@ -391,7 +396,7 @@ export default function ProfilePage() {
                     onChange={(e) => setMember({ heightCm: num(e.target.value) })}
                   />
                 </Field>
-                <Field label="体重（kg）" htmlFor="p-weight">
+                <Field label="体重（kg）" htmlFor="p-weight" hint="想按天记录变化，可去「体重趋势」">
                   <input
                     id="p-weight"
                     className="input num"

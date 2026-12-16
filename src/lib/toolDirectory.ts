@@ -37,6 +37,7 @@ export const CONSUMER_TOOL_GROUPS: ToolGroup[] = [
       { to: '/analysis', icon: 'spark', title: 'AI 个性化分析', hint: '解读、追问与周小结' },
       { to: '/diary', icon: 'notepad', title: '饮食日记', hint: '三餐记录与营养汇总' },
       { to: '/intake', icon: 'checklist', title: '摄入记录', hint: '糖 / 钠 / 能量摄入' },
+      { to: '/weight', icon: 'chart', title: '体重趋势', hint: '称重记录与变化曲线' },
       { to: '/goals', icon: 'ring', title: '目标挑战', hint: '7 天小挑战' },
       { to: '/cook', icon: 'pot', title: '来做菜', hint: '按现有食材配一餐' },
       { to: '/lists', icon: 'list', title: '购物清单', hint: '要买的东西先记下' },
@@ -51,6 +52,7 @@ export const CONSUMER_TOOL_GROUPS: ToolGroup[] = [
       { to: '/foods?tab=gi', icon: 'curve', title: 'GI 分级', hint: '116 条低中高分级' },
       { to: '/foods?tab=purine', icon: 'molecule', title: '嘌呤查询', hint: '398 条分级与别名' },
       { to: '/rankings', icon: 'chart', title: '营养排行', hint: '按品类看高低' },
+      { to: '/energy-ratio', icon: 'ring', title: '供能比计算', hint: '三大营养素供能占比' },
       { to: '/exchange', icon: 'cup', title: '食物交换表', hint: '90 kcal 等量换算' },
       { to: '/translate', icon: 'translate', title: '文字 / 配料翻译', hint: '逐词解释词义' },
       { to: '/compare', icon: 'compare', title: '同类对比', hint: '同品类五项并排' },
@@ -61,12 +63,13 @@ export const CONSUMER_TOOL_GROUPS: ToolGroup[] = [
     title: '实用小工具',
     sub: '读标签、算份量、比单价，随手可用',
     items: [
-      { to: '/tools', icon: 'wrench', title: '工具台', hint: '五个小工具合集' },
+      { to: '/tools', icon: 'wrench', title: '工具台', hint: '六个小工具合集' },
       { to: '/tools?tool=unit', icon: 'calculator', title: '单价比较', hint: '每 100 g(mL) 比价' },
       { to: '/tools?tool=allergen', icon: 'molecule', title: '过敏原速查', hint: '粘贴配料表查八类' },
       { to: '/tools?tool=portion', icon: 'compare', title: '份量换算', hint: '每份折算每 100 g' },
       { to: '/tools?tool=nrv', icon: 'ring', title: 'NRV% 计算', hint: '按参考值算比例' },
       { to: '/tools?tool=energy', icon: 'chart', title: '能量换算', hint: 'kJ ↔ kcal 互转' },
+      { to: '/tools?tool=salt', icon: 'cup', title: '盐糖换算', hint: '钠 ↔ 食盐、糖 ↔ 方糖' },
       { to: '/shelf-life', icon: 'calendar', title: '保质期储存', hint: '到期日推算与储存' },
     ],
   },
@@ -133,8 +136,9 @@ const TOOL_GRID_GAP = 12
 /**
  * 根据目录可用宽度与条目数计算均衡的网格列数：
  * 1) 按宽度选择舒适的最小卡片宽度，得到最多可放下的列数；
- * 2) 从多到少尝试列数，优先让最后一行至少填满 65% 或只有一行；
- * 3) 例如 6 项在放得下 5 列的宽度里会选 3 列，排成 3 + 3 而不是 5 + 1。
+ * 2) 优先选择能整除条目数的列数：只要每一行都能坐满，就绝不空出一格；
+ * 3) 无法整除时从多到少尝试列数，优先让最后一行至少填满 65% 或只有一行；
+ * 4) 例如 6 项在放得下 5 列的宽度里会选 3 列，排成 3 + 3 而不是 5 + 1。
  */
 export function balancedToolColumns(count: number, availableWidth: number): number {
   if (!Number.isFinite(count) || count <= 1) return 1
@@ -145,6 +149,9 @@ export function balancedToolColumns(count: number, availableWidth: number): numb
     Math.min(count, Math.floor((availableWidth + TOOL_GRID_GAP) / (minCard + TOOL_GRID_GAP))),
   )
   if (maxCols <= 1) return 1
+  for (let cols = maxCols; cols >= 2; cols--) {
+    if (count % cols === 0) return cols
+  }
   for (let cols = maxCols; cols >= 2; cols--) {
     const rows = Math.ceil(count / cols)
     const last = count - (rows - 1) * cols

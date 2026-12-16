@@ -32,6 +32,7 @@ const ShelfLifePage = lazy(() => import('./pages/user/ShelfLifePage'))
 const FoodsPage = lazy(() => import('./pages/user/FoodsPage'))
 const RankingsPage = lazy(() => import('./pages/user/RankingsPage'))
 const ExchangePage = lazy(() => import('./pages/user/ExchangePage'))
+const EnergyRatioPage = lazy(() => import('./pages/user/EnergyRatioPage'))
 const ToolsPage = lazy(() => import('./pages/user/ToolsPage'))
 const NutritionPage = lazy(() => import('./pages/user/NutritionPage'))
 const ComparePage = lazy(() => import('./pages/user/ComparePage'))
@@ -50,6 +51,7 @@ const ProfilePage = lazy(() => import('./pages/user/ProfilePage'))
 const FavoritesPage = lazy(() => import('./pages/user/FavoritesPage'))
 const AnalysisPage = lazy(() => import('./pages/user/AnalysisPage'))
 const DiaryPage = lazy(() => import('./pages/user/DiaryPage'))
+const WeightPage = lazy(() => import('./pages/user/WeightPage'))
 const GoalsPage = lazy(() => import('./pages/user/GoalsPage'))
 const CookPage = lazy(() => import('./pages/user/CookPage'))
 const QuizPage = lazy(() => import('./pages/user/QuizPage'))
@@ -130,6 +132,7 @@ export default function App() {
             <Route path="/foods" element={<FoodsPage />} />
             <Route path="/rankings" element={<RankingsPage />} />
             <Route path="/exchange" element={<ExchangePage />} />
+            <Route path="/energy-ratio" element={<EnergyRatioPage />} />
             <Route path="/tools" element={<ToolsPage />} />
             <Route path="/compare" element={<ComparePage />} />
             <Route path="/intake" element={<IntakePage />} />
@@ -146,6 +149,7 @@ export default function App() {
             <Route path="/favorites" element={<FavoritesPage />} />
             <Route path="/analysis" element={<AnalysisPage />} />
             <Route path="/diary" element={<DiaryPage />} />
+            <Route path="/weight" element={<WeightPage />} />
             <Route path="/goals" element={<GoalsPage />} />
             <Route path="/cook" element={<CookPage />} />
             <Route path="/quiz" element={<QuizPage />} />
