@@ -81,6 +81,24 @@
   white-space: nowrap;
 }
 
+.entry-hero__line--brand {
+  font-size: clamp(38px, 5.6vw, 58px);
+  line-height: 1.16;
+}
+
+.entry-hero__line--sub {
+  margin-top: 8px;
+  font-size: clamp(17px, 2.05vw, 24px);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink-2);
+  white-space: normal;
+}
+
+.entry-hero__line--sub + .entry-hero__line--sub {
+  margin-top: 0;
+}
+
 .entry-hero__mark {
   position: relative;
   display: inline-block;
@@ -260,18 +278,21 @@
 
 /* 快捷胶囊 */
 .hero-quick {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 9px;
+  width: 100%;
+  max-width: 560px;
   margin-top: 16px;
 }
 
 .hero-quick__pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
   min-height: 38px;
-  padding: 7px 16px;
+  padding: 7px 12px;
   border: 1.5px solid var(--rule-strong);
   border-radius: var(--r-pill);
   background: rgba(255, 253, 248, 0.72);
@@ -746,6 +767,17 @@
   .hero-quick {
     gap: 7px;
     margin-top: 13px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .entry-hero__line--brand {
+    font-size: clamp(32px, 10vw, 40px);
+  }
+
+  .entry-hero__line--sub {
+    margin-top: 6px;
+    font-size: clamp(15px, 4.2vw, 18px);
+    line-height: 1.55;
   }
 
   .hero-quick__pill {

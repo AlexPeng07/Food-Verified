@@ -114,9 +114,10 @@ export default function EntryPage() {
 
           <div className="entry-hero__titlewrap">
             <h1 className="entry-hero__title">
-              <span className="entry-hero__line">把包装上的一句话，</span>
-              <span className="entry-hero__line">
-                拆成<span className="entry-hero__mark">可以核对<span className="entry-hero__mark-bg" aria-hidden="true" /></span>的条件。
+              <span className="entry-hero__line entry-hero__line--brand">食安有据</span>
+              <span className="entry-hero__line entry-hero__line--sub">让消费者查得清、商家说得明，</span>
+              <span className="entry-hero__line entry-hero__line--sub">
+                让每一口饮食都<span className="entry-hero__mark">有据可依<span className="entry-hero__mark-bg" aria-hidden="true" /></span>。
               </span>
             </h1>
             <button
@@ -188,6 +189,10 @@ export default function EntryPage() {
             <Link className="hero-quick__pill" to="/shops">
               <FeatureIcon name="shop" size={16} />
               商家公示
+            </Link>
+            <Link className="hero-quick__pill" to="/products">
+              <FeatureIcon name="box" size={16} />
+              商品档案
             </Link>
             <Link className="hero-quick__pill" to="/ai">
               <FeatureIcon name="spark" size={16} />
@@ -301,7 +306,7 @@ export default function EntryPage() {
             <span>消费者反馈</span>
           </span>
           <span className="entry-role__foot">
-            <span className="btn btn--soft btn--sm entry-role__cta">进入商家端</span>
+            <span className="btn btn--primary btn--sm entry-role__cta">进入商家端</span>
             <span className="entry-role__arrow" aria-hidden="true">
               <Icon name="arrow-right" size={18} />
             </span>

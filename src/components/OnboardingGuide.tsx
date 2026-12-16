@@ -13,11 +13,16 @@ import { DEMO_MERCHANT_BUSINESS, DEMO_USER } from '../lib/demoData'
  * - 商家端：先登记商家昵称、店铺名称与经营业态，或明确选择示例商家「良心食品小作坊」
  * 未完成前在用户端 / 商家端任意功能页都会弹出，不再提供“跳过注册”的入口。
  */
-export function OnboardingGuide({ role }: { role: 'user' | 'merchant' }) {
+export function OnboardingGuide({ role, onDone }: { role: 'user' | 'merchant'; onDone?: () => void }) {
   const [done, setDone] = useState(() => isOnboardingDone(role))
   if (done) return null
 
-  return role === 'user' ? <UserGuide onFinish={() => setDone(true)} /> : <MerchantGuide onFinish={() => setDone(true)} />
+  const finish = () => {
+    setDone(true)
+    onDone?.()
+  }
+
+  return role === 'user' ? <UserGuide onFinish={finish} /> : <MerchantGuide onFinish={finish} />
 }
 
 function UserGuide({ onFinish }: { onFinish: () => void }) {
@@ -200,14 +205,14 @@ function MerchantGuide({ onFinish }: { onFinish: () => void }) {
     })
     markOnboardingDone('merchant')
     onFinish()
-    window.location.reload()
+    window.location.assign('/merchant')
   }
 
   const enterDemoMerchant = () => {
     applyDemoMerchant()
     markOnboardingDone('merchant')
     onFinish()
-    window.location.reload()
+    window.location.assign('/merchant')
   }
 
   return (

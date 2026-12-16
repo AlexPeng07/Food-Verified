@@ -6,6 +6,7 @@ import { OnboardingGuide } from '../components/OnboardingGuide'
 import { ToolGuideHost } from '../components/ToolGuide'
 import { Disclaimer, LargeTextToggle } from '../components/ui'
 import { COPY } from '../lib/copy'
+import { isOnboardingDone } from '../lib/onboarding'
 import { storageAvailable } from '../lib/store'
 
 /* ============ 品牌 ============ */
@@ -75,7 +76,7 @@ export function UserLayout() {
       ) : null}
       <header className="topbar">
         <div className="wrap topbar__inner">
-          <Brand sub="把包装上的一句话，拆成可以核对的条件" />
+          <Brand sub="让消费者查得清、商家说得明" />
           <nav className="topbar__nav" aria-label="主导航">
             {USER_TABS.map((t) =>
               t.to === '/home' ? (
@@ -250,6 +251,7 @@ function MerchantNavList({ onNavigate }: { onNavigate?: () => void }) {
 export function MerchantLayout() {
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
+  const [onboardingDone, setOnboardingDone] = useState(() => isOnboardingDone('merchant'))
 
   useEffect(() => {
     setOpen(false)
@@ -291,9 +293,7 @@ export function MerchantLayout() {
           <span>草稿保存在个人空间，建议定期导出备份。</span>
         </div>
 
-        <main className="m-content">
-          <Outlet />
-        </main>
+        <main className="m-content">{onboardingDone ? <Outlet /> : null}</main>
       </div>
 
       {open ? (
@@ -313,7 +313,7 @@ export function MerchantLayout() {
           </div>
         </div>
       ) : null}
-      {pathname !== '/merchant/onboard' ? <OnboardingGuide role="merchant" /> : null}
+      {onboardingDone ? null : <OnboardingGuide role="merchant" onDone={() => setOnboardingDone(true)} />}
       <FloatingMascot role="merchant" />
       <ToolGuideHost />
     </div>
