@@ -358,38 +358,129 @@
 }
 
 /* 折线图 */
+/* 自查趋势折线图 */
 .m-chart {
   width: 100%;
-  overflow: hidden;
-  border: var(--stroke-1) solid var(--rule-strong);
-  border-radius: 12px;
-  background: var(--paper-raised);
-  padding: 12px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
 }
 
-.m-chart svg {
+.m-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+
+.m-chart__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.m-chart__legend-item b {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-sm);
+  color: var(--ink);
+  line-height: 1;
+}
+
+.m-chart__legend-note {
+  margin-left: auto;
+  color: var(--ink-3);
+}
+
+.m-chart__swatch {
+  display: inline-block;
+  width: 24px;
+  height: 0;
+  flex: none;
+}
+
+.m-chart__swatch--must { border-top: 2.6px solid var(--ochre); }
+.m-chart__swatch--should { border-top: 2.6px dashed var(--brown); }
+.m-chart__swatch--tip { border-top: 2.6px dotted var(--sprout); }
+
+.m-chart__scroll {
   width: 100%;
+  overflow-x: auto;
+  border: var(--stroke-1) solid var(--rule-strong);
+  border-radius: 14px;
+  background: var(--paper);
+  padding: 14px 14px 6px;
+}
+
+.m-chart__svg {
+  width: 100%;
+  min-width: 560px;
   height: auto;
   display: block;
 }
 
-.m-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  font-size: var(--fs-xs);
-  color: var(--ink-2);
-  margin-top: 8px;
+.m-chart__grid {
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
 }
 
-.m-legend__dot {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: var(--stroke-1) solid var(--ink);
-  margin-right: 4px;
-  vertical-align: -1px;
+.m-chart__grid--base {
+  stroke: var(--ink);
+  stroke-opacity: 0.55;
+  stroke-dasharray: none;
+  stroke-width: 1.2;
+}
+
+.m-chart__x-tick {
+  stroke: var(--ink);
+  stroke-opacity: 0.45;
+  stroke-width: 1;
+}
+
+.m-chart__unit,
+.m-chart__y-label,
+.m-chart__x-label {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  fill: var(--ink-3);
+}
+
+.m-chart__x-label--last {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.m-chart__line {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.m-chart__line--must { stroke: var(--ochre); }
+.m-chart__line--should { stroke: var(--brown); stroke-dasharray: 9 5; }
+.m-chart__line--tip { stroke: var(--sprout); stroke-dasharray: 2 5; }
+
+.m-chart__dot {
+  fill: var(--paper-raised);
+  stroke-width: 2.2;
+}
+
+.m-chart__dot--must { stroke: var(--ochre); }
+.m-chart__dot--should { stroke: var(--brown); }
+.m-chart__dot--tip { stroke: var(--sprout); }
+
+.m-chart__dot--last {
+  stroke-width: 2.6;
+  fill: var(--paper-raised);
+}
+
+@media (max-width: 560px) {
+  .m-chart__legend-note { flex-basis: 100%; margin-left: 0; }
 }
 
 /* 倒计时 */

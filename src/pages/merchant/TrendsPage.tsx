@@ -15,53 +15,120 @@ interface Point {
   tip: number
 }
 
-function LineChart({ series, labels }: { series: { name: string; color: string; values: number[] }[]; labels: string[] }) {
-  const max = Math.max(1, ...series.flatMap((s) => s.values))
-  const w = 320
-  const h = 140
-  const padL = 24
-  const padB = 22
-  const stepX = labels.length > 1 ? (w - padL - 8) / (labels.length - 1) : 0
+type TrendTone = 'must' | 'should' | 'tip'
+
+interface TrendSeries {
+  name: string
+  tone: TrendTone
+  values: number[]
+}
+
+/** 把纵轴最大刻度收成紧凑的整数步长，避免出现 0 / 15 这种跨度过大的坐标轴 */
+function niceAxis(maxValue: number): { max: number; step: number } {
+  const raw = Math.max(1, maxValue)
+  const rough = raw / 4
+  const pow = Math.pow(10, Math.floor(Math.log10(rough)))
+  const stepRaw = [1, 2, 5, 10].map((n) => n * pow).find((c) => c >= rough) ?? 10 * pow
+  const step = Math.max(1, Math.ceil(stepRaw))
+  const max = Math.ceil(raw / step) * step
+  return { max: Math.max(max, step), step }
+}
+
+function LineChart({ series, labels }: { series: TrendSeries[]; labels: string[] }) {
+  const W = 720
+  const H = 250
+  const PAD = { l: 46, r: 22, t: 26, b: 42 }
+  const plotW = W - PAD.l - PAD.r
+  const plotH = H - PAD.t - PAD.b
+  const axis = niceAxis(Math.max(0, ...series.flatMap((s) => s.values)))
+  const ticks: number[] = []
+  for (let v = 0; v <= axis.max; v += axis.step) ticks.push(v)
+  const n = labels.length
+  const xAt = (i: number) => PAD.l + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW)
+  const yAt = (v: number) => PAD.t + plotH - (v / axis.max) * plotH
+  const latestText = series.map((s) => `${s.name}最新 ${s.values[s.values.length - 1] ?? 0} 条`).join('，')
+
   return (
     <div className="m-chart">
-      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label="三项自查待改项数量的版本变化">
-        {[0, 0.5, 1].map((r) => (
-          <line key={r} x1={padL} y1={8 + (h - padB - 8) * r} x2={w - 8} y2={8 + (h - padB - 8) * r} stroke="#E3DACB" strokeWidth={1} />
-        ))}
-        {[0, max].map((v, i) => (
-          <text key={v} x={padL - 4} y={i === 0 ? 12 : h - padB + 4} textAnchor="end" fontSize={9} fill="#8A8377">
-            {v}
-          </text>
-        ))}
-        {series.map((s) => {
-          const pts = s.values.map((v, i) => {
-            const x = padL + stepX * i
-            const y = h - padB - (v / max) * (h - padB - 14)
-            return `${x},${y}`
-          })
-          return (
-            <g key={s.name}>
-              <polyline points={pts.join(' ')} fill="none" stroke={s.color} strokeWidth={2.2} strokeLinejoin="round" strokeLinecap="round" />
-              {pts.map((p, i) => {
-                const [x, y] = p.split(',')
-                return <circle key={`${s.name}-${i}`} cx={Number(x)} cy={Number(y)} r={2.6} fill="#FFFDF8" stroke={s.color} strokeWidth={1.8} />
-              })}
-            </g>
-          )
-        })}
-        {labels.map((l, i) => (
-          <text key={`${l}-${i}`} x={padL + stepX * i} y={h - 6} textAnchor="middle" fontSize={9} fill="#8A8377">
-            {l}
-          </text>
-        ))}
-      </svg>
-      <div className="m-legend">
+      <div className="m-chart__legend" aria-label="图例与最新值">
         {series.map((s) => (
-          <span key={s.name}>
-            <span className="m-legend__dot" style={{ background: s.color }} />
-            {s.name}
+          <span key={s.name} className="m-chart__legend-item">
+            <i className={`m-chart__swatch m-chart__swatch--${s.tone}`} aria-hidden="true" />
+            <span>{s.name}</span>
+            <b className="num">{s.values[s.values.length - 1] ?? 0}</b>
           </span>
         ))}
+        <span className="m-chart__legend-note">最新版本待改条数</span>
+      </div>
+
+      <div className="m-chart__scroll">
+        <svg
+          className="m-chart__svg"
+          viewBox={`0 0 ${W} ${H}`}
+          role="img"
+          aria-label={`待改项随版本变化折线图：${latestText}`}
+        >
+          <text className="m-chart__unit" x={PAD.l - 10} y={PAD.t - 12} textAnchor="end">
+            条
+          </text>
+          {ticks.map((v) => (
+            <g key={v}>
+              <line
+                className={`m-chart__grid${v === 0 ? ' m-chart__grid--base' : ''}`}
+                x1={PAD.l}
+                x2={W - PAD.r}
+                y1={yAt(v)}
+                y2={yAt(v)}
+              />
+              <text className="m-chart__y-label" x={PAD.l - 10} y={yAt(v) + 4} textAnchor="end">
+                {v}
+              </text>
+            </g>
+          ))}
+
+          {labels.map((label, i) => (
+            <g key={`${label}-${i}`}>
+              <line
+                className="m-chart__x-tick"
+                x1={xAt(i)}
+                x2={xAt(i)}
+                y1={PAD.t + plotH}
+                y2={PAD.t + plotH + 5}
+              />
+              <text
+                className={`m-chart__x-label${i === n - 1 ? ' m-chart__x-label--last' : ''}`}
+                x={xAt(i)}
+                y={H - 12}
+                textAnchor="middle"
+              >
+                {label}
+              </text>
+            </g>
+          ))}
+
+          {series.map((s) => {
+            const pts = s.values.map((v, i) => ({ x: xAt(i), y: yAt(v), v, i }))
+            return (
+              <g key={s.name}>
+                <polyline
+                  className={`m-chart__line m-chart__line--${s.tone}`}
+                  points={pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
+                />
+                {pts.map((p) => (
+                  <circle
+                    key={`${s.name}-${p.i}`}
+                    className={`m-chart__dot m-chart__dot--${s.tone}${p.i === n - 1 ? ' m-chart__dot--last' : ''}`}
+                    cx={p.x}
+                    cy={p.y}
+                    r={p.i === n - 1 ? 5.4 : 4.2}
+                  >
+                    <title>{`${labels[p.i]} · ${s.name} ${p.v} 条`}</title>
+                  </circle>
+                ))}
+              </g>
+            )
+          })}
+        </svg>
       </div>
     </div>
   )
@@ -169,9 +236,9 @@ export default function TrendsPage() {
             <LineChart
               labels={labels}
               series={[
-                { name: '必改', color: '#A65A3A', values: points.map((p) => p.must) },
-                { name: '建议改', color: '#7A5230', values: points.map((p) => p.should) },
-                { name: '提示', color: '#7A9A63', values: points.map((p) => p.tip) },
+                { name: '必改', tone: 'must', values: points.map((p) => p.must) },
+                { name: '建议改', tone: 'should', values: points.map((p) => p.should) },
+                { name: '提示', tone: 'tip', values: points.map((p) => p.tip) },
               ]}
             />
             {first && latest ? (

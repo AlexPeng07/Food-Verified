@@ -2,9 +2,9 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Icon } from '../components/Icons'
 import { Mascot } from '../components/Mascot'
 import { ErrorState } from '../components/States'
-import { AllergenCard, IngredientFlow, JudgeMeta, NutritionTable } from '../components/domain'
+import { AllergenCard, IngredientFlow, NutritionTable } from '../components/domain'
 import { ProductConclusions } from '../components/AiProductConclusions'
-import { Card, Disclaimer, Notice, Section, SourceBadge } from '../components/ui'
+import { Card, Notice, Section, SourceBadge } from '../components/ui'
 import { COPY } from '../lib/copy'
 import { basisText, evaluateProduct, netContentOf, splitClaimsByRule } from '../lib/engine'
 import { decodePayload } from '../lib/payload'
@@ -176,17 +176,32 @@ export default function PublicPage() {
           </Link>
         </div>
 
-        <Card className="stack stack--sm">
-          <div className="row" style={{ alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
+        <Card className="pub-foot">
+          <div className="pub-foot__main">
             <div className="stack stack--sm" style={{ flex: 1, minWidth: 0 }}>
-              <JudgeMeta evaluation={ev} />
-              <Disclaimer kind="user" />
+              <span className="tag tag--moss">判定口径</span>
+              <p className="pub-foot__text">
+                {COPY.publicDisclaimer}结论由同一套规则在扫码端重新判定，以包装实物为准。
+              </p>
+              <dl className="pub-meta">
+                <div>
+                  <dt>判定基准日</dt>
+                  <dd>{ev.judgeDate}</dd>
+                </div>
+                <div>
+                  <dt>规则版本</dt>
+                  <dd>{ev.ruleVersion}</dd>
+                </div>
+                <div>
+                  <dt>数据来源</dt>
+                  <dd>{ev.dataSource}</dd>
+                </div>
+              </dl>
             </div>
-            <div style={{ flex: 'none', width: 64 }} aria-hidden="true">
-              <Mascot pose="sit" size={64} sticker={false} />
+            <div className="pub-foot__mascot" aria-hidden="true">
+              <Mascot pose="sit" size={76} sticker={false} />
             </div>
           </div>
-          <Disclaimer kind="public" />
         </Card>
       </div>
     </div>

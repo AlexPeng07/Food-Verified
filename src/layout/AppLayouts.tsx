@@ -237,7 +237,7 @@ function MerchantNavList({ onNavigate }: { onNavigate?: () => void }) {
         <div className="m-side__group" key={g.group}>
           <div className="m-side__label">{g.group}</div>
           {g.items.map((it) => (
-            <NavLink key={it.to} to={it.to} end={it.to === '/merchant'} className="m-side__item" onClick={onNavigate}>
+            <NavLink key={it.to} to={it.to} end className="m-side__item" onClick={onNavigate}>
               <FeatureIcon name={it.icon} size={22} />
               <span>{it.label}</span>
             </NavLink>
