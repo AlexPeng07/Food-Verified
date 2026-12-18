@@ -580,7 +580,9 @@ function evaluateNumeric(rule: ClaimRule, ctx: NumericCtx): LayerResult {
 }
 
 function isDairy(product: ProductData): boolean {
-  const c = product.category ?? ''
+  const c = (product.category ?? '').trim()
+  if (!c) return false
+  if (/饮料|饮品|豆奶|椰奶|奶油|奶茶|奶糖|奶片|奶昔|雪糕|冰淇淋/.test(c)) return false
   return /乳|奶/.test(c)
 }
 

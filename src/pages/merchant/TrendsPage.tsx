@@ -4,7 +4,7 @@ import '../../styles/m.css'
 import { Mascot } from '../../components/Mascot'
 import { EmptyState } from '../../components/States'
 import { Card, Disclaimer, Filters, Notice, PageHead, Section } from '../../components/ui'
-import { getBusiness, listProducts, listVersions } from '../../lib/models'
+import { getBusiness, listProducts, listVersions, localDateKey } from '../../lib/models'
 import { runSelfCheck } from '../../lib/selfcheck'
 
 interface Point {
@@ -150,7 +150,7 @@ export default function TrendsPage() {
     for (const v of filtered) {
       const c = runSelfCheck(v.snapshot, business)
       // 同一天多版只保留最后状态，避免横轴出现重复日期；全部产品时按天汇总
-      const key = new Date(v.at).toISOString().slice(0, 10)
+      const key = localDateKey(v.at)
       const existing = perVersion.get(key)
       if (scope === 'all' && existing) {
         existing.must += c.counts.must

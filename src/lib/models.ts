@@ -102,9 +102,10 @@ export interface CompressedImage {
 }
 
 /** 浏览器端压缩 + 粗略质量提示（只提示，不阻断） */
-export async function compressImage(file: File): Promise<CompressedImage> {
+export async function compressImage(file: File, options?: { maxSide?: number; quality?: number }): Promise<CompressedImage> {
   const bitmap = await createImageBitmap(file)
-  const maxSide = 1600
+  const maxSide = options?.maxSide ?? 1600
+  const quality = options?.quality ?? 0.82
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
   const width = Math.round(bitmap.width * scale)
   const height = Math.round(bitmap.height * scale)
@@ -114,7 +115,7 @@ export async function compressImage(file: File): Promise<CompressedImage> {
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('无法读取图片')
   ctx.drawImage(bitmap, 0, 0, width, height)
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.82)
+  const dataUrl = canvas.toDataURL('image/jpeg', quality)
 
   // 亮度抽样
   const sample = document.createElement('canvas')
@@ -141,12 +142,14 @@ export async function compressImage(file: File): Promise<CompressedImage> {
 }
 
 export async function addDraftImage(slot: ImageSlot, file: File): Promise<DraftImage> {
-  const draft = getDraft() ?? newDraft('photo')
   const compressed = await compressImage(file)
+  const draft = getDraft() ?? newDraft('photo')
   const key = `draft-${draft.id}-${slot}`
   await idbPut('images', key, compressed.dataUrl)
-  const existing = draft.images.find((i) => i.slot === slot)
-  if (existing) await idbDel('images', existing.key)
+  const latest = getDraft() ?? draft
+  const existing = latest.images.find((i) => i.slot === slot)
+  // 旧图 key 与新图相同时新值已覆盖旧值，不能删；只有 key 不同才清理旧图
+  if (existing && existing.key !== key) await idbDel('images', existing.key)
   const image: DraftImage = {
     slot,
     key,
@@ -159,9 +162,9 @@ export async function addDraftImage(slot: ImageSlot, file: File): Promise<DraftI
   }
   // 换图后清空旧识别结果，进入下一步时重新自动识别
   saveDraft({
-    ...draft,
-    mode: draft.mode === 'manual' ? 'photo' : draft.mode === 'example' ? 'photo' : draft.mode,
-    images: [...draft.images.filter((i) => i.slot !== slot), image],
+    ...latest,
+    mode: latest.mode === 'manual' ? 'photo' : latest.mode === 'example' ? 'photo' : latest.mode,
+    images: [...latest.images.filter((i) => i.slot !== slot), image],
     recognition: undefined,
     confirmed: false,
   })
@@ -177,7 +180,8 @@ export async function removeDraftImage(slot: ImageSlot): Promise<void> {
   if (!draft) return
   const img = draft.images.find((i) => i.slot === slot)
   if (img) await idbDel('images', img.key)
-  saveDraft({ ...draft, images: draft.images.filter((i) => i.slot !== slot), recognition: undefined, confirmed: false })
+  const latest = getDraft() ?? draft
+  saveDraft({ ...latest, images: latest.images.filter((i) => i.slot !== slot), recognition: undefined, confirmed: false })
 }
 
 /* ============ 核验历史 ============ */
@@ -393,6 +397,16 @@ export function listVersions(productId?: string): ProductVersion[] {
   return productId ? all.filter((v) => v.productId === productId) : all
 }
 
+/** 版本快照去掉内嵌 dataURL 图片，避免每次保存都把整张 base64 图复制进历史版本占用 localStorage 配额 */
+function snapshotForVersion(p: MerchantProduct): MerchantProduct {
+  if (!p.images) return p
+  const keep = (v?: string) => (v && !v.startsWith('data:') ? v : undefined)
+  const front = keep(p.images.front)
+  const back = keep(p.images.back)
+  if (!front && !back) return { ...p, images: undefined }
+  return { ...p, images: { ...(front ? { front } : {}), ...(back ? { back } : {}) } }
+}
+
 export function upsertProduct(input: Omit<MerchantProduct, 'version' | 'updatedAt'> & { version?: number }): MerchantProduct {
   const list = listProducts()
   const existing = list.find((p) => p.id === input.id)
@@ -402,7 +416,7 @@ export function upsertProduct(input: Omit<MerchantProduct, 'version' | 'updatedA
     updatedAt: new Date().toISOString(),
   }
   writeKV(PRODUCTS_KEY, [next, ...list.filter((p) => p.id !== next.id)])
-  writeKV(VERSIONS_KEY, [{ id: uid(), productId: next.id, version: next.version, at: next.updatedAt, snapshot: next }, ...listVersions()].slice(0, 200))
+  writeKV(VERSIONS_KEY, [{ id: uid(), productId: next.id, version: next.version, at: next.updatedAt, snapshot: snapshotForVersion(next) }, ...listVersions()].slice(0, 200))
   return next
 }
 
@@ -458,7 +472,7 @@ export function publishProduct(id: string, business?: MerchantBusiness | null): 
     updatedAt: new Date().toISOString(),
   }
   writeKV(PRODUCTS_KEY, [next, ...listProducts().filter((x) => x.id !== id)])
-  writeKV(VERSIONS_KEY, [{ id: uid(), productId: next.id, version: next.version, at: next.updatedAt, snapshot: next }, ...listVersions()].slice(0, 200))
+  writeKV(VERSIONS_KEY, [{ id: uid(), productId: next.id, version: next.version, at: next.updatedAt, snapshot: snapshotForVersion(next) }, ...listVersions()].slice(0, 200))
   return next
 }
 
@@ -649,6 +663,13 @@ export function claimKeepHistory(records: ClaimKeepRecord[], productId: string, 
 
 export function todayStr(): string {
   const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** 把 ISO 时间转成设备本地日期键（YYYY-MM-DD），与页面本地日期显示保持一致 */
+export function localDateKey(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 

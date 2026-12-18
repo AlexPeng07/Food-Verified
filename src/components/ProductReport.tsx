@@ -99,7 +99,7 @@ export function ProductReport({
   const inCompare = allProductById.has(product.id)
   const askQuery = product.claims[0]?.text?.trim() ?? ''
   const demoPhoto = showBack ? photos.back : photos.front
-  const mediaUrl = (file?: string) => (file ? (file.startsWith('/') ? file : `/archive/${file}`) : undefined)
+  const mediaUrl = (file?: string) => (file ? (/^(?:\/|data:|blob:|https?:)/.test(file) ? file : `/archive/${file}`) : undefined)
   const archivePhoto = product.images
     ? mediaUrl(showBack ? product.images.back ?? product.images.front : product.images.front)
     : undefined

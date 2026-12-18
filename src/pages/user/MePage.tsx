@@ -155,6 +155,12 @@ export default function MePage() {
       const text = await file.text()
       const parsed = JSON.parse(text) as BackupFile
       const res = importBackup(parsed, mode)
+      const nextIdentity = getIdentity('user')
+      setIdentity(nextIdentity)
+      setNick(nextIdentity.nickname)
+      setProfile(getProfile())
+      setNewAllergens([])
+      setCleared(false)
       setImportMsg(`已导入 ${res.imported} 项记录。`)
       setTick((t) => t + 1)
       toast(`已导入 ${res.imported} 项记录`)

@@ -187,6 +187,7 @@ export default function NutritionLabelPage() {
   const [reloadTick, setReloadTick] = useState(0)
   const [basis, setBasis] = useState<'100g' | '100ml' | 'serving'>('100g')
   const [serving, setServing] = useState('30')
+  const [servingUnit, setServingUnit] = useState<'g' | 'ml'>(() => (product?.basis.servingUnit === 'ml' ? 'ml' : 'g'))
   const [notice, setNotice] = useState('')
   const [exportErr, setExportErr] = useState('')
   const [storageOk] = useState(() => storageAvailable())
@@ -289,13 +290,21 @@ export default function NutritionLabelPage() {
   }, [rows])
 
   const servingSize = num(serving)
-  const basisFactor = basis === 'serving' && servingSize ? servingSize / 100 : 1
-  const basisLabel = basis === '100g' ? '每 100 g' : basis === '100ml' ? '每 100 mL' : servingSize ? `每份 ${servingSize} g` : '每份'
+  const servingValid = basis !== 'serving' || (servingSize !== null && servingSize > 0)
+  const basisFactor = basis === 'serving' && servingValid && servingSize ? servingSize / 100 : 1
+  const basisLabel =
+    basis === '100g'
+      ? '每 100 g'
+      : basis === '100ml'
+        ? '每 100 mL'
+        : servingSize && servingSize > 0
+          ? `每份 ${servingSize} ${servingUnit === 'ml' ? 'mL' : 'g'}`
+          : '每份'
 
   const tableRows = TABLE_ROWS.map((row) => {
     const cell = result.byKey[row.key]
     const raw = cell.per100
-    const shown = raw === null ? null : row.key === 'energyKcal' ? raw * KCAL_TO_KJ * basisFactor : raw * basisFactor
+    const shown = raw === null || !servingValid ? null : row.key === 'energyKcal' ? raw * KCAL_TO_KJ * basisFactor : raw * basisFactor
     const nrv = NRV[row.nrvKey] ?? null
     const percent = shown !== null && nrv ? Math.round((shown / nrv) * 100) : null
     return {
@@ -353,6 +362,12 @@ export default function NutritionLabelPage() {
 
   const writeBack = () => {
     if (!product) return
+    if (basis === 'serving' && !servingValid) {
+      setNotice('请先填写大于 0 的每份的量，再写回档案。')
+      return
+    }
+    // 档案里的营养值按当前选择的基准存放：按份时把每 100 g 结果折算到每份再写入
+    const factor = basis === 'serving' && servingSize ? servingSize / 100 : 1
     const next: Nutrition = { ...product.nutrition }
     const written: string[] = []
     const skipped: string[] = []
@@ -362,12 +377,14 @@ export default function NutritionLabelPage() {
         skipped.push(n.label)
         continue
       }
-      next[n.key] = Number(v.toFixed(n.digits))
+      // 按份折算后每份数值较小，保留至少两位小数，避免再折算回每 100 g 时误差被放大
+      const digits = basis === 'serving' ? Math.max(n.digits, 2) : n.digits
+      next[n.key] = Number((v * factor).toFixed(digits))
       written.push(n.label)
     }
     const nextBasis: Basis =
       basis === 'serving'
-        ? { ...product.basis, type: 'serving', servingSize: servingSize ?? null, servingUnit: 'g' }
+        ? { ...product.basis, type: 'serving', servingSize: servingSize ?? null, servingUnit }
         : { ...product.basis, type: basis }
     const saved = upsertProduct({ ...product, nutrition: next, basis: nextBasis })
     setNotice(
@@ -625,8 +642,19 @@ export default function NutritionLabelPage() {
               ariaLabel="营养成分表基准"
             />
             {basis === 'serving' ? (
-              <Field label="每份的量（g）" htmlFor="serving-size">
-                <input id="serving-size" className="m-num-input" type="number" min="0" step="0.1" value={serving} onChange={(e) => setServing(e.target.value)} />
+              <Field label={`每份的量（${servingUnit === 'ml' ? 'mL' : 'g'}）`} htmlFor="serving-size">
+                <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
+                  <input id="serving-size" className="m-num-input" type="number" min="0" step="0.1" value={serving} onChange={(e) => setServing(e.target.value)} />
+                  <select
+                    className="select"
+                    aria-label="每份的量单位"
+                    value={servingUnit}
+                    onChange={(e) => setServingUnit(e.target.value as 'g' | 'ml')}
+                  >
+                    <option value="g">g</option>
+                    <option value="ml">mL</option>
+                  </select>
+                </div>
               </Field>
             ) : null}
           </div>
@@ -670,8 +698,12 @@ export default function NutritionLabelPage() {
             NRV% = 标示值 ÷ NRV 参考值 × 100，四舍五入到整数。能量按 kJ 计（1 kcal = 4.184 kJ）；糖没有 NRV 参考值。标“不完整”的行表示还有配料没填这一项。
           </p>
 
+          {basis === 'serving' && !servingValid ? (
+            <Notice tone="ochre">按份标示需要先填写大于 0 的每份的量，否则无法折算每份数值，也不能写回档案。</Notice>
+          ) : null}
+
           <div className="btn-row m-no-print">
-            <button type="button" className="btn btn--primary" onClick={writeBack} disabled={!result.active.length}>
+            <button type="button" className="btn btn--primary" onClick={writeBack} disabled={!result.active.length || !servingValid}>
               写回产品档案
             </button>
             <button type="button" className="btn btn--soft" onClick={exportCsv} disabled={!result.active.length}>

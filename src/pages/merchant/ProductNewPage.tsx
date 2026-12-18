@@ -53,20 +53,8 @@ export default function ProductNewPage() {
   const [step, setStep] = useState(0)
   const [claimText, setClaimText] = useState('')
   const [saved, setSaved] = useState('')
-  const [photo, setPhoto] = useState<string>('')
   const [photoError, setPhotoError] = useState('')
   const photoRef = useRef<HTMLInputElement | null>(null)
-
-  const onPhoto = async (file?: File) => {
-    if (!file) return
-    try {
-      const compressed = await compressImage(file)
-      setPhoto(compressed.dataUrl)
-      setPhotoError(compressed.warnings.join('；'))
-    } catch {
-      setPhotoError('这张图片读不了，换一张试试。')
-    }
-  }
 
   const [form, setForm] = useState<Omit<MerchantProduct, 'version' | 'updatedAt'>>(() => {
     if (editId) {
@@ -77,6 +65,8 @@ export default function ProductNewPage() {
     return draft ?? emptyProduct()
   })
 
+  const photo = form.images?.front ?? ''
+
   useEffect(() => {
     if (!editId) writeKV(DRAFT_KEY, form)
   }, [form, editId])
@@ -84,6 +74,18 @@ export default function ProductNewPage() {
   const update = (patch: Partial<Omit<MerchantProduct, 'version' | 'updatedAt'>>) => {
     setForm((prev) => ({ ...prev, ...patch }))
     setSaved('')
+  }
+
+  const onPhoto = async (file?: File) => {
+    if (!file) return
+    try {
+      const compressed = await compressImage(file, { maxSide: 1000, quality: 0.75 })
+      setForm((prev) => ({ ...prev, images: { ...(prev.images ?? {}), front: compressed.dataUrl } }))
+      setSaved('')
+      setPhotoError(compressed.warnings.join('；'))
+    } catch {
+      setPhotoError('这张图片读不了，换一张试试。')
+    }
   }
 
   const setNutrient = (key: keyof Nutrition, raw: string) => {
@@ -165,14 +167,25 @@ export default function ProductNewPage() {
               capture="environment"
               className="sr-only"
               aria-label="选择包装标签照片"
-              onChange={(e) => onPhoto(e.target.files?.[0])}
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                e.target.value = ''
+                if (file) void onPhoto(file)
+              }}
             />
             {photo ? (
               <div className="drop drop--filled">
                 <img src={photo} alt="包装标签照片" style={{ width: '100%', height: 180, objectFit: 'cover' }} />
                 <div className="photo__cap" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <span>保存于个人空间</span>
-                  <button type="button" className="link-btn" onClick={() => setPhoto('')}>
+                  <button
+                    type="button"
+                    className="link-btn"
+                    onClick={() => {
+                      update({ images: form.images ? { ...form.images, front: undefined } : undefined })
+                      setPhotoError('')
+                    }}
+                  >
                     移除
                   </button>
                 </div>

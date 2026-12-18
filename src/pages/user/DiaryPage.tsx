@@ -19,7 +19,7 @@ import {
 } from '../../lib/analysis'
 import { getDiary, listDiaryDates, saveDiary, todayStr, type DiaryEntry } from '../../lib/models'
 import { foodReference, foodReferenceSource, profileTargets, recipes } from '../../lib/seed'
-import { storageAvailable, writeKV } from '../../lib/store'
+import { removeKV, storageAvailable, writeKV } from '../../lib/store'
 import { matchFood } from './CookPage'
 import { calcProfile, currentMember, EMPTY_EXTRA, fmt, readExtra } from './ProfilePage'
 
@@ -171,9 +171,14 @@ export default function DiaryPage() {
   }, [entry])
 
   const persist = (next: DiaryEntry) => {
-    saveDiary(next)
     const dates = listDiaryDates()
-    if (!dates.includes(next.date)) writeKV(DATES_KEY, [next.date, ...dates].slice(0, 400))
+    if (hasItems(next)) {
+      saveDiary(next)
+      if (!dates.includes(next.date)) writeKV(DATES_KEY, [next.date, ...dates].slice(0, 400))
+    } else {
+      removeKV(`diary:${next.date}`)
+      if (dates.includes(next.date)) writeKV(DATES_KEY, dates.filter((d) => d !== next.date))
+    }
     setTick((t) => t + 1)
   }
 

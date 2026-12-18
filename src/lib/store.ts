@@ -155,11 +155,43 @@ function openDb(): Promise<IDBDatabase> {
 async function withStore<T>(store: StoreName, mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const db = await openDb()
   return new Promise<T>((resolve, reject) => {
-    const tx = db.transaction(store, mode)
-    const req = fn(tx.objectStore(store))
-    req.onsuccess = () => resolve(req.result)
-    req.onerror = () => reject(req.error ?? new Error('IndexedDB request failed'))
-    tx.oncomplete = () => db.close()
+    let result!: T
+    let settled = false
+    const finish = (err?: unknown) => {
+      if (settled) return
+      settled = true
+      try {
+        db.close()
+      } catch {
+        /* ignore */
+      }
+      if (err) reject(err)
+      else resolve(result)
+    }
+    let tx: IDBTransaction
+    try {
+      tx = db.transaction(store, mode)
+    } catch (e) {
+      finish(e)
+      return
+    }
+    tx.oncomplete = () => finish()
+    tx.onerror = () => finish(tx.error ?? new Error('IndexedDB transaction failed'))
+    tx.onabort = () => finish(tx.error ?? new Error('IndexedDB transaction aborted'))
+    try {
+      const req = fn(tx.objectStore(store))
+      req.onsuccess = () => {
+        result = req.result
+      }
+      req.onerror = () => finish(req.error ?? new Error('IndexedDB request failed'))
+    } catch (e) {
+      try {
+        tx.abort()
+      } catch {
+        /* ignore */
+      }
+      finish(e)
+    }
   })
 }
 
