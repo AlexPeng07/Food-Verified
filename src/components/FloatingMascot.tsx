@@ -26,6 +26,7 @@ import {
 } from '../lib/mascotBubble'
 import {
   CHAT_HISTORY_LIMIT,
+  mergeVoiceTranscript,
   sanitizeChatMessages,
   streamMascot,
   stripChatCitations,
@@ -127,15 +128,22 @@ function contextLinkFor(role: TipRole): string {
   return '/profile'
 }
 
+interface SpeechRecognitionResultLike {
+  isFinal?: boolean
+  [index: number]: { transcript?: string } | undefined
+}
+
 interface SpeechRecognitionLike {
   lang: string
   interimResults: boolean
   continuous: boolean
-  onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void
-  onerror: () => void
+  maxAlternatives?: number
+  onresult: (e: { resultIndex?: number; results: ArrayLike<SpeechRecognitionResultLike> }) => void
+  onerror: (e: { error?: string }) => void
   onend: () => void
   start: () => void
   stop: () => void
+  abort?: () => void
 }
 
 function getSpeechRecognitionCtor(): (new () => SpeechRecognitionLike) | null {
@@ -145,6 +153,39 @@ function getSpeechRecognitionCtor(): (new () => SpeechRecognitionLike) | null {
     webkitSpeechRecognition?: new () => SpeechRecognitionLike
   }
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null
+}
+
+async function ensureMicPermission(): Promise<string | null> {
+  if (!navigator.mediaDevices?.getUserMedia) return null
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    stream.getTracks().forEach((t) => t.stop())
+    return null
+  } catch (e) {
+    const name = e && typeof e === 'object' && 'name' in e ? String(e.name) : ''
+    if (name === 'NotAllowedError' || name === 'SecurityError') return '麦克风权限未开启：请在浏览器地址栏允许麦克风后重试。'
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError') return '没有检测到可用的麦克风设备。'
+    if (name === 'NotReadableError') return '麦克风被其他程序占用，请关闭后重试。'
+    return '无法访问麦克风，请检查系统权限设置。'
+  }
+}
+
+function voiceErrorMessage(code?: string): string {
+  switch (code) {
+    case 'not-allowed':
+    case 'service-not-allowed':
+      return '麦克风权限未开启：请在浏览器地址栏允许麦克风后重试。'
+    case 'no-speech':
+      return '没有听清，请靠近麦克风再试一次。'
+    case 'audio-capture':
+      return '没有检测到可用的麦克风设备。'
+    case 'network':
+      return '浏览器语音服务暂时连不上，可改用系统输入法的语音输入，或稍后重试。'
+    case 'language-not-supported':
+      return '当前浏览器不支持中文语音识别。'
+    default:
+      return '语音输入中断了，请再试一次。'
+  }
 }
 
 async function copyToClipboard(text: string): Promise<boolean> {
@@ -316,6 +357,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const [speakingId, setSpeakingId] = useState<string | null>(null)
   const [listening, setListening] = useState(false)
   const [voiceOk, setVoiceOk] = useState(false)
+  const [voiceError, setVoiceError] = useState('')
   const [tipCollapsed, setTipCollapsed] = useState(false)
   const [openSource, setOpenSource] = useState<string | null>(null)
   const [showJump, setShowJump] = useState(false)
@@ -328,6 +370,8 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const listRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLTextAreaElement | null>(null)
   const recRef = useRef<SpeechRecognitionLike | null>(null)
+  const voiceBaseRef = useRef('')
+  const voiceStartingRef = useRef(false)
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; originX: number; originY: number } | null>(null)
   const movedRef = useRef(false)
   const dragEndAtRef = useRef(0)
@@ -364,6 +408,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     recRef.current?.stop()
     recRef.current = null
     setListening(false)
+    setVoiceError('')
     if (canSpeak) window.speechSynthesis.cancel()
     setSpeakingId(null)
   }, [panelOpen, canSpeak])
@@ -701,6 +746,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     recRef.current?.stop()
     recRef.current = null
     setListening(false)
+    setVoiceError('')
     if (canSpeak) window.speechSynthesis.cancel()
     setSpeakingId(null)
     setMessages([])
@@ -881,43 +927,70 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     window.speechSynthesis.speak(u)
   }
 
-  const toggleVoice = () => {
+  const toggleVoice = async () => {
     const Ctor = getSpeechRecognitionCtor()
-    if (!Ctor) return
+    if (!Ctor) {
+      setVoiceError('当前浏览器不支持语音识别，请改用系统输入法的语音输入。')
+      return
+    }
     if (listening) {
       recRef.current?.stop()
       recRef.current = null
       setListening(false)
       return
     }
+    if (!window.isSecureContext) {
+      setVoiceError('语音输入需要通过 HTTPS 访问本站。')
+      return
+    }
+    if (voiceStartingRef.current) return
+    voiceStartingRef.current = true
+    setVoiceError('')
     try {
-      const rec = new Ctor()
-      rec.lang = 'zh-CN'
-      rec.interimResults = false
-      rec.continuous = false
-      rec.onresult = (e) => {
-        let text = ''
-        for (let i = 0; i < e.results.length; i += 1) {
-          const r = e.results[i]
-          if (r && r[0] && typeof r[0].transcript === 'string') text += r[0].transcript
+      // 先显式申请麦克风权限，避免部分浏览器在 SpeechRecognition 内静默失败
+      const denied = await ensureMicPermission()
+      if (denied) {
+        setVoiceError(denied)
+        return
+      }
+      voiceBaseRef.current = (inputRef.current?.value ?? input).trim()
+      try {
+        const rec = new Ctor()
+        rec.lang = 'zh-CN'
+        rec.interimResults = true
+        rec.continuous = true
+        rec.maxAlternatives = 1
+        rec.onresult = (e) => {
+          let finalText = ''
+          let interimText = ''
+          for (let i = 0; i < e.results.length; i += 1) {
+            const r = e.results[i]
+            const transcript = r?.[0]?.transcript
+            if (typeof transcript !== 'string' || !transcript) continue
+            if (r.isFinal) finalText += transcript
+            else interimText += transcript
+          }
+          setInput(mergeVoiceTranscript(voiceBaseRef.current, `${finalText}${interimText}`))
         }
-        const t = text.trim()
-        if (t) setInput((prev) => (prev.trim() ? `${prev.trim()} ${t}` : t).slice(0, 500))
-      }
-      rec.onerror = () => {
+        rec.onerror = (e) => {
+          setListening(false)
+          recRef.current = null
+          setVoiceError(voiceErrorMessage(e?.error))
+        }
+        rec.onend = () => {
+          setListening(false)
+          recRef.current = null
+        }
+        recRef.current = rec
+        rec.start()
+        setListening(true)
+      } catch {
         setListening(false)
         recRef.current = null
+        setVoiceError('语音输入启动失败，请检查麦克风权限后重试。')
       }
-      rec.onend = () => {
-        setListening(false)
-        recRef.current = null
-      }
-      recRef.current = rec
-      rec.start()
-      setListening(true)
-    } catch {
-      setListening(false)
-      recRef.current = null
+    } finally {
+      voiceStartingRef.current = false
     }
   }
 
@@ -1233,6 +1306,11 @@ export function FloatingMascot({ role }: { role: TipRole }) {
           </div>
 
           <form className="mascot-composer" onSubmit={onSubmit}>
+            {listening || voiceError ? (
+              <p className={`mascot-voice-status${voiceError ? ' is-error' : ''}`} role="status" aria-live="polite">
+                {voiceError || '正在听你说话，说完再点一次麦克风结束'}
+              </p>
+            ) : null}
             <div className="mascot-composer__box">
               <label className="sr-only" htmlFor="mascot-chat-input">
                 问小据
@@ -1245,7 +1323,10 @@ export function FloatingMascot({ role }: { role: TipRole }) {
                 value={input}
                 maxLength={500}
                 placeholder={listening ? '正在听你说话…' : '问小据：食物、标签或今日搭配…'}
-                onChange={(e) => setInput(e.target.value)}
+                onChange={(e) => {
+                  setInput(e.target.value)
+                  if (voiceError) setVoiceError('')
+                }}
                 onKeyDown={onInputKeyDown}
               />
               {input.length > 380 ? <span className="mascot-composer__count">{input.length}/500</span> : null}
@@ -1253,10 +1334,10 @@ export function FloatingMascot({ role }: { role: TipRole }) {
                 <button
                   type="button"
                   className={`mascot-composer__icon${listening ? ' is-on' : ''}`}
-                  onClick={toggleVoice}
+                  onClick={() => void toggleVoice()}
                   aria-label={listening ? '停止语音输入' : '语音输入'}
                   aria-pressed={listening}
-                  title="语音输入由浏览器提供，仅支持的浏览器显示"
+                  title="语音输入由浏览器提供，需要允许麦克风权限"
                 >
                   <Icon name="mic" size={17} />
                 </button>

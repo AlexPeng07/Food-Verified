@@ -145,6 +145,16 @@ export function sanitizeChatMessages(raw: unknown, limit = CHAT_HISTORY_LIMIT): 
   return out.slice(-Math.max(1, limit))
 }
 
+/** 把语音识别出的文本接到已有输入后面，自动补空格并限制在 500 字内 */
+export function mergeVoiceTranscript(base: string, spoken: string): string {
+  const b = base.trimEnd()
+  const s = spoken.replace(/\s+/g, ' ').trim()
+  if (!s) return base.slice(0, 500)
+  if (!b) return s.slice(0, 500)
+  const joiner = /[\s，。！？、,.!?]$/.test(b) ? '' : ' '
+  return `${b}${joiner}${s}`.slice(0, 500)
+}
+
 /** 去掉 [S#] 引用标记，同时保留回答里的换行与短列表结构 */
 export function stripChatCitations(text: string): string {
   return text

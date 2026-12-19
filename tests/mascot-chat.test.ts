@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CHAT_HISTORY_LIMIT, sanitizeChatMessages, stripChatCitations } from '../src/lib/chatService'
+import { CHAT_HISTORY_LIMIT, mergeVoiceTranscript, sanitizeChatMessages, stripChatCitations } from '../src/lib/chatService'
 
 describe('sanitizeChatMessages：本机对话记录清洗', () => {
   it('过滤畸形记录并收窄来源、建议、入口与流式标记', () => {
@@ -48,6 +48,19 @@ describe('sanitizeChatMessages：本机对话记录清洗', () => {
     expect(out).toHaveLength(CHAT_HISTORY_LIMIT)
     expect(out[0].id).toBe('m10')
     expect(out[out.length - 1].id).toBe('m29')
+  })
+})
+
+describe('mergeVoiceTranscript：语音结果拼接', () => {
+  it('空输入直接使用识别结果，已有内容自动补空格', () => {
+    expect(mergeVoiceTranscript('', '番茄的嘌呤是多少')).toBe('番茄的嘌呤是多少')
+    expect(mergeVoiceTranscript('番茄的嘌呤', '是多少')).toBe('番茄的嘌呤 是多少')
+    expect(mergeVoiceTranscript('番茄的嘌呤？', '那 GI 呢')).toBe('番茄的嘌呤？那 GI 呢')
+  })
+
+  it('识别为空时保留原输入，并限制在 500 字内', () => {
+    expect(mergeVoiceTranscript('已有内容', '   ')).toBe('已有内容')
+    expect(mergeVoiceTranscript('', '字'.repeat(600))).toHaveLength(500)
   })
 })
 

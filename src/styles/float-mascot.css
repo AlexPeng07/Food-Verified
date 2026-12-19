@@ -1371,9 +1371,20 @@
   background: var(--paper-raised);
 }
 
+.mascot-voice-status {
+  margin: 0 2px 6px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--moss);
+}
+
+.mascot-voice-status.is-error {
+  color: var(--ochre);
+}
+
 .mascot-composer__box {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 6px;
   padding: 5px 6px 5px 12px;
   border: var(--stroke-1) solid var(--rule-strong);
@@ -1394,7 +1405,7 @@
   width: 100%;
   min-height: 24px;
   max-height: 96px;
-  padding: 4px 0;
+  padding: 2px 0;
   border: 0;
   outline: 0;
   resize: none;
