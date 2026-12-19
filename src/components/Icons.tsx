@@ -526,6 +526,10 @@ export type IconName =
   | 'compare'
   | 'history'
   | 'chat'
+  | 'mic'
+  | 'send'
+  | 'stop'
+  | 'volume'
 
 type IProps = SVGProps<SVGSVGElement> & { name: IconName; size?: number }
 
@@ -730,6 +734,31 @@ export function Icon({ name, size = 20, ...rest }: IProps) {
           <>
             <path d="M4 6C4 5 4.9 4 5.9 4H18.1C19.1 4 20 5 20 6V15C20 16 19.1 17 18.1 17H9L5 20V17H5.9C4.9 17 4 16 4 15Z" {...p} />
             <path d="M8 9H16M8 12.5H13" {...p} />
+          </>
+        )
+      case 'mic':
+        return (
+          <>
+            <rect x={9} y={3.5} width={6} height={10} rx={3} {...p} />
+            <path d="M5.5 11.5C5.5 15.1 8.4 18 12 18C15.6 18 18.5 15.1 18.5 11.5" {...p} />
+            <path d="M12 18V21" {...p} />
+          </>
+        )
+      case 'send':
+        return (
+          <>
+            <path d="M4 11.5L20 4L14.5 20L11.5 13.5L4 11.5Z" {...p} />
+            <path d="M11.5 13.5L20 4" {...p} />
+          </>
+        )
+      case 'stop':
+        return <rect x={6} y={6} width={12} height={12} rx={2.5} fill="currentColor" stroke="none" />
+      case 'volume':
+        return (
+          <>
+            <path d="M4 9.5H8L13 5.5V18.5L8 14.5H4V9.5Z" {...p} />
+            <path d="M16 9C17.3 10.2 17.3 13.8 16 15" {...p} />
+            <path d="M18.5 6.5C21 9 21 15 18.5 17.5" {...p} />
           </>
         )
       case 'more':

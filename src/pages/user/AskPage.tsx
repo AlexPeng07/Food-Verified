@@ -113,8 +113,7 @@ export default function AskPage() {
           setDegrade('')
           return
         }
-        if (streamed) setDegrade('答疑服务暂时中断，已切换为知识库检索。')
-        setDegrade('答疑服务暂时不可用，已切换为知识库检索。')
+        setDegrade(streamed ? '答疑服务暂时中断，已切换为知识库检索。' : '答疑服务暂时不可用，已切换为知识库检索。')
         setView({ kind: 'local', answer: answerQuestion(question) })
         return
       }

@@ -1,4 +1,13 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { FeatureIcon, Icon, type FeatureIconName } from './Icons'
 import { Mascot, type MascotPose } from './Mascot'
@@ -15,11 +24,19 @@ import {
   replayAiTip,
   type PageTipSession,
 } from '../lib/mascotBubble'
-import { streamMascot, type ChatHistoryItem, type ChatSource } from '../lib/chatService'
+import {
+  CHAT_HISTORY_LIMIT,
+  sanitizeChatMessages,
+  streamMascot,
+  stripChatCitations,
+  type ChatHistoryItem,
+  type ChatMessage,
+  type ChatSource,
+} from '../lib/chatService'
 import '../styles/float-mascot.css'
 
 const POSES: MascotPose[] = ['wave', 'card', 'write', 'magnifier', 'thumb', 'question', 'alert', 'think', 'sit', 'stand', 'tea', 'milk', 'ring', 'hang', 'sleep', 'search', 'cheer', 'star', 'idea', 'scan', 'point']
-const CHAT_LIMIT = 20
+const CHAT_LIMIT = CHAT_HISTORY_LIMIT
 const ORB_SIZE = 68
 const ORB_MARGIN = 8
 const ORB_DOCK_MARGIN = 14
@@ -99,24 +116,35 @@ function contextSummaryFor(role: TipRole): string {
   return '通用模式：未填身体数据也可直接提问，填了之后回答更贴合'
 }
 
-function quickLinksFor(role: TipRole): [string, string][] {
+function contextLinkFor(role: TipRole): string {
+  if (role === 'merchant') return readKV<unknown>('merchant:business', null) ? '/merchant' : '/merchant/onboard'
+  const body = hasBodyProfile()
+  const diary = readKV<{ meals?: { items?: unknown[] }[] }>(`diary:${todayKey()}`, { meals: [] })
+  const meals = Array.isArray(diary?.meals) ? diary.meals : []
+  const items = meals.reduce<number>((sum, m) => sum + (m && Array.isArray(m.items) ? m.items.length : 0), 0)
+  if (body && items > 0) return '/analysis'
+  if (body) return '/diary'
+  return '/profile'
+}
+
+function quickLinksFor(role: TipRole): [string, string, FeatureIconName][] {
   return role === 'merchant'
     ? [
-        ['/merchant', '工作台'],
-        ['/merchant/check/claim', '声称自查'],
-        ['/merchant/label-studio', '文案工坊'],
-        ['/merchant/public', '公示页'],
-        ['/merchant/feedback', '消费者反馈'],
-        ['/ask', '完整答疑'],
+        ['/merchant', '工作台', 'shop'],
+        ['/merchant/check/claim', '声称自查', 'checklist'],
+        ['/merchant/label-studio', '文案工坊', 'pen'],
+        ['/merchant/public', '公示页', 'qr'],
+        ['/merchant/feedback', '消费者反馈', 'chat'],
+        ['/ask', '完整答疑', 'booklet'],
       ]
     : [
-        ['/scan', '拍商品'],
-        ['/scan/barcode?mode=qr', '拍商家码'],
-        ['/analysis', '今日分析'],
-        ['/diary', '饮食日记'],
-        ['/foods', '食物库'],
-        ['/lists', '购物清单'],
-        ['/ask', '完整答疑'],
+        ['/scan', '拍商品', 'camera'],
+        ['/scan/barcode?mode=qr', '拍商家码', 'qr'],
+        ['/analysis', '今日分析', 'chart'],
+        ['/diary', '饮食日记', 'notepad'],
+        ['/foods', '食物库', 'apple'],
+        ['/lists', '购物清单', 'list'],
+        ['/ask', '完整答疑', 'booklet'],
       ]
 }
 
@@ -162,19 +190,6 @@ async function copyToClipboard(text: string): Promise<boolean> {
   } catch {
     return false
   }
-}
-
-interface ChatMessage {
-  id: string
-  role: 'user' | 'assistant'
-  text: string
-  at: number
-  source?: 'ai' | 'local'
-  used?: number[]
-  sources?: ChatSource[]
-  suggestions?: string[]
-  actions?: { label: string; to: string }[]
-  streaming?: boolean
 }
 
 /** 轻量进出场挂载：关闭时保留 DOM 播放退场动画，结束后再卸载 */
@@ -230,15 +245,7 @@ function tipPathOf(pathname: string, search: string): string {
 }
 
 function loadMessages(role: TipRole): ChatMessage[] {
-  const raw = readKV<unknown>(`mascot:chat:${role}`, [])
-  if (!Array.isArray(raw)) return []
-  return raw
-    .filter((m): m is ChatMessage => {
-      if (!m || typeof m !== 'object') return false
-      const x = m as Partial<ChatMessage>
-      return typeof x.id === 'string' && (x.role === 'user' || x.role === 'assistant') && typeof x.text === 'string'
-    })
-    .slice(-CHAT_LIMIT)
+  return sanitizeChatMessages(readKV<unknown>(`mascot:chat:${role}`, []), CHAT_LIMIT)
 }
 
 function startersFor(role: TipRole, path: string, bodyReady: boolean): string[] {
@@ -282,13 +289,7 @@ function startersFor(role: TipRole, path: string, bodyReady: boolean): string[] 
   return ['番茄的嘌呤和 GI 是多少？', '0 蔗糖能说成无糖吗？', '今天下一餐怎么搭配？', '配料表里的食品添加剂怎么读？', '无糖饮料为什么还是甜的？']
 }
 
-function stripCitations(text: string): string {
-  return text
-    .replace(/\s*\[S\d+\]/g, '')
-    .replace(/\s*\[S?\d*$/, '')
-    .replace(/\s{2,}/g, ' ')
-    .trim()
-}
+const stripCitations = stripChatCitations
 
 /**
  * 小据 AI 助手（右下角圆形悬浮球）：
@@ -336,10 +337,17 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const [speakingId, setSpeakingId] = useState<string | null>(null)
   const [listening, setListening] = useState(false)
   const [voiceOk, setVoiceOk] = useState(false)
+  const [tipCollapsed, setTipCollapsed] = useState(false)
+  const [openSource, setOpenSource] = useState<string | null>(null)
+  const [showJump, setShowJump] = useState(false)
   const seqRef = useRef(0)
   const panelOpenRef = useRef(false)
+  const busyRef = useRef(false)
+  const abortRef = useRef<AbortController | null>(null)
+  const stickRef = useRef(true)
+  const forceScrollRef = useRef(false)
   const listRef = useRef<HTMLDivElement | null>(null)
-  const inputRef = useRef<HTMLInputElement | null>(null)
+  const inputRef = useRef<HTMLTextAreaElement | null>(null)
   const recRef = useRef<SpeechRecognitionLike | null>(null)
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; originX: number; originY: number } | null>(null)
   const movedRef = useRef(false)
@@ -384,6 +392,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   useEffect(() => {
     return () => {
       recRef.current?.stop()
+      abortRef.current?.abort()
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
       if (reactionTimerRef.current !== null) window.clearTimeout(reactionTimerRef.current)
       if (snapTimerRef.current !== null) window.clearTimeout(snapTimerRef.current)
@@ -523,11 +532,47 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [panelOpen, menuOpen])
 
+  const scrollToBottom = (behavior: ScrollBehavior = 'auto') => {
+    const el = listRef.current
+    if (!el) return
+    el.scrollTo({ top: el.scrollHeight, behavior })
+    stickRef.current = true
+    setShowJump(false)
+  }
+
+  const onMessagesScroll = () => {
+    const el = listRef.current
+    if (!el) return
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 72
+    stickRef.current = nearBottom
+    setShowJump(!nearBottom)
+  }
+
+  // 仅在用户停在底部附近时跟随新内容；向上翻阅历史时不被流式输出强行拉回
   useEffect(() => {
     if (!panelOpen) return
-    const el = listRef.current
-    if (el) el.scrollTop = el.scrollHeight
+    if (forceScrollRef.current) {
+      forceScrollRef.current = false
+      scrollToBottom()
+      return
+    }
+    if (stickRef.current) scrollToBottom()
   }, [panelOpen, messages, busy])
+
+  // 桌面端打开面板后聚焦输入框；移动端不自动弹键盘
+  useEffect(() => {
+    if (!panelOpen || vp.w < 768) return
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 180)
+    return () => window.clearTimeout(timer)
+  }, [panelOpen, vp.w])
+
+  // 多行输入框随内容自适应高度
+  useEffect(() => {
+    const el = inputRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${Math.min(96, Math.max(24, el.scrollHeight))}px`
+  }, [input, panelOpen])
 
   const refreshTip = async () => {
     const session = sessionRef.current
@@ -590,6 +635,9 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     setPanelOpen(true)
     setBubbleOpen(false)
     setDismissed(true)
+    stickRef.current = true
+    forceScrollRef.current = true
+    setShowJump(false)
   }
 
   const closePanel = () => {
@@ -671,10 +719,19 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   }
 
   const clearChat = () => {
+    recRef.current?.stop()
+    recRef.current = null
+    setListening(false)
+    if (canSpeak) window.speechSynthesis.cancel()
+    setSpeakingId(null)
     setMessages([])
     setInput('')
+    setOpenSource(null)
+    setCopiedId(null)
+    setShowJump(false)
+    stickRef.current = true
     removeKV(chatKey)
-    window.setTimeout(() => inputRef.current?.focus(), 50)
+    if (vp.w >= 768) window.setTimeout(() => inputRef.current?.focus(), 50)
   }
 
   const runSend = async (text: string, base: ChatMessage[]) => {
@@ -685,8 +742,11 @@ export function FloatingMascot({ role }: { role: TipRole }) {
       .slice(-6)
       .map((m) => ({ role: m.role, content: m.text }))
       .filter((m) => m.content.trim())
+    busyRef.current = true
     setMessages([...base, userMsg, placeholder].slice(-CHAT_LIMIT))
     setBusy(true)
+    const ctrl = new AbortController()
+    abortRef.current = ctrl
     try {
       let context: unknown = null
       try {
@@ -695,7 +755,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
       } catch {
         context = null
       }
-      const res = await streamMascot(text, { history, context, page: tipPath, role }, (full) => {
+      const res = await streamMascot(text, { history, context, page: tipPath, role, signal: ctrl.signal }, (full) => {
         setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, streaming: true, text: full } : m)))
       })
       if (res.ok) {
@@ -717,6 +777,22 @@ export function FloatingMascot({ role }: { role: TipRole }) {
                 streaming: false,
               }
               return done
+            })
+            .slice(-CHAT_LIMIT),
+        )
+      } else if (res.reason === 'aborted') {
+        setMessages((prev) =>
+          prev
+            .map((m) => {
+              if (m.id !== assistantId) return m
+              const partial = stripCitations(m.text)
+              const stopped: ChatMessage = {
+                ...m,
+                text: partial ? `${partial}\n\n（已停止生成）` : '已停止生成。',
+                source: 'local',
+                streaming: false,
+              }
+              return stopped
             })
             .slice(-CHAT_LIMIT),
         )
@@ -755,19 +831,25 @@ export function FloatingMascot({ role }: { role: TipRole }) {
         )
       }
     } finally {
+      if (abortRef.current === ctrl) abortRef.current = null
+      busyRef.current = false
       setBusy(false)
     }
   }
 
   const send = async (raw: string) => {
     const text = raw.trim().slice(0, 500)
-    if (!text || busy) return
+    if (!text || busyRef.current) return
     setInput('')
+    setOpenSource(null)
+    stickRef.current = true
+    forceScrollRef.current = true
+    setShowJump(false)
     await runSend(text, messages)
   }
 
   const regenerate = async (index: number) => {
-    if (busy) return
+    if (busyRef.current) return
     let prev = -1
     for (let i = index - 1; i >= 0; i -= 1) {
       if (messages[i]?.role === 'user') {
@@ -778,8 +860,23 @@ export function FloatingMascot({ role }: { role: TipRole }) {
     if (prev < 0) return
     const text = messages[prev].text.slice(0, 500)
     const base = messages.slice(0, prev)
+    stickRef.current = true
+    forceScrollRef.current = true
+    setShowJump(false)
     setMessages(base)
     await runSend(text, base)
+  }
+
+  const stopGeneration = () => {
+    abortRef.current?.abort()
+  }
+
+  const onInputKeyDown = (e: ReactKeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key !== 'Enter' || e.shiftKey) return
+    // 中文输入法选词时的回车不发送
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
+    e.preventDefault()
+    if (!busyRef.current) void send(input)
   }
 
   const copyReply = async (m: ChatMessage) => {
@@ -854,6 +951,8 @@ export function FloatingMascot({ role }: { role: TipRole }) {
   const pose: MascotPose = POSES.includes(tip.pose as MascotPose) ? (tip.pose as MascotPose) : 'wave'
   const displayPose: MascotPose = reaction?.pose ?? pose
   const starters = startersFor(role, tipPath, hasBodyProfile())
+  const ctxText = contextSummaryFor(role)
+  const ctxTo = contextLinkFor(role)
   const orbPos = pos
   const bubbleBelow = orbPos !== null && chooseBubbleSide(orbPos.y, ORB_SIZE, vp.h) === 'below'
   const desktop = vp.w >= 768
@@ -917,13 +1016,14 @@ export function FloatingMascot({ role }: { role: TipRole }) {
         <section
           className={`mascot-panel mascot-panel--${role}${panelPresence.closing ? ' is-closing' : ''}`}
           role="dialog"
+          aria-modal="true"
           aria-label="小据 AI 助手"
           aria-hidden={panelPresence.closing ? true : undefined}
         >
           <header className="mascot-panel__head">
             <div className="mascot-panel__brand">
               <span className="mascot-panel__avatar" aria-hidden="true">
-                <Mascot pose={reaction?.pose ?? (busy ? 'think' : 'wave')} face={reaction?.face} size={40} />
+                <Mascot pose={reaction?.pose ?? (busy ? 'think' : 'wave')} face={reaction?.face} size={36} />
               </span>
               <div className="mascot-panel__title">
                 <strong>小据 AI 助手</strong>
@@ -932,188 +1032,278 @@ export function FloatingMascot({ role }: { role: TipRole }) {
             </div>
             <div className="mascot-panel__tools">
               {messages.length ? (
-                <button type="button" className="link-btn" onClick={clearChat} disabled={busy}>
+                <button type="button" className="mascot-panel__new" onClick={clearChat} disabled={busy} title="开始新对话">
+                  <Icon name="plus" size={14} />
                   新对话
                 </button>
               ) : null}
               <button type="button" className="mascot-panel__close" onClick={closePanel} aria-label="收起小据助手">
-                <Icon name="close" size={18} />
+                <Icon name="close" size={17} />
               </button>
             </div>
           </header>
 
-          <div className="mascot-panel__tip">
+          <div className={`mascot-panel__tip${tipCollapsed ? ' is-collapsed' : ''}`}>
             <div className="mascot-panel__tiphead">
-              <span className="tag tag--moss">小据建议</span>
-              <button type="button" className="link-btn" onClick={() => void refreshTip()} disabled={tipLoading}>
-                {tipLoading ? '换一条…' : '换一条'}
-              </button>
-            </div>
-            <p className="mascot-panel__tiptext">{tip.text}</p>
-            <div className="mascot-panel__tipactions">
-              <Link className="btn btn--soft btn--sm" to={tip.to} onClick={closePanel}>
-                {tip.cta}
-                <Icon name="arrow-right" size={14} />
-              </Link>
-            </div>
-          </div>
-
-          <div className="mascot-panel__ctx" title="小据会结合的个人信息">
-            <span className="mascot-panel__ctx-dot" aria-hidden="true" />
-            <span>{contextSummaryFor(role)}</span>
-          </div>
-
-          <div className="mascot-panel__messages" ref={listRef} aria-live="polite">
-            {messages.length === 0 ? (
-              <div className="mascot-msg mascot-msg--assistant">
-                <span className="mascot-msg__avatar" aria-hidden="true">
-                  <Mascot pose="wave" size={30} />
-                </span>
-                <div className="mascot-msg__body">
-                  <span className="mascot-msg__who">小据</span>
-                  <p>我是小据，可以陪你查食物成分、GI 与嘌呤，读懂标签声称和标准条款，也能结合你的记录聊聊今天的饮食搭配。想问点什么？</p>
-                </div>
+              <span className="mascot-panel__tiplabel">小据建议</span>
+              <div className="mascot-panel__tiptools">
+                <button type="button" className="mascot-mini" onClick={() => void refreshTip()} disabled={tipLoading}>
+                  <Icon name="refresh" size={12} />
+                  {tipLoading ? '换一条…' : '换一条'}
+                </button>
+                <button
+                  type="button"
+                  className={`mascot-mini mascot-panel__tipfold${tipCollapsed ? '' : ' is-open'}`}
+                  onClick={() => setTipCollapsed((v) => !v)}
+                  aria-expanded={!tipCollapsed}
+                  aria-label={tipCollapsed ? '展开小据建议' : '收起小据建议'}
+                  title={tipCollapsed ? '展开建议' : '收起建议'}
+                >
+                  <Icon name="chevron-down" size={13} />
+                </button>
               </div>
+            </div>
+            {!tipCollapsed ? (
+              <>
+                <p className="mascot-panel__tiptext">{tip.text}</p>
+                <div className="mascot-panel__tipactions">
+                  <Link className="mascot-panel__tipcta" to={tip.to} onClick={closePanel}>
+                    {tip.cta}
+                    <Icon name="arrow-right" size={13} />
+                  </Link>
+                </div>
+              </>
             ) : null}
-            {messages.map((m, index) => {
-              if (m.role === 'user') {
+          </div>
+
+          <Link className="mascot-panel__ctx" to={ctxTo} onClick={closePanel} title={ctxText}>
+            <span className="mascot-panel__ctx-dot" aria-hidden="true" />
+            <span className="mascot-panel__ctx-text">{ctxText}</span>
+            <Icon name="chevron-right" size={13} />
+          </Link>
+
+          <div className="mascot-panel__chat">
+            <div
+              className="mascot-panel__messages"
+              ref={listRef}
+              aria-live={busy ? 'off' : 'polite'}
+              aria-busy={busy}
+              onScroll={onMessagesScroll}
+            >
+              {messages.length === 0 ? (
+                <div className="mascot-welcome">
+                  <div className="mascot-welcome__head">
+                    <span className="mascot-welcome__avatar" aria-hidden="true">
+                      <Mascot pose="wave" size={46} />
+                    </span>
+                    <div>
+                      <strong>我是小据，想查点什么？</strong>
+                      <p>可以查食物成分、GI 与嘌呤，读懂标签声称和标准条款，也能结合今天的记录聊聊搭配。</p>
+                    </div>
+                  </div>
+                  <div className="mascot-welcome__caps">
+                    <span className="mascot-cap">
+                      <FeatureIcon name="apple" size={15} />
+                      食物数据
+                    </span>
+                    <span className="mascot-cap">
+                      <FeatureIcon name="tag" size={15} />
+                      标签条款
+                    </span>
+                    <span className="mascot-cap">
+                      <FeatureIcon name="chart" size={15} />
+                      今日记录
+                    </span>
+                  </div>
+                  <div className="mascot-welcome__starters">
+                    <span className="mascot-welcome__label">试试这样问</span>
+                    <div className="mascot-welcome__grid">
+                      {starters.slice(0, 4).map((s) => (
+                        <button key={s} type="button" className="mascot-prompt" disabled={busy} onClick={() => void send(s)}>
+                          <span>{s}</span>
+                          <Icon name="arrow-right" size={14} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+              {messages.map((m, index) => {
+                if (m.role === 'user') {
+                  return (
+                    <div key={m.id} className="mascot-msg mascot-msg--user">
+                      <p>{m.text}</p>
+                    </div>
+                  )
+                }
+                const usedSources = (m.used ?? [])
+                  .map((n) => m.sources?.[n - 1])
+                  .filter((s): s is ChatSource => Boolean(s))
+                const activeSource = usedSources.find((s, i) => openSource === `${m.id}-${s.id}-${i}`) ?? null
+                const hasPrevUser = messages.slice(0, index).some((x) => x.role === 'user')
+                const isStreaming = Boolean(m.streaming)
                 return (
-                  <div key={m.id} className="mascot-msg mascot-msg--user">
-                    <p>{m.text}</p>
+                  <div key={m.id} className="mascot-msg mascot-msg--assistant">
+                    <span className="mascot-msg__avatar" aria-hidden="true">
+                      <Mascot pose={isStreaming ? 'write' : 'think'} size={28} />
+                    </span>
+                    <div className="mascot-msg__body">
+                      <span className="mascot-msg__who">
+                        {isStreaming ? '小据 · 正在输出' : m.source === 'local' ? '小据 · 知识库回答' : '小据'}
+                      </span>
+                      <p className={!m.text && isStreaming ? 'mascot-typing' : ''}>
+                        {m.text ? stripCitations(m.text) : isStreaming ? '正在整理资料…' : ''}
+                        {isStreaming && m.text ? <span className="mascot-caret" aria-hidden="true" /> : null}
+                      </p>
+                      {!isStreaming && usedSources.length ? (
+                        <div className="mascot-msg__sources">
+                          {usedSources.map((s, i) => {
+                            const key = `${m.id}-${s.id}-${i}`
+                            const active = openSource === key
+                            return (
+                              <button
+                                key={key}
+                                type="button"
+                                className={`mascot-src${active ? ' is-active' : ''}`}
+                                aria-expanded={active}
+                                title={s.snippet || s.title}
+                                onClick={() => setOpenSource(active ? null : key)}
+                              >
+                                <span>{s.title}</span>
+                                <Icon name="chevron-down" size={12} />
+                              </button>
+                            )
+                          })}
+                          {activeSource ? (
+                            <div className="mascot-source-panel">
+                              <p>{activeSource.snippet || '这条来源暂无摘要。'}</p>
+                              <div className="mascot-source-panel__foot">
+                                <span>{activeSource.ref || activeSource.kind}</span>
+                                {activeSource.to ? (
+                                  <Link to={activeSource.to} onClick={closePanel}>
+                                    打开来源
+                                    <Icon name="arrow-right" size={12} />
+                                  </Link>
+                                ) : null}
+                              </div>
+                            </div>
+                          ) : null}
+                        </div>
+                      ) : null}
+                      {!isStreaming && m.actions?.length ? (
+                        <div className="mascot-msg__actions">
+                          {m.actions.map((a) => (
+                            <Link key={a.to} className="btn btn--soft btn--sm" to={a.to} onClick={closePanel}>
+                              {a.label}
+                              <Icon name="arrow-right" size={14} />
+                            </Link>
+                          ))}
+                        </div>
+                      ) : null}
+                      {!isStreaming && m.suggestions?.length ? (
+                        <div className="mascot-msg__suggest">
+                          {m.suggestions.map((s) => (
+                            <button key={s} type="button" className="mascot-chip" disabled={busy} onClick={() => void send(s)}>
+                              {s}
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
+                      {!isStreaming ? (
+                        <div className="mascot-msg__tools">
+                          <button type="button" className="mascot-mini" onClick={() => void copyReply(m)}>
+                            <Icon name={copiedId === m.id ? 'check' : 'copy'} size={13} />
+                            {copiedId === m.id ? '已复制' : '复制'}
+                          </button>
+                          {canSpeak ? (
+                            <button type="button" className="mascot-mini" onClick={() => speak(m)}>
+                              <Icon name="volume" size={13} />
+                              {speakingId === m.id ? '停止朗读' : '朗读'}
+                            </button>
+                          ) : null}
+                          {hasPrevUser ? (
+                            <button type="button" className="mascot-mini" disabled={busy} onClick={() => void regenerate(index)}>
+                              <Icon name="refresh" size={13} />
+                              重答
+                            </button>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </div>
                   </div>
                 )
-              }
-              const usedSources = (m.used ?? [])
-                .map((n) => m.sources?.[n - 1])
-                .filter((s): s is ChatSource => Boolean(s))
-              const hasPrevUser = messages.slice(0, index).some((x) => x.role === 'user')
-              const isStreaming = Boolean(m.streaming)
-              return (
-                <div key={m.id} className="mascot-msg mascot-msg--assistant">
+              })}
+              {busy && !messages.some((m) => m.streaming) ? (
+                <div className="mascot-msg mascot-msg--assistant">
                   <span className="mascot-msg__avatar" aria-hidden="true">
-                    <Mascot pose={isStreaming ? 'write' : 'think'} size={30} />
+                    <Mascot pose="write" size={28} />
                   </span>
                   <div className="mascot-msg__body">
-                    <span className="mascot-msg__who">
-                      {isStreaming ? '小据 · 正在输出' : m.source === 'local' ? '小据 · 知识库回答' : '小据'}
-                    </span>
-                    <p className={!m.text && isStreaming ? 'mascot-typing' : ''}>
-                      {m.text ? stripCitations(m.text) : isStreaming ? '正在整理资料…' : ''}
-                      {isStreaming && m.text ? <span className="mascot-caret" aria-hidden="true" /> : null}
-                    </p>
-                    {!isStreaming && usedSources.length ? (
-                      <div className="mascot-msg__sources">
-                        {usedSources.map((s, i) =>
-                          s.to ? (
-                            <Link key={`${s.id}-${i}`} className="mascot-src" to={s.to} onClick={closePanel} title={s.snippet}>
-                              {s.title}
-                            </Link>
-                          ) : (
-                            <span key={`${s.id}-${i}`} className="mascot-src" title={s.snippet}>
-                              {s.title}
-                            </span>
-                          ),
-                        )}
-                      </div>
-                    ) : null}
-                    {!isStreaming && m.actions?.length ? (
-                      <div className="mascot-msg__actions">
-                        {m.actions.map((a) => (
-                          <Link key={a.to} className="btn btn--soft btn--sm" to={a.to} onClick={closePanel}>
-                            {a.label}
-                            <Icon name="arrow-right" size={14} />
-                          </Link>
-                        ))}
-                      </div>
-                    ) : null}
-                    {!isStreaming && m.suggestions?.length ? (
-                      <div className="mascot-msg__suggest">
-                        {m.suggestions.map((s) => (
-                          <button key={s} type="button" className="mascot-chip" disabled={busy} onClick={() => void send(s)}>
-                            {s}
-                          </button>
-                        ))}
-                      </div>
-                    ) : null}
-                    {!isStreaming ? (
-                      <div className="mascot-msg__tools">
-                        <button type="button" className="mascot-mini" onClick={() => void copyReply(m)}>
-                          {copiedId === m.id ? '已复制' : '复制'}
-                        </button>
-                        {canSpeak ? (
-                          <button type="button" className="mascot-mini" onClick={() => speak(m)}>
-                            {speakingId === m.id ? '停止朗读' : '朗读'}
-                          </button>
-                        ) : null}
-                        {hasPrevUser ? (
-                          <button type="button" className="mascot-mini" disabled={busy} onClick={() => void regenerate(index)}>
-                            重答
-                          </button>
-                        ) : null}
-                      </div>
-                    ) : null}
+                    <span className="mascot-msg__who">小据</span>
+                    <p className="mascot-typing">正在整理资料…</p>
                   </div>
                 </div>
-              )
-            })}
-            {busy && !messages.some((m) => m.streaming) ? (
-              <div className="mascot-msg mascot-msg--assistant">
-                <span className="mascot-msg__avatar" aria-hidden="true">
-                  <Mascot pose="write" size={30} />
-                </span>
-                <div className="mascot-msg__body">
-                  <span className="mascot-msg__who">小据</span>
-                  <p className="mascot-typing">正在整理资料…</p>
-                </div>
-              </div>
+              ) : null}
+            </div>
+            {showJump ? (
+              <button type="button" className="mascot-jump" onClick={() => scrollToBottom()}>
+                <Icon name="chevron-down" size={13} />
+                回到底部
+              </button>
             ) : null}
           </div>
 
-          <div className="mascot-panel__starters" role="group" aria-label="常用问题">
-            {starters.map((s) => (
-              <button key={s} type="button" className="mascot-chip" disabled={busy} onClick={() => void send(s)}>
-                {s}
-              </button>
-            ))}
-          </div>
-
-          <form className="mascot-panel__composer" onSubmit={onSubmit}>
-            <label className="sr-only" htmlFor="mascot-chat-input">
-              问小据
-            </label>
-            <input
-              ref={inputRef}
-              id="mascot-chat-input"
-              className="input"
-              value={input}
-              maxLength={500}
-              placeholder="问小据：番茄的嘌呤和 GI 是多少？"
-              onChange={(e) => setInput(e.target.value)}
-            />
-            {voiceOk ? (
-              <button
-                type="button"
-                className={`btn btn--ghost btn--sm mascot-panel__mic${listening ? ' is-on' : ''}`}
-                onClick={toggleVoice}
-                aria-label={listening ? '停止语音输入' : '语音输入'}
-                aria-pressed={listening}
-                title="语音输入由浏览器提供，仅支持的浏览器显示"
-              >
-                {listening ? '在听…' : '语音'}
-              </button>
-            ) : null}
-            <button type="submit" className="btn btn--primary btn--sm" disabled={busy || !input.trim()}>
-              {busy ? '…' : '发送'}
-            </button>
+          <form className="mascot-composer" onSubmit={onSubmit}>
+            <div className="mascot-composer__box">
+              <label className="sr-only" htmlFor="mascot-chat-input">
+                问小据
+              </label>
+              <textarea
+                ref={inputRef}
+                id="mascot-chat-input"
+                className="mascot-composer__input"
+                rows={1}
+                value={input}
+                maxLength={500}
+                placeholder={listening ? '正在听你说话…' : '问小据：食物、标签或今日搭配…'}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={onInputKeyDown}
+              />
+              {input.length > 380 ? <span className="mascot-composer__count">{input.length}/500</span> : null}
+              {voiceOk ? (
+                <button
+                  type="button"
+                  className={`mascot-composer__icon${listening ? ' is-on' : ''}`}
+                  onClick={toggleVoice}
+                  aria-label={listening ? '停止语音输入' : '语音输入'}
+                  aria-pressed={listening}
+                  title="语音输入由浏览器提供，仅支持的浏览器显示"
+                >
+                  <Icon name="mic" size={17} />
+                </button>
+              ) : null}
+              {busy ? (
+                <button type="button" className="mascot-composer__send is-stop" onClick={stopGeneration} aria-label="停止生成" title="停止生成">
+                  <Icon name="stop" size={15} />
+                </button>
+              ) : (
+                <button type="submit" className="mascot-composer__send" disabled={!input.trim()} aria-label="发送问题" title="发送">
+                  <Icon name="send" size={16} />
+                </button>
+              )}
+            </div>
           </form>
-          <div className="mascot-panel__quick">
-            {quickLinksFor(role).map(([to, label]) => (
-              <Link key={to} to={to} onClick={closePanel}>
-                {label}
+          <nav className="mascot-panel__quick" aria-label="快捷入口">
+            {quickLinksFor(role).map(([to, label, icon]) => (
+              <Link key={to} to={to} onClick={closePanel} className="mascot-quick">
+                <FeatureIcon name={icon} size={15} />
+                <span>{label}</span>
               </Link>
             ))}
-          </div>
-          <p className="mascot-panel__foot">悬浮球可拖动 · 只发送当前页面、问题与汇总数字，不含姓名</p>
+          </nav>
+          <p className="mascot-panel__foot" title="只发送当前页面、问题与汇总数字，不含姓名">
+            仅发送当前页面与问题 · 不含姓名
+          </p>
         </section>
       ) : null}
 
