@@ -1322,7 +1322,13 @@ export function FloatingMascot({ role }: { role: TipRole }) {
               <span className="mascot-menu__title">小据助手</span>
               <span className="mascot-menu__hint">可拖动悬浮球</span>
             </div>
-            <button type="button" role="menuitem" className="mascot-menu__item mascot-menu__item--primary" onClick={openPanel}>
+            <button
+              type="button"
+              role="menuitem"
+              className="mascot-menu__item mascot-menu__item--primary"
+              style={{ '--menu-i': 0 } as CSSProperties}
+              onClick={openPanel}
+            >
               <span className="mascot-menu__icon" aria-hidden="true">
                 <FeatureIcon name="chat" size={18} />
               </span>
@@ -1336,6 +1342,7 @@ export function FloatingMascot({ role }: { role: TipRole }) {
               type="button"
               role="menuitem"
               className="mascot-menu__item"
+              style={{ '--menu-i': 1 } as CSSProperties}
               onClick={() => {
                 setMenuOpen(false)
                 window.setTimeout(() => void refreshTip(), 170)
@@ -1350,8 +1357,15 @@ export function FloatingMascot({ role }: { role: TipRole }) {
               </span>
               <Icon name="chevron-right" size={15} />
             </button>
-            {menuLinks.map((it) => (
-              <Link key={it.to} role="menuitem" className="mascot-menu__item" to={it.to} onClick={() => setMenuOpen(false)}>
+            {menuLinks.map((it, i) => (
+              <Link
+                key={it.to}
+                role="menuitem"
+                className="mascot-menu__item"
+                style={{ '--menu-i': i + 2 } as CSSProperties}
+                to={it.to}
+                onClick={() => setMenuOpen(false)}
+              >
                 <span className="mascot-menu__icon" aria-hidden="true">
                   <FeatureIcon name={it.icon} size={18} />
                 </span>

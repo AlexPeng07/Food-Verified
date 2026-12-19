@@ -549,27 +549,8 @@
 }
 
 .float-mascot__menu .mascot-menu__item {
-  animation: mascot-item-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.float-mascot__menu .mascot-menu__item:nth-child(2) {
-  animation-delay: 24ms;
-}
-
-.float-mascot__menu .mascot-menu__item:nth-child(3) {
-  animation-delay: 52ms;
-}
-
-.float-mascot__menu .mascot-menu__item:nth-child(4) {
-  animation-delay: 80ms;
-}
-
-.float-mascot__menu .mascot-menu__item:nth-child(5) {
-  animation-delay: 108ms;
-}
-
-.float-mascot__menu .mascot-menu__item:nth-child(6) {
-  animation-delay: 136ms;
+  animation: mascot-item-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--menu-i, 0) * 26ms);
 }
 
 .float-mascot__menu.is-closing .mascot-menu__item {
@@ -641,6 +622,14 @@
   border-radius: 8px;
   background: var(--paper-raised);
   border: var(--stroke-1) solid var(--rule-strong);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color var(--dur-fast) ease-out, border-color var(--dur-fast) ease-out;
+}
+
+.mascot-menu__item:hover .mascot-menu__icon,
+.mascot-menu__item:focus-visible .mascot-menu__icon {
+  transform: translateY(-1px) scale(1.06);
+  border-color: var(--moss);
+  background: var(--moss-soft);
 }
 
 .mascot-menu__text {
@@ -667,6 +656,13 @@
 .mascot-menu__item > svg {
   flex: none;
   color: var(--ink-3);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), color var(--dur-fast) ease-out;
+}
+
+.mascot-menu__item:hover > svg,
+.mascot-menu__item:focus-visible > svg {
+  transform: translateX(2px);
+  color: var(--moss);
 }
 
 /* ============ 自由对话面板 ============ */
@@ -1599,7 +1595,7 @@
 @keyframes mascot-item-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -1779,6 +1775,11 @@
   .float-mascot__live,
   .mascot-composer__icon.is-on {
     animation: none;
+  }
+
+  .mascot-menu__icon,
+  .mascot-menu__item > svg {
+    transition: none;
   }
 }
 
