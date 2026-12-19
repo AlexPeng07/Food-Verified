@@ -1474,18 +1474,12 @@
 .mascot-panel__quick {
   flex: none;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  padding: 3px 9px 4px;
+  gap: 2px 4px;
+  padding: 5px 9px 6px;
   border-top: var(--stroke-1) solid var(--rule);
   background: var(--paper-raised);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-}
-
-.mascot-panel__quick::-webkit-scrollbar {
-  display: none;
 }
 
 .mascot-quick {
@@ -1500,7 +1494,7 @@
   line-height: 1.35;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color var(--dur-fast) ease-out, color var(--dur-fast) ease-out;
+  transition: background-color var(--dur-fast) ease-out, color var(--dur-fast) ease-out, transform var(--dur-fast) ease-out;
 }
 
 .mascot-quick svg {
@@ -1512,19 +1506,11 @@
 .mascot-quick:focus-visible {
   background: var(--moss-soft);
   color: var(--moss);
+  transform: translateY(-1px);
 }
 
-.mascot-panel__foot {
-  flex: none;
-  margin: 0;
-  padding: 0 12px 6px;
-  background: var(--paper-raised);
-  font-size: 10px;
-  color: var(--ink-3);
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.mascot-quick:active {
+  transform: scale(0.97);
 }
 
 @keyframes mascot-orb-in {
@@ -1757,10 +1743,6 @@
     padding: 8px 10px;
     gap: 8px;
   }
-
-  .mascot-panel__foot {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1778,7 +1760,8 @@
   }
 
   .mascot-menu__icon,
-  .mascot-menu__item > svg {
+  .mascot-menu__item > svg,
+  .mascot-quick {
     transition: none;
   }
 }

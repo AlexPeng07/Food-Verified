@@ -1301,9 +1301,6 @@ export function FloatingMascot({ role }: { role: TipRole }) {
               </Link>
             ))}
           </nav>
-          <p className="mascot-panel__foot" title="只发送当前页面、问题与汇总数字，不含姓名">
-            仅发送当前页面与问题 · 不含姓名
-          </p>
         </section>
       ) : null}
 
