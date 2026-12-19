@@ -127,27 +127,6 @@ function contextLinkFor(role: TipRole): string {
   return '/profile'
 }
 
-function quickLinksFor(role: TipRole): [string, string, FeatureIconName][] {
-  return role === 'merchant'
-    ? [
-        ['/merchant', '工作台', 'shop'],
-        ['/merchant/check/claim', '声称自查', 'checklist'],
-        ['/merchant/label-studio', '文案工坊', 'pen'],
-        ['/merchant/public', '公示页', 'qr'],
-        ['/merchant/feedback', '消费者反馈', 'chat'],
-        ['/ask', '完整答疑', 'booklet'],
-      ]
-    : [
-        ['/scan', '拍商品', 'camera'],
-        ['/scan/barcode?mode=qr', '拍商家码', 'qr'],
-        ['/analysis', '今日分析', 'chart'],
-        ['/diary', '饮食日记', 'notepad'],
-        ['/foods', '食物库', 'apple'],
-        ['/lists', '购物清单', 'list'],
-        ['/ask', '完整答疑', 'booklet'],
-      ]
-}
-
 interface SpeechRecognitionLike {
   lang: string
   interimResults: boolean
@@ -1293,14 +1272,6 @@ export function FloatingMascot({ role }: { role: TipRole }) {
               )}
             </div>
           </form>
-          <nav className="mascot-panel__quick" aria-label="快捷入口">
-            {quickLinksFor(role).map(([to, label, icon]) => (
-              <Link key={to} to={to} onClick={closePanel} className="mascot-quick">
-                <FeatureIcon name={icon} size={15} />
-                <span>{label}</span>
-              </Link>
-            ))}
-          </nav>
         </section>
       ) : null}
 

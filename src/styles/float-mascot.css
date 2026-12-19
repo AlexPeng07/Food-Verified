@@ -1366,7 +1366,7 @@
 
 .mascot-composer {
   flex: none;
-  padding: 8px 10px 6px;
+  padding: 8px 10px 10px;
   border-top: var(--stroke-1) solid var(--rule);
   background: var(--paper-raised);
 }
@@ -1469,50 +1469,6 @@
 .mascot-composer__send.is-stop {
   border-color: var(--ochre);
   background: var(--ochre);
-}
-
-.mascot-panel__quick {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 2px 4px;
-  padding: 5px 9px 6px;
-  border-top: var(--stroke-1) solid var(--rule);
-  background: var(--paper-raised);
-}
-
-.mascot-quick {
-  flex: 0 0 calc((100% - 12px) / 4);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 5px 4px;
-  border-radius: 9px;
-  color: var(--ink-2);
-  font-size: 11px;
-  line-height: 1.35;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color var(--dur-fast) ease-out, color var(--dur-fast) ease-out, transform var(--dur-fast) ease-out;
-}
-
-.mascot-quick svg {
-  width: 14px;
-  height: 14px;
-}
-
-.mascot-quick:hover,
-.mascot-quick:focus-visible {
-  background: var(--moss-soft);
-  color: var(--moss);
-  transform: translateY(-1px);
-}
-
-.mascot-quick:active {
-  transform: scale(0.97);
 }
 
 @keyframes mascot-orb-in {
@@ -1762,8 +1718,7 @@
   }
 
   .mascot-menu__icon,
-  .mascot-menu__item > svg,
-  .mascot-quick {
+  .mascot-menu__item > svg {
     transition: none;
   }
 }
